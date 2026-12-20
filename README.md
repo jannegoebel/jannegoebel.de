@@ -22,21 +22,38 @@ Ein Monorepo aus einem Fastify-API, einem privaten Vite-React-Dashboard und eine
 
 ```sh
 pnpm install
+pnpm services:up
 ```
 
-Weitere Schritte (Dienste, Env-Dateien, `pnpm dev`) kommen mit den folgenden Slices von Phase 0.
+Env-Dateien und `pnpm dev` kommen mit den folgenden Slices von Phase 0.
+
+## Lokale Dienste
+
+`docker-compose.dev.yml` startet die Dienste für die Entwicklung, nur auf `127.0.0.1` erreichbar. Die Ports weichen von holzhacker ab, damit beide Projekte gleichzeitig laufen.
+
+| Dienst                     | Adresse                                        |
+| -------------------------- | ---------------------------------------------- |
+| MongoDB 8, Replica Set rs0 | `127.0.0.1:27118` (Benutzer `root`, nur lokal) |
+| Redis 8                    | `127.0.0.1:6480`                               |
+| Mailpit SMTP               | `127.0.0.1:1126`                               |
+| Mailpit-Postfach           | http://127.0.0.1:8126                          |
+
+Die Apps laufen später auf `127.0.0.1`: API `4110`, Dashboard `5110`, Website `4310`.
 
 ## Skripte
 
-| Skript             | Was es tut                                          |
-| ------------------ | --------------------------------------------------- |
-| `pnpm dev`         | Startet alle Apps parallel                          |
-| `pnpm build`       | Baut alle Workspaces                                |
-| `pnpm check:types` | Typprüfung in allen Workspaces                      |
-| `pnpm lint`        | oxlint über das ganze Repo                          |
-| `pnpm format`      | oxfmt über das ganze Repo; `format:check` prüft nur |
-| `pnpm test`        | Tests aller Workspaces                              |
-| `pnpm check`       | Typen, Lint, Format und Tests; vor jedem Commit     |
+| Skript                | Was es tut                                                           |
+| --------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`            | Startet alle Apps parallel                                           |
+| `pnpm build`          | Baut alle Workspaces                                                 |
+| `pnpm check:types`    | Typprüfung in allen Workspaces                                       |
+| `pnpm lint`           | oxlint über das ganze Repo                                           |
+| `pnpm format`         | oxfmt über das ganze Repo; `format:check` prüft nur                  |
+| `pnpm test`           | Tests aller Workspaces                                               |
+| `pnpm check`          | Typen, Lint, Format und Tests; vor jedem Commit                      |
+| `pnpm services:up`    | Startet MongoDB, Redis und Mailpit und wartet, bis alle healthy sind |
+| `pnpm services:down`  | Stoppt die Dienste, die Daten bleiben erhalten                       |
+| `pnpm services:reset` | Stoppt die Dienste und löscht ihre Daten                             |
 
 Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`minimumReleaseAge`).
 

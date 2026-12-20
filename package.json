@@ -13,7 +13,10 @@
     "format": "oxfmt --no-error-on-unmatched-pattern",
     "format:check": "oxfmt --check --no-error-on-unmatched-pattern",
     "test": "pnpm --recursive --if-present test",
-    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
+    "services:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "services:down": "docker compose -f docker-compose.dev.yml down",
+    "services:reset": "docker compose -f docker-compose.dev.yml down --volumes"
   },
   "devDependencies": {
     "@jg/config": "workspace:*",
