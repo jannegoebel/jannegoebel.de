@@ -169,11 +169,13 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 **D4 – Internationalisierung**
 - i18next mit `de` und `en`, Namespaces pro Modul, zu Beginn `common` und `errors`
 - Sprache aus dem Browser, Fallback `de`; ab Phase 1 übernimmt die Sprache des Nutzers
-- `translateError(code)` für API-Fehlercodes, mit Fallback für unbekannte Codes
+- `translateError(code)` für API-Fehlercodes, mit Fallback für unbekannte Codes; in Komponenten `useTranslateError()`, weil der React Compiler einen Aufruf ohne `t` als Abhängigkeit memoisiert und beim Sprachwechsel den alten Text behält
+- Die Typprüfung scheitert, wenn ein Key in einer Sprache fehlt oder `t()` einen unbekannten Key bekommt
 
 **D5 – Laufzeit-Konfiguration und API-Client**
 - `src/config.ts` liest `window.__APP_CONFIG__` (`apiUrl`, `websiteUrl`) aus `/config.js`; ein Vite-Plugin liefert die Datei in der Entwicklung aus `.env.development`
 - hey-api generiert aus `apps/api/openapi/internal.json` nach `src/lib/api/internal/` (TypeScript, SDK, Fetch-Client, zod, TanStack Query); ausgeführt über `tools/api-client`
+- Die Typprüfung scheitert, wenn ein Fehlercode aus `internal.json` keine Übersetzung in `errors` hat
 - Client-Konfiguration: Basis-URL aus der Laufzeit-Konfiguration, `credentials: "include"`, `selectData` packt den Envelope in Queries aus, jeder Fehler wird zum typisierten `ApiError` mit Code, Status, Issues und Request-ID; `network_error`, wenn das API nicht erreichbar ist
 
 **D6 – Shell-Grundgerüst und Status-Seite**

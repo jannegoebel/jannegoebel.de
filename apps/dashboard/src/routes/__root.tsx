@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { PageMessage } from "@/components/page-message.tsx";
+import { useTranslation } from "react-i18next";
 
 export type RouterContext = { queryClient: QueryClient };
 
@@ -17,8 +18,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
-// Texts move to i18n in slice D4.
 function RootError({ error, reset }: ErrorComponentProps) {
+  const { t } = useTranslation();
   const router = useRouter();
 
   const retry = () => {
@@ -27,11 +28,8 @@ function RootError({ error, reset }: ErrorComponentProps) {
   };
 
   return (
-    <PageMessage
-      title="Etwas ist schiefgelaufen"
-      description="Lade die Seite neu. Hilft das nicht, versuch es später noch einmal."
-    >
-      <Button onClick={retry}>Neu laden</Button>
+    <PageMessage title={t("errorPage.title")} description={t("errorPage.description")}>
+      <Button onClick={retry}>{t("errorPage.retry")}</Button>
       {import.meta.env.DEV && (
         <pre className="max-w-full overflow-auto text-left text-muted-foreground">
           {error instanceof Error ? (error.stack ?? error.message) : String(error)}
@@ -42,10 +40,11 @@ function RootError({ error, reset }: ErrorComponentProps) {
 }
 
 function NotFound() {
+  const { t } = useTranslation();
   return (
-    <PageMessage title="Seite nicht gefunden" description="Diese Adresse gibt es nicht (mehr).">
+    <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
       <Link to="/" className={buttonVariants({ variant: "outline" })}>
-        Zur Startseite
+        {t("notFound.home")}
       </Link>
     </PageMessage>
   );

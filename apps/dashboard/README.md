@@ -16,6 +16,10 @@ Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeu
 
 TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt.
 
+## Sprachen
+
+Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Die Sprache kommt aus dem Browser, Fallback ist Deutsch; eine Wahl im Dashboard wird pro Browser gespeichert. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.
+
 ## Skripte
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.

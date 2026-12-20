@@ -1,0 +1,23 @@
+{
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "Reload the page. If that does not help, try again later.",
+    "retry": "Reload"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This address does not exist (any more).",
+    "home": "Go to the start page"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  }
+}

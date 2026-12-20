@@ -1,0 +1,23 @@
+{
+  "errorPage": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Lade die Seite neu. Hilft das nicht, versuch es später noch einmal.",
+    "retry": "Neu laden"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Adresse gibt es nicht (mehr).",
+    "home": "Zur Startseite"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  }
+}
