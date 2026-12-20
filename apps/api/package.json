@@ -15,10 +15,13 @@
     "format": "oxfmt --config ../../.oxfmtrc.json",
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
     "test": "tap",
+    "openapi:export": "node --import=@oxc-node/core/register src/scripts/export-openapi.ts",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
+    "@fastify/swagger": "^9.10.0",
+    "@scalar/fastify-api-reference": "^1.88.0",
     "close-with-grace": "^2.5.0",
     "fastify": "^5.12.9",
     "fastify-plugin": "^6.0.1",

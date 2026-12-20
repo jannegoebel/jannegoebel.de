@@ -1,0 +1,198 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "jannegoebel.de Internal API",
+    "description": "Content and settings for the dashboard. Answers only the dashboard's origin.",
+    "version": "1"
+  },
+  "components": {
+    "schemas": {
+      "ErrorIssue": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Dot-separated path of the invalid field"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable code the dashboard translates"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "ServiceState": {
+        "type": "string",
+        "enum": [
+          "up",
+          "down"
+        ],
+        "description": "Whether the API can reach the service"
+      },
+      "InternalStatus": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Running platform version, e.g. 2.1.0"
+          },
+          "commit": {
+            "description": "Running commit, short hash; null when unknown",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mongodb": {
+            "$ref": "#/components/schemas/ServiceState"
+          },
+          "redis": {
+            "$ref": "#/components/schemas/ServiceState"
+          }
+        },
+        "required": [
+          "version",
+          "commit",
+          "mongodb",
+          "redis"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/internal/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Version, commit and whether MongoDB and Redis are reachable",
+        "tags": [
+          "System"
+        ],
+        "x-access": "anonymous",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InternalStatus"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "validation_failed",
+                        "bad_request"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "internal_server_error"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System",
+      "description": "Version, commit and service status"
+    }
+  ]
+}

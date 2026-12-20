@@ -8,15 +8,23 @@ import type { Redis } from "ioredis";
 import type { MongoClient } from "mongodb";
 import { pino } from "pino";
 import type { Environment } from "./config/environment.ts";
+import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
 import { corsPlugin } from "./http/cors.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
 import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
+import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
+import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
+import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
 
-/** Everything under this path is the public API (every version and its docs): no CORS. */
-const PUBLIC_PATH = "/public";
+declare module "fastify" {
+  interface FastifyInstance {
+    /** What is running: the platform version and the commit, if known. */
+    release: { version: string; commit: string | null };
+  }
+}
 
 export type ApplicationOptions = {
   environment: Environment;
@@ -38,7 +46,7 @@ export async function createApplication({
 }: ApplicationOptions) {
   const app = Fastify({
     loggerInstance: logger,
-    ...requestLoggingOptions(),
+    ...requestLoggingOptions({ quietPaths: [HEALTH_PATH] }),
     trustProxy: environment.TRUST_PROXY,
     // Uploads go straight to the bucket later, so JSON bodies stay small.
     bodyLimit: 1024 * 1024,
@@ -47,13 +55,15 @@ export async function createApplication({
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+  app.decorate("release", { version: VERSION, commit: resolveCommit(environment.GIT_COMMIT) });
 
   try {
     await app.register(errorHandlerPlugin);
     await app.register(requestIdPlugin);
     await app.register(corsPlugin, {
       dashboardUrl: environment.DASHBOARD_URL,
-      exceptPrefix: PUBLIC_PATH,
+      // The whole public scope, every version and its docs: no CORS.
+      exceptPrefix: PUBLIC_PREFIX,
     });
     await app.register(databasePlugin, {
       url: environment.MONGO_URL,
@@ -66,6 +76,10 @@ export async function createApplication({
       client: redis,
       connect: connectInfrastructure,
     });
+
+    await app.register(healthRoutes);
+    await app.register(internalScope, { prefix: INTERNAL_PREFIX });
+    await app.register(publicScope, { prefix: PUBLIC_PREFIX });
   } catch (error) {
     // Closes what connected before the failure, so the process can exit.
     await app.close();

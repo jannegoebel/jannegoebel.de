@@ -139,6 +139,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - `GET /health` außerhalb beider Scopes: 503, solange MongoDB oder Redis fehlen; nicht dokumentiert, nicht geloggt
 - Scalar ohne Toolbar, AI-Agent, Werbung und Telemetrie; Operation-IDs sichtbar
 - `pnpm --filter api openapi:export` schreibt `openapi/internal.json` und `openapi/public.json`; beide werden committet
+- `info.version` der Dokumente ist die Vertragsversion `1`, nicht die Plattform-Version: Ein Release-Bump durch release-please darf die committeten Specs nicht veralten lassen. Version und Commit meldet `/internal/v1/status`
+- Scalar lädt keine Schriften von seinem CDN (`withDefaultFonts: false`)
 
 **A8 – Test-Harness und Contract-Test**
 - `buildTestApp(t)`: die echte App mit `mongodb-memory-server` als Replica Set, eigener Datenbank und eigenem Redis-Präfix auf dem Compose-Redis, alles nach dem Test entfernt

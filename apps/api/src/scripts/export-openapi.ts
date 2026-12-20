@@ -1,0 +1,33 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { pino } from "pino";
+import { createApplication } from "../app.ts";
+import { loadEnvironment } from "../config/environment.ts";
+import { renderOpenApiDocuments } from "../http/openapi.ts";
+
+// The documents do not depend on the environment, so placeholders keep the export reproducible.
+const environment = loadEnvironment({
+  NODE_ENV: "production",
+  SERVER_URL: "http://127.0.0.1:4110",
+  DASHBOARD_URL: "http://127.0.0.1:5110",
+  WEBSITE_URL: "http://127.0.0.1:4310",
+  MONGO_URL: "mongodb://127.0.0.1:1",
+  MONGO_DATABASE: "openapi-export",
+  REDIS_URL: "redis://127.0.0.1:1",
+  GIT_COMMIT: "0000000",
+});
+
+const app = await createApplication({
+  environment,
+  logger: pino({ level: "silent" }),
+  connectInfrastructure: false,
+});
+
+try {
+  await mkdir("openapi", { recursive: true });
+  for (const [name, content] of Object.entries(await renderOpenApiDocuments(app))) {
+    await writeFile(`openapi/${name}.json`, content);
+    console.info(`openapi/${name}.json`);
+  }
+} finally {
+  await app.close();
+}
