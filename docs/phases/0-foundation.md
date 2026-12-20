@@ -144,7 +144,7 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 
 **A8 – Test-Harness und Contract-Test**
 - `buildTestApp(t)`: die echte App mit `mongodb-memory-server` als Replica Set, eigener Datenbank und eigenem Redis-Präfix auf dem Compose-Redis, alles nach dem Test entfernt
-- Contract-Test: Jede dokumentierte Route hat `operationId`, Tag, Summary, benannte Schemas, deklarierte Fehlercodes und `config.access` (exportiert als `x-access`); Schemas im Public-Dokument heißen `Public…` oder sind gemeinsam; die exportierten Specs sind aktuell
+- Contract-Test: Jede dokumentierte Route hat `operationId`, Tag, Summary, benannte Schemas, deklarierte Fehlercodes und `config.access` (exportiert als `x-access`); interne Routen sind nie `consumer`, öffentliche nie `user`, `user`-Routen deklarieren `unauthorized`; Schemas im Public-Dokument heißen `Public…` oder sind gemeinsam, und kein Feld darin heißt wie ein Secret; die exportierten Specs sind aktuell. Die Regeln für API-Keys (`api_key_invalid`, `rate_limited`, öffentliche Routen nur als `consumer`) kommen in Phase 3
 - Integrationstests für die Status-Routen, 404 und Validierungsfehler
 - Prüfung: `pnpm --filter api check` läuft durch
 

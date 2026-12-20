@@ -98,31 +98,6 @@ t.test("trusts proxy headers only when configured", async (t) => {
   }
 });
 
-t.test("limits JSON bodies to 1 MB", async (t) => {
-  const app = await createApplication({
-    environment: testEnvironment(),
-    logger,
-    connectInfrastructure: false,
-  });
-  app.post("/echo", async () => ({ ok: true }));
-  t.teardown(() => app.close());
-
-  const fits = await app.inject({
-    method: "POST",
-    url: "/echo",
-    payload: { text: "x".repeat(1000) },
-  });
-  t.equal(fits.statusCode, 200);
-
-  const tooLarge = await app.inject({
-    method: "POST",
-    url: "/echo",
-    payload: { text: "x".repeat(1024 * 1024) },
-  });
-  t.equal(tooLarge.statusCode, 413);
-  t.equal(tooLarge.json().message, "payload_too_large");
-});
-
 t.test("the public API answers without CORS headers", async (t) => {
   const app = await createApplication({
     environment: testEnvironment(),

@@ -30,6 +30,8 @@ tap 21 führt TypeScript über den Loader `@oxc-node/core` aus; das TypeScript-P
 
 MongoDB läuft in den Tests im Speicher (`mongodb-memory-server`, lädt das Binary beim ersten Lauf). Redis kommt aus der Compose-Datei; eine andere Instanz setzt `TEST_REDIS_URL`.
 
+`buildTestApp(t)` in `test/helpers/app.ts` baut die echte App mit eigener Datenbank und eigenem Redis-Präfix; beides wird nach dem Test entfernt. `test/contract.test.ts` prüft jede dokumentierte Route (`operationId`, Tag, Summary, `x-access`, benannte Schemas, Envelope, deklarierte Fehlercodes), dass das Public-Dokument keine internen Schemas und keine Felder für Secrets enthält und dass `openapi/` aktuell ist.
+
 ## Skripte
 
 Aufruf aus dem Repo mit `pnpm --filter api <skript>`.
