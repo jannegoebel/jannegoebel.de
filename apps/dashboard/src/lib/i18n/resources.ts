@@ -1,3 +1,5 @@
+import type { CLIENT_ERROR_CODES } from "@/lib/api/api-error.ts";
+import type { ApiErrorCode } from "@/lib/api/internal/error-codes.gen.ts";
 import deCommon from "@/locales/de/common.json";
 import deErrors from "@/locales/de/errors.json";
 import enCommon from "@/locales/en/common.json";
@@ -17,3 +19,12 @@ export const resources = {
 // The reverse check: no English key without a German one.
 deCommon satisfies SameKeys<typeof enCommon>;
 deErrors satisfies SameKeys<typeof enErrors>;
+
+// Every code an ApiError can carry needs a text; the error names the codes without one.
+type Untranslated = Exclude<
+  ApiErrorCode | (typeof CLIENT_ERROR_CODES)[number],
+  keyof typeof deErrors
+>;
+true satisfies [Untranslated] extends [never]
+  ? true
+  : `missing in locales/*/errors.json: ${Untranslated}`;

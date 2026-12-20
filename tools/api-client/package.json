@@ -1,0 +1,20 @@
+{
+  "name": "@jg/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generiert die API-Clients von Dashboard und Website aus den OpenAPI-Specs",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "generate": "pnpm generate:internal",
+    "generate:internal": "openapi-ts -f openapi-ts.internal.config.ts && node scripts/error-codes.ts ../../apps/api/openapi/internal.json ../../apps/dashboard/src/lib/api/internal/error-codes.gen.ts",
+    "check:types": "tsc -p tsconfig.json",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' 'test/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@jg/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "~6.0.3"
+  }
+}

@@ -173,10 +173,10 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Die Typprüfung scheitert, wenn ein Key in einer Sprache fehlt oder `t()` einen unbekannten Key bekommt
 
 **D5 – Laufzeit-Konfiguration und API-Client**
-- `src/config.ts` liest `window.__APP_CONFIG__` (`apiUrl`, `websiteUrl`) aus `/config.js`; ein Vite-Plugin liefert die Datei in der Entwicklung aus `.env.development`
+- `src/config.ts` liest `window.__APP_CONFIG__` (`apiUrl`, `websiteUrl`) aus `/config.js` und prüft beide Werte, ohne zod im Bundle. Das Vite-Plugin `plugins/runtime-config.ts` liefert die Datei in Dev und Preview aus `environments/.env.<mode>` und der Shell, prüft sie mit zod und bricht mit den Namen der fehlerhaften Variablen ab; der Build enthält keine URL
 - hey-api generiert aus `apps/api/openapi/internal.json` nach `src/lib/api/internal/` (TypeScript, SDK, Fetch-Client, zod, TanStack Query); ausgeführt über `tools/api-client`
-- Die Typprüfung scheitert, wenn ein Fehlercode aus `internal.json` keine Übersetzung in `errors` hat
-- Client-Konfiguration: Basis-URL aus der Laufzeit-Konfiguration, `credentials: "include"`, `selectData` packt den Envelope in Queries aus, jeder Fehler wird zum typisierten `ApiError` mit Code, Status, Issues und Request-ID; `network_error`, wenn das API nicht erreichbar ist
+- Die Typprüfung scheitert, wenn ein Fehlercode aus `internal.json` oder einer der Client-Codes (`network_error`, `service_unavailable`, `unknown`) keine Übersetzung in `errors` hat, und nennt die Codes. Die Codes liest `tools/api-client` aus der Spec nach `error-codes.gen.ts`
+- Client-Konfiguration: Basis-URL aus der Laufzeit-Konfiguration, `credentials: "include"`, `selectData` packt den Envelope in Queries aus, jeder Fehler wird zum typisierten `ApiError` mit Code, Status, Issues und Request-ID; `network_error`, wenn das API nicht erreichbar ist. Die generierten Query-Options typisieren den Fehler als Envelope; `errorCode(error)` liest den Code aus jedem Fehler
 
 **D6 – Shell-Grundgerüst und Status-Seite**
 - Shell aus dem Design-System: Sidebar ab `md`, untere Leiste darunter; Einträge noch als Platzhalter ohne Ziel
@@ -217,7 +217,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 ### API-Client-Werkzeug (`tools/api-client`)
 
 **G1 – Generator**
-- Eigene `package.json` mit `@hey-api/openapi-ts` und TypeScript 6; zwei Konfigurationen (internal → Dashboard, public → Website)
+- Eigene `package.json` mit `@hey-api/openapi-ts` und TypeScript 6; zwei Konfigurationen (internal → Dashboard in D5, public → Website in W4, sobald es `apps/web` gibt)
+- Nach dem Client schreibt ein Skript die Fehlercodes der Spec nach `error-codes.gen.ts` (getestet, Coverage 100 %)
 - Wurzel-Skript `pnpm api:generate`: exportiert die Specs und generiert beide Clients
 - Prüfung: `pnpm api:generate` erzeugt keine Änderungen auf einem sauberen Stand (das prüft auch die CI)
 

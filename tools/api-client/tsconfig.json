@@ -1,0 +1,5 @@
+{
+  // Checked with this package's TypeScript 6, like the rest of the tool.
+  "extends": "@jg/config/tsconfig/node.json",
+  "include": ["*.ts", "src", "scripts", "test"]
+}

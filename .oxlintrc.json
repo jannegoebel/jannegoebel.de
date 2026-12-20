@@ -49,6 +49,12 @@
       }
     },
     {
+      // Vite plugins run in Node, not in the browser.
+      "files": ["apps/dashboard/plugins/**"],
+      "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+      "env": { "node": true, "browser": false }
+    },
+    {
       // `export const Route = createFileRoute(...)` next to the route's component.
       "files": ["apps/dashboard/src/routes/**"],
       "plugins": ["typescript", "unicorn", "oxc", "import", "react"],

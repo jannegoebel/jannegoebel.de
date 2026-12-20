@@ -4,6 +4,27 @@ Das private Dashboard von jannegoebel.de: Vite 8, React 19 mit React Compiler, T
 
 Der Dev-Server läuft auf http://127.0.0.1:5110, auf demselben Host wie das API, damit dessen Session-Cookie ab Phase 1 funktioniert. Suchmaschinen sind ausgesperrt (`robots.txt` und `noindex`).
 
+## Konfiguration
+
+Das Dashboard wird einmal gebaut und läuft in jeder Umgebung. Die Umgebung steht in `/config.js`, das `index.html` vor der App lädt; `src/config.ts` liest und prüft es.
+
+| Variable      | Inhalt                                   |
+| ------------- | ---------------------------------------- |
+| `API_URL`     | Das API, z. B. http://127.0.0.1:4110     |
+| `WEBSITE_URL` | Die Website, für Links aus dem Dashboard |
+
+In `dev` und `preview` liefert das Vite-Plugin `plugins/runtime-config.ts` die Datei aus `environments/.env.<mode>` (Vorlage: `.env.example`); Variablen aus der Shell haben Vorrang. Fehlt ein Wert oder ist er keine http(s)-URL, startet der Server nicht. `preview` läuft im Modus `production` und braucht die Variablen deshalb aus der Shell oder `--mode development`. In Produktion schreibt der ausliefernde Server die Datei (Phase 6).
+
+## API-Client
+
+`src/lib/api/internal/` ist aus `apps/api/openapi/internal.json` generiert (`pnpm api:generate` an der Wurzel, siehe [`tools/api-client`](../../tools/api-client/)) und wird nicht von Hand geändert. Abfragen laufen über die generierten Query-Options:
+
+```ts
+const status = useQuery({ ...getStatusOptions(), select: selectData });
+```
+
+`selectData` packt den Envelope aus. Jeder Fehler ist ein `ApiError` mit `code`, `status`, `issues` und `requestId`; ist das API nicht erreichbar, lautet der Code `network_error`. `errorCode(error)` liest den Code aus jedem Fehler, `useTranslateError()` macht daraus Text. Die Typprüfung scheitert, wenn ein Code aus der Spec keine Übersetzung in `src/locales/*/errors.json` hat.
+
 ## Theme
 
 `src/index.css` enthält die Werte aus dem Design-System (`tokens.css`) für Hell und Dunkel, die Breakpoints `sm` 740px, `md` 1150px und `4xl` 2560px (ab dort wächst alles in rem um 25 %) und die Schriftstile als `type-*`-Utilities. Komponenten kommen über `pnpm exec shadcn add <name>` nach `src/components/_shadcn` (Base UI, Stil lyra) und werden nicht von Hand formatiert. Orange als Text ist immer `text-primary-ink`, nie `text-primary`.
@@ -24,12 +45,12 @@ Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.
 
-| Skript                   | Was es tut                                   |
-| ------------------------ | -------------------------------------------- |
-| `dev`                    | Vite-Dev-Server                              |
-| `build`                  | Typprüfung und Produktions-Build nach `dist` |
-| `preview`                | Liefert den Build auf demselben Port aus     |
-| `check:types`            | Typprüfung von `src` und `vite.config.ts`    |
-| `lint`                   | oxlint mit der Konfiguration an der Wurzel   |
-| `format`, `format:check` | oxfmt, schreibend oder prüfend               |
-| `check`                  | Typen, Lint und Format                       |
+| Skript                   | Was es tut                                           |
+| ------------------------ | ---------------------------------------------------- |
+| `dev`                    | Vite-Dev-Server                                      |
+| `build`                  | Typprüfung und Produktions-Build nach `dist`         |
+| `preview`                | Liefert den Build auf demselben Port aus             |
+| `check:types`            | Typprüfung von `src`, `vite.config.ts` und `plugins` |
+| `lint`                   | oxlint mit der Konfiguration an der Wurzel           |
+| `format`, `format:check` | oxfmt, schreibend oder prüfend                       |
+| `check`                  | Typen, Lint und Format                               |
