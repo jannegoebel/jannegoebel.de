@@ -1,0 +1,39 @@
+{
+  "name": "dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dashboard von jannegoebel.de",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "check:types": "tsc -b",
+    "lint": "oxlint --config ../../.oxlintrc.json",
+    "format": "oxfmt --config ../../.oxfmtrc.json",
+    "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
+    "check": "pnpm check:types && pnpm lint && pnpm format:check"
+  },
+  "dependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.7",
+    "@jg/config": "workspace:*",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "^8.4.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -27,7 +27,7 @@ cp apps/api/environments/.env.example apps/api/environments/.env.development
 pnpm dev
 ```
 
-Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. Dashboard und Website folgen in den nächsten Slices von Phase 0.
+Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. `pnpm dev` startet API (http://127.0.0.1:4110) und Dashboard (http://127.0.0.1:5110); die Website folgt in den nächsten Slices von Phase 0.
 
 ## Lokale Dienste
 
