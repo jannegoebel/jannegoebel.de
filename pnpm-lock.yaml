@@ -183,6 +183,12 @@ settings:
 
 catalogs:
   default:
+    '@fontsource/ibm-plex-mono':
+      specifier: ^5.2.7
+      version: 5.3.2
+    '@types/node':
+      specifier: ^26.6.10
+      version: 26.6.12
     oxfmt:
       specifier: ^0.80.0
       version: 0.80.0
@@ -212,7 +218,26 @@ importers:
 
   packages/config: {}
 
+  packages/tokens:
+    dependencies:
+      '@fontsource/ibm-plex-mono':
+        specifier: 'catalog:'
+        version: 5.3.2
+    devDependencies:
+      '@jg/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
 packages:
+
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@oxfmt/binding-android-arm-eabi@0.80.0':
     resolution: {integrity: sha512-IKgbKL684l/0zb1yAIr7YkqmUsZmO6O02ELkb+78SLFsDJAJxCtPtLypHGUGNpeOrsdIHXIZMxYGo/9QYSHuhg==}
@@ -458,6 +483,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
     engines: {node: '>=16.20.0'}
@@ -616,7 +644,12 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+
 snapshots:
+
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@oxfmt/binding-android-arm-eabi@0.80.0':
     optional: true
@@ -731,6 +764,10 @@ snapshots:
 
   '@oxlint/binding-win32-x64-msvc@1.97.0':
     optional: true
+
+  '@types/node@26.6.12':
+    dependencies:
+      undici-types: 8.9.0
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
@@ -862,3 +899,5 @@ snapshots:
       '@typescript/typescript-sunos-x64': 7.0.2
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
+
+  undici-types@8.9.0: {}

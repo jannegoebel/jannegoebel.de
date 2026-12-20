@@ -1,0 +1,74 @@
+/* Generated from src/website.tokens.json by scripts/build.ts. Do not edit. */
+
+:root, [data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted-foreground: #262626;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --tile: rgba(115, 115, 115, 0.25);
+  --skeleton: #e5e5e5;
+  --orange-200: #ffd6a7;
+  --orange-400: #ff8903;
+  --orange-500: #ff6900;
+  --orange-600: #f54900;
+  --orange-700: #ca3500;
+  --orange-800: #9f2d00;
+  --accent: var(--orange-500);
+  --on-accent: #000000;
+  --accent-ink: #ca3500;
+  --destructive: #fb2c36;
+  --signal-neutral: #737373;
+  --signal-muted: #d4d4d4;
+  --signal-green-soft: #05df72;
+  --signal-green: #00c950;
+  --signal-red-soft: #ff6467;
+  --signal-red: #fb2c36;
+  --spotify: var(--signal-green);
+  --flag-de-red: #dd0000;
+  --flag-de-gold: #ffce00;
+}
+
+.dark, [data-theme="dark"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --muted-foreground: #f5f5f5;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --skeleton: #262626;
+  --accent: var(--orange-500);
+  --accent-ink: #ff6900;
+  --spotify: var(--signal-green);
+}
+
+:root {
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-8: 2rem;
+  --radius-none: 0px;
+  --radius-code: 4px;
+  --radius-full: 9999px;
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+  --bp-3xl: 1950px;
+  --bp-4xl: 2560px;
+  --device-iphone: 402px;
+  --device-ipad: 820px;
+  --device-macbook: 1470px;
+  --device-4k: 3840px;
+  --duration-reveal: 500ms;
+  --duration-reveal-delay: 250ms;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 125%;
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "name": "jannegoebel.de website",
+  "version": 1,
+  "meta": {
+    "source": "github",
+    "repo": "jannegoebel/personal-v2-web",
+    "ref": "main@b710e55",
+    "paths": {
+      "tokens": [
+        "src/index.css"
+      ],
+      "fonts": [
+        "src/index.css (Google Fonts import, now self-hosted from @fontsource/ibm-plex-mono 5.2.7)"
+      ],
+      "assets": [
+        "public/images",
+        "src/lib/components/icons"
+      ],
+      "docs": [
+        "src/lib/components",
+        "src/pages"
+      ]
+    },
+    "synced": "2026-12-20"
+  },
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      },
+      {
+        "id": "dark",
+        "name": "Dark"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "background",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#000000"
+        },
+        "usage": "Seitengrund hinter der Shell (`:root` / `.dark` background-color)."
+      },
+      {
+        "name": "foreground",
+        "value": {
+          "light": "#000000",
+          "dark": "#ffffff"
+        },
+        "usage": "Sämtlicher UI-Text und Icon-Fill auf `background`, `card` und `tile` (21:1 auf background). Außerdem der 1px-Bildrahmen und der Fokusring."
+      },
+      {
+        "name": "muted-foreground",
+        "value": {
+          "light": "#262626",
+          "dark": "#f5f5f5"
+        },
+        "usage": "Quelle `--text-muted`: Markdown-h6 und Zitattext auf `background`/`card` (15,1:1 hell, 19,3:1 dunkel). Bewusst kaum abgeschwächt."
+      },
+      {
+        "name": "card",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#171717"
+        },
+        "usage": "Fläche für Code-Blöcke und Inline-Code im Markdown; Zebra-Zeilen von Tabellen (50 % gemischt)."
+      },
+      {
+        "name": "card-foreground",
+        "value": {
+          "light": "#0a0a0a",
+          "dark": "#fafafa"
+        },
+        "usage": "Text und 1px-Rahmen von Code auf `card`."
+      },
+      {
+        "name": "tile",
+        "value": {
+          "light": "rgba(115, 115, 115, 0.25)",
+          "dark": "rgba(115, 115, 115, 0.25)"
+        },
+        "usage": "Transparentes neutral-500/25: Projekt-Kacheln, leere Platzhalter-Kacheln, die Titelleiste der Übersichts-Streifen, der Dialog-Scrim (mit Backdrop-Blur) und der Hover-Schleier auf dem Song-Cover. Text darauf in `foreground`."
+      },
+      {
+        "name": "skeleton",
+        "value": {
+          "light": "#e5e5e5",
+          "dark": "#262626"
+        },
+        "usage": "Pulsierender Platzhalter, solange ein Bild oder Block lädt (neutral-200 / neutral-800)."
+      },
+      {
+        "name": "orange-200",
+        "value": "#ffd6a7",
+        "usage": "Stufe der Skala, aus der Quelle übernommen; ohne feste Rolle im UI."
+      },
+      {
+        "name": "orange-400",
+        "value": "#ff8903",
+        "usage": "Hover-Farbe für Links in Markdown und Impressum. Auf `background` nur im Dark-Theme (8,8:1); im Light-Theme hat sie 2,4:1, dort `accent-ink` verwenden."
+      },
+      {
+        "name": "orange-500",
+        "value": "#ff6900",
+        "usage": "DER Akzent. Hover-Fill aller Buttons und Links, die Song-des-Tages-Karte, ausgewählte Lebenslauf-Balken, die Zitatlinie und der Icon-Hover."
+      },
+      {
+        "name": "orange-600",
+        "value": "#f54900",
+        "usage": "Listenmarker, `hr`, Tabellenkopf-Linie und Tabellenkopf-Text im Markdown. Als Text erreicht sie auf Weiß nur 3,6:1. Markiert: v2.1 setzt Tabellenköpfe in `accent-ink`."
+      },
+      {
+        "name": "orange-700",
+        "value": "#ca3500",
+        "usage": "Stufe der Skala; Light-Wert von `accent-ink`."
+      },
+      {
+        "name": "orange-800",
+        "value": "#9f2d00",
+        "usage": "Stufe der Skala, aus der Quelle übernommen; ohne feste Rolle im UI."
+      },
+      {
+        "name": "accent",
+        "value": "{orange-500}",
+        "usage": "Semantischer Alias: Hover- und Auswahl-Fills. Text darauf ist `on-accent`."
+      },
+      {
+        "name": "on-accent",
+        "value": {
+          "light": "#000000",
+          "dark": "#000000"
+        },
+        "usage": "v2.1-Ergänzung: Text und Icons auf `accent`, in BEIDEN Themes schwarz (7,3:1). v2 nutzte im Dark-Theme Weiß (2,9:1, nicht ausreichend)."
+      },
+      {
+        "name": "accent-ink",
+        "value": {
+          "light": "#ca3500",
+          "dark": "#ff6900"
+        },
+        "usage": "v2.1-Ergänzung: Orange als Text auf `background` (Rolle im Lebenslauf, Tabellenköpfe, Anker): 5,2:1 hell, 7,3:1 dunkel. v2 nutzte in beiden Themes orange-500 (2,9:1 auf Weiß)."
+      },
+      {
+        "name": "destructive",
+        "value": "#fb2c36",
+        "usage": "Überschrift der Fehlerseite (red-500, text-3xl): 3,8:1 auf Weiß, 5,5:1 auf Schwarz, nur für große Schrift."
+      },
+      {
+        "name": "signal-neutral",
+        "value": "#737373",
+        "usage": "Status-Punkt, z. B. Projektstatus `deprecated` (neutral-500). Immer mit Label."
+      },
+      {
+        "name": "signal-muted",
+        "value": "#d4d4d4",
+        "usage": "Status-Punkt für eine Option ohne Farbe (neutral-300)."
+      },
+      {
+        "name": "signal-green-soft",
+        "value": "#05df72",
+        "usage": "Status-Punkt, z. B. `planning` (green-400)."
+      },
+      {
+        "name": "signal-green",
+        "value": "#00c950",
+        "usage": "Status-Punkt, z. B. `committed` (green-500); außerdem das Spotify-Zeichen im Hover des Song-Covers."
+      },
+      {
+        "name": "signal-red-soft",
+        "value": "#ff6467",
+        "usage": "Pulsierender Status-Punkt, z. B. `minimum-viable-product` (red-400)."
+      },
+      {
+        "name": "signal-red",
+        "value": "#fb2c36",
+        "usage": "Pulsierender Status-Punkt, z. B. `live` (red-500). Rote und grüne Punkte unterscheidet ihr Label, nie der Farbton allein."
+      },
+      {
+        "name": "spotify",
+        "value": "{signal-green}",
+        "usage": "Spotify-Zeichen über dem Song-Cover im Hover."
+      },
+      {
+        "name": "flag-de-red",
+        "value": "#dd0000",
+        "usage": "Deutschland-Flagge im Sprachumschalter (Asset `flag-de.svg`)."
+      },
+      {
+        "name": "flag-de-gold",
+        "value": "#ffce00",
+        "usage": "Deutschland-Flagge im Sprachumschalter (Asset `flag-de.svg`)."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-300-normal.woff2",
+        "weight": "300",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-400-italic.woff2",
+        "weight": "400",
+        "style": "italic"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-500-normal.woff2",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-700-normal.woff2",
+        "weight": "700",
+        "style": "normal"
+      }
+    ],
+    "families": {
+      "mono": "\"IBM Plex Mono\", ui-monospace, monospace"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "mono",
+        "styles": [
+          {
+            "name": "hero",
+            "fontSize": "72px",
+            "lineHeight": 1,
+            "fontWeight": 700,
+            "sample": "janne göbel.",
+            "usage": "Aussagezeilen auf Home (text-7xl ab xl). Stufen 60, 48, 36 und 30px bei lg, md, sm und Basis; 6rem (120px) ab 4xl."
+          },
+          {
+            "name": "title-xl",
+            "fontSize": "30px",
+            "lineHeight": "36px",
+            "fontWeight": 700,
+            "sample": "@university of freiburg",
+            "usage": "Organisation im Lebenslauf (fett), Seitentitel von Impressum, Fehler- und Ladeseite (regulär)."
+          },
+          {
+            "name": "title",
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "fontWeight": 700,
+            "sample": "personal v2",
+            "usage": "Titel von Projekten und Unterseiten, Rolle im Lebenslauf (fett, in `accent-ink`), Markdown-h1. Die Übersichts-Streifen nutzen in der Quelle Gewicht 800, das Plex als 700 rendert."
+          }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "mono",
+        "styles": [
+          {
+            "name": "text-xl",
+            "fontSize": "20px",
+            "lineHeight": "28px",
+            "fontWeight": 400,
+            "sample": "a heading inside content",
+            "usage": "Markdown-h2; Songtitel auf dem Smartphone."
+          },
+          {
+            "name": "text-lg",
+            "fontSize": "18px",
+            "lineHeight": "28px",
+            "fontWeight": 400,
+            "sample": "song des tages",
+            "usage": "Markdown-h3, Tabellenzellen, Überschrift der Song-Karte (fett)."
+          },
+          {
+            "name": "body",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "fontWeight": 400,
+            "sample": "projekte  lebenslauf  jannegram",
+            "usage": "Navigations- und Button-Labels (kleingeschrieben; im Hover fett), Standardtext. Die Quellklasse `text-md` existiert in Tailwind nicht, deshalb rendern diese Labels in dieser Größe."
+          },
+          {
+            "name": "text-sm",
+            "fontSize": "14px",
+            "lineHeight": "24px",
+            "fontWeight": 400,
+            "sample": "Markdown paragraphs keep their case.",
+            "usage": "Markdown-Absätze und Listeneinträge (Zeilenhöhe 24px), Footer-Labels mit 20px Zeilenhöhe."
+          },
+          {
+            "name": "text-xs",
+            "fontSize": "12px",
+            "lineHeight": "16px",
+            "fontWeight": 400,
+            "sample": "19.12.2026  ·  live",
+            "usage": "Datum und Status-Labels unter Titeln; Markdown-h6 (in `muted-foreground`)."
+          },
+          {
+            "name": "meta-light",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 300,
+            "sample": "#typescript #fastify",
+            "usage": "Tags im Lebenslauf (75 % Deckkraft), Albumname auf der Song-Karte."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-0-5",
+        "value": "0.125rem",
+        "usage": "Button-Padding ab md (p-0.5). (2px bei 16px Root)"
+      },
+      {
+        "name": "space-1",
+        "value": "0.25rem",
+        "usage": "Button-Padding auf dem Smartphone (p-1), Abstände in Kacheln, Zeilenabstand im Footer. (4px bei 16px Root)"
+      },
+      {
+        "name": "space-1-5",
+        "value": "0.375rem",
+        "usage": "Abstand zwischen Icon und Label eines Buttons (gap-1.5). (6px bei 16px Root)"
+      },
+      {
+        "name": "space-2",
+        "value": "0.5rem",
+        "usage": "Vertikales Padding der Navigation auf dem Smartphone, Innenabstand von Karten und Kacheln, Abstände innerhalb von Blocks. (8px bei 16px Root)"
+      },
+      {
+        "name": "space-4",
+        "value": "1rem",
+        "usage": "Seiten-Padding auf dem Smartphone (p-4), horizontales Shell-Padding auf dem Smartphone, Abstand zwischen Blocks und Kacheln. (16px bei 16px Root)"
+      },
+      {
+        "name": "space-8",
+        "value": "2rem",
+        "usage": "Seiten-Padding ab md (p-8), horizontales Shell-Padding ab md, Abstand zwischen Navigationseinträgen ab md. (32px bei 16px Root)"
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-none",
+        "value": "0px",
+        "usage": "Standard für alles: Buttons, Kacheln, Karten, Bilder, Dialoge. Die Seite ist eckig."
+      },
+      {
+        "name": "radius-code",
+        "value": "4px",
+        "usage": "Nur Inline-Code und Code-Blöcke im Markdown (0.25rem)."
+      },
+      {
+        "name": "radius-full",
+        "value": "9999px",
+        "usage": "Status-Punkte und das runde Profilbild auf der Kontaktseite."
+      }
+    ]
+  },
+  "breakpoint": {
+    "note": "Tailwind-Standard plus 3xl aus der Quelle; 4xl ist eine v2.1-Ergänzung für 4K-Bildschirme.",
+    "tokens": [
+      {
+        "name": "bp-sm",
+        "value": "640px",
+        "usage": "Hero wächst auf 36px."
+      },
+      {
+        "name": "bp-md",
+        "value": "768px",
+        "usage": "Shell-Padding verdoppelt sich auf space-8; Navigation rechtsbündig; der Lebenslauf wechselt auf die horizontale Zeitachse."
+      },
+      {
+        "name": "bp-lg",
+        "value": "1024px",
+        "usage": "Die Übersicht wechselt von Kacheln zu ausklappenden Streifen; Home stellt die Song-Karte neben die Aussage."
+      },
+      {
+        "name": "bp-xl",
+        "value": "1280px",
+        "usage": "Hero 72px; Streifen 80px breit, ausgeklappt 800px."
+      },
+      {
+        "name": "bp-2xl",
+        "value": "1536px",
+        "usage": "Die Übersicht zeigt 10 statt 5 Streifen."
+      },
+      {
+        "name": "bp-3xl",
+        "value": "1950px",
+        "usage": "Eigener Breakpoint der Quelle: größere Streifen und Logo-Boxen."
+      },
+      {
+        "name": "bp-4xl",
+        "value": "2560px",
+        "usage": "v2.1-Ergänzung: Root-Schriftgröße 125 % (20px) und Hero 6rem, damit ein 4K-Bildschirm bei 100 % Skalierung lesbar bleibt; alles in rem wächst mit."
+      }
+    ]
+  },
+  "device": {
+    "note": "Die vier Referenz-Viewports, in denen jeder Screen geprüft wird (CSS-Pixel).",
+    "tokens": [
+      {
+        "name": "device-iphone",
+        "value": "402px",
+        "usage": "iPhone 17, 402 x 874 bei 3x."
+      },
+      {
+        "name": "device-ipad",
+        "value": "820px",
+        "usage": "iPad (11 Zoll), 820 x 1180 bei 2x, Hochformat."
+      },
+      {
+        "name": "device-macbook",
+        "value": "1470px",
+        "usage": "MacBook Air 13 Zoll in Standardskalierung, 1470 x 956 bei 2x."
+      },
+      {
+        "name": "device-4k",
+        "value": "3840px",
+        "usage": "4K-Desktop bei 100 % Skalierung, 3840 x 2160 bei 1x (bei 150 % Skalierung 2560 x 1440)."
+      }
+    ]
+  },
+  "duration": {
+    "tokens": [
+      {
+        "name": "duration-reveal",
+        "value": "500ms",
+        "usage": "Einblenden eines Lebenslauf-Eintrags, Breitenübergang der Übersichts-Streifen (nach 250ms Verzögerung, ease-out)."
+      },
+      {
+        "name": "duration-reveal-delay",
+        "value": "250ms",
+        "usage": "Verzögerung, bevor ein Streifen im Hover aufklappt, damit nicht jeder Streifen beim Überfahren aufgeht."
+      }
+    ]
+  }
+}

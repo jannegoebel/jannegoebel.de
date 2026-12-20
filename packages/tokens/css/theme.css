@@ -1,0 +1,102 @@
+/* Generated from src/website.tokens.json by scripts/build.ts. Do not edit. */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-tile: var(--tile);
+  --color-skeleton: var(--skeleton);
+  --color-orange-200: var(--orange-200);
+  --color-orange-400: var(--orange-400);
+  --color-orange-500: var(--orange-500);
+  --color-orange-600: var(--orange-600);
+  --color-orange-700: var(--orange-700);
+  --color-orange-800: var(--orange-800);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-destructive: var(--destructive);
+  --color-signal-neutral: var(--signal-neutral);
+  --color-signal-muted: var(--signal-muted);
+  --color-signal-green-soft: var(--signal-green-soft);
+  --color-signal-green: var(--signal-green);
+  --color-signal-red-soft: var(--signal-red-soft);
+  --color-signal-red: var(--signal-red);
+  --color-spotify: var(--spotify);
+  --color-flag-de-red: var(--flag-de-red);
+  --color-flag-de-gold: var(--flag-de-gold);
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1950px;
+  --breakpoint-4xl: 2560px;
+  --radius-code: 4px;
+}
+
+@utility type-hero {
+  font-family: var(--font-mono);
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+@utility type-title-xl {
+  font-family: var(--font-mono);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+}
+
+@utility type-title {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+
+@utility type-text-xl {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+@utility type-text-lg {
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+
+@utility type-body {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+@utility type-text-sm {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+@utility type-text-xs {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+}
+
+@utility type-meta-light {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 300;
+}

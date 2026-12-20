@@ -86,10 +86,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 ### Design-Tokens (`T`)
 
 **T1 – `packages/tokens`**
-- `src/website.tokens.json`: unverändert aus dem Website-Design-System kopiert (Quelle und Datum im Kopf der README)
-- Build-Skript (`pnpm --filter @jg/tokens build`) erzeugt `dist/tokens.css` (`:root` und `.dark`), `dist/theme.css` (Tailwind-`@theme inline`, das auf die Variablen verweist) und `dist/fonts.css` (Fontsource-Imports der vier Gewichte); die Breakpoints `sm` bis `4xl` als Tailwind-Breakpoints; ab `4xl` die Root-Schriftgröße 125 %
-- Tests (tap): Jeder Token aus der JSON landet als Variable in `tokens.css`, Aliase werden zu `var(--…)`, das Dark-Theme überschreibt nur die Werte, die sich ändern
-- Prüfung: Die erzeugten Werte stimmen mit der `tokens.css` des Design-Systems überein (Diff im Test)
+- `src/website.tokens.json`: unverändert aus dem Website-Design-System kopiert (Quelle und Datum in der README)
+- `pnpm --filter @jg/tokens build` erzeugt `css/tokens.css` (`:root` und `.dark`), `css/theme.css` (Tailwind-`@theme inline`, Breakpoints `sm` bis `4xl`, Schriftstile als Utilities `type-<name>`) und `css/fonts.css` (Fontsource-Imports der fünf Schnitte); ab `4xl` die Root-Schriftgröße 125 %
+- Die erzeugten Dateien werden committet, wie die OpenAPI-Specs; ein Test schlägt fehl, wenn sie nicht zur JSON passen. So brauchen die Apps keinen vorgeschalteten Build-Schritt
+- Tests mit dem Test-Runner von Node (`node --test`, TypeScript über Node's Type Stripping, Coverage erzwungen) statt tap: Das Package ist reine Logik ohne Loader-Bedarf. tap bleibt im API
+- Prüfung: Die erzeugten Werte stimmen mit der `tokens.css` des Design-Systems überein, und Tailwind 4 erzeugt daraus die Utilities
 
 ### API (`apps/api`, `A`)
 

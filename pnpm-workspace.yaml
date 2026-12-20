@@ -10,6 +10,7 @@ minimumReleaseAge: 10080
 # Shared versions: a workspace refers to them as "catalog:".
 # Entries are added in the slice that first needs them.
 catalog:
+  "@fontsource/ibm-plex-mono": ^5.2.7
   "@types/node": ^26.6.10
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
