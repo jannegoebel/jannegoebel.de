@@ -157,7 +157,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 **D2 – shadcn, Theme, Schrift**
 - `shadcn init` mit Base UI und Stil lyra, Basisfarbe neutral; Aliase `@/components/_shadcn` und `@/lib/_shadcn` (wie holzhacker)
 - `src/index.css`: die Farbwerte aus dem Dashboard-Design-System in `:root` und `.dark`, dazu die v2.1-Ergänzungen `primary-ink`, `success`, `warning`, `card-ring`, `sidebar-primary` als Alias auf `primary`; Breakpoints `sm` 740px, `md` 1150px, `4xl` 2560px mit 125 % Root
-- JetBrains Mono Variable über Fontsource
+- JetBrains Mono Variable über Fontsource (normal und kursiv)
+- Icons: Lucide, wie im Design-System; das Preset lyra bringt Phosphor mit und wird darin überschrieben
 - Theme-Provider: System, Hell, Dunkel; `.dark` vor dem ersten Zeichnen (Inline-Script in `index.html`)
 - Prüfung: Die berechneten Werte stimmen in beiden Themes mit der `tokens.css` des Design-Systems überein
 

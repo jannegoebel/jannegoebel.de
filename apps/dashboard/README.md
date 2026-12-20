@@ -4,6 +4,12 @@ Das private Dashboard von jannegoebel.de: Vite 8, React 19 mit React Compiler, T
 
 Der Dev-Server läuft auf http://127.0.0.1:5110, auf demselben Host wie das API, damit dessen Session-Cookie ab Phase 1 funktioniert. Suchmaschinen sind ausgesperrt (`robots.txt` und `noindex`).
 
+## Theme
+
+`src/index.css` enthält die Werte aus dem Design-System (`tokens.css`) für Hell und Dunkel, die Breakpoints `sm` 740px, `md` 1150px und `4xl` 2560px (ab dort wächst alles in rem um 25 %) und die Schriftstile als `type-*`-Utilities. Komponenten kommen über `pnpm exec shadcn add <name>` nach `src/components/_shadcn` (Base UI, Stil lyra) und werden nicht von Hand formatiert. Orange als Text ist immer `text-primary-ink`, nie `text-primary`.
+
+Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.html` setzt `.dark` vor dem ersten Zeichnen.
+
 ## Skripte
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.
