@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "node --watch --import=@oxc-node/core/register src/server.ts",
+    "dev": "node --watch --import=@oxc-node/core/register --env-file=environments/.env.development src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "prepare": "tap build",
@@ -16,6 +16,9 @@
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
     "test": "tap",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "dependencies": {
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@jg/config": "workspace:*",

@@ -23,9 +23,11 @@ Ein Monorepo aus einem Fastify-API, einem privaten Vite-React-Dashboard und eine
 ```sh
 pnpm install
 pnpm services:up
+cp apps/api/environments/.env.example apps/api/environments/.env.development
+pnpm dev
 ```
 
-Env-Dateien und `pnpm dev` kommen mit den folgenden Slices von Phase 0.
+Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. Dashboard und Website folgen in den nächsten Slices von Phase 0.
 
 ## Lokale Dienste
 
