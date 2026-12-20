@@ -1,13 +1,16 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { THEMES, type Theme } from "@/lib/theme/theme.ts";
 import { useTheme } from "@/lib/theme/use-theme.ts";
 
+export const Route = createFileRoute("/")({ component: ThemeSample });
+
 const THEME_LABELS: Record<Theme, string> = { system: "System", light: "Hell", dark: "Dunkel" };
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } satisfies Record<Theme, unknown>;
 
-// A sample of the theme until the router (D3) and the shell (D6) replace it.
-export function App() {
+// A sample of the theme until the status page (D6) replaces it.
+function ThemeSample() {
   const { theme, setTheme } = useTheme();
 
   return (

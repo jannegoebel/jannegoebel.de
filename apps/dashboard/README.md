@@ -10,6 +10,12 @@ Der Dev-Server läuft auf http://127.0.0.1:5110, auf demselben Host wie das API,
 
 Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.html` setzt `.dark` vor dem ersten Zeichnen.
 
+## Routen und Daten
+
+Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeugt daraus `src/routeTree.gen.ts`, das committet wird, damit die Typprüfung ohne vorherigen Build läuft. Fehler und unbekannte Adressen fängt die Root-Route ab.
+
+TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt.
+
 ## Skripte
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.
