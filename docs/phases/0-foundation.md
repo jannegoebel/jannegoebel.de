@@ -1,0 +1,276 @@
+# Phase 0 – Fundament
+
+Ziel: Das Monorepo hat die Grundlage, auf der jede spätere Phase aufbaut. API, Dashboard und Website starten lokal, sprechen über generierte Clients miteinander, zeigen ihren Status, und CI, Dependabot und CodeQL laufen. Fachlogik gibt es noch keine. Siehe [plan.md](../plan.md#0--fundament).
+
+Grundlage ist die [Phase 0 von holzhacker](../../../holzhacker/holzhacker-docs/phases/0-foundation.md). Übernommen werden ihre Entscheidungen und Fundstücke; abweichend sind das Monorepo, die Website (Astro), die Design-Tokens, CI von Anfang an und die vier Referenz-Geräte.
+
+## Entscheidungen dieser Phase
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Repo | Ein öffentliches Monorepo ([ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md), [ADR 0007](../adr/0007-oeffentliches-repo-ssh-deploy.md)). Wurzel ist dieser Ordner; `docs/` zieht mit ein | Docs und Code in einem Repo, ein Review pro Slice |
+| Paketmanager | pnpm 12 mit Workspaces und einem `catalog:` für gemeinsame Versionen (React, TypeScript, zod, Tailwind, oxlint, oxfmt) | Strikte Dependencies, eine Lockfile, keine Versionsdrift zwischen den Apps |
+| Task-Runner | `pnpm -r` bzw. `pnpm --filter`, kein Turborepo | Drei Apps brauchen kein Caching; Turborepo kommt erst, wenn die CI-Laufzeit es verlangt |
+| Runtime | Node 26, ESM | Wie holzhacker; natives `--env-file` |
+| TypeScript | 7 für Typprüfung und Build in `apps/api`, `apps/dashboard` und den Packages | Wie holzhacker: Typprüfung über `tsc`, Ausführung über den `@oxc-node/core`-Loader |
+| TypeScript in `apps/web` | `astro check` braucht die JavaScript-API von TypeScript. Ob es mit TS 7 läuft, klärt der Spike W1; sonst bekommt `apps/web` TypeScript 6 als eigene Dev-Dependency | Gleiches Problem wie bei hey-api in holzhacker (dort D6) |
+| Tests | tap 21 mit deaktiviertem `@tapjs/typescript`, `@oxc-node/core` als Loader, Coverage erzwungen | Wie holzhacker. Nicht `tsx`, weil dessen einzeilige Ausgabe die Coverage verfälscht |
+| Lint und Format | oxlint und oxfmt, Konfiguration zentral in `packages/config` | Eine Toolchain für alle Workspaces |
+| URL-Scopes | `/internal/v1/…` (Session, Dashboard) und `/public/v1/…` (API-Key, Website) | Wie holzhacker; die Versionierung hält den Weg für native Apps offen |
+| Fehlercodes | `snake_case`, z. B. `validation_failed` | Wie holzhacker |
+| Zugriff | Jede Route setzt `config.access`: `anonymous`, `user` oder `consumer`. Phase 0 nutzt nur `anonymous`; Sessions kommen in Phase 1, API-Keys in Phase 3 | Ein Nutzer, keine Rollen ([ADR 0001](../adr/0001-ein-nutzer-reines-replacement.md)); deshalb weniger Stufen als in holzhacker |
+| Ports (Entwicklung) | API `127.0.0.1:4110`, Dashboard `127.0.0.1:5110`, Website `127.0.0.1:4310`; MongoDB `27118`, Redis `6480`, Mailpit SMTP `1126` und UI `8126` | Gleicher Host, deshalb funktionieren die Session-Cookies in Phase 1. Kein Konflikt mit holzhacker (4183, 5183, 27117, 6479, 1125) |
+| Ports (E2E) | API `4111`, Dashboard `5111`, Website `4311`; MongoDB `27119`, Redis `6481`, Mailpit `1127` / `8127` | E2E läuft lokal neben der Entwicklung, ohne deren Daten zu berühren |
+| Generierte Clients | hey-api über `tools/api-client` mit eigenem TypeScript 6; der Dashboard-Client wird aus `openapi/internal.json` generiert, der Website-Client aus `openapi/public.json`. Beide werden committet und sind von Lint und Format ausgenommen | Wie holzhacker (D6); die Apps bauen auch ohne laufendes API |
+| Design-Tokens | `packages/tokens` erzeugt CSS-Variablen und Tailwind-`@theme` aus der `tokens.json` des [Website-Design-Systems](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX). Das Dashboard-Theme steht in `apps/dashboard/src/index.css`, mit Werten aus dem [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) | Eine Quelle pro Oberfläche; Blocks und Dashboard-Vorschau nutzen dieselben Website-Tokens |
+| Schriften | Fontsource: `@fontsource/ibm-plex-mono` (Website) und `@fontsource-variable/jetbrains-mono` (Dashboard) | Selbst gehostet, kein Google-Fonts-Request (Datenschutz) |
+| Themes | `.dark` auf `<html>`, gesetzt vor dem ersten Zeichnen; System, Hell, Dunkel; pro Browser gespeichert | Wie in v2; in den Design-Systemen entspricht das `data-theme` |
+| Dashboard-Konfiguration | Zur Laufzeit über `/config.js` (`window.__APP_CONFIG__`); in der Entwicklung liefert ein Vite-Plugin die Datei aus der Env | Ein Image für alle Umgebungen (Phase 6) |
+| Website-Konfiguration | `astro:env`: Server-Variablen zur Laufzeit, keine Secrets im Client-Bundle | Behebt Befund 2 der [Analyse](../analyse.md) |
+| Version | Die Wurzel-`package.json` trägt `2.1.0-dev`; `/status` meldet Version und Commit (`GIT_COMMIT`, sonst `git rev-parse --short HEAD`) | release-please übernimmt in Phase 6 |
+| Lokale Dienste | `docker-compose.dev.yml` mit MongoDB 8 als Replica Set, Redis 8 und Mailpit; `infrastructure/compose.e2e.yml` mit derselben Zusammensetzung auf den E2E-Ports und ohne Volumes | Wie holzhacker; E2E startet jedes Mal frisch |
+| CI | GitHub Actions auf GitHub-hosted Runnern: `check` und `e2e` bei jedem Push und PR; Dependabot; CodeQL. Actions werden auf Commit-SHAs gepinnt | CRA-orientiert ab dem ersten Commit; kein Build, kein Release, kein Deploy |
+| Referenz-Geräte | Playwright-Projekte `iphone` (402 × 874), `ipad` (820 × 1180), `macbook` (1470 × 956) und `4k` (3840 × 2160); jeder E2E-Test läuft in allen vier und prüft auf horizontalen Überlauf | [app.md](../app.md#referenz-geräte) |
+| Nicht in dieser Phase | Auth, Sessions, Mail, Queues, Uploads, Storage, API-Keys, Blocks, Release, Deploy | Kommen in der Phase, die sie zuerst braucht |
+
+## Struktur nach Phase 0
+
+```
+.
+├── apps/
+│   ├── api/              Fastify: config, logging, errors, http, infrastructure, modules/system
+│   ├── dashboard/        Vite React: Shell-Grundgerüst, Status-Seite, /dev/tokens
+│   ├── web/              Astro SSR: Layout, i18n-Routing, Platzhalter-Home, /dev/status, /dev/tokens
+│   └── e2e/              Playwright: vier Geräte-Projekte, Overflow-Check, Smoke-Test
+├── packages/
+│   ├── config/           tsconfig-Basis, oxlint, oxfmt
+│   └── tokens/           Website-Tokens → CSS-Variablen, Tailwind-@theme, Fonts
+├── tools/
+│   └── api-client/       hey-api mit TypeScript 6
+├── infrastructure/
+│   └── compose.e2e.yml
+├── docs/
+├── .github/              workflows/check.yml, workflows/e2e.yml, dependabot.yml
+├── docker-compose.dev.yml
+├── package.json          Skripte für das ganze Repo
+├── pnpm-workspace.yaml   Workspaces und catalog
+├── SECURITY.md
+└── README.md
+```
+
+## Slices
+
+Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wird. Die Reihenfolge gilt innerhalb jeder Gruppe; Dashboard- und Website-Slices brauchen jeweils die exportierte OpenAPI-Spec aus A7.
+
+### Monorepo (`M`)
+
+**M1 – Repo und Workspace**
+- `git init`, Branch `main` mit dem Stand der Docs, darauf `develop`
+- `pnpm-workspace.yaml` (`apps/*`, `packages/*`, `tools/*`) mit `catalog:`; Wurzel-`package.json` (`private`, `engines.node >= 26`, `packageManager: pnpm@12…`, Version `2.1.0-dev`)
+- `.nvmrc`, `.gitignore` (inklusive `.env*` außer `.env.example`, `node_modules`, `dist`, `.astro`, `playwright-report`, `test-results`, `.tap`), `.editorconfig`
+- `README.md`: Voraussetzungen (Node 26, pnpm, Docker), erster Start, Übersicht der Skripte und Ports
+- `LICENSE`: Code unter MIT; alle Inhalte (Texte, Bilder, Fotos, Logos, Lebenslauf- und Quizdaten) © Janne Göbel, alle Rechte vorbehalten
+- Prüfung: `pnpm install` läuft ohne Warnungen über fehlende Peers
+
+**M2 – Gemeinsame Konfiguration (`packages/config`)**
+- `tsconfig.base.json` (ESM, `nodenext`, `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `rewriteRelativeImportExtensions`) und `tsconfig.react.json` für die Frontends
+- `oxlintrc.json` als Basis (plus React-Regeln für die Frontends, ohne die Storybook-Regeln aus Black Eagles v2) und `oxfmtrc.json`
+- Wurzel-Skripte: `check:types`, `lint`, `format`, `format:check`, `test`, `check` (alles zusammen), `dev` (alle Apps parallel), `services:up` / `services:down`
+- Prüfung: `pnpm check` läuft auf dem leeren Workspace durch
+
+**M3 – Lokale Dienste**
+- `docker-compose.dev.yml`: MongoDB 8 als Replica Set `rs0` mit Keyfile und Healthcheck, Redis 8 (`noeviction`, AOF) und Mailpit, alle Ports nur auf `127.0.0.1` und mit den Ports aus der Tabelle oben
+- Zugangsdaten nur für die lokale Entwicklung, klar als solche gekennzeichnet
+- Prüfung: `pnpm services:up` startet alle drei Dienste healthy; `rs.status().ok` ist 1
+
+### Design-Tokens (`T`)
+
+**T1 – `packages/tokens`**
+- `src/website.tokens.json`: unverändert aus dem Website-Design-System kopiert (Quelle und Datum im Kopf der README)
+- Build-Skript (`pnpm --filter @jg/tokens build`) erzeugt `dist/tokens.css` (`:root` und `.dark`), `dist/theme.css` (Tailwind-`@theme inline`, das auf die Variablen verweist) und `dist/fonts.css` (Fontsource-Imports der vier Gewichte); die Breakpoints `sm` bis `4xl` als Tailwind-Breakpoints; ab `4xl` die Root-Schriftgröße 125 %
+- Tests (tap): Jeder Token aus der JSON landet als Variable in `tokens.css`, Aliase werden zu `var(--…)`, das Dark-Theme überschreibt nur die Werte, die sich ändern
+- Prüfung: Die erzeugten Werte stimmen mit der `tokens.css` des Design-Systems überein (Diff im Test)
+
+### API (`apps/api`, `A`)
+
+Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind jeweils genannt.
+
+**A1 – Scaffold**
+- `package.json` (Skripte `dev`, `build`, `start`, `check:types`, `lint`, `format`, `format:check`, `test`, `openapi:export`), `tsconfig.json`, `tsconfig.build.json` auf Basis von `packages/config`
+- Relative Imports mit `.ts`-Endung, beim Build umgeschrieben
+- Prüfung: `pnpm --filter api check:types` auf einem leeren `src/server.ts`
+
+**A2 – Test-Tooling**
+- tap mit `@oxc-node/core`, `@tapjs/typescript` deaktiviert, Coverage erzwungen; `prepare` führt `tap build` aus
+- Ein Beispieltest; React und der Reporter-Override aus holzhacker erst in Phase 1 mit react-email
+- Prüfung: `pnpm --filter api test` läuft grün, eine ungetestete Funktion lässt ihn scheitern
+
+**A3 – Env-Konfiguration**
+- `src/config/environment.ts`: zod-Schema für `NODE_ENV`, `HOST`, `PORT`, `SERVER_URL`, `DASHBOARD_URL`, `WEBSITE_URL`, `LOG_LEVEL`, `TRUST_PROXY`, `MONGO_URL`, `MONGO_DATABASE`, `REDIS_URL`, `GIT_COMMIT`; einmal parsen, einfrieren, bei Fehlern mit lesbarer Liste beenden
+- `environments/.env.example` mit den Entwicklungswerten; `.env.development` bleibt ignoriert; `dev` lädt sie mit `--env-file` (nicht `--env-file-if-exists`, das den Watch-Modus von Node 26 abstürzen lässt, wenn die Datei fehlt)
+- Tests: gültige Konfiguration, jede fehlende oder ungültige Variable, Secrets erscheinen nie in der Fehlerausgabe
+
+**A4 – Logging**
+- pino: pretty in der Entwicklung, JSON sonst; Level aus der Konfiguration
+- Request-ID aus `x-request-id` oder neu erzeugt, als Echo in der Antwort; unsichere IDs werden ersetzt
+- Redaction nach Schlüsselname in jeder Tiefe (Passwörter, Secrets, Tokens, Cookies, `authorization`, API-Keys), in Feldern, Fehlern und Query-Strings wie `?token=`
+- Tests: Redaction, Request-ID-Rundlauf
+
+**A5 – Fehler und Envelope**
+- `AppError`, `defineErrors` (Codes pro Modul mit Status, `only(...)` für die Codes einer Route), Kern-Codes: `validation_failed`, `bad_request`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `payload_too_large`, `rate_limited`, `internal_server_error`
+- Error-Handler: `{ ok: false, message, data: null }`, bei Validierungsfehlern zusätzlich `issues: [{ path, code }]`; 5xx als `error` mit Ursache geloggt, 4xx als `warn`
+- `success(data)`, `ResultSchemaOf`, `ErrorResultSchemaOf`, `errorResponses(...)`
+- Tests: jeder Kern-Code, Abbildung der zod-Issues, unbekannte Fehler geben nie ihre Nachricht preis
+
+**A6 – App-Factory, Server, Infrastruktur**
+- `createApplication(options)` mit injizierbarem MongoDB-Client und Redis sowie `connectInfrastructure: false` für den Spec-Export
+- Plugins `database` (Start schlägt fehl, wenn das Replica Set nicht erreichbar ist), `redis`, `cors` (nur `DASHBOARD_URL`, mit Credentials)
+- `bodyLimit` 1 MB (Uploads gehen später direkt in den Bucket)
+- `server.ts` mit Graceful Shutdown über `close-with-grace`; ein fehlgeschlagener Start schließt, was schon verbunden war, und beendet mit Code 1
+- Ein Redis-Ausfall nach dem Start wird einmal geloggt und bringt das API nicht zum Absturz
+- Prüfung: `pnpm --filter api dev` startet gegen die Compose-Dienste
+
+**A7 – Scopes, Status-Routen, OpenAPI**
+- Scopes `/internal/v1` und `/public/v1`, jeder mit eigenem OpenAPI-Dokument und eigener Scalar-UI (`/internal/docs`, `/public/docs`); unbenutzte Schemas werden pro Dokument entfernt
+- `config.access` an jeder Route; eine Route ohne die Angabe lässt den Start scheitern
+- `GET /internal/v1/status` (`anonymous`): Version, Commit, Erreichbarkeit von MongoDB und Redis
+- `GET /public/v1/status` (`anonymous`): Version
+- `GET /health` außerhalb beider Scopes: 503, solange MongoDB oder Redis fehlen; nicht dokumentiert, nicht geloggt
+- Scalar ohne Toolbar, AI-Agent, Werbung und Telemetrie; Operation-IDs sichtbar
+- `pnpm --filter api openapi:export` schreibt `openapi/internal.json` und `openapi/public.json`; beide werden committet
+
+**A8 – Test-Harness und Contract-Test**
+- `buildTestApp(t)`: die echte App mit `mongodb-memory-server` als Replica Set, eigener Datenbank und eigenem Redis-Präfix auf dem Compose-Redis, alles nach dem Test entfernt
+- Contract-Test: Jede dokumentierte Route hat `operationId`, Tag, Summary, benannte Schemas, deklarierte Fehlercodes und `config.access` (exportiert als `x-access`); Schemas im Public-Dokument heißen `Public…` oder sind gemeinsam; die exportierten Specs sind aktuell
+- Integrationstests für die Status-Routen, 404 und Validierungsfehler
+- Prüfung: `pnpm --filter api check` läuft durch
+
+### Dashboard (`apps/dashboard`, `D`)
+
+**D1 – Scaffold**
+- Vite 8, React 19 mit React Compiler, TypeScript 7, Alias `@/`, Dev-Server `127.0.0.1:5110`
+- Prüfung: `pnpm --filter dashboard build`
+
+**D2 – shadcn, Theme, Schrift**
+- `shadcn init` mit Base UI und Stil lyra, Basisfarbe neutral; Aliase `@/components/_shadcn` und `@/lib/_shadcn` (wie holzhacker)
+- `src/index.css`: die Farbwerte aus dem Dashboard-Design-System in `:root` und `.dark`, dazu die v2.1-Ergänzungen `primary-ink`, `success`, `warning`, `card-ring`, `sidebar-primary` als Alias auf `primary`; Breakpoints `sm` 740px, `md` 1150px, `4xl` 2560px mit 125 % Root
+- JetBrains Mono Variable über Fontsource
+- Theme-Provider: System, Hell, Dunkel; `.dark` vor dem ersten Zeichnen (Inline-Script in `index.html`)
+- Prüfung: Die berechneten Werte stimmen in beiden Themes mit der `tokens.css` des Design-Systems überein
+
+**D3 – Router und Query**
+- TanStack Router (dateibasiert, typisiert) mit Fehler- und Not-found-Grenzen auf Root-Ebene
+- TanStack Query mit Defaults: Retry nur für idempotente Anfragen, kein Retry bei 4xx
+
+**D4 – Internationalisierung**
+- i18next mit `de` und `en`, Namespaces pro Modul, zu Beginn `common` und `errors`
+- Sprache aus dem Browser, Fallback `de`; ab Phase 1 übernimmt die Sprache des Nutzers
+- `translateError(code)` für API-Fehlercodes, mit Fallback für unbekannte Codes
+
+**D5 – Laufzeit-Konfiguration und API-Client**
+- `src/config.ts` liest `window.__APP_CONFIG__` (`apiUrl`, `websiteUrl`) aus `/config.js`; ein Vite-Plugin liefert die Datei in der Entwicklung aus `.env.development`
+- hey-api generiert aus `apps/api/openapi/internal.json` nach `src/lib/api/internal/` (TypeScript, SDK, Fetch-Client, zod, TanStack Query); ausgeführt über `tools/api-client`
+- Client-Konfiguration: Basis-URL aus der Laufzeit-Konfiguration, `credentials: "include"`, `selectData` packt den Envelope in Queries aus, jeder Fehler wird zum typisierten `ApiError` mit Code, Status, Issues und Request-ID; `network_error`, wenn das API nicht erreichbar ist
+
+**D6 – Shell-Grundgerüst und Status-Seite**
+- Shell aus dem Design-System: Sidebar ab `md`, untere Leiste darunter; Einträge noch als Platzhalter ohne Ziel
+- Status-Seite: eine `Card` mit Version und Commit sowie MongoDB und Redis als Badge mit Wort; Sprach- und Theme-Umschalter
+- `/dev/tokens` (nur in der Entwicklung): alle Farben, Schriftstile, Abstände und Steuerelement-Höhen zum Vergleich mit dem Design-System; der Produktions-Build antwortet mit Not found
+- Prüfung: Die Seite funktioniert in beiden Sprachen, beiden Themes und in allen vier Referenz-Geräten
+
+### Website (`apps/web`, `W`)
+
+**W1 – Scaffold und TypeScript-Spike**
+- Astro mit `@astrojs/node` (Modus `standalone`), `@astrojs/react` und Tailwind 4 über Vite; Dev-Server `127.0.0.1:4310`
+- Spike: Läuft `astro check` mit TypeScript 7? Wenn nicht, bekommt `apps/web` TypeScript 6 als eigene Dev-Dependency, und das Ergebnis kommt in diese Doc
+- Prüfung: `pnpm --filter web build` und `pnpm --filter web check:types`
+
+**W2 – Tokens, Layout, Themes**
+- `packages/tokens` eingebunden (Variablen, `@theme`, Fonts)
+- `Layout.astro`: App-Shell mit `100dvh`, Navigation und Footer aus dem Design-System (Navigation noch statisch: Jannegram, Projekte, Lebenslauf, Kontakt, Home), Kleinschreibung über `text-transform`, Fokus-Outline
+- Theme ohne Flackern: Inline-Script im `<head>` setzt `.dark` aus `localStorage` oder `prefers-color-scheme`; der Footer-Umschalter ist die erste kleine React-Island
+- Prüfung: Die Shell entspricht der Seite „Home" des Design-Systems in allen vier Geräten und beiden Themes
+
+**W3 – i18n-Routing**
+- Astro-i18n: `de` ohne Präfix, `en` unter `/en`, `fallbackType` aus; der Sprachumschalter im Footer führt auf dieselbe Seite in der anderen Sprache
+- `<html lang>`, `hreflang`-Alternates und Canonical im Layout von Anfang an
+- Texte der Shell aus JSON-Dateien pro Sprache (`src/i18n/de.json`, `en.json`)
+
+**W4 – Server-Konfiguration und Public-Client**
+- `astro:env`-Schema: `API_URL` (Server, öffentlich), später `PUBLIC_API_KEY` (Server, Secret); nichts davon im Client-Bundle
+- hey-api generiert aus `apps/api/openapi/public.json` nach `src/lib/api/public/` (nur SDK und Typen, ohne TanStack Query)
+- Ein Test bzw. Build-Check stellt sicher, dass `dist/client` keine Server-Variablen enthält
+
+**W5 – Status, Health, Platzhalter**
+- Platzhalter-Home mit der Aussage („janne göbel." …) aus dem Design-System, damit Shell und Typografie prüfbar sind
+- `/dev/status` (nur in der Entwicklung): Version des API über `GET /public/v1/status`, server-seitig gerendert
+- `/dev/tokens` (nur in der Entwicklung): Farben, Schriftstile und Abstände der Website-Tokens
+- `GET /health` als Astro-Endpoint für spätere Container-Checks
+- Echte 404-Seite im Stil des Design-Systems (Status 404, nicht 200)
+
+### API-Client-Werkzeug (`tools/api-client`)
+
+**G1 – Generator**
+- Eigene `package.json` mit `@hey-api/openapi-ts` und TypeScript 6; zwei Konfigurationen (internal → Dashboard, public → Website)
+- Wurzel-Skript `pnpm api:generate`: exportiert die Specs und generiert beide Clients
+- Prüfung: `pnpm api:generate` erzeugt keine Änderungen auf einem sauberen Stand (das prüft auch die CI)
+
+### E2E (`apps/e2e`, `E`)
+
+**E1 – Playwright und Geräte-Projekte**
+- Playwright mit den vier Projekten `iphone`, `ipad`, `macbook`, `4k` (Viewport, `isMobile` und `hasTouch` für iPhone und iPad, `deviceScaleFactor` 1 für schnelle Screenshots), jedes in Hell und Dunkel über `colorScheme`
+- `infrastructure/compose.e2e.yml`: MongoDB-Replica-Set, Redis und Mailpit auf den E2E-Ports, ohne Volumes
+- `webServer` in der Playwright-Konfiguration startet API, Website und Dashboard gebaut (`build` + `start`) auf den E2E-Ports
+- Gemeinsames Fixture `expectNoHorizontalOverflow(page)`: prüft `scrollWidth` des Dokuments, horizontal scrollende Elemente außerhalb der erlaubten Boxen und abgeschnittenen Text (übernommen aus der Prüfung der Design-Systeme)
+- Helfer für die Mailpit-API (Nachrichten lesen, löschen); in Phase 1 für Magic Link und OTP
+
+**E2 – Smoke-Test**
+- Website: Home lädt in `de` und `en`, Sprach- und Theme-Umschalter funktionieren, die 404-Seite liefert Status 404, kein Überlauf
+- Dashboard: Status-Seite zeigt MongoDB und Redis als erreichbar, kein Überlauf
+- API: `/health` liefert 200
+- Screenshots pro Gerät und Theme als CI-Artefakt
+- Prüfung: `pnpm e2e` läuft lokal in allen vier Projekten grün
+
+### CI und Sicherheit (`C`)
+
+**C1 – Workflow `check`**
+- Bei Push und PR: `pnpm install --frozen-lockfile`, `check:types`, `lint`, `format:check`, `test` (mit Redis und MongoDB als Service-Container), `api:generate` ohne Diff
+- Node und pnpm aus `.nvmrc` bzw. `packageManager`; pnpm-Store gecacht
+- Actions auf Commit-SHAs gepinnt, `permissions: contents: read`
+
+**C2 – Workflow `e2e`**
+- Bei Push und PR: Compose-Dienste starten, Apps bauen, Playwright in allen vier Projekten, Report und Screenshots als Artefakt
+- Workflows aus Forks laufen nur nach Freigabe (Repository-Einstellung, siehe unten)
+
+**C3 – Dependabot, CodeQL, Meldeweg**
+- `.github/dependabot.yml`: `npm` (pnpm-Workspace), `github-actions`, `docker` (Compose-Images); wöchentlich, gruppiert nach Ökosystem, Sicherheitsupdates sofort; Commit-Präfix `fix(deps)` bzw. `chore(deps)` für release-please
+- CodeQL für JavaScript/TypeScript und Actions (Default Setup oder Workflow)
+- `SECURITY.md`: unterstützte Version (nur die neueste), Meldeweg über GitHub Private Vulnerability Reporting, Reaktionszeit
+- Prüfung: Ein Dependabot-PR durchläuft `check` und `e2e`
+
+## Fertig, wenn
+
+- [ ] `pnpm check` läuft in allen Workspaces durch, lokal und in der CI
+- [ ] `pnpm services:up && pnpm dev` startet API, Dashboard und Website; die Dashboard-Status-Seite zeigt den Status über den generierten Client
+- [ ] Wird Redis gestoppt, färbt sich Redis auf der Status-Seite rot, ohne dass das API abstürzt
+- [ ] `/internal/docs` und `/public/docs` zeigen jeweils nur ihre eigenen Routen
+- [ ] Eine geänderte Route ohne neu exportierte Spec lässt den Contract-Test scheitern
+- [ ] Tokens, Schriften, Shell und Themes von Website und Dashboard entsprechen ihren Design-Systemen
+- [ ] Die Website liefert keine Server-Variablen und keinen API-Key im Client-Bundle aus
+- [ ] `pnpm e2e` läuft in allen vier Referenz-Geräten in Hell und Dunkel grün, ohne horizontalen Überlauf
+- [ ] Dependabot, CodeQL, Secret Scanning mit Push Protection und die Fork-Freigabe sind aktiv
+- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+
+## Stand der Voraussetzungen
+
+- [x] Repo [`jannegoebel/jannegoebel.de`](https://github.com/jannegoebel/jannegoebel.de), öffentlich, ohne Wiki, Projects und Discussions; Branches werden nach dem Merge gelöscht
+- [x] Secret Scanning und Push Protection an
+- [x] Private Vulnerability Reporting an
+- [x] Dependabot-Alerts und Sicherheitsupdates an
+- [x] Workflows aus Forks brauchen eine Freigabe (`all_external_contributors`)
+- [x] Workflow-Token standardmäßig nur lesend, Actions dürfen keine PRs freigeben
+- [x] Lizenz: MIT für den Code, Inhalte vorbehalten
+- [ ] Branch Protection für `main` (PR mit grünem `check` und `e2e`): nach C2, sobald die Checks existieren
+- [ ] CodeQL: in C3
+
+Phase 0 braucht keine Zugangsdaten: weder Google noch Mail noch Storage.
