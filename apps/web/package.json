@@ -1,0 +1,39 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Website von jannegoebel.de",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "start": "node dist/server/entry.mjs",
+    "check:types": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "lint": "oxlint --config ../../.oxlintrc.json",
+    "format": "oxfmt --config ../../.oxfmtrc.json",
+    "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
+    "check": "pnpm check:types && pnpm lint && pnpm format:check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@jg/config": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

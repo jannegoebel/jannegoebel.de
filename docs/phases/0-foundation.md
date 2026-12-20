@@ -13,7 +13,7 @@ Grundlage ist die [Phase 0 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | Task-Runner | `pnpm -r` bzw. `pnpm --filter`, kein Turborepo | Drei Apps brauchen kein Caching; Turborepo kommt erst, wenn die CI-Laufzeit es verlangt |
 | Runtime | Node 26, ESM | Wie holzhacker; natives `--env-file` |
 | TypeScript | 7 für Typprüfung und Build in `apps/api`, `apps/dashboard` und den Packages | Wie holzhacker: Typprüfung über `tsc`, Ausführung über den `@oxc-node/core`-Loader |
-| TypeScript in `apps/web` | `astro check` braucht die JavaScript-API von TypeScript. Ob es mit TS 7 läuft, klärt der Spike W1; sonst bekommt `apps/web` TypeScript 6 als eigene Dev-Dependency | Gleiches Problem wie bei hey-api in holzhacker (dort D6) |
+| TypeScript in `apps/web` | TypeScript 6 als eigene Dev-Dependency: `astro check` verweigert TS 7 (Spike W1). Zurück zu TS 7 über `@astrojs/ts-content-mapper`, sobald TS 7.1 installierbar und der Mapper nicht mehr experimentell ist | Gleiches Problem wie bei hey-api in holzhacker (dort D6) |
 | Tests | tap 21 mit deaktiviertem `@tapjs/typescript`, `@oxc-node/core` als Loader, Coverage erzwungen | Wie holzhacker. Nicht `tsx`, weil dessen einzeilige Ausgabe die Coverage verfälscht |
 | Lint und Format | oxlint und oxfmt mit je einer Konfiguration an der Wurzel (`.oxlintrc.json` mit Overrides für Node und React, `.oxfmtrc.json`), ein Durchgang über das ganze Repo; `packages/config` enthält nur die tsconfigs | Eine Toolchain, eine Konfiguration; schneller als ein Lauf pro Workspace |
 | URL-Scopes | `/internal/v1/…` (Session, Dashboard) und `/public/v1/…` (API-Key, Website) | Wie holzhacker; die Versionierung hält den Weg für native Apps offen |
@@ -190,7 +190,9 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 
 **W1 – Scaffold und TypeScript-Spike**
 - Astro mit `@astrojs/node` (Modus `standalone`), `@astrojs/react` und Tailwind 4 über Vite; Dev-Server `127.0.0.1:4310`
-- Spike: Läuft `astro check` mit TypeScript 7? Wenn nicht, bekommt `apps/web` TypeScript 6 als eigene Dev-Dependency, und das Ergebnis kommt in diese Doc
+- Spike: Läuft `astro check` mit TypeScript 7? **Ergebnis:** Nein. `astro check` bricht mit „does not currently support TypeScript 7.0“ ab, `@volar/language-service` verlangt TypeScript < 7. Astro verweist auf `@astrojs/ts-content-mapper`, mit dem `tsc` ab 7.1 `.astro`-Dateien prüft; TypeScript 7.1.2 ist seit dem 17.12.2026 veröffentlicht und wegen `minimumReleaseAge` frühestens ab dem 24.12. installierbar, der Mapper (0.2.1) ist experimentell und braucht `--runExternalCode`. `apps/web` bekommt deshalb TypeScript 6.0.3
+- `astro check` erkennt Fehler in `.astro`, in `.tsx` und an den Props von Islands (Gegenprobe); oxlint prüft das Frontmatter, oxfmt kann `.astro` noch nicht formatieren
+- `start` nimmt Host und Port aus `astro.config.ts`, `PORT` überschreibt sie (E2E); Astros Telemetrie ist in den Skripten abgeschaltet
 - Prüfung: `pnpm --filter web build` und `pnpm --filter web check:types`
 
 **W2 – Tokens, Layout, Themes**
