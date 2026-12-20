@@ -179,10 +179,12 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Client-Konfiguration: Basis-URL aus der Laufzeit-Konfiguration, `credentials: "include"`, `selectData` packt den Envelope in Queries aus, jeder Fehler wird zum typisierten `ApiError` mit Code, Status, Issues und Request-ID; `network_error`, wenn das API nicht erreichbar ist. Die generierten Query-Options typisieren den Fehler als Envelope; `errorCode(error)` liest den Code aus jedem Fehler
 
 **D6 – Shell-Grundgerüst und Status-Seite**
-- Shell aus dem Design-System: Sidebar ab `md`, untere Leiste darunter; Einträge noch als Platzhalter ohne Ziel
-- Status-Seite: eine `Card` mit Version und Commit sowie MongoDB und Redis als Badge mit Wort; Sprach- und Theme-Umschalter
-- `/dev/tokens` (nur in der Entwicklung): alle Farben, Schriftstile, Abstände und Steuerelement-Höhen zum Vergleich mit dem Design-System; der Produktions-Build antwortet mit Not found
-- Prüfung: Die Seite funktioniert in beiden Sprachen, beiden Themes und in allen vier Referenz-Geräten
+- Shell aus dem Design-System: Sidebar ab `md`, untere Leiste mit fünf Bereichen darunter (Labels ab `sm`); nur der Inhalt scrollt. Einträge späterer Phasen sind deaktivierte Platzhalter (50 %, nicht fokussierbar); die Gruppe „Inhalte“ kommt mit den Collections
+- Übersicht unter `/` mit einer `Card` „System“ (Version, Commit, MongoDB und Redis als Badge mit Wort und Icon, Skeleton beim Laden, Alert mit „Erneut laden“, wenn das API nicht erreichbar ist) und einer `Card` „Darstellung“ mit Theme- und Sprachumschalter. Die 404-Seite erscheint in der Shell
+- Logo im Sidebar-Kopf und Favicon: `avatar-mark-mono.png` aus dem Design-System (256 px, Graustufen); ersetzt das 1,6 MB große `favicon.svg` aus v2
+- Card, Badge, Alert und Skeleton von shadcn, angepasst an das Design-System (`card-ring`, Zustands-Badges `success`/`warning`/`destructive`/`draft` mit 40-%-Rahmen, Alert mit farbigem Rahmen und Titel)
+- `/dev/tokens` (nur in der Entwicklung): alle Farben mit aktuellem Wert, Schriftstile, Abstände, Steuerelement-Höhen, Größen, Ecken und Schatten zum Vergleich mit dem Design-System; im Produktions-Build zeigt die Route die Not-found-Seite (Status 200, weil der statische Server immer `index.html` liefert; den 404-Status setzt der Server in Phase 6), und das Token-Sheet ist nicht im Bundle
+- Prüfung: Die Seite funktioniert in beiden Sprachen, beiden Themes und in allen vier Referenz-Geräten. Weil die Shell nur `main` scrollt, misst die Überlauf-Prüfung auch abgeschnittene Boxen und nicht nur das Dokument (wichtig für E1)
 
 ### Website (`apps/web`, `W`)
 

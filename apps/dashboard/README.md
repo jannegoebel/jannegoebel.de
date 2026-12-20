@@ -31,6 +31,12 @@ const status = useQuery({ ...getStatusOptions(), select: selectData });
 
 Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.html` setzt `.dark` vor dem ersten Zeichnen.
 
+## Shell
+
+`src/components/shell/` enthält den Rahmen: ab `md` die Sidebar, darunter die untere Leiste mit fünf Bereichen. Nur `main` scrollt. Die Einträge stehen in `navigation.ts`; ein Eintrag ohne `to` ist ein Platzhalter für eine spätere Phase und deaktiviert. Seiten nutzen `Page` (Titel, Padding, höchstens 80ch bzw. 120rem breit) und Cards von shadcn.
+
+In der Entwicklung zeigt `/dev/tokens` alle Farben, Schriftstile, Abstände und Größen zum Vergleich mit dem Design-System. Im Produktions-Build zeigt die Route die Not-found-Seite.
+
 ## Routen und Daten
 
 Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeugt daraus `src/routeTree.gen.ts`, das committet wird, damit die Typprüfung ohne vorherigen Build läuft. Fehler und unbekannte Adressen fängt die Root-Route ab.

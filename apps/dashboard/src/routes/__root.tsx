@@ -8,16 +8,26 @@ import {
 } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { PageMessage } from "@/components/page-message.tsx";
+import { AppShell } from "@/components/shell/app-shell.tsx";
 import { useTranslation } from "react-i18next";
 
 export type RouterContext = { queryClient: QueryClient };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  component: Outlet,
+  component: RootLayout,
   errorComponent: RootError,
   notFoundComponent: NotFound,
 });
 
+function RootLayout() {
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
+}
+
+// Replaces the whole shell: the error may come from the shell itself.
 function RootError({ error, reset }: ErrorComponentProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -28,17 +38,20 @@ function RootError({ error, reset }: ErrorComponentProps) {
   };
 
   return (
-    <PageMessage title={t("errorPage.title")} description={t("errorPage.description")}>
-      <Button onClick={retry}>{t("errorPage.retry")}</Button>
-      {import.meta.env.DEV && (
-        <pre className="max-w-full overflow-auto text-left text-muted-foreground">
-          {error instanceof Error ? (error.stack ?? error.message) : String(error)}
-        </pre>
-      )}
-    </PageMessage>
+    <main className="h-dvh overflow-y-auto">
+      <PageMessage title={t("errorPage.title")} description={t("errorPage.description")}>
+        <Button onClick={retry}>{t("errorPage.retry")}</Button>
+        {import.meta.env.DEV && (
+          <pre className="max-w-full overflow-auto text-left text-muted-foreground">
+            {error instanceof Error ? (error.stack ?? error.message) : String(error)}
+          </pre>
+        )}
+      </PageMessage>
+    </main>
   );
 }
 
+// Inside the shell, in place of the page.
 function NotFound() {
   const { t } = useTranslation();
   return (
