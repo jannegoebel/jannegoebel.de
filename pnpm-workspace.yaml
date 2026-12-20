@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# Shared versions: a workspace refers to them as "catalog:".
+# Entries are added in the slice that first needs them.
+catalog: {}

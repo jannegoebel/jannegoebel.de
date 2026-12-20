@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Builds and caches
+dist/
+.astro/
+*.tsbuildinfo
+.vite/
+
+# Tests
+.tap/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment: only the examples are committed
+.env
+.env.*
+!.env.example
+environments/*
+!environments/.env.example
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Analysis of the live personal-v2: kept local until v2 is shut down
+docs/analyse.md
