@@ -3,6 +3,14 @@ packages:
   - packages/*
   - tools/*
 
+# Supply chain: a version must be public for 7 days before it is installed,
+# so a freshly published, compromised release does not land here at once.
+minimumReleaseAge: 10080
+
 # Shared versions: a workspace refers to them as "catalog:".
 # Entries are added in the slice that first needs them.
-catalog: {}
+catalog:
+  "@types/node": ^26.6.10
+  oxfmt: ^0.80.0
+  oxlint: ^1.95.0
+  typescript: ^7.0.2

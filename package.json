@@ -5,9 +5,24 @@
   "description": "Persönliche Website und Dashboard von Janne Göbel",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "pnpm --recursive --parallel --if-present dev",
+    "build": "pnpm --recursive --if-present build",
+    "check:types": "pnpm --recursive --if-present check:types",
+    "lint": "oxlint --no-error-on-unmatched-pattern",
+    "format": "oxfmt --no-error-on-unmatched-pattern",
+    "format:check": "oxfmt --check --no-error-on-unmatched-pattern",
+    "test": "pnpm --recursive --if-present test",
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "devDependencies": {
+    "@jg/config": "workspace:*",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  },
   "engines": {
     "node": ">=26"
   },
-  "scripts": {}
+  "packageManager": "pnpm@12.29.0"
 }

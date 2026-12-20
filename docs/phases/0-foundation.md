@@ -9,13 +9,13 @@ Grundlage ist die [Phase 0 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
 | Repo | Ein öffentliches Monorepo ([ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md), [ADR 0007](../adr/0007-oeffentliches-repo-ssh-deploy.md)). Wurzel ist dieser Ordner; `docs/` zieht mit ein | Docs und Code in einem Repo, ein Review pro Slice |
-| Paketmanager | pnpm 12 mit Workspaces und einem `catalog:` für gemeinsame Versionen (React, TypeScript, zod, Tailwind, oxlint, oxfmt) | Strikte Dependencies, eine Lockfile, keine Versionsdrift zwischen den Apps |
+| Paketmanager | pnpm 12 mit Workspaces und einem `catalog:` für gemeinsame Versionen (React, TypeScript, zod, Tailwind, oxlint, oxfmt); `minimumReleaseAge` 7 Tage | Strikte Dependencies, eine Lockfile, keine Versionsdrift zwischen den Apps; frisch veröffentlichte, womöglich kompromittierte Versionen kommen nicht sofort ins Repo |
 | Task-Runner | `pnpm -r` bzw. `pnpm --filter`, kein Turborepo | Drei Apps brauchen kein Caching; Turborepo kommt erst, wenn die CI-Laufzeit es verlangt |
 | Runtime | Node 26, ESM | Wie holzhacker; natives `--env-file` |
 | TypeScript | 7 für Typprüfung und Build in `apps/api`, `apps/dashboard` und den Packages | Wie holzhacker: Typprüfung über `tsc`, Ausführung über den `@oxc-node/core`-Loader |
 | TypeScript in `apps/web` | `astro check` braucht die JavaScript-API von TypeScript. Ob es mit TS 7 läuft, klärt der Spike W1; sonst bekommt `apps/web` TypeScript 6 als eigene Dev-Dependency | Gleiches Problem wie bei hey-api in holzhacker (dort D6) |
 | Tests | tap 21 mit deaktiviertem `@tapjs/typescript`, `@oxc-node/core` als Loader, Coverage erzwungen | Wie holzhacker. Nicht `tsx`, weil dessen einzeilige Ausgabe die Coverage verfälscht |
-| Lint und Format | oxlint und oxfmt, Konfiguration zentral in `packages/config` | Eine Toolchain für alle Workspaces |
+| Lint und Format | oxlint und oxfmt mit je einer Konfiguration an der Wurzel (`.oxlintrc.json` mit Overrides für Node und React, `.oxfmtrc.json`), ein Durchgang über das ganze Repo; `packages/config` enthält nur die tsconfigs | Eine Toolchain, eine Konfiguration; schneller als ein Lauf pro Workspace |
 | URL-Scopes | `/internal/v1/…` (Session, Dashboard) und `/public/v1/…` (API-Key, Website) | Wie holzhacker; die Versionierung hält den Weg für native Apps offen |
 | Fehlercodes | `snake_case`, z. B. `validation_failed` | Wie holzhacker |
 | Zugriff | Jede Route setzt `config.access`: `anonymous`, `user` oder `consumer`. Phase 0 nutzt nur `anonymous`; Sessions kommen in Phase 1, API-Keys in Phase 3 | Ein Nutzer, keine Rollen ([ADR 0001](../adr/0001-ein-nutzer-reines-replacement.md)); deshalb weniger Stufen als in holzhacker |
@@ -73,9 +73,9 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Prüfung: `pnpm install` läuft ohne Warnungen über fehlende Peers
 
 **M2 – Gemeinsame Konfiguration (`packages/config`)**
-- `tsconfig.base.json` (ESM, `nodenext`, `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `rewriteRelativeImportExtensions`) und `tsconfig.react.json` für die Frontends
-- `oxlintrc.json` als Basis (plus React-Regeln für die Frontends, ohne die Storybook-Regeln aus Black Eagles v2) und `oxfmtrc.json`
-- Wurzel-Skripte: `check:types`, `lint`, `format`, `format:check`, `test`, `check` (alles zusammen), `dev` (alle Apps parallel), `services:up` / `services:down`
+- `packages/config`: `tsconfig/node.json` (ESM, `nodenext`, `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `rewriteRelativeImportExtensions`) und `tsconfig/react.json` für die Frontends
+- An der Wurzel `.oxlintrc.json` (Overrides für Node und React, Regeln aus holzhacker, ohne die Storybook-Regeln aus Black Eagles v2) und `.oxfmtrc.json`; `docs/` und generierte Dateien sind ausgenommen
+- Wurzel-Skripte: `dev`, `build`, `check:types`, `lint`, `format`, `format:check`, `test`, `check` (alles zusammen); `services:up` / `services:down` folgen in M3
 - Prüfung: `pnpm check` läuft auf dem leeren Workspace durch
 
 **M3 – Lokale Dienste**
