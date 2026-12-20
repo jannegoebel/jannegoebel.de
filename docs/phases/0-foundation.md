@@ -97,13 +97,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind jeweils genannt.
 
 **A1 – Scaffold**
-- `package.json` (Skripte `dev`, `build`, `start`, `check:types`, `lint`, `format`, `format:check`, `test`, `openapi:export`), `tsconfig.json`, `tsconfig.build.json` auf Basis von `packages/config`
+- `package.json` (Skripte `dev`, `build`, `start`, `check:types`, `lint`, `format`, `format:check`, `test`, `check`), `tsconfig.json`, `tsconfig.build.json` auf Basis von `packages/config`. `lint` und `format` nutzen die Konfiguration an der Wurzel. Skripte kommen mit dem Slice, der sie braucht: `--env-file` für `dev` in A3, `openapi:export` in A7
 - Relative Imports mit `.ts`-Endung, beim Build umgeschrieben
 - Prüfung: `pnpm --filter api check:types` auf einem leeren `src/server.ts`
 
 **A2 – Test-Tooling**
 - tap mit `@oxc-node/core`, `@tapjs/typescript` deaktiviert, Coverage erzwungen; `prepare` führt `tap build` aus
-- Ein Beispieltest; React und der Reporter-Override aus holzhacker erst in Phase 1 mit react-email
+- Ein Beispieltest (`src/lib/sample.ts`), der in A3 mit den ersten echten Tests wegfällt; React und der Reporter-Override aus holzhacker erst in Phase 1 mit react-email
 - Prüfung: `pnpm --filter api test` läuft grün, eine ungetestete Funktion lässt ihn scheitern
 
 **A3 – Env-Konfiguration**
