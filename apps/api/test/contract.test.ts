@@ -96,6 +96,9 @@ for (const [name, content] of Object.entries(rendered)) {
           }
           if (access === "user") {
             t.ok(errorCodes("401").includes("unauthorized"), "declares unauthorized");
+            // Changes with the session cookie must come from the dashboard.
+            if (method !== "get")
+              t.ok(errorCodes("403").includes("forbidden"), "declares forbidden");
           }
         });
       }

@@ -123,6 +123,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `GET /internal/v1/me/sessions`, `DELETE …/{id}`, `DELETE …/others`: Gerät, letzte Aktivität, aktuelle Session markiert, nie das Token
 - Testmatrix über jede dokumentierte Route als `anonymous` und `user`; der Contract-Test verlangt `unauthorized` auf `user`-Routen
 - `GET /internal/v1/status` wird `user`
+- Umgesetzt:
+  - Die Session wird bei jeder Anfrage auf eine `user`-Route gelesen; erneuert better-auth sie (einmal am Tag), geht das neue Cookie mit der Antwort zurück
+  - Schreibende `user`-Routen verlangen den `Origin` des Dashboards, sonst `forbidden`. Der Contract-Test verlangt, dass sie `forbidden` deklarieren
+  - `PATCH /me` ändert nur Name und Sprache, wie im Design; Username und E-Mail bleiben in Phase 1 fest
+  - `/me` sagt zusätzlich, wann das Passwort zuletzt geändert wurde („Zuletzt geändert am" im Design)
+  - Sessions zeigen Gerät, gekürztes Netz, Anmeldung und letzte Aktivität. Die letzte Aktivität ist ein eigenes Feld, auf 5 Minuten genau, weil better-auth `updatedAt` nur einmal am Tag setzt
+  - Die aktuelle Session lässt sich auch beenden; das meldet ab. Beenden steht als `session.revoked` im Audit-Log
+  - `GET /internal/v1/status` bleibt bis E1 `anonymous`, wie unter „Reihenfolge" beschrieben
 
 **A7 – First-Setup**
 - `GET /internal/v1/setup` (`anonymous`): ob das Setup offen ist

@@ -10,10 +10,11 @@ import { pino } from "pino";
 import { AUTH_BASE_PATH } from "./auth/auth.ts";
 import { authPlugin } from "./auth/plugin.ts";
 import { authRoutes } from "./auth/routes.ts";
+import { authenticateBySession } from "./auth/session.ts";
 import type { Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
-import { accessEnforcementPlugin, type Authenticate } from "./http/access.ts";
+import { accessEnforcementPlugin } from "./http/access.ts";
 import { corsPlugin } from "./http/cors.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
 import { jobsPlugin } from "./infrastructure/jobs.ts";
@@ -42,8 +43,6 @@ export type ApplicationOptions = {
   redis?: Redis;
   /** Prefix of the job keys in Redis; tests use their own. */
   jobPrefix?: string;
-  /** Who sent a request. Until sign-in exists (phase 1, A6), nobody is signed in. */
-  authenticate?: Authenticate;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -54,7 +53,6 @@ export async function createApplication({
   mongoClient,
   redis,
   jobPrefix,
-  authenticate = async () => null,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
@@ -93,7 +91,10 @@ export async function createApplication({
     await app.register(mailPlugin);
     await app.register(auditPlugin, { connect: connectInfrastructure });
     await app.register(authPlugin, { environment, connect: connectInfrastructure });
-    await app.register(accessEnforcementPlugin, { authenticate });
+    await app.register(accessEnforcementPlugin, {
+      authenticate: authenticateBySession(app),
+      dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,
+    });
 
     await app.register(healthRoutes);
     await app.register(authRoutes, { prefix: AUTH_BASE_PATH, serverUrl: environment.SERVER_URL });

@@ -153,6 +153,15 @@ export function createAuth({
       expiresIn: 30 * DAY,
       updateAge: DAY,
       freshAge: HOUR,
+      additionalFields: {
+        // better-auth touches `updatedAt` once a day; the account page shows when a session was used.
+        lastActiveAt: {
+          type: "date",
+          required: true,
+          defaultValue: () => new Date(),
+          input: false,
+        },
+      },
     },
     hooks: {
       before: createAuthMiddleware(async (context) => {

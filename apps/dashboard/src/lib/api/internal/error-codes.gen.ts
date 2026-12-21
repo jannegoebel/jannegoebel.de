@@ -3,7 +3,9 @@
 /** Every error code the API can answer, in `message` of the error envelope. */
 export const API_ERROR_CODES = [
   "bad_request",
+  "forbidden",
   "internal_server_error",
+  "not_found",
   "unauthorized",
   "validation_failed",
 ] as const;

@@ -107,3 +107,10 @@ export async function auditTrail(app: Application) {
   const { events } = await app.audit.list({ limit: 100 });
   return events.reverse();
 }
+
+/** The User, signed in: their id and the cookie for later requests. */
+export async function signedIn(app: Application, call?: AuthCall) {
+  const user = await createUser(app);
+  const response = await signIn(app, call);
+  return { userId: user.id, cookie: sessionCookie(response) };
+}

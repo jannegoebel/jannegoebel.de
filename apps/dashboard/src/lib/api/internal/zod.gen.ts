@@ -25,6 +25,19 @@ export const zAuditEventTypeInput = z.enum([
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
 
+/**
+ * Of the dashboard and the mails
+ */
+export const zLanguageInput = z.enum(['de', 'en']);
+
+/**
+ * Fields left out stay as they are
+ */
+export const zMeUpdateInput = z.object({
+    name: z.string().min(1).max(100).optional(),
+    language: zLanguageInput.optional()
+});
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
@@ -63,7 +76,7 @@ export const zSignInMethod = z.enum([
     'google'
 ]);
 
-export const zAuditDevice = z.object({
+export const zDevice = z.object({
     browser: z.enum([
         'Edge',
         'Opera',
@@ -86,13 +99,57 @@ export const zAuditEvent = z.object({
     type: zAuditEventType,
     outcome: zAuditOutcome,
     method: zSignInMethod.nullable(),
-    device: zAuditDevice.nullable(),
+    device: zDevice.nullable(),
     network: z.string().nullable()
 });
 
 export const zAuditEventPage = z.object({
     events: z.array(zAuditEvent),
     next: z.string().nullable()
+});
+
+/**
+ * Of the dashboard and the mails
+ */
+export const zLanguage = z.enum(['de', 'en']);
+
+/**
+ * The signed-in User
+ */
+export const zMe = z.object({
+    id: z.string(),
+    name: z.string(),
+    username: z.string(),
+    email: z.email().regex(/^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/),
+    language: zLanguage,
+    secondFactor: z.boolean(),
+    password: z.object({
+        changedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    }).nullable(),
+    google: z.object({
+        linkedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+    }).nullable()
+});
+
+/**
+ * Where the User is signed in; never its token
+ */
+export const zAccountSession = z.object({
+    id: z.string(),
+    current: z.boolean(),
+    device: zDevice,
+    network: z.string().nullable(),
+    signedInAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    lastActiveAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+/**
+ * The current session first, then by last activity
+ */
+export const zAccountSessionList = z.array(zAccountSession);
+
+export const zEndedSessions = z.object({
+    ended: z.int().gte(0).lte(9007199254740991)
 });
 
 /**
@@ -105,6 +162,57 @@ export const zInternalStatus = z.object({
     commit: z.string().nullable(),
     mongodb: zServiceState,
     redis: zServiceState
+});
+
+/**
+ * Default Response
+ */
+export const zGetMeResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zMe
+});
+
+export const zUpdateMeBody = zMeUpdateInput;
+
+/**
+ * Default Response
+ */
+export const zUpdateMeResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zMe
+});
+
+/**
+ * Default Response
+ */
+export const zListMySessionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zAccountSessionList
+});
+
+/**
+ * Default Response
+ */
+export const zEndOtherSessionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zEndedSessions
+});
+
+export const zEndMySessionPath = z.object({
+    id: z.string().regex(/^[0-9a-f]{24}$/)
+});
+
+/**
+ * Default Response
+ */
+export const zEndMySessionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
 });
 
 export const zListAuditEventsQuery = z.object({

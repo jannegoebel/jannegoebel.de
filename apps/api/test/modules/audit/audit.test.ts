@@ -1,6 +1,7 @@
 import t from "tap";
 import type { AuditEvent, AuditEventPage } from "../../../src/modules/audit/schemas.ts";
 import { buildTestApp } from "../../helpers/app.ts";
+import { signedIn } from "../../helpers/auth.ts";
 import { captureLogs } from "../../helpers/log-capture.ts";
 
 const FIREFOX =
@@ -8,15 +9,30 @@ const FIREFOX =
 const client = { ip: "203.0.113.77", userAgent: FIREFOX };
 
 type App = Awaited<ReturnType<typeof buildTestApp>>;
+
+/** An app with the User signed in and an empty audit log, which signing in wrote to. */
+async function signedInApp(t: Parameters<typeof buildTestApp>[0]) {
+  const app = await buildTestApp(t);
+  const { cookie } = await signedIn(app);
+  await app.mongo.database.collection("audit-events").deleteMany({});
+  cookies.set(app, cookie);
+  return app;
+}
+const cookies = new WeakMap<App, string>();
+
 const list = async (app: App, query = "") => {
-  const response = await app.inject({ url: `/internal/v1/audit-events${query}` });
+  const cookie = cookies.get(app);
+  const response = await app.inject({
+    url: `/internal/v1/audit-events${query}`,
+    ...(cookie && { headers: { cookie } }),
+  });
   return { status: response.statusCode, body: response.json() };
 };
 const page = async (app: App, query?: string) =>
   (await list(app, query)).body.data as AuditEventPage;
 
 t.test("records what happened, without the full address or the browser's text", async (t) => {
-  const app = await buildTestApp(t, { signedInAs: "user-1" });
+  const app = await signedInApp(t);
   await app.audit.record({ type: "sign_in", outcome: "failed", method: "password", client });
   await app.audit.record({ type: "user.recovered" });
 
@@ -39,7 +55,7 @@ t.test("records what happened, without the full address or the browser's text", 
 });
 
 t.test("pages through the events without gaps or repeats", async (t) => {
-  const app = await buildTestApp(t, { signedInAs: "user-1" });
+  const app = await signedInApp(t);
   for (let index = 0; index < 7; index++) {
     await app.audit.record({ type: index % 2 ? "sign_out" : "sign_in", client });
   }
@@ -70,7 +86,7 @@ t.test("pages through the events without gaps or repeats", async (t) => {
 });
 
 t.test("filters by type and outcome", async (t) => {
-  const app = await buildTestApp(t, { signedInAs: "user-1" });
+  const app = await signedInApp(t);
   await app.audit.record({ type: "sign_in", outcome: "failed", method: "password", client });
   await app.audit.record({ type: "sign_in", method: "google", client });
   await app.audit.record({ type: "sign_out", client });
@@ -84,7 +100,7 @@ t.test("filters by type and outcome", async (t) => {
 });
 
 t.test("rejects unknown filters and cursors", async (t) => {
-  const app = await buildTestApp(t, { signedInAs: "user-1" });
+  const app = await signedInApp(t);
   for (const query of ["?type=party", "?outcome=maybe", "?before=xyz", "?limit=0", "?limit=101"]) {
     const { status, body } = await list(app, query);
     t.equal(status, 400, query);

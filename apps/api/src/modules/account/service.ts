@@ -1,0 +1,117 @@
+import { type Db, ObjectId } from "mongodb";
+import { CoreError } from "../../errors/core-errors.ts";
+import type { Language } from "../../i18n/languages.ts";
+import { describeDevice, shortenAddress } from "../audit/client.ts";
+import type { AccountSession, Me, MeUpdate } from "./schemas.ts";
+
+/** better-auth's collections as stored, as far as the account needs them. */
+type UserDocument = {
+  _id: ObjectId;
+  name: string;
+  username: string;
+  email: string;
+  language: Language;
+  twoFactorEnabled?: boolean | null;
+  updatedAt: Date;
+};
+type AccountDocument = {
+  _id: ObjectId;
+  userId: ObjectId;
+  providerId: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+type SessionDocument = {
+  _id: ObjectId;
+  userId: ObjectId;
+  expiresAt: Date;
+  createdAt: Date;
+  lastActiveAt: Date;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+};
+
+/**
+ * The User's profile and sessions, read from and written to better-auth's collections. better-auth's
+ * own routes for this are closed: they need a fresh sign-in for the list and hand out tokens.
+ */
+export function createAccountService(database: Db) {
+  const users = database.collection<UserDocument>("user");
+  const accounts = database.collection<AccountDocument>("account");
+  const sessions = database.collection<SessionDocument>("session");
+
+  async function me(userId: string): Promise<Me> {
+    const _id = new ObjectId(userId);
+    const [user, linked] = await Promise.all([
+      users.findOne({ _id }),
+      accounts.find({ userId: _id }).toArray(),
+    ]);
+    // A session ends with its User, so the access check has already failed without one.
+    /* c8 ignore next */
+    if (!user) throw CoreError("unauthorized");
+
+    const credential = linked.find(({ providerId }) => providerId === "credential");
+    const google = linked.find(({ providerId }) => providerId === "google");
+    return {
+      id: userId,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      language: user.language,
+      secondFactor: user.twoFactorEnabled === true,
+      password: credential ? { changedAt: credential.updatedAt.toISOString() } : null,
+      google: google ? { linkedAt: google.createdAt.toISOString() } : null,
+    };
+  }
+
+  return {
+    me,
+
+    update: async (userId: string, changes: MeUpdate): Promise<Me> => {
+      await users.updateOne(
+        { _id: new ObjectId(userId) },
+        { $set: { ...changes, updatedAt: new Date() } },
+      );
+      return me(userId);
+    },
+
+    sessions: async (userId: string, currentId: string): Promise<AccountSession[]> => {
+      const found = await sessions
+        .find({ userId: new ObjectId(userId), expiresAt: { $gt: new Date() } })
+        .toArray();
+      return found
+        .map((session) => ({
+          id: session._id.toHexString(),
+          current: session._id.toHexString() === currentId,
+          device: describeDevice(session.userAgent ?? undefined),
+          network: session.ipAddress ? shortenAddress(session.ipAddress) : null,
+          signedInAt: session.createdAt.toISOString(),
+          lastActiveAt: session.lastActiveAt.toISOString(),
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.current) - Number(a.current) || b.lastActiveAt.localeCompare(a.lastActiveAt),
+        );
+    },
+
+    /** Ends one of the User's sessions; the next request with it is no longer signed in. */
+    end: async (userId: string, sessionId: string) => {
+      const { deletedCount } = await sessions.deleteOne({
+        _id: new ObjectId(sessionId),
+        userId: new ObjectId(userId),
+      });
+      if (deletedCount === 0) throw CoreError("not_found");
+    },
+
+    /** Ends every session but the given one; says how many. */
+    endOthers: async (userId: string, keepId: string) => {
+      const { deletedCount } = await sessions.deleteMany({
+        userId: new ObjectId(userId),
+        _id: { $ne: new ObjectId(keepId) },
+      });
+      return deletedCount;
+    },
+  };
+}
+
+export type AccountService = ReturnType<typeof createAccountService>;

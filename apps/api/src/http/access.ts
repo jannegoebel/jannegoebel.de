@@ -1,4 +1,4 @@
-import type { FastifyRequest } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
 import fastifyPlugin from "fastify-plugin";
 import { CoreError } from "../errors/core-errors.ts";
 
@@ -17,8 +17,8 @@ declare module "fastify" {
   }
 }
 
-/** The signed-in User behind a request. */
-export type Actor = { userId: string };
+/** The signed-in User behind a request, and the session they use. */
+export type Actor = { userId: string; sessionId: string };
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -28,16 +28,34 @@ declare module "fastify" {
 }
 
 /** Finds out who sent a request; null when nobody is signed in. */
-export type Authenticate = (request: FastifyRequest) => Promise<Actor | null>;
+export type Authenticate = (request: FastifyRequest, reply: FastifyReply) => Promise<Actor | null>;
 
-/** Answers `unauthorized` on `user` routes unless someone is signed in. */
+/** Methods that only read; all others change something. */
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+export type AccessEnforcementOptions = {
+  authenticate: Authenticate;
+  /** The only origin that may change something with the session cookie. */
+  dashboardOrigin: string;
+};
+
+/**
+ * On `user` routes: answers `unauthorized` unless someone is signed in, and `forbidden` when a
+ * change comes from another origin. `SameSite=Lax` does not separate the website from the API,
+ * because both are on the same site, so writes check the `Origin` as well.
+ */
 export const accessEnforcementPlugin = fastifyPlugin(
-  async (app, { authenticate }: { authenticate: Authenticate }) => {
+  async (app, { authenticate, dashboardOrigin }: AccessEnforcementOptions) => {
     app.decorateRequest("actor", null);
-    app.addHook("onRequest", async (request) => {
+    app.addHook("onRequest", async (request, reply) => {
       if (request.routeOptions.config.access !== "user") return;
-      request.actor = await authenticate(request);
+      request.actor = await authenticate(request, reply);
       if (!request.actor) throw CoreError("unauthorized");
+      // Both: Fastify logs "request completed" through the reply's logger.
+      request.log = reply.log = request.log.child({ userId: request.actor.userId });
+      if (!SAFE_METHODS.has(request.method) && request.headers.origin !== dashboardOrigin) {
+        throw CoreError("forbidden");
+      }
     });
   },
   { name: "access-enforcement" },

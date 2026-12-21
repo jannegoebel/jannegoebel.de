@@ -34,12 +34,13 @@ const SignInMethodSchema = z
   .enum(SIGN_IN_METHODS)
   .meta({ id: "SignInMethod", description: "How someone signed in, or tried to" });
 
-export const AuditDeviceSchema = z
+/** A browser and system by name; also used for sessions. */
+export const DeviceSchema = z
   .object({
     browser: z.enum(BROWSERS).nullable().meta({ description: "Null when unknown" }),
     system: z.enum(SYSTEMS).nullable().meta({ description: "Null when unknown" }),
   })
-  .meta({ id: "AuditDevice" });
+  .meta({ id: "Device" });
 
 export const AuditEventSchema = z
   .object({
@@ -48,7 +49,7 @@ export const AuditEventSchema = z
     type: AuditEventTypeSchema,
     outcome: AuditOutcomeSchema,
     method: SignInMethodSchema.nullable(),
-    device: AuditDeviceSchema.nullable().meta({
+    device: DeviceSchema.nullable().meta({
       description: "Null when no browser was involved, e.g. for a script on the server",
     }),
     network: z.string().nullable().meta({

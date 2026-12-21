@@ -12,7 +12,7 @@ Das API läuft auf http://127.0.0.1:4110 und braucht MongoDB und Redis aus `dock
 | http://127.0.0.1:4110/public/docs   | API-Referenz für die Website und andere Consumer      |
 | http://127.0.0.1:4110/health        | 503, solange MongoDB oder Redis fehlen; nicht geloggt |
 
-Jede Route in `/internal/v1` und `/public/v1` muss `config.access` setzen (`anonymous`, `user` oder `consumer`), sonst startet das API nicht. Routen mit `user` antworten ohne Anmeldung mit `401`. Die OpenAPI-Dokumente zeigen den Wert als `x-access`. Ihr `info.version` ist die Vertragsversion `1`, nicht die Plattform-Version, damit ein Release die committeten Dokumente nicht veralten lässt. Die Plattform-Version und den Commit meldet `/internal/v1/status`.
+Jede Route in `/internal/v1` und `/public/v1` muss `config.access` setzen (`anonymous`, `user` oder `consumer`), sonst startet das API nicht. Routen mit `user` lesen bei jeder Anfrage die Session und antworten ohne Anmeldung mit `401`; ändern sie etwas, verlangen sie zusätzlich den `Origin` des Dashboards, sonst `403`. Danach trägt jede Log-Zeile die `userId`. Die OpenAPI-Dokumente zeigen den Wert als `x-access`. Ihr `info.version` ist die Vertragsversion `1`, nicht die Plattform-Version, damit ein Release die committeten Dokumente nicht veralten lässt. Die Plattform-Version und den Commit meldet `/internal/v1/status`.
 
 ## Worker
 
