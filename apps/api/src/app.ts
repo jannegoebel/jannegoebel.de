@@ -10,6 +10,7 @@ import { pino } from "pino";
 import type { Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
+import { accessEnforcementPlugin, type Authenticate } from "./http/access.ts";
 import { corsPlugin } from "./http/cors.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
 import { jobsPlugin } from "./infrastructure/jobs.ts";
@@ -17,6 +18,7 @@ import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
+import { auditPlugin } from "./modules/audit/plugin.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -37,6 +39,8 @@ export type ApplicationOptions = {
   redis?: Redis;
   /** Prefix of the job keys in Redis; tests use their own. */
   jobPrefix?: string;
+  /** Who sent a request. Until sign-in exists (phase 1, A6), nobody is signed in. */
+  authenticate?: Authenticate;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -47,6 +51,7 @@ export async function createApplication({
   mongoClient,
   redis,
   jobPrefix,
+  authenticate = async () => null,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
@@ -83,6 +88,8 @@ export async function createApplication({
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
     await app.register(mailPlugin);
+    await app.register(auditPlugin, { connect: connectInfrastructure });
+    await app.register(accessEnforcementPlugin, { authenticate });
 
     await app.register(healthRoutes);
     await app.register(internalScope, { prefix: INTERNAL_PREFIX });

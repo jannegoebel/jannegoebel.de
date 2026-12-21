@@ -12,7 +12,7 @@ Das API läuft auf http://127.0.0.1:4110 und braucht MongoDB und Redis aus `dock
 | http://127.0.0.1:4110/public/docs   | API-Referenz für die Website und andere Consumer      |
 | http://127.0.0.1:4110/health        | 503, solange MongoDB oder Redis fehlen; nicht geloggt |
 
-Jede Route in `/internal/v1` und `/public/v1` muss `config.access` setzen (`anonymous`, `user` oder `consumer`), sonst startet das API nicht. Die OpenAPI-Dokumente zeigen den Wert als `x-access`. Ihr `info.version` ist die Vertragsversion `1`, nicht die Plattform-Version, damit ein Release die committeten Dokumente nicht veralten lässt. Die Plattform-Version und den Commit meldet `/internal/v1/status`.
+Jede Route in `/internal/v1` und `/public/v1` muss `config.access` setzen (`anonymous`, `user` oder `consumer`), sonst startet das API nicht. Routen mit `user` antworten ohne Anmeldung mit `401`. Die OpenAPI-Dokumente zeigen den Wert als `x-access`. Ihr `info.version` ist die Vertragsversion `1`, nicht die Plattform-Version, damit ein Release die committeten Dokumente nicht veralten lässt. Die Plattform-Version und den Commit meldet `/internal/v1/status`.
 
 ## Worker
 
@@ -39,6 +39,10 @@ app.jobs.worker(queue, async (data) => {}); // Worker
 Adressen, Codes und Links stehen nie im Log. Vorübergehende Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten. Lehnt der Server eine Mail endgültig ab oder scheitert das Template, gibt es keinen weiteren.
 
 In Produktion verschickt Microsoft Graph statt SMTP (`MAIL_TRANSPORT=graph`, [ADR 0006](../../docs/adr/0006-mail-ueber-microsoft-graph.md)). Dafür sind die `GRAPH_…`-Variablen nötig, die `MAIL_…`-Variablen für SMTP entfallen.
+
+## Audit-Log
+
+`app.audit.record({ type, outcome, method, client })` hält ein sicherheitsrelevantes Ereignis fest (`src/modules/audit/`). Es wirft nie: Ein verlorener Eintrag steht als `audit_event_lost` im Log. MongoDB löscht Einträge nach einem Jahr. Neue Ereignisse kommen in `AUDIT_EVENT_TYPES`.
 
 ## Konfiguration
 

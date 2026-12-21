@@ -2,9 +2,95 @@
 
 import * as z from 'zod';
 
+/**
+ * What happened
+ */
+export const zAuditEventTypeInput = z.enum([
+    'setup.completed',
+    'email.verified',
+    'sign_in',
+    'sign_in.new_device',
+    'sign_out',
+    'session.revoked',
+    'link.requested',
+    'password.changed',
+    'password.reset',
+    'second_factor.enabled',
+    'second_factor.disabled',
+    'google.linked',
+    'google.unlinked',
+    'user.recovered'
+]);
+
+export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
+});
+
+/**
+ * What happened
+ */
+export const zAuditEventType = z.enum([
+    'setup.completed',
+    'email.verified',
+    'sign_in',
+    'sign_in.new_device',
+    'sign_out',
+    'session.revoked',
+    'link.requested',
+    'password.changed',
+    'password.reset',
+    'second_factor.enabled',
+    'second_factor.disabled',
+    'google.linked',
+    'google.unlinked',
+    'user.recovered'
+]);
+
+export const zAuditOutcome = z.enum(['succeeded', 'failed']);
+
+/**
+ * How someone signed in, or tried to
+ */
+export const zSignInMethod = z.enum([
+    'password',
+    'password_and_code',
+    'magic_link',
+    'google'
+]);
+
+export const zAuditDevice = z.object({
+    browser: z.enum([
+        'Edge',
+        'Opera',
+        'Firefox',
+        'Chrome',
+        'Safari'
+    ]).nullable(),
+    system: z.enum([
+        'iOS',
+        'Android',
+        'Windows',
+        'macOS',
+        'Linux'
+    ]).nullable()
+});
+
+export const zAuditEvent = z.object({
+    id: z.string(),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    type: zAuditEventType,
+    outcome: zAuditOutcome,
+    method: zSignInMethod.nullable(),
+    device: zAuditDevice.nullable(),
+    network: z.string().nullable()
+});
+
+export const zAuditEventPage = z.object({
+    events: z.array(zAuditEvent),
+    next: z.string().nullable()
 });
 
 /**
@@ -17,6 +103,22 @@ export const zInternalStatus = z.object({
     commit: z.string().nullable(),
     mongodb: zServiceState,
     redis: zServiceState
+});
+
+export const zListAuditEventsQuery = z.object({
+    type: zAuditEventTypeInput.optional(),
+    outcome: zAuditOutcomeInput.optional(),
+    before: z.string().regex(/^[0-9a-f]{24}$/).optional(),
+    limit: z.int().gte(1).lte(100).optional().default(50)
+});
+
+/**
+ * Default Response
+ */
+export const zListAuditEventsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zAuditEventPage
 });
 
 /**

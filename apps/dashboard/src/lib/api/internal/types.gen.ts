@@ -4,6 +4,13 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * What happened
+ */
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+
+export type AuditOutcomeInput = 'succeeded' | 'failed';
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -13,6 +20,56 @@ export type ErrorIssue = {
      * Stable code the dashboard translates
      */
     code: string;
+};
+
+/**
+ * What happened
+ */
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+
+export type AuditOutcome = 'succeeded' | 'failed';
+
+/**
+ * How someone signed in, or tried to
+ */
+export type SignInMethod = 'password' | 'password_and_code' | 'magic_link' | 'google';
+
+export type AuditDevice = {
+    /**
+     * Null when unknown
+     */
+    browser: 'Edge' | 'Opera' | 'Firefox' | 'Chrome' | 'Safari' | null;
+    /**
+     * Null when unknown
+     */
+    system: 'iOS' | 'Android' | 'Windows' | 'macOS' | 'Linux' | null;
+};
+
+export type AuditEvent = {
+    id: string;
+    at: string;
+    type: AuditEventType;
+    outcome: AuditOutcome;
+    method: SignInMethod | null;
+    /**
+     * Null when no browser was involved, e.g. for a script on the server
+     */
+    device: AuditDevice | null;
+    /**
+     * Shortened address: /24 for IPv4, /48 for IPv6
+     */
+    network: string | null;
+};
+
+export type AuditEventPage = {
+    /**
+     * Newest first
+     */
+    events: Array<AuditEvent>;
+    /**
+     * `before` for the next page; null at the end
+     */
+    next: string | null;
 };
 
 /**
@@ -32,6 +89,66 @@ export type InternalStatus = {
     mongodb: ServiceState;
     redis: ServiceState;
 };
+
+export type ListAuditEventsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        type?: AuditEventTypeInput;
+        outcome?: AuditOutcomeInput;
+        /**
+         * Only events older than this one; `next` of the previous page
+         */
+        before?: string;
+        limit?: number;
+    };
+    url: '/internal/v1/audit-events';
+};
+
+export type ListAuditEventsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListAuditEventsError = ListAuditEventsErrors[keyof ListAuditEventsErrors];
+
+export type ListAuditEventsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: AuditEventPage;
+    };
+};
+
+export type ListAuditEventsResponse = ListAuditEventsResponses[keyof ListAuditEventsResponses];
 
 export type GetStatusData = {
     body?: never;

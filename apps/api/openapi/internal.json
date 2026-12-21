@@ -7,6 +7,33 @@
   },
   "components": {
     "schemas": {
+      "AuditEventTypeInput": {
+        "type": "string",
+        "enum": [
+          "setup.completed",
+          "email.verified",
+          "sign_in",
+          "sign_in.new_device",
+          "sign_out",
+          "session.revoked",
+          "link.requested",
+          "password.changed",
+          "password.reset",
+          "second_factor.enabled",
+          "second_factor.disabled",
+          "google.linked",
+          "google.unlinked",
+          "user.recovered"
+        ],
+        "description": "What happened"
+      },
+      "AuditOutcomeInput": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "failed"
+        ]
+      },
       "ErrorIssue": {
         "type": "object",
         "properties": {
@@ -23,6 +50,171 @@
         "required": [
           "path",
           "code"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEventType": {
+        "type": "string",
+        "enum": [
+          "setup.completed",
+          "email.verified",
+          "sign_in",
+          "sign_in.new_device",
+          "sign_out",
+          "session.revoked",
+          "link.requested",
+          "password.changed",
+          "password.reset",
+          "second_factor.enabled",
+          "second_factor.disabled",
+          "google.linked",
+          "google.unlinked",
+          "user.recovered"
+        ],
+        "description": "What happened"
+      },
+      "AuditOutcome": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "failed"
+        ]
+      },
+      "SignInMethod": {
+        "type": "string",
+        "enum": [
+          "password",
+          "password_and_code",
+          "magic_link",
+          "google"
+        ],
+        "description": "How someone signed in, or tried to"
+      },
+      "AuditDevice": {
+        "type": "object",
+        "properties": {
+          "browser": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Edge",
+                  "Opera",
+                  "Firefox",
+                  "Chrome",
+                  "Safari"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when unknown"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "iOS",
+                  "Android",
+                  "Windows",
+                  "macOS",
+                  "Linux"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when unknown"
+          }
+        },
+        "required": [
+          "browser",
+          "system"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AuditEventType"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AuditOutcome"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SignInMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditDevice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no browser was involved, e.g. for a script on the server"
+          },
+          "network": {
+            "description": "Shortened address: /24 for IPv4, /48 for IPv6",
+            "example": "203.0.113.0/24",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "type",
+          "outcome",
+          "method",
+          "device",
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEventPage": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "description": "Newest first"
+          },
+          "next": {
+            "description": "`before` for the next page; null at the end",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "events",
+          "next"
         ],
         "additionalProperties": false
       },
@@ -66,6 +258,206 @@
     }
   },
   "paths": {
+    "/internal/v1/audit-events": {
+      "get": {
+        "operationId": "listAuditEvents",
+        "summary": "The audit log, newest first, one page at a time",
+        "tags": [
+          "Audit"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/AuditEventTypeInput"
+            },
+            "in": "query",
+            "name": "type",
+            "required": false
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/AuditOutcomeInput"
+            },
+            "in": "query",
+            "name": "outcome",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            },
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "description": "Only events older than this one; `next` of the previous page"
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuditEventPage"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "validation_failed",
+                        "bad_request"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "internal_server_error"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/v1/status": {
       "get": {
         "operationId": "getStatus",
@@ -190,6 +582,10 @@
     }
   },
   "tags": [
+    {
+      "name": "Audit",
+      "description": "What happened to the account and its content"
+    },
     {
       "name": "System",
       "description": "Version, commit and service status"

@@ -95,9 +95,10 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Tests gegen `undici` MockAgent. Der Versand über das echte Postfach wird erst in Phase 6 geprüft, weil die Entra-App vorher fehlt
 
 **A4 – Audit-Log**
-- `audit.record(event)` mit festem Ereignis-Typ (z. B. `sign_in.succeeded`, `password.changed`), Methode, Ergebnis, gekürzter IP und lesbarem Gerät
+- `audit.record(event)` mit festem Ereignis-Typ (z. B. `sign_in`, `password.changed`), Ergebnis, Methode, gekürzter IP, Browser und System. Gespeichert werden nur bekannte Namen, nie der `User-Agent` selbst
 - TTL-Index über 12 Monate, Index für Typ und Zeit
 - `GET /internal/v1/audit-events` (`user`): neueste zuerst, Cursor, Filter nach Typ und Ergebnis
+- Zugriff `user` wird ab hier durchgesetzt, damit die Route nie offen steht; bis A6 ist niemand angemeldet, sie antwortet also immer `unauthorized`
 - Schlägt ein Eintrag fehl, wird das geloggt; die Anmeldung läuft weiter
 - Tests: Paginierung, Filter, Kürzung für IPv4 und IPv6
 
