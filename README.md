@@ -68,6 +68,7 @@ Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`mi
 | Workflow                                 | Was er tut                                                                                              |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [`check`](./.github/workflows/check.yml) | Typen, Lint, Format, Tests und aktuelle API-Clients, bei Push auf `main` und `develop` und bei jedem PR |
+| [`e2e`](./.github/workflows/e2e.yml)     | End-to-End-Tests auf vier Geräten; Report und Screenshots liegen 14 Tage als Artefakt am Lauf           |
 
 ## Struktur
 

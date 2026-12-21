@@ -16,7 +16,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    // Marks failed tests in the pull request.
+    ...(process.env.CI ? [["github"] as const] : []),
+  ],
   use: {
     locale: "de-DE",
     timezoneId: "Europe/Berlin",

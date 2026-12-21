@@ -261,7 +261,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Ein Job namens `check`, damit Branch Protection genau diesen Namen verlangen kann
 
 **C2 – Workflow `e2e`**
-- Bei Push und PR: Compose-Dienste starten, Apps bauen, Playwright in allen vier Projekten, Report und Screenshots als Artefakt
+- Bei Push und PR: Compose-Dienste starten, Apps bauen, Playwright in allen vier Projekten (`pnpm e2e`, wie lokal), Report und Screenshots als Artefakt für 14 Tage, auch nach einem Fehler
+- Ein Job namens `e2e` für Branch Protection; rote Tests erscheinen als Hinweis direkt im PR
 - Workflows aus Forks laufen nur nach Freigabe (Repository-Einstellung, siehe unten)
 
 **C3 – Dependabot, CodeQL, Meldeweg**
