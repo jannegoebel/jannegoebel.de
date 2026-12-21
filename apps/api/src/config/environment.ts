@@ -31,6 +31,8 @@ export const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   HOST: z.string().default("127.0.0.1"),
   PORT: port.default(4110),
+  /** Where the worker process answers `/health`. */
+  WORKER_PORT: port.default(4112),
   /** Where the API itself is reachable, e.g. for links in mails and the OpenAPI servers. */
   SERVER_URL: httpUrl,
   /** The only origin CORS allows, with credentials. */

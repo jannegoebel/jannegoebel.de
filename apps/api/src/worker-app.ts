@@ -1,0 +1,59 @@
+import Fastify, { type FastifyBaseLogger } from "fastify";
+import type { Redis } from "ioredis";
+import type { MongoClient } from "mongodb";
+import { pino } from "pino";
+import type { Environment } from "./config/environment.ts";
+import { errorHandlerPlugin } from "./errors/error-handler.ts";
+import { databasePlugin } from "./infrastructure/database.ts";
+import { jobsPlugin } from "./infrastructure/jobs.ts";
+import { redisPlugin } from "./infrastructure/redis.ts";
+import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
+import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
+
+export type WorkerOptions = {
+  environment: Environment;
+  /** Defaults to a logger built from the environment. */
+  logger?: FastifyBaseLogger;
+  /** Clients the caller owns and closes, e.g. in tests. */
+  mongoClient?: MongoClient;
+  redis?: Redis;
+  /** Prefix of the job keys in Redis; tests use their own. */
+  jobPrefix?: string;
+};
+
+/**
+ * The process that runs the jobs the API queues. It shares the API's infrastructure, but its only
+ * route is `/health`, on a port of its own.
+ */
+export async function createWorkerApplication({
+  environment,
+  logger = pino(loggerOptions(environment)),
+  mongoClient,
+  redis,
+  jobPrefix,
+}: WorkerOptions) {
+  const app = Fastify({
+    loggerInstance: logger,
+    ...requestLoggingOptions({ quietPaths: [HEALTH_PATH] }),
+  });
+
+  try {
+    await app.register(errorHandlerPlugin);
+    await app.register(databasePlugin, {
+      url: environment.MONGO_URL,
+      database: environment.MONGO_DATABASE,
+      client: mongoClient,
+      connect: true,
+    });
+    await app.register(redisPlugin, { url: environment.REDIS_URL, client: redis, connect: true });
+    await app.register(jobsPlugin, { prefix: jobPrefix, connect: true });
+
+    await app.register(healthRoutes);
+  } catch (error) {
+    // Closes what connected before the failure, so the process can exit.
+    await app.close();
+    throw error;
+  }
+
+  return app;
+}

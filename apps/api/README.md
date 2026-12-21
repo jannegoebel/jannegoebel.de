@@ -14,6 +14,22 @@ Das API läuft auf http://127.0.0.1:4110 und braucht MongoDB und Redis aus `dock
 
 Jede Route in `/internal/v1` und `/public/v1` muss `config.access` setzen (`anonymous`, `user` oder `consumer`), sonst startet das API nicht. Die OpenAPI-Dokumente zeigen den Wert als `x-access`. Ihr `info.version` ist die Vertragsversion `1`, nicht die Plattform-Version, damit ein Release die committeten Dokumente nicht veralten lässt. Die Plattform-Version und den Commit meldet `/internal/v1/status`.
 
+## Worker
+
+Hintergrundarbeit läuft in einem zweiten Prozess, `src/worker.ts`. Er nutzt dieselbe Umgebung und dieselben Dienste wie das API; seine einzige Route ist http://127.0.0.1:4112/health (`WORKER_PORT`). Das API stellt Jobs über BullMQ in Redis ein, der Worker führt sie aus.
+
+Eine Queue wird einmal mit `defineQueue` beschrieben (`src/infrastructure/jobs.ts`), beide Seiten nutzen diese Definition:
+
+```ts
+app.jobs.producer(queue).add(data, { id }); // API: gleiche id nur einmal, solange der Job offen ist
+app.jobs.worker(queue, async (data) => {}); // Worker
+```
+
+- Ein fehlgeschlagener Job läuft erneut, mit wachsendem Abstand. Nach dem letzten Versuch steht `job_failed` im Log. `UnrecoverableError` beendet ihn sofort.
+- Was ein Job enthält, wird nie geloggt. In Redis bleibt nichts von ihm zurück, wenn er erledigt oder gescheitert ist.
+- Beim Beenden wartet der Worker auf laufende Jobs. Ein Job kann nach einem harten Abbruch noch einmal laufen und muss das vertragen.
+- Fällt Redis aus, wird das einmal geloggt; danach arbeitet der Worker von selbst weiter.
+
 ## Konfiguration
 
 Das API liest seine Konfiguration beim Start aus der Umgebung; `dev` lädt dazu `environments/.env.development`. Vorlage mit den Entwicklungswerten:
@@ -38,9 +54,9 @@ Aufruf aus dem Repo mit `pnpm --filter api <skript>`.
 
 | Skript                   | Was es tut                                                                                                                   |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `dev`                    | Startet `src/server.ts` mit dem oxc-Loader im Watch-Modus                                                                    |
+| `dev`                    | Startet API und Worker mit dem oxc-Loader im Watch-Modus; einzeln mit `dev:api` und `dev:worker`                             |
 | `build`                  | Kompiliert `src` nach `dist`                                                                                                 |
-| `start`                  | Startet den Build                                                                                                            |
+| `start`, `start:worker`  | Startet das gebaute API bzw. den gebauten Worker                                                                             |
 | `check:types`            | Typprüfung von `src` und `test`                                                                                              |
 | `lint`                   | oxlint mit der Konfiguration an der Wurzel                                                                                   |
 | `format`, `format:check` | oxfmt, schreibend oder prüfend                                                                                               |

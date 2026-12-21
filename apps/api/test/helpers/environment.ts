@@ -9,6 +9,7 @@ export function testEnvironment(overrides: Partial<Environment> = {}): Environme
     NODE_ENV: "test",
     HOST: "127.0.0.1",
     PORT: 4110,
+    WORKER_PORT: 4112,
     SERVER_URL: "http://127.0.0.1:4110",
     DASHBOARD_URL: "http://127.0.0.1:5110",
     WEBSITE_URL: "http://127.0.0.1:4310",

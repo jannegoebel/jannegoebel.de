@@ -52,6 +52,8 @@ export async function buildTestApp(test: Teardown, options: TestAppOptions = {})
     logger: options.logger ?? pino({ level: "silent" }),
     mongoClient,
     redis,
+    // Under the key prefix, so the jobs are removed with everything else.
+    jobPrefix: `${keyPrefix}jobs`,
   });
 
   test.teardown(async () => {

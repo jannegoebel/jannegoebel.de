@@ -12,6 +12,7 @@ import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
 import { corsPlugin } from "./http/cors.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
+import { jobsPlugin } from "./infrastructure/jobs.ts";
 import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
@@ -33,6 +34,8 @@ export type ApplicationOptions = {
   /** Clients the caller owns and closes, e.g. in tests. */
   mongoClient?: MongoClient;
   redis?: Redis;
+  /** Prefix of the job keys in Redis; tests use their own. */
+  jobPrefix?: string;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -42,6 +45,7 @@ export async function createApplication({
   logger = pino(loggerOptions(environment)),
   mongoClient,
   redis,
+  jobPrefix,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
@@ -76,6 +80,7 @@ export async function createApplication({
       client: redis,
       connect: connectInfrastructure,
     });
+    await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
 
     await app.register(healthRoutes);
     await app.register(internalScope, { prefix: INTERNAL_PREFIX });

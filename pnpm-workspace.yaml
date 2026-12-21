@@ -38,6 +38,8 @@ overrides:
   "css-what@>=7.0.0 <8.1.0": ^8.1.0
 
 # Install scripts of dependencies stay off unless listed here.
-# mongodb-memory-server fetches its MongoDB binary on first use instead.
+# mongodb-memory-server fetches its MongoDB binary on first use instead, and bullmq's
+# msgpackr works without its native add-on.
 allowBuilds:
   mongodb-memory-server: false
+  msgpackr-extract: false

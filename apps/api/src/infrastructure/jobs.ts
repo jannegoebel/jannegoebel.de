@@ -1,0 +1,162 @@
+import { type Job, Queue, UnrecoverableError, Worker } from "bullmq";
+import type { FastifyInstance } from "fastify";
+import fastifyPlugin from "fastify-plugin";
+import type { Redis } from "ioredis";
+
+/**
+ * A queue both processes know: the API adds jobs, the worker runs them. `Data` is what a job
+ * carries; it is stored in Redis as JSON until the job is done.
+ */
+export type QueueDefinition<Data> = {
+  name: string;
+  /** How often a job runs before it counts as failed. */
+  attempts: number;
+  /** Delay before the second attempt; it doubles with every further one. */
+  retryDelayMs: number;
+  /** Jobs one worker process runs at the same time. */
+  concurrency: number;
+  /** Carries the type only. */
+  readonly data?: Data;
+};
+
+export function defineQueue<Data>(definition: Omit<QueueDefinition<Data>, "data">) {
+  return Object.freeze(definition) as QueueDefinition<Data>;
+}
+
+export type JobProducer<Data> = {
+  /** Queues a job. With an `id`, a second one is ignored while the first is not done. */
+  add: (data: Data, options?: { id?: string }) => Promise<void>;
+};
+
+export type Jobs = {
+  /** The adding side of a queue. */
+  producer: <Data>(definition: QueueDefinition<Data>) => JobProducer<Data>;
+  /** The running side of a queue: starts once the app is ready, stops when it closes. */
+  worker: <Data>(definition: QueueDefinition<Data>, run: (data: Data) => Promise<void>) => void;
+};
+
+declare module "fastify" {
+  interface FastifyInstance {
+    jobs: Jobs;
+  }
+}
+
+export type JobsOptions = {
+  /** Prefix of every BullMQ key; tests use their own. */
+  prefix?: string;
+  connect: boolean;
+};
+
+/**
+ * An error listener that logs what goes wrong between BullMQ and Redis. During an outage every connection fails again and
+ * again; the app's own connection has already logged that once.
+ */
+function logError(app: FastifyInstance, queue: string, message: string) {
+  return (err: Error) => {
+    if (app.redis.status === "ready") app.log.error({ err, queue }, message);
+  };
+}
+
+async function closeConnection(connection: Redis) {
+  // QUIT needs an open connection, and during an outage there is none.
+  if (connection.status === "ready") await connection.quit();
+  else connection.disconnect();
+}
+
+function createProducer<Data>(
+  app: FastifyInstance,
+  prefix: string,
+  { name, attempts, retryDelayMs }: QueueDefinition<Data>,
+): JobProducer<Data> {
+  // A copy of the app's connection, because BullMQ brings its own key prefix. It fails fast while
+  // Redis is down, so a request does not hang.
+  const connection = app.redis.duplicate({
+    keyPrefix: "",
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
+  });
+  const queue = new Queue(name, {
+    connection,
+    prefix,
+    defaultJobOptions: {
+      attempts,
+      backoff: { type: "exponential", delay: retryDelayMs },
+      // Jobs can hold addresses, links and codes, so none stays longer than needed. What failed
+      // for good is in the log.
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+  });
+  queue.on("error", logError(app, name, "job_queue_error"));
+
+  app.addHook("onClose", async () => {
+    await queue.close();
+    await closeConnection(connection);
+  });
+
+  return {
+    add: async (data, { id } = {}) => {
+      await queue.waitUntilReady();
+      await queue.add(name, data, { jobId: id });
+    },
+  };
+}
+
+function createWorker<Data>(
+  app: FastifyInstance,
+  prefix: string,
+  { name, concurrency }: QueueDefinition<Data>,
+  run: (data: Data) => Promise<void>,
+): void {
+  // The worker waits out an outage instead of giving up.
+  const connection = app.redis.duplicate({ keyPrefix: "", maxRetriesPerRequest: null });
+  const worker = new Worker(name, async (job: Job<Data>) => run(job.data), {
+    connection,
+    prefix,
+    concurrency,
+    autorun: false,
+    // How soon the worker looks for Redis again, and so how long closing takes during an outage.
+    // The default of 15 seconds is longer than the process has to shut down.
+    runRetryDelay: 1_000,
+  });
+
+  worker.on("failed", (job, err) => {
+    /* c8 ignore next: BullMQ passes no job only when the job vanished from Redis */
+    if (!job) return void app.log.error({ err, queue: name }, "job_failed");
+    const { id, attemptsMade } = job;
+    const attempts = job.opts.attempts!;
+    const final = err instanceof UnrecoverableError || attemptsMade >= attempts;
+    app.log[final ? "error" : "warn"](
+      { err, queue: name, job: id, attemptsMade, attempts },
+      final ? "job_failed" : "job_retrying",
+    );
+  });
+  worker.on("error", logError(app, name, "job_worker_error"));
+
+  app.addHook("onReady", async () => {
+    // Runs until the worker is closed. Should it ever stop by itself, the rejection ends the
+    // process, so it is started afresh instead of idling.
+    void worker.run();
+  });
+  app.addHook("onClose", async () => {
+    // Waits for running jobs. One that is cut off anyway runs again on the next worker.
+    await worker.close();
+    await closeConnection(connection);
+  });
+}
+
+/** BullMQ queues on the app's Redis. */
+export const jobsPlugin = fastifyPlugin(
+  async (app, { prefix = "jannegoebel", connect }: JobsOptions) => {
+    const unavailable = () => {
+      throw new Error("Jobs are not available without infrastructure");
+    };
+    app.decorate<Jobs>("jobs", {
+      producer: (definition) =>
+        connect ? createProducer(app, prefix, definition) : { add: async () => unavailable() },
+      worker: (definition, run) =>
+        connect ? createWorker(app, prefix, definition, run) : unavailable(),
+    });
+  },
+  { name: "jobs", dependencies: ["redis"] },
+);
