@@ -4,6 +4,12 @@ Die öffentliche Website von jannegoebel.de: Astro 7 mit server-seitigem Renderi
 
 Der Dev-Server läuft auf http://127.0.0.1:4310. `start` startet den Build mit Host und Port aus `astro.config.ts`; `PORT` und `HOST` überschreiben sie, z. B. für E2E auf 4311. Astros Telemetrie ist in allen Skripten abgeschaltet.
 
+## Shell und Themes
+
+`src/layouts/Layout.astro` ist die App-Shell aus dem Design-System: genau so hoch wie der Viewport, Navigation oben, Footer unten, nur `main` scrollt. Die Werte kommen aus `@jg/tokens` (Variablen, Tailwind-Theme, IBM Plex Mono); `src/lib/button.ts` ist der Button des Design-Systems als Tailwind-Klassen. Die Shell ist kleingeschrieben (`text-transform` auf `body`); Inhalte setzen `normal-case`.
+
+Ein Inline-Script im `<head>` setzt `.dark` vor dem ersten Zeichnen: die gespeicherte Wahl, sonst die des Systems, der es folgt, bis eine Wahl getroffen ist. Der Umschalter im Footer (`ThemeToggle.astro`) rendert beide Varianten, CSS zeigt die passende, deshalb muss der Server das Theme nicht kennen. Er ist ein kleines Astro-Script und keine React-Island, weil eine Island React (66 kB gzip) auf jeder Seite laden würde. React kommt erst mit Islands, die es brauchen. Boxen, die bewusst seitlich scrollen (die Navigation), tragen `data-scroll-x`; die Überlauf-Prüfung lässt nur sie aus.
+
 ## TypeScript
 
 `astro check` braucht die JavaScript-API von TypeScript und verweigert TypeScript 7 („does not currently support TypeScript 7.0“). `apps/web` hat deshalb TypeScript 6 als eigene Dev-Dependency, der Rest des Repos TypeScript 7. Der Weg zurück ist `@astrojs/ts-content-mapper`, mit dem `tsc` ab TypeScript 7.1 `.astro`-Dateien selbst prüft; er ist noch experimentell und braucht `--runExternalCode` (Stand Dezember 2026).

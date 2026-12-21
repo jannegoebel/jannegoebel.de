@@ -198,8 +198,10 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 **W2 – Tokens, Layout, Themes**
 - `packages/tokens` eingebunden (Variablen, `@theme`, Fonts)
 - `Layout.astro`: App-Shell mit `100dvh`, Navigation und Footer aus dem Design-System (Navigation noch statisch: Jannegram, Projekte, Lebenslauf, Kontakt, Home), Kleinschreibung über `text-transform`, Fokus-Outline
-- Theme ohne Flackern: Inline-Script im `<head>` setzt `.dark` aus `localStorage` oder `prefers-color-scheme`; der Footer-Umschalter ist die erste kleine React-Island
+- Theme ohne Flackern: Inline-Script im `<head>` setzt `.dark` aus `localStorage` oder `prefers-color-scheme`; der Footer-Umschalter ist ein Astro-Script, keine React-Island: Eine Island hätte React (66 kB gzip) auf jeder Seite geladen
 - Prüfung: Die Shell entspricht der Seite „Home" des Design-Systems in allen vier Geräten und beiden Themes
+- **Ergebnis:** Die Boxen aller Einträge in Navigation und Footer stimmen auf allen vier Geräten pixelgenau mit der lokal gerenderten Vorschau „Home" des Design-Systems überein (gemessen, nicht nur verglichen). Gefunden dabei: Browser vererben `text-transform` nicht an `<button>`; der Button übernimmt es wie `.jg-btn` ausdrücklich
+- Boxen, die bewusst seitlich scrollen, tragen `data-scroll-x` (Navigation der Website, untere Leiste des Dashboards); das Overflow-Fixture in E1 lässt nur sie aus
 
 **W3 – i18n-Routing**
 - Astro-i18n: `de` ohne Präfix, `en` unter `/en`, `fallbackType` aus; der Sprachumschalter im Footer führt auf dieselbe Seite in der anderen Sprache

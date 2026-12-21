@@ -1,0 +1,20 @@
+---
+import FlagDe from "../assets/flags/flag-de.svg";
+import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import ThemeToggle from "./ThemeToggle.astro";
+
+// Language, theme, then the legal texts, always in this order. The language switch shows the
+// current language and leads to the same page in the other one (W3).
+---
+
+<footer
+  class="flex w-full flex-wrap items-center justify-between gap-1 px-4 py-1 md:justify-end md:gap-4 md:px-8 md:py-2"
+>
+  <a href="/en" class={BUTTON}>
+    <FlagDe class="h-auto w-4 shrink-0" />
+    <span class={LABEL_SM}>Deutsch</span>
+  </a>
+  <ThemeToggle labels={{ light: "Hell", dark: "Dunkel" }} />
+  <a href="/impressum" class={BUTTON}><span class={LABEL_SM}>Impressum</span></a>
+  <a href="/datenschutz" class={BUTTON}><span class={LABEL_SM}>Datenschutz</span></a>
+</footer>

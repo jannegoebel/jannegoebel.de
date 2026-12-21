@@ -18,8 +18,10 @@
   "dependencies": {
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
+    "@jg/tokens": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
+    "lucide-react": "^1.91.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "^4.3.5"

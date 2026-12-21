@@ -1,0 +1,32 @@
+---
+import { House } from "lucide-react";
+import { BUTTON, LABEL, LABEL_SM } from "../lib/button.ts";
+
+// Static until the navigation comes from the dashboard (phase 2). Home is fixed, at the edge.
+const entries = [
+  { label: "Jannegram", href: "/jannegram" },
+  { label: "Projekte", href: "/projekte" },
+  { label: "Lebenslauf", href: "/lebenslauf" },
+  { label: "Kontakt", href: "/kontakt" },
+];
+const current = (href: string) => (Astro.url.pathname === href ? "page" : undefined);
+---
+
+<header
+  data-scroll-x
+  class="flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:justify-end md:gap-8 md:px-8 md:py-4"
+>
+  <nav aria-label="Hauptnavigation" class="contents">
+    {
+      entries.map((entry) => (
+        <a href={entry.href} class:list={[BUTTON, "snap-start"]} aria-current={current(entry.href)}>
+          <span class:list={[LABEL_SM, "md:text-base/6"]}>{entry.label}</span>
+        </a>
+      ))
+    }
+    <a href="/" class:list={[BUTTON, "snap-start"]} aria-current={current("/")}>
+      <House aria-hidden className="size-5 md:hidden" />
+      <span class:list={["sr-only md:not-sr-only", LABEL]}>Home</span>
+    </a>
+  </nav>
+</header>

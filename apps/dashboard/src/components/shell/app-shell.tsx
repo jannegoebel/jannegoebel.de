@@ -84,6 +84,7 @@ function BottomBar() {
   return (
     <nav
       aria-label={t("nav.label")}
+      data-scroll-x
       className="flex h-bottom-bar items-stretch justify-between gap-1 overflow-x-auto border-t border-sidebar-border bg-sidebar px-1 text-sidebar-foreground [scrollbar-width:none] sm:gap-4 md:hidden"
     >
       {BOTTOM_BAR.map((entry) => (
