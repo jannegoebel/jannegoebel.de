@@ -1,0 +1,201 @@
+# Phase 1 – Auth, Mail, Audit
+
+Ziel: Eine frische Installation lässt sich einrichten, und nur der Nutzer kommt ins Dashboard: mit Passwort, Magic Link oder Google und auf Wunsch mit einem Code per Mail als zweitem Faktor. Sicherheitsrelevante Ereignisse stehen im Audit-Log, die wichtigen kommen zusätzlich als Alert per Mail. Siehe [plan.md](../plan.md#1--auth-mail-audit) und [app.md](../app.md#authentifizierung).
+
+Grundlage ist die [Phase 1 von holzhacker](../../../holzhacker/holzhacker-docs/phases/1-first-setup-and-sign-in.md). Übernommen werden Setup-Code, better-auth-Einbindung, Rate-Limits, Mail-Queue und Mail-OTP. Neu gegenüber holzhacker sind Username, Magic Link, Google nur zum Verknüpfen, Graph, Audit-Log, Alerts und der eigene Worker-Prozess.
+
+## Entscheidungen dieser Phase
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Auth | better-auth unter `/internal/v1/auth/*`, nicht im OpenAPI-Dokument; das Dashboard nutzt dafür den Client von better-auth. Alles andere bleibt im eigenen Vertrag | Wie holzhacker |
+| First-Setup | Solange es keinen Nutzer gibt, schreibt das API bei jedem Start einen Setup-Code ins Log (8 Zeichen ohne 0, O, 1, I). Gespeichert wird nur der Hash | Nur wer Zugang zum Server hat, kann eine frische Installation übernehmen |
+| Registrierung | Dauerhaft geschlossen: `sign-up` ist abgeschaltet, Magic Link und Google legen nie einen Nutzer an. Ein eindeutiger Index sorgt dafür, dass es höchstens einen Nutzer gibt | [ADR 0001](../adr/0001-ein-nutzer-reines-replacement.md); auch zwei gleichzeitige Setups ergeben nur einen Nutzer |
+| Passwort | 10 bis 128 Zeichen, keine Regeln zur Zusammensetzung. Ändern und Zurücksetzen beenden alle anderen Sessions | Länge zählt; wie holzhacker |
+| Username | Plugin `username`; das Anmeldefeld nimmt Username oder E-Mail. `/is-username-available` ist abgeschaltet | Der Endpunkt würde den Username verraten |
+| Magic Link | 15 Minuten gültig, einmal nutzbar, gehasht gespeichert. Nur an die verifizierte Adresse des Nutzers; die Antwort ist immer dieselbe | better-auth ruft den Versand auch für unbekannte Adressen auf, das API könnte sonst Mails an Fremde schicken. Bei einem unverifizierten Nutzer würde better-auth außerdem das Passwort löschen |
+| Links in Mails | Sie führen auf eine Seite im Dashboard, das Token steht im Fragment (`/magic-link#token=…`). Angemeldet wird erst per Klick auf „Anmelden" | Das Postfach liegt in M365. Link-Scanner rufen Adressen vorab auf und könnten ein einmaliges Token verbrauchen; ein Fragment landet zudem in keinem Server-Log |
+| Zweiter Faktor | Plugin `twoFactor`, nur Code per Mail: 6 Ziffern, 5 Minuten gültig, gehasht, 5 Versuche, neu senden nach 30 s. „Diesem Gerät 30 Tage vertrauen" ist wählbar. Er greift nur nach dem Passwort. Nach dem Setup ist er aus; die Übersicht weist darauf hin, bis er aktiviert ist | [app.md](../app.md#authentifizierung) |
+| Google | Nur für den verknüpften Account: `disableSignUp` und `disableImplicitLinking`. Tokens von Google werden nicht gespeichert. Ohne Zugangsdaten in der Env erscheint Google nirgends | Ohne `disableImplicitLinking` würde ein Google-Konto mit derselben E-Mail automatisch verknüpft |
+| Apple | Phase 6 | Braucht den Developer-Account |
+| Bearer-Tokens | Erst mit der ersten nativen App | Bis dahin gibt es keinen Client dafür, und ein zweiter Weg zur Session wäre zusätzliche Angriffsfläche |
+| Sessions | Cookie, 30 Tage, täglich verlängert, `HttpOnly`, `SameSite=Lax`, in Produktion `Secure`. Die Session wird bei jeder Anfrage gelesen | Ein Widerruf wirkt sofort |
+| Session-Liste | Eigene Routen im Vertrag statt `/list-sessions` und `/revoke-*` von better-auth | better-auth verlangt für die Liste eine frische Anmeldung und liefert die Session-Tokens mit aus |
+| Sensible Aktionen | Passwort und zweiten Faktor ändern, Google verknüpfen oder trennen verlangen eine Anmeldung, die höchstens 1 Stunde alt ist (`freshAge`, sonst `session_not_fresh`). Das Dashboard führt dann durch eine neue Anmeldung und zurück | [app.md](../app.md#authentifizierung) |
+| CSRF | Schreibende Routen mit Zugriff `user` prüfen den `Origin`, zusätzlich zu `SameSite` und CORS | Die Website liegt auf derselben Site; `SameSite` allein trennt sie nicht vom API |
+| Rate-Limits | In Redis, pro Client-IP: Anmeldung 5 pro Minute, Mails anfordern 3 pro 5 Minuten, Setup-Code 5 pro Minute. Dazu pro Empfänger 60 s Abstand und höchstens 10 angeforderte Mails pro Stunde. Keine Kontosperre | Wechselnde IPs können das Postfach nicht fluten; eine Sperre könnte jeder Fremde gegen dich auslösen |
+| Worker | Eigener Prozess `src/worker.ts` mit den Queues `mail`, `alerts` und `maintenance`; `pnpm dev` startet beide. `GET /health` auf eigenem Port | Phase 6 betreibt API und Worker als getrennte Container |
+| Mail | react-email in DE und EN, in der Sprache des Nutzers, immer mit Text-Fassung. `MailTransport` als Schnittstelle: `smtp` (Entwicklung, Tests, E2E) und `graph` (Produktion), gewählt über `MAIL_TRANSPORT` | [ADR 0006](../adr/0006-mail-ueber-microsoft-graph.md) |
+| Graph | App-only mit Client-Secret über `fetch`, ohne SDK. Versand als MIME, das nodemailer erzeugt | Beide Transporte verschicken dieselbe Nachricht, samt Text-Fassung und eingebettetem Logo |
+| Ablauf des Graph-Secrets | Datum in `GRAPH_SECRET_EXPIRES_AT`; ein täglicher Job alarmiert ab 30 Tagen davor | Das Datum über Graph zu lesen bräuchte eine weitere, breitere Berechtigung |
+| Audit-Log | Collection `audit-events`, 12 Monate per TTL-Index, nur anhängend. Nie enthalten: Passwörter, Codes, Tokens, eingegebene Usernames | Wer sich vertippt, schreibt sein Passwort leicht ins Username-Feld |
+| IP-Adressen | Im Audit-Log und in Alerts gekürzt: IPv4 auf /24, IPv6 auf /48 | Fehlversuche enthalten auch Adressen fremder Personen |
+| Notfall | Skript `user:recover`, nur mit Shell-Zugang zum Server: schaltet den zweiten Faktor ab und beendet alle Sessions | Fällt der Mailversand aus, kommen weder Codes noch Magic Links an |
+| Neues Gerät | Zufällige ID in einem eigenen Cookie (1 Jahr), auf dem Server gehasht. Unbekannte ID bei erfolgreicher Anmeldung bedeutet neues Gerät | IP und User-Agent ändern sich zu oft |
+| Fehlercodes | Codes von better-auth bildet der Auth-Client im Dashboard auf eigene `snake_case`-Codes ab, übersetzt wie alle anderen | Ein Vokabular; die Typprüfung findet fehlende Übersetzungen |
+| Status-Route | `GET /internal/v1/status` wechselt von `anonymous` auf `user` | Version und Commit gehen nur den Nutzer etwas an; `/health` bleibt offen |
+| Nicht in dieser Phase | Apple, Passkeys, E-Mail-Adresse ändern, API-Keys, Alerts für 5xx-Häufung und Connectors, Reminder-Links für Song of the Day | Kommen mit der Phase, die sie braucht. Der Reminder (Phase 5) braucht eine längere Gültigkeit als 15 Minuten |
+
+### Ports
+
+| Dienst | Entwicklung | E2E |
+| --- | --- | --- |
+| Worker (`/health`) | `127.0.0.1:4112` | `127.0.0.1:4113` |
+| Mail-Preview | `127.0.0.1:4114` | – |
+
+### Alerts in dieser Phase
+
+| Ereignis | Alert |
+| --- | --- |
+| Anmeldung von einem neuen Gerät | Sofort; nicht bei der ersten Anmeldung nach dem Setup |
+| 5 Fehlversuche in 15 Minuten, über alle IPs | Höchstens einer pro Stunde, mit Anzahl |
+| Passwort geändert oder zurückgesetzt | Sofort |
+| Zweiter Faktor an- oder abgeschaltet | Sofort |
+| Google verknüpft oder getrennt | Sofort |
+| Job endgültig fehlgeschlagen | Höchstens einer pro Stunde und Queue. Scheitert die Mail selbst, bleibt nur der Log-Eintrag |
+| Graph-Secret läuft ab | Einmal pro Woche ab 30 Tagen vorher, täglich in der letzten Woche |
+
+Jeder Alert nennt Zeitpunkt, Gerät und gekürzte IP und verlinkt auf die Kontoseite („Das warst du nicht?").
+
+## Slices
+
+Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wird. Design und API können parallel laufen; die Dashboard-Slices brauchen X1 und die jeweiligen API-Slices.
+
+### Design (`X`)
+
+**X1 – Seiten und Mails im Design-System**
+- Vorhanden sind „Anmelden" und die Code-Eingabe. Neu im [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS):
+  - First-Setup in zwei Schritten (Code, Konto) und „Prüfe dein Postfach"
+  - Code-Seite, Magic-Link-Seite, E-Mail bestätigt, Passwort vergessen und zurücksetzen, abgelaufener Link
+  - Kontoseite: Profil und Sprache, Passwort, zweiter Faktor, Google, Sessions, Darstellung
+  - Audit-Log mit Filter, auf dem iPhone als Liste
+- Mail-Layout in Hell und Dunkel: eine Hauptaktion als Button, darunter der Link als Text
+- Prüfung: alle Seiten in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor D2 beginnt**
+
+### API (`apps/api`, `A`)
+
+**A1 – Queues und Worker**
+- BullMQ mit `createJobQueue` aus holzhacker, getrennt in Producer (API) und Worker; Wiederholungen mit Backoff, eigenes Redis-Präfix pro Test-App
+- `src/worker.ts` mit Graceful Shutdown und `/health`; `dev` startet API und Worker nebeneinander, dazu `dev:api` und `dev:worker`
+- Prüfung: Ein Job überlebt den Neustart des Workers; ohne Redis antwortet `/health` mit 503
+
+**A2 – Mail-Pipeline**
+- Env als Union: `MAIL_TRANSPORT=smtp` mit `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS`; `graph` mit `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `GRAPH_SECRET_EXPIRES_AT`; immer `MAIL_FROM`
+- react-email mit DE/EN, `pnpm --filter api email:preview`; tap braucht dafür den Reporter-Override für React aus holzhacker
+- Template-Fehler werden nicht wiederholt, Zustellfehler schon. Adressen, Codes und Links stehen nie im Log. Erledigte Jobs werden sofort gelöscht
+- Tests: Rendering in beiden Sprachen, Queue bis Transport, Wiederholungen
+
+**A3 – Graph-Transport**
+- Token über Client Credentials, im Speicher gehalten und vor Ablauf erneuert; `POST /users/{MAIL_FROM}/sendMail` mit MIME in base64
+- 429 und 5xx werden mit `Retry-After` wiederholt, andere 4xx nicht
+- Tests gegen `undici` MockAgent. Der Versand über das echte Postfach wird erst in Phase 6 geprüft, weil die Entra-App vorher fehlt
+
+**A4 – Audit-Log**
+- `audit.record(event)` mit festem Ereignis-Typ (z. B. `sign_in.succeeded`, `password.changed`), Methode, Ergebnis, gekürzter IP und lesbarem Gerät
+- TTL-Index über 12 Monate, Index für Typ und Zeit
+- `GET /internal/v1/audit-events` (`user`): neueste zuerst, Cursor, Filter nach Typ und Ergebnis
+- Schlägt ein Eintrag fehl, wird das geloggt; die Anmeldung läuft weiter
+- Tests: Paginierung, Filter, Kürzung für IPv4 und IPv6
+
+**A5 – Authentifizierung**
+- better-auth mit MongoDB-Adapter und Transaktionen, Plugins `username` und `magicLink`; `BETTER_AUTH_SECRET` mit mindestens 32 Zeichen
+- E-Mail-Verifizierung, Passwort vergessen, zurücksetzen und ändern; die Mails laufen über A2
+- Rate-Limits und Grenzen pro Empfänger; nicht benötigte Pfade von better-auth sind abgeschaltet
+- Sign-ins, Fehlversuche und Passwort-Änderungen landen im Audit-Log
+- Tests: jeder Weg mit Erfolg und Fehlschlag; Magic Link für unbekannte und unverifizierte Adressen verschickt nichts; Token nur einmal nutzbar; Reset beendet Sessions; Limits über gefälschte `X-Forwarded-For` nicht umgehbar
+
+**A6 – Zugriff und Konto**
+- `config.access: "user"` wird durchgesetzt, `unauthorized` ohne Session; `Origin`-Prüfung; `userId` in jeder Log-Zeile
+- `GET` und `PATCH /internal/v1/me`: Name, Username, E-Mail, Sprache, zweiter Faktor, verknüpfte Provider
+- `GET /internal/v1/me/sessions`, `DELETE …/{id}`, `DELETE …/others`: Gerät, letzte Aktivität, aktuelle Session markiert, nie das Token
+- Testmatrix über jede dokumentierte Route als `anonymous` und `user`; der Contract-Test verlangt `unauthorized` auf `user`-Routen
+- `GET /internal/v1/status` wird `user`
+
+**A7 – First-Setup**
+- `GET /internal/v1/setup` (`anonymous`): ob das Setup offen ist
+- `POST …/setup/code` prüft nur den Code; `POST …/setup` legt den Nutzer an (Name, Username, E-Mail, Passwort, Sprache) und schickt die Verifizierung
+- Danach `setup_done`; ein falscher Code ergibt `setup_code_invalid`
+- Tests: vollständiger Ablauf, falscher Code, zwei gleichzeitige Setups, Fehler ohne Rückstände
+
+**A8 – Zweiter Faktor und Google**
+- `twoFactor` wie entschieden; TOTP und Backup-Codes sind abgeschaltet
+- Google verknüpfen, trennen und damit anmelden; `GET /internal/v1/sign-in-methods` (`anonymous`) sagt, ob Google verknüpft ist
+- Frische Anmeldung für alle sensiblen Aktionen
+- Tests: mit und ohne Code, vertrautes Gerät, falscher und abgelaufener Code; Google mit fremdem Account, mit gleicher E-Mail ohne Verknüpfung und mit alter Session (Google über MockAgent)
+
+**A9 – Alerts und Wartung**
+- Queue `alerts`: Regeln aus der Tabelle oben, dedupliziert und gedrosselt in Redis, Versand über A2
+- Erkennung neuer Geräte über den Geräte-Cookie
+- Queue `maintenance` mit täglichem Job für den Ablauf des Graph-Secrets
+- `pnpm --filter api user:recover` wie entschieden, mit Audit-Eintrag
+- Tests: jede Regel, Drosselung, neues und bekanntes Gerät
+
+**A10 – Flow-Test**
+- Vom Setup über Verifizierung, Passwort mit Code, Magic Link und Reset bis zum Alert, in beiden Sprachen; Mails aus einem Test-Transport
+- `openapi:export` und beide Clients aktuell
+
+### Dashboard (`apps/dashboard`, `D`)
+
+**D1 – Auth-Client, Guards, Formulare**
+- Client von better-auth mit abgebildeten Fehlercodes; `/me` über den generierten Client
+- Layouts für Seiten ohne Shell und für die App; Guards führen zum Setup, zur Anmeldung und zurück zur gewünschten Seite. `returnTo` akzeptiert nur eigene Pfade
+- TanStack Form mit Feldern aus shadcn; Feldfehler aus `issues`
+- Die Sprache des Nutzers löst die des Browsers ab
+
+**D2 – Setup und Anmeldung**
+- Setup, Anmeldung, Code, Magic Link, Bestätigung, Passwort vergessen und zurücksetzen
+- Countdown aus `Retry-After`; Google nur, wenn verknüpft
+- Autofill: `autocomplete` für Username, Passwort und `one-time-code`
+
+**D3 – Kontoseite**
+- `/account` mit Profil und Sprache, Passwort, zweitem Faktor, Google, Sessions und Abmelden; „Darstellung" zieht von der Übersicht hierher
+- Bei `session_not_fresh` erklärt ein Dialog die neue Anmeldung und führt zurück
+- Übersicht: Hinweis, solange der zweite Faktor aus ist
+
+**D4 – Audit-Log**
+- `/audit-log` mit Filter und „Mehr laden", in der Sidebar unter Einstellungen; auf iPhone und iPad über die Kontoseite erreichbar
+
+### E2E (`apps/e2e`, `E`)
+
+**E1 – Angemeldete Tests**
+- Ein Projekt `setup` läuft vor allen anderen: Es liest den Setup-Code aus dem Log des API, richtet den Nutzer über die Oberfläche ein und speichert die Session. Die Setup-Seiten prüft es dabei in allen vier Geräten, weil sie danach geschlossen sind
+- Der Worker läuft als weiterer `webServer`
+- Eigene Client-IP pro Test über `X-Forwarded-For` (E2E mit `TRUST_PROXY=true`), damit die Rate-Limits an bleiben. Zu prüfen: ob Playwright den Header ohne CORS-Preflight setzt
+
+**E2 – Flows**
+- Passwort mit Code, Magic Link, Passwort zurücksetzen und Session beenden über die Mailpit-API. Es gibt nur einen Nutzer, deshalb laufen diese Tests nacheinander und nach den übrigen
+- Alle neuen Seiten in `tests/visual.spec.ts`, in vier Geräten und beiden Themes
+- Google wird von Hand mit dem DEV-Client geprüft
+
+## Reihenfolge
+
+```
+X1 ───────────────────────────▶ D2 ─▶ D3 ─▶ D4 ─▶ E2
+A1 ─▶ A2 ─▶ A5 ─▶ A6 ─▶ A7 ─▶ A8 ─▶ A9 ─▶ A10 ──┘
+      ├──▶ A3        └──▶ D1 ──▶ D2 ─▶ E1
+      └──▶ A4 (vor A5)
+```
+
+Sobald `GET /internal/v1/status` eine Session verlangt (A6), braucht der vorhandene E2E-Test des Dashboards eine Anmeldung. Die Umstellung der Route wird deshalb zusammen mit E1 committet, damit `develop` grün bleibt.
+
+## Fertig, wenn
+
+- [ ] Eine frische Installation lässt sich mit dem Code aus dem Log einrichten, danach ist das Setup geschlossen
+- [ ] Anmeldung mit Passwort (mit und ohne Code), Magic Link und Google funktioniert; kein Weg legt einen zweiten Nutzer an
+- [ ] Ein Magic Link übersteht den Vorab-Aufruf durch einen Link-Scanner
+- [ ] Passwort zurücksetzen beendet alle Sessions; eine einzelne Session lässt sich beenden
+- [ ] Sensible Aktionen verlangen eine frische Anmeldung
+- [ ] Jede Mail kommt in DE und EN in Mailpit an, in Hell und Dunkel und auf dem Smartphone lesbar
+- [ ] Der Graph-Transport ist gegen MockAgent getestet
+- [ ] Das Audit-Log zeigt jedes Ereignis der Phase; jede Alert-Regel löst genau einmal aus
+- [ ] In Logs, Audit-Log und Redis bleiben keine Passwörter, Codes oder Tokens im Klartext zurück; Ausnahme sind Mail-Jobs, bis sie zugestellt oder endgültig gescheitert sind
+- [ ] Jede Route antwortet `anonymous` und `user` wie deklariert
+- [ ] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
+- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+
+## Von dir benötigt
+
+- **Vor D2:** Freigabe der Designs aus X1
+- **Vor A8:** Google-OAuth-Client für DEV (Typ Webanwendung) mit der Redirect-URI `http://127.0.0.1:4110/internal/v1/auth/callback/google`. Client-ID und Secret kommen in `apps/api/environments/.env.development`, nicht ins Repo
+
+Nicht nötig in dieser Phase: Entra-App, Apple-Account und DNS (Phase 6).
