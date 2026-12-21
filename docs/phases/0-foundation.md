@@ -266,8 +266,10 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Workflows aus Forks laufen nur nach Freigabe (Repository-Einstellung, siehe unten)
 
 **C3 – Dependabot, CodeQL, Meldeweg**
-- `.github/dependabot.yml`: `npm` (pnpm-Workspace), `github-actions`, `docker` (Compose-Images); wöchentlich, gruppiert nach Ökosystem, Sicherheitsupdates sofort; Commit-Präfix `fix(deps)` bzw. `chore(deps)` für release-please
-- CodeQL für JavaScript/TypeScript und Actions (Default Setup oder Workflow)
+- `.github/dependabot.yml`: `npm` (pnpm-Workspace), `github-actions`, `docker-compose` (Images); wöchentlich gegen `develop`, gruppiert, mit 7 Tagen Wartezeit wie `minimumReleaseAge`; Sicherheitsupdates sofort, immer gegen `main`; Commit-Präfix `fix(deps)` bzw. `chore(deps)` für release-please
+- CodeQL für JavaScript/TypeScript und Actions als Workflow: Das Default Setup prüft nur `main` und PRs dorthin, der Workflow auch `develop`
+- Dependabot liest seine Konfiguration nur von `main`; es wird erst mit dem ersten Merge von `develop` aktiv
+- Offen: Ein Sicherheitsupdate, das jünger als 7 Tage ist, scheitert womöglich an `minimumReleaseAge`. Dann kommt das Paket in `minimumReleaseAgeExclude`
 - `SECURITY.md`: unterstützte Version (nur die neueste), Meldeweg über GitHub Private Vulnerability Reporting, Reaktionszeit
 - Prüfung: Ein Dependabot-PR durchläuft `check` und `e2e`
 
@@ -293,7 +295,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - [x] Workflows aus Forks brauchen eine Freigabe (`all_external_contributors`)
 - [x] Workflow-Token standardmäßig nur lesend, Actions dürfen keine PRs freigeben
 - [x] Lizenz: MIT für den Code, Inhalte vorbehalten
-- [ ] Branch Protection für `main` (PR mit grünem `check` und `e2e`): nach C2, sobald die Checks existieren
-- [ ] CodeQL: in C3
+- [x] Branch Protection für `main` als Ruleset: nur per PR mit grünem `check` und `e2e`, kein Force-Push, kein Löschen, ohne Ausnahmen
+- [x] `develop` lässt sich nicht löschen, sonst würde das automatische Aufräumen nach dem Merge es entfernen; direkte Pushes bleiben möglich
+- [x] CodeQL als Workflow (C3)
 
 Phase 0 braucht keine Zugangsdaten: weder Google noch Mail noch Storage.

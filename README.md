@@ -65,10 +65,13 @@ Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`mi
 
 ## CI
 
-| Workflow                                 | Was er tut                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [`check`](./.github/workflows/check.yml) | Typen, Lint, Format, Tests und aktuelle API-Clients, bei Push auf `main` und `develop` und bei jedem PR |
-| [`e2e`](./.github/workflows/e2e.yml)     | End-to-End-Tests auf vier Geräten; Report und Screenshots liegen 14 Tage als Artefakt am Lauf           |
+| Workflow                                   | Was er tut                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [`check`](./.github/workflows/check.yml)   | Typen, Lint, Format, Tests und aktuelle API-Clients, bei Push auf `main` und `develop` und bei jedem PR |
+| [`e2e`](./.github/workflows/e2e.yml)       | End-to-End-Tests auf vier Geräten; Report und Screenshots liegen 14 Tage als Artefakt am Lauf           |
+| [`codeql`](./.github/workflows/codeql.yml) | Statische Sicherheitsanalyse von Code und Workflows, zusätzlich jede Woche                              |
+
+`main` nimmt Änderungen nur per PR mit grünem `check` und `e2e` an. Dependabot öffnet einmal pro Woche gesammelte PRs gegen `develop`, bei Sicherheitslücken sofort gegen `main`.
 
 ## Struktur
 
@@ -86,4 +89,4 @@ Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`mi
 
 Der Code steht unter der [MIT-Lizenz](./LICENSE). Alle Inhalte (Texte, Bilder, Fotos, Logos, Lebenslauf- und Quizdaten) sind © Janne Göbel, alle Rechte vorbehalten.
 
-Sicherheitslücken bitte nicht als Issue melden, sondern über [Private Vulnerability Reporting](https://github.com/jannegoebel/jannegoebel.de/security/advisories/new).
+Sicherheitslücken bitte nicht als Issue melden, siehe [SECURITY.md](./SECURITY.md).

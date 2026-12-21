@@ -1,0 +1,85 @@
+# Takes effect once it is on main. Version updates go to develop, once a week and grouped, so the
+# checks run on a few pull requests instead of many. The commit prefixes are for release-please
+# (phase 6): fix(deps) releases a patch, chore(deps) does not.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    # As minimumReleaseAge in pnpm-workspace.yaml: no version younger than a week.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps)
+    groups:
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 6 and 7 live side by side on purpose, see docs/phases/0-foundation.md (W1, G1).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  # Security updates always go to main at once and ignore blocks with a target branch. This block
+  # is for them alone: the limit of 0 turns off version updates.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 0
+    # Applies to version updates only; security updates never wait.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps)
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The images of development and end-to-end tests.
+  - package-ecosystem: docker-compose
+    directories: [/, /infrastructure]
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      images:
+        patterns: ["*"]
