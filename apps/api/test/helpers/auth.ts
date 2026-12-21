@@ -87,6 +87,12 @@ export function signIn(app: Application, call?: AuthCall, password = PASSWORD) {
 }
 
 export const SESSION_COOKIE = `${COOKIE_PREFIX}.session_token`;
+/** The cookies better-auth sets over plain http. */
+export const COOKIE_NAMES = {
+  session: SESSION_COOKIE,
+  twoFactor: `${COOKIE_PREFIX}.two_factor`,
+  trustDevice: `${COOKIE_PREFIX}.trust_device`,
+} as const;
 
 /** The session cookie a response sets, ready for a `cookie` header; ignores deletions. */
 export function sessionCookie(response: LightMyRequestResponse): string {
@@ -113,4 +119,24 @@ export async function signedIn(app: Application, call?: AuthCall) {
   const user = await createUser(app);
   const response = await signIn(app, call);
   return { userId: user.id, cookie: sessionCookie(response) };
+}
+
+/**
+ * Every cookie a response sets, merged into a `cookie` header; cookies it clears are dropped. Carries
+ * better-auth's cookies for the second factor and trusted devices along.
+ */
+export function mergeCookies(response: LightMyRequestResponse, existing = ""): string {
+  const jar = new Map(
+    existing
+      .split("; ")
+      .filter(Boolean)
+      .map(
+        (pair) => [pair.slice(0, pair.indexOf("=")), pair.slice(pair.indexOf("=") + 1)] as const,
+      ),
+  );
+  for (const cookie of response.cookies) {
+    if (cookie.value === "" || cookie.maxAge === 0) jar.delete(cookie.name);
+    else jar.set(cookie.name, cookie.value);
+  }
+  return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
 }

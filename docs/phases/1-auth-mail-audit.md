@@ -152,6 +152,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Google verknüpfen, trennen und damit anmelden; `GET /internal/v1/sign-in-methods` (`anonymous`) sagt, ob Google verknüpft ist
 - Frische Anmeldung für alle sensiblen Aktionen
 - Tests: mit und ohne Code, vertrautes Gerät, falscher und abgelaufener Code; Google mit fremdem Account, mit gleicher E-Mail ohne Verknüpfung und mit alter Session (Google über MockAgent)
+- Umgesetzt:
+  - Eingeschaltet wird der zweite Faktor über `/two-factor/enable` mit Passwort; better-auth schaltet Codes per Mail dabei sofort ein. Codes gibt es nur während der Anmeldung (`ALREADY_SIGNED_IN` sonst), weil better-auth mit einer bestätigten Code-Mail den Faktor sonst ohne Passwort einschalten würde
+  - Code-Mails zählen pro Empfänger zu den 10 Mails pro Stunde, aber nicht zum Abstand von 60 s; neu senden geht nach 30 s
+  - Frisch (höchstens 1 Stunde) muss die Anmeldung sein für: Passwort ändern, zweiten Faktor ein- und ausschalten, Google verknüpfen und trennen. Sonst `403 SESSION_NOT_FRESH`. Abgelehnte Versuche stehen nicht im Audit-Log, weil nichts versucht wurde
+  - Magic Link und Google verlangen keinen Code, wie entschieden
+  - Trennen geht nur für Google, nie für das Passwort, auch wenn der Client anderes schickt
+  - Von Google werden keine Tokens gespeichert, nur die Konto-ID. Die Google-Adresse für die Kontoseite („janne@example.com" im Design) kennt das API damit nicht; die Zeile zeigt nur „Verknüpft"
+  - `/me` sagt bei `google`: `null` ohne Google-Client in der Env, sonst wann verknüpft (`linkedAt`, `null` wenn nicht). `GET /internal/v1/sign-in-methods` sagt `google: true` nur, wenn konfiguriert und verknüpft
+  - Das Audit läuft als eigenes Plugin nach allen anderen, damit es sieht, ob nach dem Passwort noch ein Code fehlt
 
 **A9 – Alerts und Wartung**
 - Queue `alerts`: Regeln aus der Tabelle oben, dedupliziert und gedrosselt in Redis, Versand über A2

@@ -14,6 +14,7 @@ import {
   MeSchema,
   MeUpdateSchema,
   SessionParamsSchema,
+  SignInMethodsSchema,
 } from "./schemas.ts";
 import { AccountError } from "./errors.ts";
 import { createAccountService } from "./service.ts";
@@ -30,7 +31,9 @@ const clientOf = (request: FastifyRequest) => ({
 });
 
 export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
-  const account = createAccountService(app.mongo.database, app.auth);
+  const account = createAccountService(app.mongo.database, app.auth, {
+    google: app.googleSignIn,
+  });
   // Guessing the password here counts as signing in.
   const signInLimit = rateLimit(
     createRateLimiter(app.redis, AUTH_RATE_LIMIT_PREFIX),
@@ -66,6 +69,20 @@ export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       await app.audit.record({ type: "email.verified", client });
       return success(null);
     },
+  );
+
+  app.get(
+    "/sign-in-methods",
+    {
+      config: { access: "anonymous" },
+      schema: {
+        operationId: "getSignInMethods",
+        tags: ["Account"],
+        summary: "Which ways to sign in the sign-in page offers",
+        response: { 200: ResultSchemaOf(SignInMethodsSchema), ...errorResponses() },
+      },
+    },
+    async () => success(await account.signInMethods()),
   );
 
   app.get(

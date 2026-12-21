@@ -49,6 +49,9 @@ const baseSchema = z.object({
   REDIS_URL: z.string().regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
   /** Signs sessions and links; changing it signs everyone out and voids every link. */
   BETTER_AUTH_SECRET: z.string().min(32, rule("must be at least 32 characters")),
+  /** An OAuth client of type "Web application"; without both, Google appears nowhere. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** The sender's address; with Graph, the mailbox that sends. */
   MAIL_FROM: z.email(rule("must be an email address")),
   /** Set by the image build; without it the status falls back to `git rev-parse`. */
@@ -88,7 +91,13 @@ const mailSchema = z.discriminatedUnion("MAIL_TRANSPORT", [smtpSchema, graphSche
   error: 'must be "smtp" or "graph"',
 });
 
-export const environmentSchema = z.intersection(baseSchema, mailSchema);
+export const environmentSchema = z.intersection(
+  baseSchema.refine(
+    (environment) => !environment.GOOGLE_CLIENT_ID === !environment.GOOGLE_CLIENT_SECRET,
+    { path: ["GOOGLE_CLIENT_ID"], error: "must be set together with GOOGLE_CLIENT_SECRET" },
+  ),
+  mailSchema,
+);
 
 type BaseEnvironment = z.infer<typeof baseSchema>;
 export type SmtpEnvironment = Readonly<BaseEnvironment & z.infer<typeof smtpSchema>>;

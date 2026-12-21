@@ -215,6 +215,10 @@ t.test("no reset link for unknown or unproven addresses, with the same answer", 
     await auditTrail(app),
     Array(2).fill({ type: "password.reset_requested", outcome: "failed" }),
   );
+
+  const invalid = await postAuth(app, "/request-password-reset", { email: "not an address" });
+  t.equal(invalid.statusCode, 400);
+  t.equal((await auditTrail(app)).length, 2, "nothing to record");
 });
 
 t.test("confirming the address needs the link and the password", async (t) => {

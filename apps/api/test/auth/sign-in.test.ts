@@ -155,12 +155,21 @@ t.test("only the paths the dashboard needs exist", async (t) => {
       .filter((method) => method === "GET" || method === "POST")
       .map((method) => `${method} ${endpoint.path}`),
   );
-  for (const endpoint of AUTH_ENDPOINTS) t.ok(endpoints.includes(endpoint), endpoint);
+  // The allowlist names a provider where better-auth has a parameter, e.g. `/callback/:id`.
+  const matches = (allowed: string, endpoint: string) =>
+    new RegExp(`^${endpoint.replaceAll(/:\w+/g, "[^/]+")}$`).test(allowed);
+  for (const allowed of AUTH_ENDPOINTS) {
+    t.ok(
+      endpoints.some((endpoint) => matches(allowed, endpoint)),
+      allowed,
+    );
+  }
 
   const closed = endpoints.filter((endpoint) => !AUTH_ENDPOINTS.has(endpoint));
   t.ok(closed.includes("POST /sign-up/email"), "no sign-up");
   t.ok(closed.includes("POST /is-username-available"), "the username stays secret");
   t.ok(closed.includes("GET /list-sessions"), "sessions have their own routes");
+  t.ok(closed.includes("POST /two-factor/generate-backup-codes"), "codes only by mail");
   for (const endpoint of closed) {
     const [method, path] = endpoint.split(" ") as ["GET" | "POST", string];
     const response = await app.inject({

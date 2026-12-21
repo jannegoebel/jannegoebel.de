@@ -13,6 +13,10 @@ import {
 } from "../../helpers/auth.ts";
 
 type App = Awaited<ReturnType<typeof buildTestApp>>;
+const GOOGLE = {
+  GOOGLE_CLIENT_ID: "google-client-id",
+  GOOGLE_CLIENT_SECRET: "google-client-secret",
+};
 const CHROME_ON_WINDOWS =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0 Safari/537.36";
 
@@ -51,9 +55,10 @@ t.test("shows the signed-in User", async (t) => {
 });
 
 t.test("tells when the password changed and whether Google is linked", async (t) => {
-  const app = await buildTestApp(t);
+  const app = await buildTestApp(t, { environment: GOOGLE });
   const { userId, cookie } = await signedIn(app);
-  const before = (await call(app, "GET", "/me", cookie)).json().data.password.changedAt;
+  const before = (await call(app, "GET", "/me", cookie)).json().data;
+  t.same(before.google, { linkedAt: null }, "offered, not linked");
 
   const changed = await postAuth(
     app,
@@ -72,7 +77,7 @@ t.test("tells when the password changed and whether Google is linked", async (t)
   });
 
   const me = (await call(app, "GET", "/me", newCookie)).json().data;
-  t.ok(me.password.changedAt > before, "a later date");
+  t.ok(me.password.changedAt > before.password.changedAt, "a later date");
   t.same(me.google, { linkedAt: linkedAt.toISOString() });
 });
 

@@ -23,6 +23,10 @@ export const AUTH_INDEXES: Record<string, IndexDescription[]> = {
   ],
   account: [{ key: { userId: 1 }, name: "account_userId_idx" }],
   verification: [{ key: { identifier: 1 }, name: "verification_identifier_idx" }],
+  twoFactor: [
+    { key: { secret: 1 }, name: "twoFactor_secret_idx" },
+    { key: { userId: 1 }, name: "twoFactor_userId_idx" },
+  ],
 };
 
 export async function createAuthIndexes(database: Db) {

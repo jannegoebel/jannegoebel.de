@@ -20,9 +20,11 @@ export const MeSchema = z
       .nullable()
       .meta({ description: "Null without a password" }),
     google: z
-      .object({ linkedAt: z.iso.datetime() })
+      .object({
+        linkedAt: z.iso.datetime().nullable().meta({ description: "Null while not linked" }),
+      })
       .nullable()
-      .meta({ description: "Null unless a Google account is linked" }),
+      .meta({ description: "Null when the server has no Google client" }),
   })
   .meta({ id: "Me", description: "The signed-in User" });
 
@@ -55,6 +57,12 @@ export const AccountSessionListSchema = z.array(AccountSessionSchema).meta({
 export const EndedSessionsSchema = z
   .object({ ended: z.number().int().min(0) })
   .meta({ id: "EndedSessions" });
+
+export const SignInMethodsSchema = z
+  .object({
+    google: z.boolean().meta({ description: "Whether signing in with Google can work" }),
+  })
+  .meta({ id: "SignInMethods", description: "Ways to sign in besides password and magic link" });
 
 export const EmailVerificationSchema = z
   .object({

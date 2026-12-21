@@ -95,6 +95,12 @@ t.test("reports each invalid variable", async (t) => {
     ],
     ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
     ["BETTER_AUTH_SECRET", "x".repeat(31), "BETTER_AUTH_SECRET: must be at least 32 characters"],
+    ["GOOGLE_CLIENT_ID", "id", "GOOGLE_CLIENT_ID: must be set together with GOOGLE_CLIENT_SECRET"],
+    [
+      "GOOGLE_CLIENT_SECRET",
+      "x",
+      "GOOGLE_CLIENT_ID: must be set together with GOOGLE_CLIENT_SECRET",
+    ],
     ["MAIL_TRANSPORT", "sendgrid", 'MAIL_TRANSPORT: must be "smtp" or "graph"'],
     ["MAIL_PORT", "smtp", "MAIL_PORT: must be a port between 1 and 65535"],
     ["MAIL_SECURE", "1", 'MAIL_SECURE: must be "true" or "false"'],

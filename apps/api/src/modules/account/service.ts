@@ -39,7 +39,12 @@ type SessionDocument = {
  * The User's profile and sessions, read from and written to better-auth's collections. better-auth's
  * own routes for this are closed: they need a fresh sign-in for the list and hand out tokens.
  */
-export function createAccountService(database: Db, auth: Auth) {
+export type AccountOptions = {
+  /** Whether the server has a Google client; without one, Google is not offered. */
+  google: boolean;
+};
+
+export function createAccountService(database: Db, auth: Auth, options: AccountOptions) {
   const users = database.collection<UserDocument>("user");
   const accounts = database.collection<AccountDocument>("account");
   const sessions = database.collection<SessionDocument>("session");
@@ -64,12 +69,19 @@ export function createAccountService(database: Db, auth: Auth) {
       language: user.language,
       secondFactor: user.twoFactorEnabled === true,
       password: credential ? { changedAt: credential.updatedAt.toISOString() } : null,
-      google: google ? { linkedAt: google.createdAt.toISOString() } : null,
+      google: options.google ? { linkedAt: google?.createdAt.toISOString() ?? null } : null,
     };
   }
 
   return {
     me,
+
+    /** Google only helps the sign-in page once it is configured and linked. */
+    signInMethods: async () => ({
+      google:
+        options.google &&
+        (await accounts.countDocuments({ providerId: "google" }, { limit: 1 })) > 0,
+    }),
 
     /**
      * Confirms the address with the link from the mail and the password. The link alone is not

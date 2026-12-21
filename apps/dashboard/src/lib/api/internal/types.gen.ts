@@ -140,10 +140,13 @@ export type Me = {
         changedAt: string;
     } | null;
     /**
-     * Null unless a Google account is linked
+     * Null when the server has no Google client
      */
     google: {
-        linkedAt: string;
+        /**
+         * Null while not linked
+         */
+        linkedAt: string | null;
     } | null;
 };
 
@@ -175,6 +178,16 @@ export type AccountSessionList = Array<AccountSession>;
 
 export type EndedSessions = {
     ended: number;
+};
+
+/**
+ * Ways to sign in besides password and magic link
+ */
+export type SignInMethods = {
+    /**
+     * Whether signing in with Google can work
+     */
+    google: boolean;
 };
 
 export type SetupState = {
@@ -257,6 +270,49 @@ export type ConfirmEmailResponses = {
 };
 
 export type ConfirmEmailResponse = ConfirmEmailResponses[keyof ConfirmEmailResponses];
+
+export type GetSignInMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/sign-in-methods';
+};
+
+export type GetSignInMethodsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetSignInMethodsError = GetSignInMethodsErrors[keyof GetSignInMethodsErrors];
+
+export type GetSignInMethodsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SignInMethods;
+    };
+};
+
+export type GetSignInMethodsResponse = GetSignInMethodsResponses[keyof GetSignInMethodsResponses];
 
 export type GetMeData = {
     body?: never;

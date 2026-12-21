@@ -46,6 +46,8 @@ better-auth läuft unter `/internal/v1/auth/*` (`src/auth/`) und steht nicht im 
 
 Die Session steht in einem `HttpOnly`-Cookie, nie in einer Antwort. Links in Mails führen auf eine Seite im Dashboard, das Token steht im Fragment. Limits gelten pro IP in Redis (Anmeldung 5 pro Minute, angeforderte Mails 3 in 5 Minuten) und pro Empfänger (1 Mail pro Minute, 10 pro Stunde).
 
+Der zweite Faktor ist ein Code per Mail nach dem Passwort. Passwort, zweiten Faktor und Google ändern verlangt eine Anmeldung, die höchstens eine Stunde alt ist (`SESSION_NOT_FRESH`). Google braucht `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET`; ohne beide erscheint es nirgends.
+
 Die Adresse bestätigt `POST /internal/v1/email-verification` mit dem Link aus der Mail und dem Passwort, nicht better-auths `GET /verify-email`.
 
 ## First-Setup

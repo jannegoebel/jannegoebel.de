@@ -5,6 +5,8 @@ export type AuthRequest = {
   client: { ip: string; userAgent?: string };
   /** Whether a requested link went out; the answer to the client is the same either way. */
   mail?: "queued" | "withheld";
+  /** Whether the way back from Google linked an account instead of signing in. */
+  linked?: boolean;
 };
 
 const requests = new AsyncLocalStorage<AuthRequest>();

@@ -1,14 +1,15 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { createAuthMiddleware, isAPIError } from "better-auth/api";
-import { magicLink, username } from "better-auth/plugins";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { magicLink, twoFactor, username } from "better-auth/plugins";
 import type { FastifyBaseLogger } from "fastify";
 import type { Db, MongoClient } from "mongodb";
 import type { Environment } from "../config/environment.ts";
 import type { Language } from "../i18n/languages.ts";
 import type { RateLimiter, RateLimitRule } from "../infrastructure/rate-limit.ts";
 import type { LinkMail, MailMessage } from "../mail/messages.ts";
-import type { AuditRecord } from "../modules/audit/service.ts";
+import { type AuditSink, auditTrail, recordLinked } from "./audit.ts";
+import { googleProvider, withoutTokens } from "./google.ts";
 import { currentAuthRequest } from "./request.ts";
 import type { RecipientLimit } from "./recipient-limit.ts";
 
@@ -45,11 +46,29 @@ export const SIGN_IN_LIMIT: RateLimitRule = { window: MINUTE, max: 5 };
 /** Asking for a mail, per IP: magic link, reset and verification together. */
 const MAIL_LIMIT: RateLimitRule = { window: 5 * MINUTE, max: 3 };
 
+/** The second factor: a code by mail, valid for minutes, sent again after seconds. */
+export const SIGN_IN_CODE = { digits: 6, minutes: 5, resendSeconds: 30, attempts: 5 } as const;
+/** "Trust this device" spares the code for that long. */
+const TRUSTED_DEVICE_SECONDS = 30 * DAY;
+/** Changing how to sign in needs a sign-in younger than this; `session_not_fresh` otherwise. */
+export const FRESH_SECONDS = HOUR;
+const FRESH_PATHS = new Set([
+  "/change-password",
+  "/two-factor/enable",
+  "/two-factor/disable",
+  "/link-social",
+  "/unlink-account",
+]);
+/** Codes are a step of signing in; switching them on goes through `/two-factor/enable`. */
+const SIGN_IN_ONLY_PATHS = new Set(["/two-factor/send-otp", "/two-factor/verify-otp"]);
+
 /** Paths that share one count per IP. */
 const LIMIT_GROUPS: Record<string, string> = {
   "/sign-in/email": "sign-in",
   "/sign-in/username": "sign-in",
   "/magic-link/verify": "sign-in",
+  "/two-factor/verify-otp": "sign-in",
+  "/sign-in/social": "sign-in",
   "/sign-in/magic-link": "mail",
   "/request-password-reset": "mail",
   "/send-verification-email": "mail",
@@ -65,13 +84,20 @@ export type AuthUser = {
 };
 
 export type AuthDependencies = {
-  environment: Pick<Environment, "SERVER_URL" | "DASHBOARD_URL" | "BETTER_AUTH_SECRET">;
+  environment: Pick<
+    Environment,
+    | "SERVER_URL"
+    | "DASHBOARD_URL"
+    | "BETTER_AUTH_SECRET"
+    | "GOOGLE_CLIENT_ID"
+    | "GOOGLE_CLIENT_SECRET"
+  >;
   database: Db;
   client: MongoClient;
   limiter: RateLimiter;
   recipients: RecipientLimit;
   mail: { send: (message: MailMessage) => Promise<void> };
-  audit: { record: (event: AuditRecord) => Promise<void> };
+  audit: AuditSink;
   logger: FastifyBaseLogger;
 };
 
@@ -86,6 +112,7 @@ export function createAuth({
   logger,
 }: AuthDependencies) {
   const { DASHBOARD_URL, SERVER_URL } = environment;
+  const google = googleProvider(environment);
 
   /**
    * Mails a link, unless the address is not the one to send it to or the User already got too
@@ -105,12 +132,6 @@ export function createAuth({
       template,
       url: `${DASHBOARD_URL}${LINK_PAGES[template]}#token=${token}`,
     });
-  }
-
-  /** Writes down what a request to better-auth did; calls from the server itself are not. */
-  async function record(event: Omit<AuditRecord, "client">) {
-    const request = currentAuthRequest();
-    if (request) await audit.record({ ...event, client: request.client });
   }
 
   return betterAuth({
@@ -174,50 +195,69 @@ export function createAuth({
         },
       },
     },
+    ...(google && { socialProviders: { google } }),
+    account: {
+      // Google is recognised by its account id; nothing else is kept or refreshed.
+      updateAccountOnSignIn: false,
+      accountLinking: {
+        enabled: true,
+        // A Google account with the same address is not linked by itself, only on request.
+        disableImplicitLinking: true,
+        // Mails go to the User's own address, so Google's may be another one.
+        allowDifferentEmails: true,
+      },
+    },
+    // Where the way back from Google ends when better-auth no longer knows where it began.
+    onAPIError: { errorURL: `${DASHBOARD_URL}/sign-in` },
+    databaseHooks: {
+      account: {
+        create: {
+          before: async (account) => ({ data: withoutTokens(account) }),
+          after: async (account) => {
+            if (account.providerId === "google") await recordLinked(audit);
+          },
+        },
+      },
+    },
     hooks: {
       before: createAuthMiddleware(async (context) => {
+        if (SIGN_IN_ONLY_PATHS.has(context.path) && (await getSessionFromCtx(context))) {
+          throw APIError.from("BAD_REQUEST", {
+            code: "ALREADY_SIGNED_IN",
+            message: "Codes are only for signing in",
+          });
+        }
+        if (FRESH_PATHS.has(context.path)) {
+          const session = await getSessionFromCtx(context);
+          const age = session ? Date.now() - new Date(session.session.createdAt).getTime() : 0;
+          if (age > FRESH_SECONDS * 1000) {
+            throw APIError.from("FORBIDDEN", {
+              code: "SESSION_NOT_FRESH",
+              message: "Sign in again to change this",
+            });
+          }
+        }
         // Changing the password always ends the other sessions, whatever the client asks for.
         if (context.path === "/change-password") {
           return { context: { body: { ...context.body, revokeOtherSessions: true } } };
         }
-      }),
-      after: createAuthMiddleware(async (context) => {
-        const returned = context.context.returned;
-        const outcome = isAPIError(returned) ? "failed" : "succeeded";
-        const mailOutcome = currentAuthRequest()?.mail === "queued" ? "succeeded" : "failed";
-
-        switch (context.path) {
-          case "/sign-in/email":
-          case "/sign-in/username":
-            await record({ type: "sign_in", outcome, method: "password" });
-            return;
-          case "/magic-link/verify":
-            await record({ type: "sign_in", outcome, method: "magic_link" });
-            return;
-          case "/sign-in/magic-link":
-            if (outcome === "succeeded") {
-              await record({ type: "link.requested", outcome: mailOutcome, method: "magic_link" });
-            }
-            return;
-          case "/request-password-reset":
-            if (outcome === "succeeded") {
-              await record({ type: "password.reset_requested", outcome: mailOutcome });
-            }
-            return;
-          case "/reset-password":
-            await record({ type: "password.reset", outcome });
-            return;
-          case "/change-password":
-            await record({ type: "password.changed", outcome });
-            return;
-          case "/sign-out": {
-            // Signing out without a session changes nothing worth writing down.
-            const { name } = context.context.authCookies.sessionToken;
-            if (await context.getSignedCookie(name, context.context.secret)) {
-              await record({ type: "sign_out", outcome });
-            }
-            return;
-          }
+        // Only Google can be unlinked, never the password. better-auth wants the id of the account
+        // record, which the dashboard need not know.
+        if (context.path === "/unlink-account") {
+          const session = await getSessionFromCtx(context);
+          const accounts = session
+            ? await context.context.internalAdapter.findAccounts(session.user.id)
+            : [];
+          const google = accounts.find(({ providerId }) => providerId === "google");
+          return {
+            context: {
+              body: { ...context.body, providerId: "google", accountId: google?.id ?? "" },
+            },
+          };
+        }
+        // Switching the second factor on always means codes by mail.
+        if (context.path === "/two-factor/enable") {
+          return { context: { body: { ...context.body, method: "otp" } } };
         }
       }),
     },
@@ -242,6 +282,11 @@ export function createAuth({
         "/magic-link/verify": SIGN_IN_LIMIT,
         "/reset-password": SIGN_IN_LIMIT,
         "/change-password": SIGN_IN_LIMIT,
+        "/two-factor/verify-otp": SIGN_IN_LIMIT,
+        "/two-factor/send-otp": { window: SIGN_IN_CODE.resendSeconds, max: 1 },
+        "/two-factor/enable": SIGN_IN_LIMIT,
+        "/two-factor/disable": SIGN_IN_LIMIT,
+        "/sign-in/social": SIGN_IN_LIMIT,
       },
     },
     plugins: [
@@ -258,6 +303,24 @@ export function createAuth({
           if (request) request.mail = "withheld";
         },
       }),
+      twoFactor({
+        issuer: "jannegoebel.de",
+        totpOptions: { disable: true },
+        otpOptions: {
+          digits: SIGN_IN_CODE.digits,
+          period: SIGN_IN_CODE.minutes,
+          storeOTP: "hashed",
+          allowedAttempts: SIGN_IN_CODE.attempts,
+          sendOTP: async ({ user, otp }) => {
+            const { id, email, name, language } = user as unknown as AuthUser;
+            if (!(await recipients.allowCode(id))) return;
+            await mail.send({ to: email, name, language, template: "sign-in-code", code: otp });
+          },
+        },
+        trustDeviceMaxAge: TRUSTED_DEVICE_SECONDS,
+      }),
+      // Last, so it sees every other plugin's answer.
+      auditTrail(audit),
     ],
     advanced: {
       cookiePrefix: COOKIE_PREFIX,

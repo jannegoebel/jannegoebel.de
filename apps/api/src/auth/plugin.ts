@@ -1,12 +1,15 @@
 import fastifyPlugin from "fastify-plugin";
 import { createRateLimiter } from "../infrastructure/rate-limit.ts";
 import { type Auth, AUTH_RATE_LIMIT_PREFIX, type AuthDependencies, createAuth } from "./auth.ts";
+import { googleProvider } from "./google.ts";
 import { createAuthIndexes } from "./indexes.ts";
 import { createRecipientLimit } from "./recipient-limit.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
     auth: Auth;
+    /** Whether the server has a Google client. */
+    googleSignIn: boolean;
   }
 }
 
@@ -35,6 +38,7 @@ const unavailable = {
 /** better-auth over the app's MongoDB, Redis, mail and audit log. */
 export const authPlugin = fastifyPlugin(
   async (app, { environment, connect }: AuthPluginOptions) => {
+    app.decorate("googleSignIn", googleProvider(environment) !== null);
     if (!connect) {
       app.decorate("auth", unavailable);
       return;
