@@ -10,6 +10,20 @@ Der Dev-Server läuft auf http://127.0.0.1:4310. `start` startet den Build mit H
 
 Ein Inline-Script im `<head>` setzt `.dark` vor dem ersten Zeichnen: die gespeicherte Wahl, sonst die des Systems, der es folgt, bis eine Wahl getroffen ist. Der Umschalter im Footer (`ThemeToggle.astro`) rendert beide Varianten, CSS zeigt die passende, deshalb muss der Server das Theme nicht kennen. Er ist ein kleines Astro-Script und keine React-Island, weil eine Island React (66 kB gzip) auf jeder Seite laden würde. React kommt erst mit Islands, die es brauchen. Boxen, die bewusst seitlich scrollen (die Navigation), tragen `data-scroll-x`; die Überlauf-Prüfung lässt nur sie aus.
 
+## Sprachen
+
+Deutsch liegt ohne Präfix, Englisch unter `/en`. Einen Fallback gibt es nicht: Fehlt eine Seite in einer Sprache, ist sie dort ein 404. Slugs sind übersetzt (`/lebenslauf`, `/en/resume`); `src/i18n/routes.ts` ordnet die Pfade einer Seite einander zu. Daraus entstehen Navigation, Sprachumschalter, Canonical und `hreflang`. Eine Seite nennt dem Layout ihren Schlüssel (`<Layout page="home">`); ohne Schlüssel entfallen die Links, und der Umschalter führt auf die Startseite.
+
+Der Inhalt einer Seite steht in `src/views/`, je Sprache gibt es unter `src/pages/` nur eine dünne Datei. Die Texte der Shell stehen in `src/i18n/de.json` und `en.json`; fehlt ein Key in einer Sprache, scheitert die Typprüfung.
+
+## Konfiguration
+
+| Variable      | Inhalt                                                   |
+| ------------- | -------------------------------------------------------- |
+| `WEBSITE_URL` | Eigene Adresse der Website, für Canonical und `hreflang` |
+
+`dev` liest `environments/.env.development` (Vorlage: `.env.example`). Der gebaute Server liest die Variablen beim Start aus seiner Prozess-Umgebung, z. B. `WEBSITE_URL=http://127.0.0.1:4310 pnpm --filter web start`. Im Schema (`astro.config.ts`) steht dafür `access: "secret"`: Mit `"public"` schreibt Astro den Wert beim Build fest hinein.
+
 ## TypeScript
 
 `astro check` braucht die JavaScript-API von TypeScript und verweigert TypeScript 7 („does not currently support TypeScript 7.0“). `apps/web` hat deshalb TypeScript 6 als eigene Dev-Dependency, der Rest des Repos TypeScript 7. Der Weg zurück ist `@astrojs/ts-content-mapper`, mit dem `tsc` ab TypeScript 7.1 `.astro`-Dateien selbst prüft; er ist noch experimentell und braucht `--runExternalCode` (Stand Dezember 2026).
@@ -30,6 +44,7 @@ Aufruf aus dem Repo mit `pnpm --filter web <skript>`.
 | `build`                  | Typprüfung und Build nach `dist` (Server und Client) |
 | `start`                  | Startet den Build mit dem Node-Server                |
 | `check:types`            | `astro check` mit TypeScript 6                       |
+| `test`                   | Tests der Pfad-Zuordnung, Coverage 100 %             |
 | `lint`                   | oxlint mit der Konfiguration an der Wurzel           |
 | `format`, `format:check` | oxfmt, schreibend oder prüfend (ohne `.astro`)       |
-| `check`                  | Typen, Lint und Format                               |
+| `check`                  | Typen, Lint, Format und Tests                        |

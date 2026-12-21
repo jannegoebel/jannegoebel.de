@@ -204,12 +204,16 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Boxen, die bewusst seitlich scrollen, tragen `data-scroll-x` (Navigation der Website, untere Leiste des Dashboards); das Overflow-Fixture in E1 lässt nur sie aus
 
 **W3 – i18n-Routing**
-- Astro-i18n: `de` ohne Präfix, `en` unter `/en`, `fallbackType` aus; der Sprachumschalter im Footer führt auf dieselbe Seite in der anderen Sprache
+- Astro-i18n: `de` ohne Präfix, `en` unter `/en`, kein `fallback`; der Sprachumschalter im Footer führt auf dieselbe Seite in der anderen Sprache
 - `<html lang>`, `hreflang`-Alternates und Canonical im Layout von Anfang an
-- Texte der Shell aus JSON-Dateien pro Sprache (`src/i18n/de.json`, `en.json`)
+- Texte der Shell aus JSON-Dateien pro Sprache (`src/i18n/de.json`, `en.json`); die Typprüfung scheitert bei fehlenden Keys
+- Slugs sind pro Sprache verschieden ([app.md](../app.md)), deshalb ordnet `src/i18n/routes.ts` die Pfade je Seite einander zu; statisch, bis Module und Collections ihre Slugs aus dem API liefern
+- `WEBSITE_URL` kommt schon hier über `astro:env`, weil Canonical und `hreflang` absolute Adressen brauchen; `x-default` zeigt auf Deutsch
+- Keine Weiterleitung nach Browser-Sprache: `/` ist immer Deutsch
 
 **W4 – Server-Konfiguration und Public-Client**
-- `astro:env`-Schema: `API_URL` (Server, öffentlich), später `PUBLIC_API_KEY` (Server, Secret); nichts davon im Client-Bundle
+- `astro:env`-Schema: `API_URL`, später `PUBLIC_API_KEY`, beide `context: "server"` und `access: "secret"`; nichts davon im Client-Bundle. `access: "public"` scheidet auch für `API_URL` aus: Astro schreibt solche Werte beim Build fest in den Server (Befund aus W3), ein Image liefe dann nicht in allen Umgebungen
+- Fehlt eine Variable oder ist sie ungültig, startet der Server nicht. Ohne eigene Prüfung startet Astro und antwortet auf jede Seite mit 500 (Befund aus W3)
 - hey-api generiert aus `apps/api/openapi/public.json` nach `src/lib/api/public/` (nur SDK und Typen, ohne TanStack Query)
 - Ein Test bzw. Build-Check stellt sicher, dass `dist/client` keine Server-Variablen enthält
 

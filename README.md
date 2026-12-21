@@ -25,6 +25,7 @@ pnpm install
 pnpm services:up
 cp apps/api/environments/.env.example apps/api/environments/.env.development
 cp apps/dashboard/environments/.env.example apps/dashboard/environments/.env.development
+cp apps/web/environments/.env.example apps/web/environments/.env.development
 pnpm dev
 ```
 

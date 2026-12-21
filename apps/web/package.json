@@ -10,10 +10,11 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
     "start": "node dist/server/entry.mjs",
     "check:types": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' 'test/**/*.test.ts'",
     "lint": "oxlint --config ../../.oxlintrc.json",
     "format": "oxfmt --config ../../.oxfmtrc.json",
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
-    "check": "pnpm check:types && pnpm lint && pnpm format:check"
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@jg/config": "workspace:*",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "oxfmt": "catalog:",

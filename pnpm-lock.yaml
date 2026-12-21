@@ -425,6 +425,9 @@ importers:
       '@jg/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
