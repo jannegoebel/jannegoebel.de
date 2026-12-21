@@ -254,9 +254,11 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 ### CI und Sicherheit (`C`)
 
 **C1 – Workflow `check`**
-- Bei Push und PR: `pnpm install --frozen-lockfile`, `check:types`, `lint`, `format:check`, `test` (mit Redis und MongoDB als Service-Container), `api:generate` ohne Diff
+- Bei Push auf `main` und `develop` und bei jedem PR: `pnpm install --frozen-lockfile`, `check:types`, `lint`, `format:check`, `test`, `api:generate` ohne Diff. Ein Fehler hält die übrigen Prüfungen nicht auf
+- Redis als Service-Container; MongoDB bringen die Tests selbst mit (`mongodb-memory-server`, Binary gecacht)
 - Node und pnpm aus `.nvmrc` bzw. `packageManager`; pnpm-Store gecacht
-- Actions auf Commit-SHAs gepinnt, `permissions: contents: read`
+- Actions auf Commit-SHAs gepinnt, `permissions: contents: read`, das Token bleibt nicht im Checkout
+- Ein Job namens `check`, damit Branch Protection genau diesen Namen verlangen kann
 
 **C2 – Workflow `e2e`**
 - Bei Push und PR: Compose-Dienste starten, Apps bauen, Playwright in allen vier Projekten, Report und Screenshots als Artefakt

@@ -63,6 +63,12 @@ Die Apps laufen später auf `127.0.0.1`: API `4110`, Dashboard `5110`, Website `
 
 Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`minimumReleaseAge`).
 
+## CI
+
+| Workflow                                 | Was er tut                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [`check`](./.github/workflows/check.yml) | Typen, Lint, Format, Tests und aktuelle API-Clients, bei Push auf `main` und `develop` und bei jedem PR |
+
 ## Struktur
 
 | Ordner           | Inhalt                                     |

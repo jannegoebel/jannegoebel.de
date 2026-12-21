@@ -1,0 +1,72 @@
+# Everything `pnpm check` runs locally, plus: the generated API clients are up to date.
+name: check
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going; main always finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Branch protection asks for this name.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      # MongoDB is not here: the API's tests start their own (mongodb-memory-server).
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6480:6379
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 15
+
+    env:
+      MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+
+    steps:
+      # Actions are pinned to commits: a tag can be moved to other code. Dependabot updates both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The versions come from package.json (packageManager) and .nvmrc.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.MONGOMS_DOWNLOAD_DIR }}
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      # Later checks run even if an earlier one failed, so one run shows every problem.
+      - name: Types
+        run: pnpm check:types
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: pnpm format:check
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: pnpm test
+      - name: Generated API clients are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm api:generate
+          git status --short
+          test -z "$(git status --porcelain)"
