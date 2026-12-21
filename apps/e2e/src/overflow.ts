@@ -1,0 +1,39 @@
+import { expect, type Page } from "@playwright/test";
+
+/**
+ * Nothing may reach beyond the viewport sideways, on any device. Both shells scroll only their
+ * content, so the document itself never overflows; the check therefore looks into every box. It
+ * reports
+ * - a document or box wider than its visible part, except boxes marked `data-scroll-x`, which
+ *   scroll sideways on purpose, and text cut with an ellipsis,
+ * - elements that start left of the viewport, where nobody can scroll to.
+ */
+export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
+  const problems = await page.evaluate(() => {
+    const describe = (element: Element) =>
+      [element.tagName.toLowerCase(), ...[...element.classList].slice(0, 3)].join(".");
+    const found: string[] = [];
+
+    const root = document.documentElement;
+    const excess = root.scrollWidth - root.clientWidth;
+    if (excess > 0) found.push(`document: ${excess}px too wide`);
+
+    for (const element of document.querySelectorAll<HTMLElement>("body *")) {
+      if (!(element instanceof HTMLElement) || element.closest("[data-scroll-x]")) continue;
+      const box = element.getBoundingClientRect();
+      // Not rendered, or only for screen readers.
+      if (box.width <= 1 || box.height <= 1) continue;
+      if (box.left < -1) found.push(`${describe(element)}: starts at ${Math.round(box.left)}px`);
+
+      const hidden = element.scrollWidth - element.clientWidth;
+      const style = getComputedStyle(element);
+      // Inline elements have no scroll box of their own.
+      if (hidden <= 1 || style.display === "inline") continue;
+      if (style.overflowX === "visible" || style.textOverflow === "ellipsis") continue;
+      found.push(`${describe(element)}: ${hidden}px hidden`);
+    }
+    return found;
+  });
+  expect(problems, "nothing reaches beyond the viewport").toEqual([]);
+}

@@ -55,6 +55,7 @@ Die Apps laufen später auf `127.0.0.1`: API `4110`, Dashboard `5110`, Website `
 | `pnpm format`         | oxfmt über das ganze Repo; `format:check` prüft nur                  |
 | `pnpm test`           | Tests aller Workspaces                                               |
 | `pnpm check`          | Typen, Lint, Format und Tests; vor jedem Commit                      |
+| `pnpm e2e`            | End-to-End-Tests in vier Geräten, siehe [apps/e2e](./apps/e2e/)      |
 | `pnpm api:generate`   | Exportiert die OpenAPI-Specs und generiert die API-Clients daraus    |
 | `pnpm services:up`    | Startet MongoDB, Redis und Mailpit und wartet, bis alle healthy sind |
 | `pnpm services:down`  | Stoppt die Dienste, die Daten bleiben erhalten                       |

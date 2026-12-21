@@ -1,0 +1,29 @@
+{
+  "name": "e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-End-Tests von Website, Dashboard und API",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "e2e": "node scripts/run.ts",
+    "browser:install": "playwright install chromium",
+    "report": "playwright show-report",
+    "check:types": "tsc -p tsconfig.json",
+    "lint": "oxlint --config ../../.oxlintrc.json",
+    "format": "oxfmt --config ../../.oxfmtrc.json",
+    "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
+    "check": "pnpm check:types && pnpm lint && pnpm format:check"
+  },
+  "devDependencies": {
+    "@jg/config": "workspace:*",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

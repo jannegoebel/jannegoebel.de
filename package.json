@@ -13,6 +13,7 @@
     "format": "oxfmt --no-error-on-unmatched-pattern",
     "format:check": "oxfmt --check --no-error-on-unmatched-pattern",
     "test": "pnpm --recursive --if-present test",
+    "e2e": "pnpm --filter e2e e2e",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
     "api:generate": "pnpm --filter api openapi:export && pnpm --filter @jg/api-client generate",
     "services:up": "docker compose -f docker-compose.dev.yml up -d --wait",

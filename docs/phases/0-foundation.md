@@ -236,11 +236,12 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 ### E2E (`apps/e2e`, `E`)
 
 **E1 – Playwright und Geräte-Projekte**
-- Playwright mit den vier Projekten `iphone`, `ipad`, `macbook`, `4k` (Viewport, `isMobile` und `hasTouch` für iPhone und iPad, `deviceScaleFactor` 1 für schnelle Screenshots), jedes in Hell und Dunkel über `colorScheme`
-- `infrastructure/compose.e2e.yml`: MongoDB-Replica-Set, Redis und Mailpit auf den E2E-Ports, ohne Volumes
+- Playwright mit den vier Projekten `iphone`, `ipad`, `macbook`, `4k` (Viewport, `isMobile` und `hasTouch` für iPhone und iPad, `deviceScaleFactor` 1 für schnelle Screenshots), Hell und Dunkel über `colorScheme` mit `forEachTheme` nur in visuellen Tests, damit Tests von Verhalten nicht achtmal laufen
+- `infrastructure/compose.e2e.yml`: MongoDB-Replica-Set, Redis und Mailpit auf den E2E-Ports, ohne Volumes und ohne Zugangsdaten; die Daten liegen im Arbeitsspeicher
+- `pnpm e2e` startet die Dienste frisch, baut, testet und räumt ab, auch nach Fehlern und Ctrl+C (`apps/e2e/scripts/run.ts`); Argumente gehen an Playwright
 - `webServer` in der Playwright-Konfiguration startet API, Website und Dashboard gebaut (`build` + `start`) auf den E2E-Ports
-- Gemeinsames Fixture `expectNoHorizontalOverflow(page)`: prüft `scrollWidth` des Dokuments, horizontal scrollende Elemente außerhalb der erlaubten Boxen und abgeschnittenen Text (übernommen aus der Prüfung der Design-Systeme)
-- Helfer für die Mailpit-API (Nachrichten lesen, löschen); in Phase 1 für Magic Link und OTP
+- Gemeinsames Fixture `expectNoHorizontalOverflow(page)`: prüft `scrollWidth` des Dokuments, horizontal scrollende Elemente außerhalb der erlaubten Boxen und abgeschnittenen Text (übernommen aus der Prüfung der Design-Systeme); eigene Tests belegen, dass es jede Art von Fehler findet
+- Helfer für die Mailpit-API (Nachrichten lesen, löschen), immer nach Empfänger, weil parallele Tests ein Postfach teilen; in Phase 1 für Magic Link und OTP
 
 **E2 – Smoke-Test**
 - Website: Home lädt in `de` und `en`, Sprach- und Theme-Umschalter funktionieren, die 404-Seite liefert Status 404, kein Überlauf

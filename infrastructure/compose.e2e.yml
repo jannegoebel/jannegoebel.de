@@ -1,0 +1,51 @@
+# Services for the end-to-end tests: the same as docker-compose.dev.yml, on their own ports and
+# without volumes. All data lives in memory and is gone with the containers, so every run starts
+# fresh and never touches development data. No credentials: reachable from this machine only.
+name: jannegoebel-e2e
+
+services:
+  mongodb:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27119:27119"
+    tmpfs:
+      - /data/db
+      - /data/configdb
+    # As in development: mongod listens on the published port, so the member address is the same
+    # from the host and from inside. The health check initiates the replica set
+    # and passes once it accepts writes.
+    command: mongod --port 27119 --replSet rs0 --bind_ip_all
+    healthcheck:
+      test: >
+        mongosh --port 27119 --quiet --eval "
+          try { rs.status() }
+          catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27119' }] }) }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+        "
+      interval: 1s
+      timeout: 10s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6481:6379"
+    tmpfs:
+      - /data
+    command: redis-server --save "" --appendonly no --maxmemory-policy noeviction
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1
+    ports:
+      - "127.0.0.1:1127:1025"
+      - "127.0.0.1:8127:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
