@@ -100,6 +100,7 @@ Details und Slices: [phases/1-auth-mail-audit.md](./phases/1-auth-mail-audit.md)
 - Google-OAuth und Spotify mit Redirect-URIs für `next.` **und** die echten Domains
 - Apple verknüpfen und damit anmelden (PROD; Developer-Account nötig)
 - Security-Header, `security.txt`, Incident-Runbook
+- Das Image von API und Worker braucht neben `dist` auch `assets` (Logo der Mails)
 - Das Image der Website braucht neben `dist` auch `server.ts` und `src/config` (Prüfung der Umgebung vor dem Start)
 - Der Server, der das Dashboard ausliefert, beantwortet `/dev/*` mit 404; heute zeigt die SPA dort nur die Not-found-Seite mit Status 200
 - Backup (`mongodump` verschlüsselt, Aufbewahrung, Heartbeat), Restore-Runbook, **Probe-Restore**

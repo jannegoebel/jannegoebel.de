@@ -8,6 +8,8 @@ import { databasePlugin } from "./infrastructure/database.ts";
 import { jobsPlugin } from "./infrastructure/jobs.ts";
 import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
+import { createMailTransport, type MailTransport } from "./mail/transport.ts";
+import { mailWorkerPlugin } from "./mail/worker.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 
 export type WorkerOptions = {
@@ -19,6 +21,8 @@ export type WorkerOptions = {
   redis?: Redis;
   /** Prefix of the job keys in Redis; tests use their own. */
   jobPrefix?: string;
+  /** Defaults to the SMTP server from the environment. */
+  mailTransport?: MailTransport;
 };
 
 /**
@@ -31,6 +35,7 @@ export async function createWorkerApplication({
   mongoClient,
   redis,
   jobPrefix,
+  mailTransport = createMailTransport(environment),
 }: WorkerOptions) {
   const app = Fastify({
     loggerInstance: logger,
@@ -47,6 +52,10 @@ export async function createWorkerApplication({
     });
     await app.register(redisPlugin, { url: environment.REDIS_URL, client: redis, connect: true });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: true });
+    await app.register(mailWorkerPlugin, {
+      from: environment.MAIL_FROM,
+      transport: mailTransport,
+    });
 
     await app.register(healthRoutes);
   } catch (error) {

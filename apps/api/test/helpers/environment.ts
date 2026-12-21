@@ -18,6 +18,10 @@ export function testEnvironment(overrides: Partial<Environment> = {}): Environme
     MONGO_URL: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200",
     MONGO_DATABASE: "jannegoebel-test",
     REDIS_URL: "redis://127.0.0.1:1",
+    MAIL_HOST: "127.0.0.1",
+    MAIL_PORT: 1,
+    MAIL_SECURE: false,
+    MAIL_FROM: "info@example.test",
     ...overrides,
   });
 }

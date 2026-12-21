@@ -1,5 +1,12 @@
 import { defineConfig } from "@playwright/test";
-import { API_URL, DASHBOARD_URL, MONGO_URL, REDIS_URL, WEBSITE_URL } from "./src/environment.ts";
+import {
+  API_URL,
+  DASHBOARD_URL,
+  MAILPIT_SMTP_PORT,
+  MONGO_URL,
+  REDIS_URL,
+  WEBSITE_URL,
+} from "./src/environment.ts";
 
 const portOf = (url: string) => new URL(url).port;
 const app = (name: string) => `../${name}`;
@@ -54,6 +61,9 @@ export default defineConfig({
         MONGO_URL,
         MONGO_DATABASE: "jannegoebel-e2e",
         REDIS_URL,
+        MAIL_HOST: "127.0.0.1",
+        MAIL_PORT: String(MAILPIT_SMTP_PORT),
+        MAIL_FROM: "info@example.test",
       },
     },
     {

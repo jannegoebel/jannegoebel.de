@@ -16,6 +16,7 @@ import { jobsPlugin } from "./infrastructure/jobs.ts";
 import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
+import { mailPlugin } from "./mail/queue.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -81,6 +82,7 @@ export async function createApplication({
       connect: connectInfrastructure,
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
+    await app.register(mailPlugin);
 
     await app.register(healthRoutes);
     await app.register(internalScope, { prefix: INTERNAL_PREFIX });

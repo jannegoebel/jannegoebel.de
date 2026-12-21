@@ -1,7 +1,9 @@
 {
   "extends": "@jg/config/tsconfig/node.json",
   "compilerOptions": {
-    "rootDir": "."
+    "rootDir": ".",
+    /* The mails are React components */
+    "jsx": "react-jsx"
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "emails"]
 }

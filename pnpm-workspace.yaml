@@ -36,6 +36,10 @@ overrides:
   "tar@>=7.0.0 <8.0.2": ^8.0.2
   # astro (svgo), a major ahead of what it asks for.
   "css-what@>=7.0.0 <8.1.0": ^8.1.0
+  # Not about security: tap's reporter brings its own React 18, and this package of it also works
+  # with the React 19 of the API's mails.
+  "react-element-to-jsx-string>react:peer": ^18.0.0 || ^19.0.0
+  "react-element-to-jsx-string>react-dom:peer": ^18.0.0 || ^19.0.0
 
 # Install scripts of dependencies stay off unless listed here.
 # mongodb-memory-server fetches its MongoDB binary on first use instead, and bullmq's

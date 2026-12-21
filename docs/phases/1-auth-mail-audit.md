@@ -80,12 +80,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Prüfung: Ein Job überlebt den Neustart des Workers; ohne Redis antwortet `/health` mit 503
 
 **A2 – Mail-Pipeline**
-- Env als Union: `MAIL_TRANSPORT=smtp` mit `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS`; `graph` mit `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `GRAPH_SECRET_EXPIRES_AT`; immer `MAIL_FROM`
-- react-email mit DE/EN, `pnpm --filter api email:preview`; tap braucht dafür den Reporter-Override für React aus holzhacker
+- Env: `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM`; Zugangsdaten gehen nur über TLS
+- React-Templates mit `@react-email/render` in DE/EN: Bestätigung, Magic Link, Zurücksetzen, Code. Ohne `@react-email/components` (nicht mehr gepflegt) und ohne das Paket `react-email`, das einen Bundler und einen Dev-Server mitbringt; die Bausteine stehen in `src/mail/layout.tsx`
+- `pnpm --filter api email:preview` zeigt jede Mail in beiden Sprachen und Themes. Die Text-Fassung wird geschrieben, nicht aus dem HTML abgeleitet
+- Das Template für Alerts kommt mit A9
 - Template-Fehler werden nicht wiederholt, Zustellfehler schon. Adressen, Codes und Links stehen nie im Log. Erledigte Jobs werden sofort gelöscht
 - Tests: Rendering in beiden Sprachen, Queue bis Transport, Wiederholungen
 
 **A3 – Graph-Transport**
+- Env als Union: `MAIL_TRANSPORT=smtp` mit den Variablen aus A2, `graph` mit `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `GRAPH_SECRET_EXPIRES_AT`
 - Token über Client Credentials, im Speicher gehalten und vor Ablauf erneuert; `POST /users/{MAIL_FROM}/sendMail` mit MIME in base64
 - 429 und 5xx werden mit `Retry-After` wiederholt, andere 4xx nicht
 - Tests gegen `undici` MockAgent. Der Versand über das echte Postfach wird erst in Phase 6 geprüft, weil die Entra-App vorher fehlt

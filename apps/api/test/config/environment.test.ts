@@ -8,6 +8,9 @@ const valid = {
   MONGO_URL: "mongodb://root:mongo-secret@127.0.0.1:27118/?replicaSet=rs0",
   MONGO_DATABASE: "jannegoebel",
   REDIS_URL: "redis://127.0.0.1:6480/0",
+  MAIL_HOST: "127.0.0.1",
+  MAIL_PORT: "1126",
+  MAIL_FROM: "info@example.test",
 };
 
 function problemsFor(source: NodeJS.ProcessEnv): string[] {
@@ -32,6 +35,10 @@ t.test("parses a valid environment with defaults", async (t) => {
     MONGO_URL: valid.MONGO_URL,
     MONGO_DATABASE: "jannegoebel",
     REDIS_URL: valid.REDIS_URL,
+    MAIL_HOST: "127.0.0.1",
+    MAIL_PORT: 1126,
+    MAIL_SECURE: false,
+    MAIL_FROM: "info@example.test",
   });
   t.notOk("GIT_COMMIT" in result.environment);
   t.ok(Object.isFrozen(result.environment));
@@ -84,6 +91,11 @@ t.test("reports each invalid variable", async (t) => {
       "MONGO_URL: must start with mongodb:// or mongodb+srv://",
     ],
     ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
+    ["MAIL_PORT", "smtp", "MAIL_PORT: must be a port between 1 and 65535"],
+    ["MAIL_SECURE", "1", 'MAIL_SECURE: must be "true" or "false"'],
+    ["MAIL_FROM", "jannegoebel.de", "MAIL_FROM: must be an email address"],
+    ["MAIL_USER", "smtp-user", "MAIL_USER: must be set together with MAIL_PASS"],
+    ["MAIL_PASS", "smtp-pass", "MAIL_USER: must be set together with MAIL_PASS"],
     ["GIT_COMMIT", "57a87f", "GIT_COMMIT: must be a commit hash of 7 to 40 hex characters"],
     ["GIT_COMMIT", "main", "GIT_COMMIT: must be a commit hash of 7 to 40 hex characters"],
   ];

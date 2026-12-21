@@ -30,6 +30,14 @@ app.jobs.worker(queue, async (data) => {}); // Worker
 - Beim Beenden wartet der Worker auf laufende Jobs. Ein Job kann nach einem harten Abbruch noch einmal laufen und muss das vertragen.
 - Fällt Redis aus, wird das einmal geloggt; danach arbeitet der Worker von selbst weiter.
 
+## Mails
+
+`app.mail.send(message)` stellt im API eine Mail ein; der Worker rendert und verschickt sie (`src/mail/`). Texte stehen in `messages.ts`, das Layout nach dem Design-System in `layout.tsx`. In der Entwicklung landet alles in Mailpit: http://127.0.0.1:8126.
+
+`pnpm --filter api email:preview` zeigt auf http://127.0.0.1:4114 jede Mail in beiden Sprachen, hell und dunkel, mit Text-Fassung. Eine neue Mail braucht einen Eintrag in `emails/samples.ts`; damit ist sie auch getestet.
+
+Adressen, Codes und Links stehen nie im Log. Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten, ein Fehler im Template zu keinem weiteren.
+
 ## Konfiguration
 
 Das API liest seine Konfiguration beim Start aus der Umgebung; `dev` lädt dazu `environments/.env.development`. Vorlage mit den Entwicklungswerten:
@@ -61,5 +69,6 @@ Aufruf aus dem Repo mit `pnpm --filter api <skript>`.
 | `lint`                   | oxlint mit der Konfiguration an der Wurzel                                                                                   |
 | `format`, `format:check` | oxfmt, schreibend oder prüfend                                                                                               |
 | `test`                   | tap mit erzwungener Coverage                                                                                                 |
+| `email:preview`          | Zeigt alle Mails im Browser                                                                                                  |
 | `openapi:export`         | Schreibt `openapi/internal.json` und `openapi/public.json`; nach jeder Änderung an einer Route ausführen und beide committen |
 | `check`                  | Typen, Lint, Format und Tests                                                                                                |

@@ -29,7 +29,7 @@ cp apps/web/environments/.env.example apps/web/environments/.env.development
 pnpm dev
 ```
 
-Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. `pnpm dev` startet API (http://127.0.0.1:4110) mit Worker, Dashboard (http://127.0.0.1:5110) und Website (http://127.0.0.1:4310).
+Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. Startet eine App nach einem Update nicht und nennt eine Variable, fehlt sie in deiner Datei; der Wert steht in der `.env.example`. `pnpm dev` startet API (http://127.0.0.1:4110) mit Worker, Dashboard (http://127.0.0.1:5110) und Website (http://127.0.0.1:4310).
 
 ## Lokale Dienste
 
