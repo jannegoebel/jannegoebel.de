@@ -1,0 +1,46 @@
+import { expect, test } from "@playwright/test";
+import { collectBrowserErrors } from "../src/browser-errors.ts";
+import { DASHBOARD_URL, WEBSITE_URL } from "../src/environment.ts";
+import { expectNoHorizontalOverflow } from "../src/overflow.ts";
+import { saveScreenshot } from "../src/screenshot.ts";
+import { forEachTheme } from "../src/themes.ts";
+
+// Every page on every device in both themes. A new page needs only a line here. `ready` shows
+// that the page has its content, not only its frame.
+const PAGES = [
+  { name: "website-home-de", url: `${WEBSITE_URL}/`, ready: "Softwareentwickler." },
+  { name: "website-home-en", url: `${WEBSITE_URL}/en`, ready: "Software developer." },
+  { name: "website-404-de", url: `${WEBSITE_URL}/gibt-es-nicht`, ready: "Seite nicht gefunden" },
+  { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
+  { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
+  { name: "dashboard-overview-en", url: `${DASHBOARD_URL}/`, ready: "Reachable", locale: "en-US" },
+  {
+    name: "dashboard-404-de",
+    url: `${DASHBOARD_URL}/gibt-es-nicht`,
+    ready: "Seite nicht gefunden",
+  },
+];
+
+for (const { name, url, ready, locale = "de-DE" } of PAGES) {
+  test.describe(name, () => {
+    test.use({ locale });
+
+    forEachTheme((theme) => {
+      test("fits the device", async ({ page }) => {
+        const errors = collectBrowserErrors(page);
+        const response = await page.goto(url);
+        await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
+        const html = page.locator("html");
+        if (theme === "dark") await expect(html).toContainClass("dark");
+        else await expect(html).not.toContainClass("dark");
+
+        await expectNoHorizontalOverflow(page);
+        await saveScreenshot(page, `${name}-${theme}`);
+
+        // The browser itself logs a page that is answered with 404.
+        const expected = response?.status() === 404 ? [expect.stringContaining("404")] : [];
+        expect(errors).toEqual(expected);
+      });
+    });
+  });
+}

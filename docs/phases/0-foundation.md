@@ -247,7 +247,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - Website: Home lädt in `de` und `en`, Sprach- und Theme-Umschalter funktionieren, die 404-Seite liefert Status 404, kein Überlauf
 - Dashboard: Status-Seite zeigt MongoDB und Redis als erreichbar, kein Überlauf
 - API: `/health` liefert 200
-- Screenshots pro Gerät und Theme als CI-Artefakt
+- Ein visueller Test pro Seite, Gerät und Theme: Inhalt sichtbar, kein Überlauf, keine Fehler in der Browser-Konsole. Eine neue Seite braucht nur eine Zeile in `tests/visual.spec.ts`
+- Screenshots pro Gerät und Theme unter `test-results/screenshots/` und im Report, als CI-Artefakt in C2
 - Prüfung: `pnpm e2e` läuft lokal in allen vier Projekten grün
 
 ### CI und Sicherheit (`C`)
