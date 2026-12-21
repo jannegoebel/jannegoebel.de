@@ -10,6 +10,8 @@ export const REQUEST_ID_HEADER = "x-request-id";
 /** Accepts a caller's request ID only if it is short and safe to log. */
 const VALID_REQUEST_ID = /^[\w.-]{1,128}$/;
 
+const serializeError = (error: Error) => redact({ ...stdSerializers.err(error) });
+
 export function loggerOptions(
   environment: Pick<Environment, "NODE_ENV" | "LOG_LEVEL">,
 ): LoggerOptions {
@@ -31,7 +33,8 @@ export function loggerOptions(
         host: request.host,
         remoteAddress: request.ip,
       }),
-      err: (error: Error) => redact({ ...stdSerializers.err(error) }),
+      err: serializeError,
+      cause: serializeError,
     },
   };
 }

@@ -47,9 +47,33 @@ export type JobsOptions = {
   connect: boolean;
 };
 
+/** Thrown by a job that can never work: it is not run again. */
+export class PermanentJobError extends UnrecoverableError {
+  constructor(message: string, { cause }: ErrorOptions = {}) {
+    super(message);
+    this.cause = cause;
+  }
+}
+
+/** Thrown by a job that was told when to come back, e.g. by `Retry-After`. */
+export class RetryLaterError extends Error {
+  readonly delayMs: number;
+
+  constructor(message: string, { delayMs, ...options }: ErrorOptions & { delayMs: number }) {
+    super(message, options);
+    this.delayMs = delayMs;
+  }
+}
+
+/** The delay before the next attempt: doubling, but never less than the job was told to wait. */
+function backoff(retryDelayMs: number, attemptsMade: number, error?: Error): number {
+  const doubling = retryDelayMs * 2 ** (attemptsMade - 1);
+  return error instanceof RetryLaterError ? Math.max(doubling, error.delayMs) : doubling;
+}
+
 /**
- * An error listener that logs what goes wrong between BullMQ and Redis. During an outage every connection fails again and
- * again; the app's own connection has already logged that once.
+ * An error listener that logs what goes wrong between BullMQ and Redis. During an outage every
+ * connection fails again and again; the app's own connection has already logged that once.
  */
 function logError(app: FastifyInstance, queue: string, message: string) {
   return (err: Error) => {
@@ -80,7 +104,7 @@ function createProducer<Data>(
     prefix,
     defaultJobOptions: {
       attempts,
-      backoff: { type: "exponential", delay: retryDelayMs },
+      backoff: { type: "custom", delay: retryDelayMs },
       // Jobs can hold addresses, links and codes, so none stays longer than needed. What failed
       // for good is in the log.
       removeOnComplete: true,
@@ -118,6 +142,11 @@ function createWorker<Data>(
     // How soon the worker looks for Redis again, and so how long closing takes during an outage.
     // The default of 15 seconds is longer than the process has to shut down.
     runRetryDelay: 1_000,
+    settings: {
+      // The delay comes with the job, as every other option of the producer.
+      backoffStrategy: (attemptsMade, _type, error, job) =>
+        backoff((job!.opts.backoff as { delay: number }).delay, attemptsMade, error),
+    },
   });
 
   worker.on("failed", (job, err) => {
@@ -127,7 +156,14 @@ function createWorker<Data>(
     const attempts = job.opts.attempts!;
     const final = err instanceof UnrecoverableError || attemptsMade >= attempts;
     app.log[final ? "error" : "warn"](
-      { err, queue: name, job: id, attemptsMade, attempts },
+      {
+        err,
+        ...(err.cause !== undefined && { cause: err.cause }),
+        queue: name,
+        job: id,
+        attemptsMade,
+        attempts,
+      },
       final ? "job_failed" : "job_retrying",
     );
   });

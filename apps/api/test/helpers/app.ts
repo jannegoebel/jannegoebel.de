@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { pino } from "pino";
 import t from "tap";
 import { createApplication } from "../../src/app.ts";
-import type { Environment } from "../../src/config/environment.ts";
+import type { SmtpEnvironment } from "../../src/config/environment.ts";
 import { TEST_REDIS_URL, testEnvironment } from "./environment.ts";
 
 type Teardown = { teardown: (fn: () => unknown) => void };
@@ -28,7 +28,7 @@ function sharedMongo() {
 }
 
 export type TestAppOptions = {
-  environment?: Partial<Environment>;
+  environment?: Partial<SmtpEnvironment>;
   logger?: FastifyBaseLogger;
 };
 

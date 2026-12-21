@@ -27,52 +27,71 @@ const booleanString = z
   .enum(["true", "false"], rule('must be "true" or "false"'))
   .transform((value) => value === "true");
 
-export const environmentSchema = z
+const baseSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  HOST: z.string().default("127.0.0.1"),
+  PORT: port.default(4110),
+  /** Where the worker process answers `/health`. */
+  WORKER_PORT: port.default(4112),
+  /** Where the API itself is reachable, e.g. for links in mails and the OpenAPI servers. */
+  SERVER_URL: httpUrl,
+  /** The only origin CORS allows, with credentials. */
+  DASHBOARD_URL: httpUrl,
+  /** The public website, e.g. for links to published pages. */
+  WEBSITE_URL: httpUrl,
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  /** Trust X-Forwarded-* headers; only behind the reverse proxy. */
+  TRUST_PROXY: booleanString.default(false),
+  MONGO_URL: z.string().regex(/^mongodb(\+srv)?:\/\//, {
+    error: "must start with mongodb:// or mongodb+srv://",
+  }),
+  MONGO_DATABASE: z.string(),
+  REDIS_URL: z.string().regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
+  /** The sender's address; with Graph, the mailbox that sends. */
+  MAIL_FROM: z.email(rule("must be an email address")),
+  /** Set by the image build; without it the status falls back to `git rev-parse`. */
+  GIT_COMMIT: z
+    .string()
+    .regex(/^[0-9a-f]{7,40}$/, { error: "must be a commit hash of 7 to 40 hex characters" })
+    .optional(),
+});
+
+/** SMTP, for Mailpit in development and tests. */
+const smtpSchema = z
   .object({
-    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    HOST: z.string().default("127.0.0.1"),
-    PORT: port.default(4110),
-    /** Where the worker process answers `/health`. */
-    WORKER_PORT: port.default(4112),
-    /** Where the API itself is reachable, e.g. for links in mails and the OpenAPI servers. */
-    SERVER_URL: httpUrl,
-    /** The only origin CORS allows, with credentials. */
-    DASHBOARD_URL: httpUrl,
-    /** The public website, e.g. for links to published pages. */
-    WEBSITE_URL: httpUrl,
-    LOG_LEVEL: z
-      .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
-      .default("info"),
-    /** Trust X-Forwarded-* headers; only behind the reverse proxy. */
-    TRUST_PROXY: booleanString.default(false),
-    MONGO_URL: z.string().regex(/^mongodb(\+srv)?:\/\//, {
-      error: "must start with mongodb:// or mongodb+srv://",
-    }),
-    MONGO_DATABASE: z.string(),
-    REDIS_URL: z
-      .string()
-      .regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
-    /** The SMTP server for mails; Mailpit in development. */
+    MAIL_TRANSPORT: z.literal("smtp"),
     MAIL_HOST: z.string(),
     MAIL_PORT: port,
     /** TLS from the start (port 465). Otherwise STARTTLS, if the server offers it. */
     MAIL_SECURE: booleanString.default(false),
     MAIL_USER: z.string().optional(),
     MAIL_PASS: z.string().optional(),
-    /** The sender's address. */
-    MAIL_FROM: z.email(rule("must be an email address")),
-    /** Set by the image build; without it the status falls back to `git rev-parse`. */
-    GIT_COMMIT: z
-      .string()
-      .regex(/^[0-9a-f]{7,40}$/, { error: "must be a commit hash of 7 to 40 hex characters" })
-      .optional(),
   })
   .refine((environment) => !environment.MAIL_USER === !environment.MAIL_PASS, {
     path: ["MAIL_USER"],
     error: "must be set together with MAIL_PASS",
   });
 
-export type Environment = Readonly<z.infer<typeof environmentSchema>>;
+/** Microsoft Graph, with the app registration that may send as MAIL_FROM. */
+const graphSchema = z.object({
+  MAIL_TRANSPORT: z.literal("graph"),
+  GRAPH_TENANT_ID: z.guid(rule("must be a GUID")),
+  GRAPH_CLIENT_ID: z.guid(rule("must be a GUID")),
+  GRAPH_CLIENT_SECRET: z.string(),
+  /** From the app registration; the app has no permission to read it. */
+  GRAPH_SECRET_EXPIRES_AT: z.iso.date(rule("must be a date such as 2027-12-31")),
+});
+
+const mailSchema = z.discriminatedUnion("MAIL_TRANSPORT", [smtpSchema, graphSchema], {
+  error: 'must be "smtp" or "graph"',
+});
+
+export const environmentSchema = z.intersection(baseSchema, mailSchema);
+
+type BaseEnvironment = z.infer<typeof baseSchema>;
+export type SmtpEnvironment = Readonly<BaseEnvironment & z.infer<typeof smtpSchema>>;
+export type GraphEnvironment = Readonly<BaseEnvironment & z.infer<typeof graphSchema>>;
+export type Environment = SmtpEnvironment | GraphEnvironment;
 
 export type EnvironmentResult =
   | { ok: true; environment: Environment }
@@ -86,9 +105,12 @@ export function parseEnvironment(source: NodeJS.ProcessEnv): EnvironmentResult {
   const present = Object.fromEntries(
     Object.entries(source).filter(([, value]) => value !== undefined && value.trim() !== ""),
   );
-  const result = environmentSchema.safeParse(present, {
-    error: (issue) => (issue.input === undefined ? "is required" : undefined),
-  });
+  const result = environmentSchema.safeParse(
+    { MAIL_TRANSPORT: "smtp", ...present },
+    {
+      error: (issue) => (issue.input === undefined ? "is required" : undefined),
+    },
+  );
 
   if (!result.success) {
     return {

@@ -105,6 +105,7 @@ Details und Slices: [phases/1-auth-mail-audit.md](./phases/1-auth-mail-audit.md)
 - Der Server, der das Dashboard ausliefert, beantwortet `/dev/*` mit 404; heute zeigt die SPA dort nur die Not-found-Seite mit Status 200
 - Backup (`mongodump` verschlüsselt, Aufbewahrung, Heartbeat), Restore-Runbook, **Probe-Restore**
 - Uptime-Monitor; DNS: DKIM, DMARC, SPF; Entra-App für Graph
+- Versand über das echte Postfach prüfen (Absendername, Logo, Header); „Gesendete Elemente" über eine Aufbewahrungsregel leeren
 - `migrate-from-v2` mit Dry-Run, Lauf gegen eine Kopie auf `next.`, Prüfung
 - Cutover:
   - finale Migration

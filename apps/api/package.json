@@ -52,7 +52,8 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "tap": "^21.8.1",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "undici": "^8.14.1"
   },
   "tap": {
     "timeout": 300,

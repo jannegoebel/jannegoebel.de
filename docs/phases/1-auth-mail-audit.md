@@ -90,7 +90,8 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A3 – Graph-Transport**
 - Env als Union: `MAIL_TRANSPORT=smtp` mit den Variablen aus A2, `graph` mit `GRAPH_TENANT_ID`, `GRAPH_CLIENT_ID`, `GRAPH_CLIENT_SECRET`, `GRAPH_SECRET_EXPIRES_AT`
 - Token über Client Credentials, im Speicher gehalten und vor Ablauf erneuert; `POST /users/{MAIL_FROM}/sendMail` mit MIME in base64
-- 429 und 5xx werden mit `Retry-After` wiederholt, andere 4xx nicht
+- 429, 5xx und Netzwerkfehler werden wiederholt, frühestens nach `Retry-After`; andere 4xx sofort aufgegeben. Dasselbe gilt für endgültige SMTP-Fehler (5xx)
+- Graph legt jede Mail in „Gesendete Elemente" ab; für MIME ist kein Schalter dagegen dokumentiert. Abgelaufene Links und Codes sammeln sich dort
 - Tests gegen `undici` MockAgent. Der Versand über das echte Postfach wird erst in Phase 6 geprüft, weil die Entra-App vorher fehlt
 
 **A4 – Audit-Log**

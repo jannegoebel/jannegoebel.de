@@ -6,13 +6,14 @@ import { pino } from "pino";
 import t from "tap";
 import { createApplication } from "../../src/app.ts";
 import { loggerOptions } from "../../src/logging/logger.ts";
+import { MailDeliveryError } from "../../src/mail/delivery-error.ts";
 import type { MailMessage } from "../../src/mail/messages.ts";
 import { MAIL_QUEUE } from "../../src/mail/queue.ts";
 import { createWorkerApplication } from "../../src/worker-app.ts";
 import { TEST_REDIS_URL, testEnvironment } from "../helpers/environment.ts";
 import { eventually } from "../helpers/eventually.ts";
 import { captureLogs } from "../helpers/log-capture.ts";
-import { fakeMailTransport } from "../helpers/mail.ts";
+import { type FakeMailOptions, fakeMailTransport, smtpError } from "../helpers/mail.ts";
 
 const replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 t.teardown(() => replicaSet.stop());
@@ -26,10 +27,7 @@ const message: MailMessage = {
 };
 
 /** The API and the worker as in production, with a transport that records. */
-async function setUp(
-  test: { teardown: (fn: () => unknown) => void },
-  options?: { failures: number },
-) {
+async function setUp(test: { teardown: (fn: () => unknown) => void }, options?: FakeMailOptions) {
   const mail = fakeMailTransport(options);
   const { lines, logger } = captureLogs(
     loggerOptions({ NODE_ENV: "production", LOG_LEVEL: "info" }),
@@ -100,7 +98,7 @@ t.test("tries again when a delivery fails, and keeps the recipient private", asy
 
   t.equal(mail.attempts(), 3);
   t.match(logged("job_retrying"), [
-    { queue: "mail", err: { message: "mail_delivery_failed", responseCode: 550 } },
+    { queue: "mail", err: { message: "mail_delivery_failed", code: "EENVELOPE", status: 450 } },
     { queue: "mail", attemptsMade: 2 },
   ]);
   t.notMatch(JSON.stringify(lines), /janne@example\.com|482915|Göbel/);
@@ -117,13 +115,41 @@ t.test("gives up after the last attempt and keeps nothing", async (t) => {
   await eventually(async () => (await stored()) === "[]");
 });
 
+t.test("does not repeat a delivery the server refused for good", async (t) => {
+  const { impatient, mail, lines, logged } = await setUp(t, {
+    failures: 99,
+    failWith: smtpError(550),
+  });
+  await impatient.add(message);
+  await eventually(() => logged("job_failed").length === 1);
+
+  t.equal(mail.attempts(), 1);
+  t.match(logged("job_failed"), [{ cause: { code: "EENVELOPE", status: 550 } }]);
+  t.notMatch(JSON.stringify(lines), /janne@example\.com|482915|Göbel/);
+});
+
+t.test("waits as long as the server asks for", async (t) => {
+  const { impatient, logged } = await setUp(t, {
+    failures: 1,
+    failWith: () => new MailDeliveryError({ status: 429, temporary: true, retryAfterMs: 400 }),
+  });
+  await impatient.add(message);
+  await eventually(() => logged("mail_sent").length === 1);
+
+  t.match(logged("job_retrying"), [{ cause: { status: 429 } }]);
+  const waited = logged("mail_sent")[0]!.time - logged("job_retrying")[0]!.time;
+  t.ok(waited >= 380, `waited ${waited} ms`);
+});
+
 t.test("does not retry a mail that cannot be rendered", async (t) => {
   const { api, mail, lines, logged } = await setUp(t);
   await api.mail.send({ ...message, template: "newsletter" } as unknown as MailMessage);
   await eventually(() => logged("job_failed").length === 1);
 
   t.equal(mail.attempts(), 0);
-  t.match(logged("job_failed"), [{ attemptsMade: 1, err: { message: /mail_render_failed/ } }]);
+  t.match(logged("job_failed"), [
+    { attemptsMade: 1, err: { message: /mail_render_failed/ }, cause: { type: "TypeError" } },
+  ]);
   t.notMatch(JSON.stringify(lines), /janne@example\.com|482915|Göbel/);
 });
 

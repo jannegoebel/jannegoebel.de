@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { UnrecoverableError } from "bullmq";
 import fastifyPlugin from "fastify-plugin";
+import { PermanentJobError, RetryLaterError } from "../infrastructure/jobs.ts";
+import { MailDeliveryError } from "./delivery-error.ts";
 import { LOGO_CID } from "./layout.tsx";
 import { MAIL_QUEUE } from "./queue.ts";
 import { renderMail } from "./render.tsx";
@@ -10,15 +11,6 @@ export const SENDER_NAME = "jannegoebel.de";
 
 // `assets/` is next to `src` and `dist`: tsc only emits code, and the path is the same from both.
 export const LOGO_PATH = fileURLToPath(new URL("../../assets/mail/logo.png", import.meta.url));
-
-/**
- * A failed delivery without the server's message, which often repeats the recipient's address:
- * the error is logged, and stored in Redis until the next attempt.
- */
-function deliveryError(error: unknown): Error {
-  const { code, responseCode } = Object(error) as { code?: string; responseCode?: number };
-  return Object.assign(new Error("mail_delivery_failed"), { code, responseCode });
-}
 
 export type MailWorkerOptions = {
   /** Sender address. */
@@ -35,7 +27,7 @@ export const mailWorkerPlugin = fastifyPlugin(
         rendered = await renderMail(message);
       } catch (cause) {
         // A template fails the same way every time.
-        throw Object.assign(new UnrecoverableError("mail_render_failed"), { cause });
+        throw new PermanentJobError("mail_render_failed", { cause });
       }
       try {
         await transport.sendMail({
@@ -47,7 +39,13 @@ export const mailWorkerPlugin = fastifyPlugin(
           attachments: [{ filename: "logo.png", path: LOGO_PATH, cid: LOGO_CID }],
         });
       } catch (error) {
-        throw deliveryError(error);
+        const failure = MailDeliveryError.from(error);
+        if (!failure.temporary) throw new PermanentJobError(failure.message, { cause: failure });
+        if (failure.retryAfterMs === undefined) throw failure;
+        throw new RetryLaterError(failure.message, {
+          cause: failure,
+          delayMs: failure.retryAfterMs,
+        });
       }
       app.log.info({ template: message.template, language: message.language }, "mail_sent");
     });

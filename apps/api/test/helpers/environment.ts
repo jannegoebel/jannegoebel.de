@@ -1,10 +1,10 @@
-import type { Environment } from "../../src/config/environment.ts";
+import type { SmtpEnvironment } from "../../src/config/environment.ts";
 
 /** Redis from docker-compose.dev.yml; override with TEST_REDIS_URL. */
 export const TEST_REDIS_URL = process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6480/0";
 
 /** A valid environment pointing at addresses where nothing listens. */
-export function testEnvironment(overrides: Partial<Environment> = {}): Environment {
+export function testEnvironment(overrides: Partial<SmtpEnvironment> = {}): SmtpEnvironment {
   return Object.freeze({
     NODE_ENV: "test",
     HOST: "127.0.0.1",
@@ -18,6 +18,7 @@ export function testEnvironment(overrides: Partial<Environment> = {}): Environme
     MONGO_URL: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200",
     MONGO_DATABASE: "jannegoebel-test",
     REDIS_URL: "redis://127.0.0.1:1",
+    MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "127.0.0.1",
     MAIL_PORT: 1,
     MAIL_SECURE: false,

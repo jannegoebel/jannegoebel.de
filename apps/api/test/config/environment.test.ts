@@ -35,6 +35,7 @@ t.test("parses a valid environment with defaults", async (t) => {
     MONGO_URL: valid.MONGO_URL,
     MONGO_DATABASE: "jannegoebel",
     REDIS_URL: valid.REDIS_URL,
+    MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "127.0.0.1",
     MAIL_PORT: 1126,
     MAIL_SECURE: false,
@@ -91,6 +92,7 @@ t.test("reports each invalid variable", async (t) => {
       "MONGO_URL: must start with mongodb:// or mongodb+srv://",
     ],
     ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
+    ["MAIL_TRANSPORT", "sendgrid", 'MAIL_TRANSPORT: must be "smtp" or "graph"'],
     ["MAIL_PORT", "smtp", "MAIL_PORT: must be a port between 1 and 65535"],
     ["MAIL_SECURE", "1", 'MAIL_SECURE: must be "true" or "false"'],
     ["MAIL_FROM", "jannegoebel.de", "MAIL_FROM: must be an email address"],
@@ -105,6 +107,34 @@ t.test("reports each invalid variable", async (t) => {
     t.equal(problems.length, 1, `${name}=${value} gives one problem`);
     t.match(problems[0], expected, `${name}=${value}`);
   }
+});
+
+t.test("Graph needs its own variables, and none of SMTP's", async (t) => {
+  const { MAIL_HOST: _host, MAIL_PORT: _port, ...withoutSmtp } = valid;
+  const graph = {
+    ...withoutSmtp,
+    MAIL_TRANSPORT: "graph",
+    GRAPH_TENANT_ID: "11111111-1111-4111-8111-111111111111",
+    GRAPH_CLIENT_ID: "22222222-2222-4222-8222-222222222222",
+    GRAPH_CLIENT_SECRET: "client-secret",
+    GRAPH_SECRET_EXPIRES_AT: "2027-12-31",
+  };
+  const result = parseEnvironment(graph);
+  t.match(result, {
+    ok: true,
+    environment: { MAIL_TRANSPORT: "graph", MAIL_FROM: valid.MAIL_FROM },
+  });
+
+  t.same(problemsFor({ ...withoutSmtp, MAIL_TRANSPORT: "graph" }), [
+    "GRAPH_TENANT_ID: is required",
+    "GRAPH_CLIENT_ID: is required",
+    "GRAPH_CLIENT_SECRET: is required",
+    "GRAPH_SECRET_EXPIRES_AT: is required",
+  ]);
+  t.same(problemsFor({ ...graph, GRAPH_TENANT_ID: "contoso", GRAPH_SECRET_EXPIRES_AT: "2027" }), [
+    "GRAPH_TENANT_ID: must be a GUID",
+    "GRAPH_SECRET_EXPIRES_AT: must be a date such as 2027-12-31",
+  ]);
 });
 
 t.test("never includes values in problems", async (t) => {

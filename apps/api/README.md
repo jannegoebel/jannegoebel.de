@@ -36,7 +36,9 @@ app.jobs.worker(queue, async (data) => {}); // Worker
 
 `pnpm --filter api email:preview` zeigt auf http://127.0.0.1:4114 jede Mail in beiden Sprachen, hell und dunkel, mit Text-Fassung. Eine neue Mail braucht einen Eintrag in `emails/samples.ts`; damit ist sie auch getestet.
 
-Adressen, Codes und Links stehen nie im Log. Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten, ein Fehler im Template zu keinem weiteren.
+Adressen, Codes und Links stehen nie im Log. Vorübergehende Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten. Lehnt der Server eine Mail endgültig ab oder scheitert das Template, gibt es keinen weiteren.
+
+In Produktion verschickt Microsoft Graph statt SMTP (`MAIL_TRANSPORT=graph`, [ADR 0006](../../docs/adr/0006-mail-ueber-microsoft-graph.md)). Dafür sind die `GRAPH_…`-Variablen nötig, die `MAIL_…`-Variablen für SMTP entfallen.
 
 ## Konfiguration
 
