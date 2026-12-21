@@ -1,0 +1,174 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "jannegoebel.de Public API",
+    "description": "Published content for Consumers such as the website. Call it from your server; it sends no CORS headers.",
+    "version": "1"
+  },
+  "components": {
+    "schemas": {
+      "ErrorIssue": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Dot-separated path of the invalid field"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable code the dashboard translates"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "PublicStatus": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Running platform version, e.g. 2.1.0"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/public/v1/status": {
+      "get": {
+        "operationId": "getStatus",
+        "summary": "Running platform version",
+        "tags": [
+          "System"
+        ],
+        "x-access": "anonymous",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PublicStatus"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "validation_failed",
+                        "bad_request"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "internal_server_error"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System",
+      "description": "Version"
+    }
+  ]
+}

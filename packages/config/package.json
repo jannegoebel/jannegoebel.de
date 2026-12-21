@@ -1,0 +1,12 @@
+{
+  "name": "@jg/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Gemeinsame TypeScript-Konfiguration aller Workspaces",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./tsconfig/node.json": "./tsconfig/node.json",
+    "./tsconfig/react.json": "./tsconfig/react.json"
+  }
+}

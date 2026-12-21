@@ -1,0 +1,60 @@
+---
+import { WEBSITE_URL } from "astro:env/server";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Navigation from "../components/Navigation.astro";
+import { seoLinks, toLocale, type Page } from "../i18n/routes.ts";
+
+interface Props {
+  title?: string;
+  /** Which page this is; without it (404) there is no canonical and no counterpart. */
+  page?: Page;
+}
+
+const { title, page } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const links = page && seoLinks(page, locale, WEBSITE_URL);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · janne göbel` : "janne göbel"}</title>
+    {links && <link rel="canonical" href={links.canonical} />}
+    {
+      links?.alternates.map((link) => (
+        <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+      ))
+    }
+    <link rel="icon" type="image/png" href="/avatar-mark.png" />
+    <script is:inline>
+      // Applies the theme before the first paint: the stored choice, otherwise the system's, which
+      // it follows until a choice is made. The key is THEME_STORAGE_KEY in src/lib/theme.ts.
+      (() => {
+        const query = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          let stored = null;
+          try {
+            stored = localStorage.getItem("jannegoebel-website-theme");
+          } catch {}
+          const dark = stored === "dark" || (stored !== "light" && query.matches);
+          document.documentElement.classList.toggle("dark", dark);
+        };
+        apply();
+        query.addEventListener("change", apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- App shell: exactly as high as the viewport; only the content scrolls. -->
+    <div class="grid h-dvh w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
+      <Navigation locale={locale} page={page} />
+      <main class="size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
+        <slot />
+      </main>
+      <Footer locale={locale} page={page} />
+    </div>
+  </body>
+</html>

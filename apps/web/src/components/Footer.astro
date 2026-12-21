@@ -1,0 +1,37 @@
+---
+import FlagDe from "../assets/flags/flag-de.svg";
+import FlagUs from "../assets/flags/flag-us.svg";
+import { otherLocale, PATHS, type Locale, type Page } from "../i18n/routes.ts";
+import { textsFor } from "../i18n/texts.ts";
+import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import ThemeToggle from "./ThemeToggle.astro";
+
+// Language, theme, then the legal texts, always in this order.
+interface Props {
+  locale: Locale;
+  page?: Page;
+}
+
+const { locale, page } = Astro.props;
+const t = textsFor(locale).footer;
+const other = otherLocale(locale);
+const Flag = locale === "de" ? FlagDe : FlagUs;
+---
+
+<footer
+  class="flex w-full flex-wrap items-center justify-between gap-1 px-4 py-1 md:justify-end md:gap-4 md:px-8 md:py-2"
+>
+  <!-- Shows the current language and leads to the same page in the other one; without a counterpart, home. -->
+  <a href={PATHS[page ?? "home"][other]} hreflang={other} class={BUTTON}>
+    <Flag class="h-auto w-4 shrink-0" />
+    <span class={LABEL_SM}>{t.language}</span>
+    <span class="sr-only">{t.switchLanguage}</span>
+  </a>
+  <ThemeToggle labels={t} />
+  <a href={PATHS.imprint[locale]} class={BUTTON} aria-current={page === "imprint" ? "page" : undefined}>
+    <span class={LABEL_SM}>{t.imprint}</span>
+  </a>
+  <a href={PATHS.privacy[locale]} class={BUTTON} aria-current={page === "privacy" ? "page" : undefined}>
+    <span class={LABEL_SM}>{t.privacy}</span>
+  </a>
+</footer>

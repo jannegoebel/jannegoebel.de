@@ -1,0 +1,8 @@
+{
+  "extends": "@jg/config/tsconfig/react.json",
+  "compilerOptions": {
+    "jsxImportSource": "react"
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

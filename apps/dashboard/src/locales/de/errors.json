@@ -1,0 +1,14 @@
+{
+  "validation_failed": "Bitte prüfe die markierten Felder.",
+  "bad_request": "Die Anfrage war ungültig.",
+  "unauthorized": "Bitte melde dich an.",
+  "forbidden": "Dafür fehlt die Berechtigung.",
+  "not_found": "Nicht gefunden.",
+  "conflict": "Das wurde inzwischen geändert. Lade neu und versuch es noch einmal.",
+  "payload_too_large": "Das ist zu groß.",
+  "rate_limited": "Zu viele Versuche. Warte kurz und versuch es noch einmal.",
+  "internal_server_error": "Fehler auf dem Server. Versuch es später noch einmal.",
+  "service_unavailable": "Der Server ist gerade nicht erreichbar.",
+  "network_error": "Keine Verbindung zum Server. Prüfe die Internetverbindung.",
+  "unknown": "Etwas ist schiefgelaufen."
+}

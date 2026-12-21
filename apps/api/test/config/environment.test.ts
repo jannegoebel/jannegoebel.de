@@ -1,0 +1,137 @@
+import t from "tap";
+import { loadEnvironment, parseEnvironment } from "../../src/config/environment.ts";
+
+const valid = {
+  SERVER_URL: "http://127.0.0.1:4110",
+  DASHBOARD_URL: "http://127.0.0.1:5110/",
+  WEBSITE_URL: "http://127.0.0.1:4310//",
+  MONGO_URL: "mongodb://root:mongo-secret@127.0.0.1:27118/?replicaSet=rs0",
+  MONGO_DATABASE: "jannegoebel",
+  REDIS_URL: "redis://127.0.0.1:6480/0",
+};
+
+function problemsFor(source: NodeJS.ProcessEnv): string[] {
+  const result = parseEnvironment(source);
+  return result.ok ? [] : result.problems;
+}
+
+t.test("parses a valid environment with defaults", async (t) => {
+  const result = parseEnvironment(valid);
+  if (!result.ok) return t.fail(result.problems.join(", "));
+
+  t.same(result.environment, {
+    NODE_ENV: "development",
+    HOST: "127.0.0.1",
+    PORT: 4110,
+    SERVER_URL: "http://127.0.0.1:4110",
+    DASHBOARD_URL: "http://127.0.0.1:5110",
+    WEBSITE_URL: "http://127.0.0.1:4310",
+    LOG_LEVEL: "info",
+    TRUST_PROXY: false,
+    MONGO_URL: valid.MONGO_URL,
+    MONGO_DATABASE: "jannegoebel",
+    REDIS_URL: valid.REDIS_URL,
+  });
+  t.notOk("GIT_COMMIT" in result.environment);
+  t.ok(Object.isFrozen(result.environment));
+});
+
+t.test("coerces port and boolean strings and ignores unknown variables", async (t) => {
+  const result = parseEnvironment({
+    ...valid,
+    PORT: "8080",
+    TRUST_PROXY: "true",
+    GIT_COMMIT: "57a87fa",
+    PATH: "/bin",
+  });
+  if (!result.ok) return t.fail(result.problems.join(", "));
+
+  t.equal(result.environment.PORT, 8080);
+  t.equal(result.environment.TRUST_PROXY, true);
+  t.equal(result.environment.GIT_COMMIT, "57a87fa");
+  t.notOk("PATH" in result.environment);
+});
+
+t.test("treats blank values as unset", async (t) => {
+  const result = parseEnvironment({ ...valid, PORT: " ", GIT_COMMIT: "", MONGO_DATABASE: "" });
+
+  t.same(result, { ok: false, problems: ["MONGO_DATABASE: is required"] });
+});
+
+t.test("reports each missing required variable", async (t) => {
+  for (const name of Object.keys(valid)) {
+    const { [name as keyof typeof valid]: _, ...rest } = valid;
+    t.same(problemsFor(rest), [`${name}: is required`], name);
+  }
+});
+
+t.test("reports each invalid variable", async (t) => {
+  const cases: [string, string, string][] = [
+    ["NODE_ENV", "staging", "NODE_ENV: Invalid option"],
+    ["PORT", "http", "PORT: must be a port between 1 and 65535"],
+    ["PORT", "0", "PORT: must be a port between 1 and 65535"],
+    ["PORT", "70000", "PORT: must be a port between 1 and 65535"],
+    ["PORT", "41.5", "PORT: must be a port between 1 and 65535"],
+    ["SERVER_URL", "127.0.0.1:4110", "SERVER_URL: must be an http or https URL"],
+    ["DASHBOARD_URL", "ftp://127.0.0.1", "DASHBOARD_URL: must be an http or https URL"],
+    ["WEBSITE_URL", "jannegoebel.de", "WEBSITE_URL: must be an http or https URL"],
+    ["LOG_LEVEL", "verbose", "LOG_LEVEL: Invalid option"],
+    ["TRUST_PROXY", "yes", 'TRUST_PROXY: must be "true" or "false"'],
+    [
+      "MONGO_URL",
+      "postgres://127.0.0.1",
+      "MONGO_URL: must start with mongodb:// or mongodb+srv://",
+    ],
+    ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
+    ["GIT_COMMIT", "57a87f", "GIT_COMMIT: must be a commit hash of 7 to 40 hex characters"],
+    ["GIT_COMMIT", "main", "GIT_COMMIT: must be a commit hash of 7 to 40 hex characters"],
+  ];
+
+  for (const [name, value, expected] of cases) {
+    const problems = problemsFor({ ...valid, [name]: value });
+    t.equal(problems.length, 1, `${name}=${value} gives one problem`);
+    t.match(problems[0], expected, `${name}=${value}`);
+  }
+});
+
+t.test("never includes values in problems", async (t) => {
+  const secret = "s3cret-password";
+  const problems = problemsFor({
+    MONGO_URL: `postgres://root:${secret}@127.0.0.1`,
+    REDIS_URL: `http://:${secret}@127.0.0.1`,
+    SERVER_URL: `not a url ${secret}`,
+    WEBSITE_URL: `ftp://user:${secret}@127.0.0.1`,
+  });
+
+  t.ok(problems.length > 0);
+  t.notMatch(problems.join("\n"), secret);
+});
+
+t.test("loadEnvironment returns the environment when valid", async (t) => {
+  t.equal(loadEnvironment(valid).PORT, 4110);
+});
+
+t.test("loadEnvironment hands problems to the failure handler", async (t) => {
+  t.throws(
+    () =>
+      loadEnvironment({}, (problems) => {
+        throw new Error(problems.join("; "));
+      }),
+    { message: /SERVER_URL: is required/ },
+  );
+});
+
+t.test("loadEnvironment exits with a readable list by default", async (t) => {
+  const errors = t.capture(console, "error");
+  t.intercept(process, "exit", {
+    value: (code?: number) => {
+      throw new Error(`exit ${code}`);
+    },
+  });
+
+  t.throws(() => loadEnvironment({ ...valid, PORT: "nope" }), { message: "exit 1" });
+  t.same(
+    errors().map((call) => call.args),
+    [["Invalid environment:\n  - PORT: must be a port between 1 and 65535"]],
+  );
+});

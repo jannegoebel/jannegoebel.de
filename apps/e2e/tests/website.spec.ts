@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+import { WEBSITE_URL } from "../src/environment.ts";
+
+test("switches between German and English on the same page", async ({ page }) => {
+  await page.goto(WEBSITE_URL);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("lang", "de");
+
+  await page.getByRole("link", { name: "Zu Englisch wechseln" }).click();
+  await expect(page).toHaveURL(`${WEBSITE_URL}/en`);
+  await expect(html).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: "Projects" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Switch to German" }).click();
+  await expect(page).toHaveURL(`${WEBSITE_URL}/`);
+  await expect(html).toHaveAttribute("lang", "de");
+});
+
+test("keeps the chosen theme, also in the other language", async ({ page }) => {
+  await page.goto(WEBSITE_URL);
+  const html = page.locator("html");
+  await expect(html).not.toContainClass("dark");
+
+  await page.getByRole("button", { name: "Hell" }).click();
+  await expect(html).toContainClass("dark");
+  await expect(page.getByRole("button", { name: "Dunkel" })).toBeVisible();
+
+  await page.reload();
+  await expect(html).toContainClass("dark");
+  await page.goto(`${WEBSITE_URL}/en`);
+  await expect(html).toContainClass("dark");
+});
+
+test("answers unknown addresses with 404 in their language", async ({ page }) => {
+  for (const [path, title, home] of [
+    ["/gibt-es-nicht", "Seite nicht gefunden", "/"],
+    ["/en/missing", "Page not found", "/en"],
+  ] as const) {
+    const response = await page.goto(WEBSITE_URL + path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.getByRole("main").getByRole("link").click();
+    await expect(page).toHaveURL(WEBSITE_URL + home);
+  }
+});
+
+test("does not serve the development pages", async ({ request }) => {
+  for (const path of ["/dev/status", "/dev/tokens"])
+    expect((await request.get(WEBSITE_URL + path)).status()).toBe(404);
+});

@@ -1,0 +1,69 @@
+# Local services for `pnpm dev`. Credentials are for local development only and never used elsewhere.
+# Ports differ from holzhacker's (27117, 6479, 1125, 8125), so both projects can run side by side.
+name: jannegoebel-dev
+
+services:
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27118:27118"
+    volumes:
+      - mongodb:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: jannegoebel-dev-root
+    # Transactions need a replica set, and a replica set with authentication needs a keyfile.
+    # It is generated on each start, which is safe because the single member has no peers.
+    # mongod listens on the published port inside the container, so the member address below
+    # is the same from the host and from inside.
+    command:
+      - bash
+      - -c
+      - |
+        openssl rand -base64 756 > /tmp/mongo-keyfile
+        chmod 400 /tmp/mongo-keyfile
+        chown mongodb:mongodb /tmp/mongo-keyfile
+        exec docker-entrypoint.sh mongod --port 27118 --replSet rs0 --keyFile /tmp/mongo-keyfile --bind_ip_all
+    # Initiates the replica set on first start; afterwards it only reports its state.
+    healthcheck:
+      test: >
+        mongosh --port 27118 --quiet -u root -p jannegoebel-dev-root --eval "
+          try { rs.status().ok }
+          catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27118' }] }).ok }
+        "
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6480:6379"
+    # noeviction: BullMQ queues must never lose keys under memory pressure.
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1126:1025"
+      - "127.0.0.1:8126:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mongodb:
+  redis:

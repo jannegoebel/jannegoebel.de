@@ -1,0 +1,44 @@
+/*
+ * Website: the tokens of the website design system (packages/tokens), Tailwind for everything else.
+ * https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX
+ */
+@import "tailwindcss";
+@import "@jg/tokens/fonts.css";
+@import "@jg/tokens/tokens.css";
+@import "@jg/tokens/theme.css";
+
+/* `.dark` on <html>, set by the inline script in Layout.astro before the first paint. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  /* The shell is lowercase; content opts out with `normal-case` and keeps its spelling. */
+  body {
+    @apply bg-background font-mono text-foreground;
+    text-transform: lowercase;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Every interactive element, never removed. */
+  :focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

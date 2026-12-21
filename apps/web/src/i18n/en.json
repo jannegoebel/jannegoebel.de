@@ -1,0 +1,29 @@
+{
+  "navigation": {
+    "label": "Main navigation",
+    "jannegram": "Jannegram",
+    "projects": "Projects",
+    "resume": "Resume",
+    "contact": "Contact",
+    "home": "Home"
+  },
+  "footer": {
+    "language": "English",
+    "switchLanguage": "Switch to German",
+    "light": "Light",
+    "dark": "Dark",
+    "imprint": "Imprint",
+    "privacy": "Privacy"
+  },
+  "home": {
+    "name": "Janne Göbel.",
+    "age": "26 years.",
+    "role": "Software developer.",
+    "place": "Black Forest, Germany."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This address does not exist (any more).",
+    "home": "Go to the home page"
+  }
+}

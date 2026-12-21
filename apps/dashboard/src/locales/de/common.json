@@ -1,0 +1,59 @@
+{
+  "errorPage": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Lade die Seite neu. Hilft das nicht, versuch es später noch einmal.",
+    "retry": "Neu laden"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Adresse gibt es nicht (mehr).",
+    "home": "Zur Startseite"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Navigation",
+    "overview": "Übersicht",
+    "content": "Inhalte",
+    "modules": "Module",
+    "settings": "Einstellungen",
+    "account": "Konto",
+    "cv": "Lebenslauf",
+    "contact": "Kontakt",
+    "jannegram": "Jannegram",
+    "songOfTheDay": "Song des Tages",
+    "quiz": "Quiz",
+    "legal": "Rechtstexte",
+    "navigation": "Navigation",
+    "media": "Medien"
+  },
+  "overview": {
+    "title": "Übersicht"
+  },
+  "system": {
+    "title": "System",
+    "description": "Laufende Version und Dienste des API.",
+    "version": "Version",
+    "commit": "Commit",
+    "commitUnknown": "unbekannt",
+    "mongodb": "MongoDB",
+    "redis": "Redis",
+    "up": "Erreichbar",
+    "down": "Nicht erreichbar",
+    "unavailable": "Die Angaben erscheinen, sobald das API wieder erreichbar ist.",
+    "retry": "Erneut laden"
+  },
+  "appearance": {
+    "title": "Darstellung",
+    "description": "Gilt für diesen Browser."
+  }
+}

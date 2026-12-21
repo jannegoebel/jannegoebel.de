@@ -1,0 +1,54 @@
+# `pnpm e2e` on all four reference devices, with the report and the screenshots as an artifact.
+name: e2e
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going; main always finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Branch protection asks for this name.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      # Actions are pinned to commits: a tag can be moved to other code. Dependabot updates both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The versions come from package.json (packageManager) and .nvmrc.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter e2e exec playwright install --with-deps --only-shell chromium
+
+      # Starts and removes its own services (infrastructure/compose.e2e.yml).
+      - name: End-to-end tests
+        run: pnpm e2e
+
+      # Also after a failure: that is when the report is needed most.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results/screenshots
+          retention-days: 14
+          if-no-files-found: ignore

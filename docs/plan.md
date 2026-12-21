@@ -77,7 +77,7 @@ Details und Slices: [phases/0-foundation.md](./phases/0-foundation.md)
 ### 5 – Module
 
 - **Vorab:** Detailplanung der Quiz-Steuerung im Stil einer Quizshow (`phases/5-module.md`)
-- Home, Lebenslauf, Kontakt (Kontaktmethoden mit Icon-Picker aus Simple Icons und Lucide), Profilbilder
+- Home, Lebenslauf, Kontakt (Kontaktmethoden mit Icon-Picker aus Simple Icons und Lucide), Profilbilder (Idee: das Logo im Sidebar-Kopf des Dashboards als zufälliges Bild aus der Sammlung statt des festen `avatar-mark-mono.png`)
 - Rechtstexte mit Versionen und Stand-Datum; Entwurf der Datenschutzerklärung
 - Jannegram: Photon-Suche, Globus als Island für Desktop und Smartphone
 - Quiz: Fragen, CSV/JSON-Import und -Export, neue Steuerung
@@ -98,6 +98,8 @@ Details und Slices: [phases/0-foundation.md](./phases/0-foundation.md)
 - Google-OAuth und Spotify mit Redirect-URIs für `next.` **und** die echten Domains
 - Apple verknüpfen und damit anmelden (PROD; Developer-Account nötig)
 - Security-Header, `security.txt`, Incident-Runbook
+- Das Image der Website braucht neben `dist` auch `server.ts` und `src/config` (Prüfung der Umgebung vor dem Start)
+- Der Server, der das Dashboard ausliefert, beantwortet `/dev/*` mit 404; heute zeigt die SPA dort nur die Not-found-Seite mit Status 200
 - Backup (`mongodump` verschlüsselt, Aufbewahrung, Heartbeat), Restore-Runbook, **Probe-Restore**
 - Uptime-Monitor; DNS: DKIM, DMARC, SPF; Entra-App für Graph
 - `migrate-from-v2` mit Dry-Run, Lauf gegen eine Kopie auf `next.`, Prüfung

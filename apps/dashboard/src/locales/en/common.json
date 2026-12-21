@@ -1,0 +1,59 @@
+{
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "Reload the page. If that does not help, try again later.",
+    "retry": "Reload"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This address does not exist (any more).",
+    "home": "Go to the start page"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Navigation",
+    "overview": "Overview",
+    "content": "Content",
+    "modules": "Modules",
+    "settings": "Settings",
+    "account": "Account",
+    "cv": "CV",
+    "contact": "Contact",
+    "jannegram": "Jannegram",
+    "songOfTheDay": "Song of the day",
+    "quiz": "Quiz",
+    "legal": "Legal",
+    "navigation": "Navigation",
+    "media": "Media"
+  },
+  "overview": {
+    "title": "Overview"
+  },
+  "system": {
+    "title": "System",
+    "description": "Running version and services of the API.",
+    "version": "Version",
+    "commit": "Commit",
+    "commitUnknown": "unknown",
+    "mongodb": "MongoDB",
+    "redis": "Redis",
+    "up": "Reachable",
+    "down": "Unreachable",
+    "unavailable": "The details appear once the API is reachable again.",
+    "retry": "Load again"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Applies to this browser."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Website von jannegoebel.de",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && node scripts/build.ts",
+    "start": "node server.ts",
+    "check:types": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' --test-coverage-exclude='src/lib/api/public/**' 'test/**/*.test.ts'",
+    "lint": "oxlint --config ../../.oxlintrc.json",
+    "format": "oxfmt --config ../../.oxfmtrc.json",
+    "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@jg/tokens": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "lucide-react": "^1.91.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@jg/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "validation_failed": "Please check the marked fields.",
+  "bad_request": "The request was invalid.",
+  "unauthorized": "Please sign in.",
+  "forbidden": "You do not have permission for this.",
+  "not_found": "Not found.",
+  "conflict": "This changed in the meantime. Reload and try again.",
+  "payload_too_large": "This is too large.",
+  "rate_limited": "Too many attempts. Wait a moment and try again.",
+  "internal_server_error": "Server error. Try again later.",
+  "service_unavailable": "The server is unavailable right now.",
+  "network_error": "No connection to the server. Check the internet connection.",
+  "unknown": "Something went wrong."
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "**/dist",
+    "**/.astro",
+    "**/coverage",
+    "pnpm-lock.yaml",
+    "apps/api/openapi",
+    "apps/dashboard/src/routeTree.gen.ts",
+    "apps/dashboard/src/lib/api/internal",
+    "apps/dashboard/src/components/_shadcn",
+    "apps/dashboard/src/lib/_shadcn",
+    "apps/web/src/lib/api/public",
+    "docs",
+    "packages/tokens/css",
+    "packages/tokens/src/website.tokens.json"
+  ]
+}
