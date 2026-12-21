@@ -122,3 +122,19 @@ t.test("the right password works once the window is over", async (t) => {
   await app.redis.del(`auth-rate-limit:${ip}|sign-in`);
   t.equal((await signIn(app, { ip }, PASSWORD)).statusCode, 200);
 });
+
+t.test("confirming the address counts as signing in", async (t) => {
+  const app = await buildTestApp(t);
+  await createUser(app, { emailVerified: false });
+  const ip = "203.0.113.60";
+  for (let index = 0; index < 5; index++) await postAuth(app, "/sign-in/email", wrong, { ip });
+
+  const response = await app.inject({
+    method: "POST",
+    url: "/internal/v1/email-verification",
+    payload: { token: "anything", password: PASSWORD },
+    remoteAddress: ip,
+  });
+  t.same([response.statusCode, response.json().message], [429, "rate_limited"]);
+  t.ok(Number(response.headers["retry-after"]) > 0);
+});

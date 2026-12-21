@@ -217,7 +217,7 @@ t.test("no reset link for unknown or unproven addresses, with the same answer", 
   );
 });
 
-t.test("verifying the address lets the User sign in", async (t) => {
+t.test("confirming the address needs the link and the password", async (t) => {
   const app = await buildTestApp(t);
   const mails = captureMails(app);
   const user = await createUser(app, { emailVerified: false });
@@ -227,14 +227,33 @@ t.test("verifying the address lets the User sign in", async (t) => {
   t.match(mails, [
     { template: "verify-email", url: /^http:\/\/127\.0\.0\.1:5110\/verify-email#token=[\w.-]+$/ },
   ]);
+  const token = tokenFrom(mails[0], "verify-email");
+  const confirm = (body: object) =>
+    app.inject({
+      method: "POST",
+      url: "/internal/v1/email-verification",
+      remoteAddress: nextIp(),
+      payload: body,
+    });
 
-  const forged = await getAuth(app, "/verify-email?token=forged");
-  t.same([forged.statusCode, forged.json().code], [401, "INVALID_TOKEN"]);
+  // A wrong password and a wrong link look the same.
+  const attempts = [
+    await confirm({ token, password: "not-the-password" }),
+    await confirm({ token: "forged", password: PASSWORD }),
+  ];
+  t.same(
+    attempts.map((response) => [response.statusCode, response.json().message]),
+    Array(2).fill([400, "email_verification_failed"]),
+  );
+  t.equal((await signIn(app, { ip: nextIp() })).statusCode, 403, "still unverified");
 
-  const verified = await getAuth(app, `/verify-email?token=${tokenFrom(mails[0], "verify-email")}`);
-  t.equal(verified.statusCode, 200);
-  t.same(verified.cookies, [], "verifying does not sign in");
-  t.equal((await signIn(app)).statusCode, 200);
+  const confirmed = await confirm({ token, password: PASSWORD });
+  t.same([confirmed.statusCode, confirmed.json().data], [200, null]);
+  t.same(confirmed.cookies, [], "confirming does not sign in");
+  t.equal((await signIn(app, { ip: nextIp() })).statusCode, 200);
+
+  // better-auth's own way, with the link alone, is closed.
+  t.equal((await getAuth(app, `/verify-email?token=${token}`)).statusCode, 404);
 
   // Once verified, there is nothing more to send.
   await skipSpacing(app, user.id);
@@ -243,8 +262,40 @@ t.test("verifying the address lets the User sign in", async (t) => {
 
   t.match(
     (await auditTrail(app)).map(({ type, outcome }) => `${type} ${outcome}`),
-    ["email.verified failed", "email.verified succeeded", "sign_in succeeded"],
+    [
+      "email.verified failed",
+      "email.verified failed",
+      "sign_in failed",
+      "email.verified succeeded",
+      "sign_in succeeded",
+    ],
   );
+});
+
+t.test("a failure while confirming is a server error, not a bad link", async (t) => {
+  const app = await buildTestApp(t);
+  await createUser(app, { emailVerified: false });
+  t.intercept(app.auth.api, "verifyEmail", {
+    value: async () => {
+      throw new Error("database gone");
+    },
+  });
+  const response = await app.inject({
+    method: "POST",
+    url: "/internal/v1/email-verification",
+    payload: { token: "anything", password: PASSWORD },
+  });
+  t.equal(response.statusCode, 500);
+});
+
+t.test("without a User there is nothing to confirm", async (t) => {
+  const app = await buildTestApp(t);
+  const response = await app.inject({
+    method: "POST",
+    url: "/internal/v1/email-verification",
+    payload: { token: "anything", password: PASSWORD },
+  });
+  t.same([response.statusCode, response.json().message], [400, "email_verification_failed"]);
 });
 
 t.test("calls from the server itself send mails but are not recorded", async (t) => {

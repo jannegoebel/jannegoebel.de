@@ -1,16 +1,21 @@
 import type { FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { AUTH_RATE_LIMIT_PREFIX, SIGN_IN_LIMIT } from "../../auth/auth.ts";
 import { CoreError } from "../../errors/core-errors.ts";
 import type { Actor } from "../../http/access.ts";
+import { rateLimit } from "../../http/rate-limit.ts";
+import { createRateLimiter } from "../../infrastructure/rate-limit.ts";
 import { errorResponses, ResultSchemaOf, success } from "../../schemas/result.ts";
 import {
   AccountSessionListSchema,
+  EmailVerificationSchema,
   EndedSessionsSchema,
   MeSchema,
   MeUpdateSchema,
   SessionParamsSchema,
 } from "./schemas.ts";
+import { AccountError } from "./errors.ts";
 import { createAccountService } from "./service.ts";
 
 const READ_ERRORS = errorResponses(CoreError.only("unauthorized"));
@@ -25,7 +30,43 @@ const clientOf = (request: FastifyRequest) => ({
 });
 
 export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
-  const account = createAccountService(app.mongo.database);
+  const account = createAccountService(app.mongo.database, app.auth);
+  // Guessing the password here counts as signing in.
+  const signInLimit = rateLimit(
+    createRateLimiter(app.redis, AUTH_RATE_LIMIT_PREFIX),
+    "sign-in",
+    SIGN_IN_LIMIT,
+  );
+
+  app.post(
+    "/email-verification",
+    {
+      config: { access: "anonymous" },
+      onRequest: signInLimit,
+      schema: {
+        operationId: "confirmEmail",
+        tags: ["Account"],
+        summary: "Confirms the email address with the link from the mail and the password",
+        description: "Does not sign in.",
+        body: EmailVerificationSchema,
+        response: {
+          200: ResultSchemaOf(z.null()),
+          ...errorResponses(AccountError.definitions, CoreError.only("rate_limited")),
+        },
+      },
+    },
+    async (request) => {
+      const client = clientOf(request);
+      try {
+        await account.confirmEmail(request.body.token, request.body.password);
+      } catch (error) {
+        await app.audit.record({ type: "email.verified", outcome: "failed", client });
+        throw error;
+      }
+      await app.audit.record({ type: "email.verified", client });
+      return success(null);
+    },
+  );
 
   app.get(
     "/me",

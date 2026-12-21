@@ -24,6 +24,36 @@ export type MeUpdateInput = {
     language?: LanguageInput;
 };
 
+export type EmailVerificationInput = {
+    /**
+     * From the link in the mail
+     */
+    token: string;
+    password: string;
+};
+
+export type SetupCodeCheckInput = {
+    /**
+     * The code from the API's log, e.g. 7K4F-Q9X2
+     */
+    code: string;
+};
+
+export type SetupInput = {
+    /**
+     * The code from the API's log, e.g. 7K4F-Q9X2
+     */
+    code: string;
+    name: string;
+    /**
+     * Letters, digits, `_` and `.`; signing in ignores the case
+     */
+    username: string;
+    email: string;
+    password: string;
+    language: LanguageInput;
+};
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -147,6 +177,17 @@ export type EndedSessions = {
     ended: number;
 };
 
+export type SetupState = {
+    /**
+     * Whether the first setup can still be done
+     */
+    open: boolean;
+};
+
+export type SetupResult = {
+    email: string;
+};
+
 /**
  * Whether the API can reach the service
  */
@@ -164,6 +205,58 @@ export type InternalStatus = {
     mongodb: ServiceState;
     redis: ServiceState;
 };
+
+export type ConfirmEmailData = {
+    body: EmailVerificationInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/email-verification';
+};
+
+export type ConfirmEmailErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request' | 'email_verification_failed';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ConfirmEmailError = ConfirmEmailErrors[keyof ConfirmEmailErrors];
+
+export type ConfirmEmailResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type ConfirmEmailResponse = ConfirmEmailResponses[keyof ConfirmEmailResponses];
 
 export type GetMeData = {
     body?: never;
@@ -522,6 +615,189 @@ export type ListAuditEventsResponses = {
 };
 
 export type ListAuditEventsResponse = ListAuditEventsResponses[keyof ListAuditEventsResponses];
+
+export type GetSetupStateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup';
+};
+
+export type GetSetupStateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetSetupStateError = GetSetupStateErrors[keyof GetSetupStateErrors];
+
+export type GetSetupStateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SetupState;
+    };
+};
+
+export type GetSetupStateResponse = GetSetupStateResponses[keyof GetSetupStateResponses];
+
+export type RunSetupData = {
+    body: SetupInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup';
+};
+
+export type RunSetupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'setup_code_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'setup_done';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RunSetupError = RunSetupErrors[keyof RunSetupErrors];
+
+export type RunSetupResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SetupResult;
+    };
+};
+
+export type RunSetupResponse = RunSetupResponses[keyof RunSetupResponses];
+
+export type CheckSetupCodeData = {
+    body: SetupCodeCheckInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup/code';
+};
+
+export type CheckSetupCodeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'setup_code_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'setup_done';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CheckSetupCodeError = CheckSetupCodeErrors[keyof CheckSetupCodeErrors];
+
+export type CheckSetupCodeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type CheckSetupCodeResponse = CheckSetupCodeResponses[keyof CheckSetupCodeResponses];
 
 export type GetStatusData = {
     body?: never;

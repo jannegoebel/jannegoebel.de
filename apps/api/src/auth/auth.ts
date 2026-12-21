@@ -38,8 +38,10 @@ const LINK_PAGES = {
   "reset-password": "/reset-password",
 } as const satisfies Record<LinkMail, string>;
 
-/** Signing in, per IP: password and magic link together. */
-const SIGN_IN_LIMIT: RateLimitRule = { window: MINUTE, max: 5 };
+/** Where better-auth's counts per IP live in Redis; the API's own sign-in routes share them. */
+export const AUTH_RATE_LIMIT_PREFIX = "auth-rate-limit";
+/** Signing in, per IP: password, magic link and confirming the address together. */
+export const SIGN_IN_LIMIT: RateLimitRule = { window: MINUTE, max: 5 };
 /** Asking for a mail, per IP: magic link, reset and verification together. */
 const MAIL_LIMIT: RateLimitRule = { window: 5 * MINUTE, max: 3 };
 
@@ -126,6 +128,15 @@ export function createAuth({
     user: {
       additionalFields: {
         language: { type: "string", required: true, defaultValue: "de", input: false },
+        // The same value on every User, under a unique index: there can be only one (ADR 0001).
+        singleton: {
+          type: "boolean",
+          required: true,
+          defaultValue: true,
+          unique: true,
+          input: false,
+          returned: false,
+        },
       },
     },
     emailAndPassword: {
@@ -199,9 +210,6 @@ export function createAuth({
           case "/change-password":
             await record({ type: "password.changed", outcome });
             return;
-          case "/verify-email":
-            await record({ type: "email.verified", outcome });
-            return;
           case "/sign-out": {
             // Signing out without a session changes nothing worth writing down.
             const { name } = context.context.authCookies.sessionToken;
@@ -234,7 +242,6 @@ export function createAuth({
         "/magic-link/verify": SIGN_IN_LIMIT,
         "/reset-password": SIGN_IN_LIMIT,
         "/change-password": SIGN_IN_LIMIT,
-        "/verify-email": SIGN_IN_LIMIT,
       },
     },
     plugins: [

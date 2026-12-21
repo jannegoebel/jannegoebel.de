@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { PASSWORD_MAX_LENGTH } from "../../auth/auth.ts";
 import { LANGUAGES } from "../../i18n/languages.ts";
 import { DeviceSchema } from "../audit/schemas.ts";
 
-const LanguageSchema = z
+export const LanguageSchema = z
   .enum(LANGUAGES)
   .meta({ id: "Language", description: "Of the dashboard and the mails" });
 
@@ -54,6 +55,13 @@ export const AccountSessionListSchema = z.array(AccountSessionSchema).meta({
 export const EndedSessionsSchema = z
   .object({ ended: z.number().int().min(0) })
   .meta({ id: "EndedSessions" });
+
+export const EmailVerificationSchema = z
+  .object({
+    token: z.string().min(1).max(4096).meta({ description: "From the link in the mail" }),
+    password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+  })
+  .meta({ id: "EmailVerification" });
 
 export const SessionParamsSchema = z.object({
   id: z.string().regex(/^[0-9a-f]{24}$/),

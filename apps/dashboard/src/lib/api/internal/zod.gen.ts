@@ -38,6 +38,24 @@ export const zMeUpdateInput = z.object({
     language: zLanguageInput.optional()
 });
 
+export const zEmailVerificationInput = z.object({
+    token: z.string().min(1).max(4096),
+    password: z.string().min(1).max(128)
+});
+
+export const zSetupCodeCheckInput = z.object({
+    code: z.string().min(1).max(32)
+});
+
+export const zSetupInput = z.object({
+    code: z.string().min(1).max(32),
+    name: z.string().min(1).max(100),
+    username: z.string().min(3).max(30).regex(/^[a-zA-Z0-9_.]+$/),
+    email: z.email().regex(/^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/),
+    password: z.string().min(10).max(128),
+    language: zLanguageInput
+});
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
@@ -152,6 +170,14 @@ export const zEndedSessions = z.object({
     ended: z.int().gte(0).lte(9007199254740991)
 });
 
+export const zSetupState = z.object({
+    open: z.boolean()
+});
+
+export const zSetupResult = z.object({
+    email: z.string()
+});
+
 /**
  * Whether the API can reach the service
  */
@@ -162,6 +188,17 @@ export const zInternalStatus = z.object({
     commit: z.string().nullable(),
     mongodb: zServiceState,
     redis: zServiceState
+});
+
+export const zConfirmEmailBody = zEmailVerificationInput;
+
+/**
+ * Default Response
+ */
+export const zConfirmEmailResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
 });
 
 /**
@@ -229,6 +266,37 @@ export const zListAuditEventsResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zAuditEventPage
+});
+
+/**
+ * Default Response
+ */
+export const zGetSetupStateResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zSetupState
+});
+
+export const zRunSetupBody = zSetupInput;
+
+/**
+ * Default Response
+ */
+export const zRunSetupResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zSetupResult
+});
+
+export const zCheckSetupCodeBody = zSetupCodeCheckInput;
+
+/**
+ * Default Response
+ */
+export const zCheckSetupCodeResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
 });
 
 /**

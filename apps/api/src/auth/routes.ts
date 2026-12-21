@@ -6,8 +6,8 @@ import { runAuthRequest } from "./request.ts";
 
 /**
  * The parts of better-auth the dashboard uses. Every other path answers 404, so an update of
- * better-auth cannot open a new way in unnoticed. Sessions, the profile and Google have their own
- * routes or come later.
+ * better-auth cannot open a new way in unnoticed. Sessions, the profile and confirming the address
+ * have their own routes; Google comes later.
  */
 export const AUTH_ENDPOINTS = new Set([
   "GET /get-session",
@@ -17,7 +17,6 @@ export const AUTH_ENDPOINTS = new Set([
   "POST /sign-in/magic-link",
   "GET /magic-link/verify",
   "POST /send-verification-email",
-  "GET /verify-email",
   "POST /request-password-reset",
   "POST /reset-password",
   "POST /change-password",

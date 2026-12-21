@@ -3,8 +3,27 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { endMySession, endOtherSessions, getMe, getStatus, listAuditEvents, listMySessions, type Options, updateMe } from '../sdk.gen';
-import type { EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetMeData, GetMeError, GetMeResponse, GetStatusData, GetStatusError, GetStatusResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, confirmEmail, endMySession, endOtherSessions, getMe, getSetupState, getStatus, listAuditEvents, listMySessions, type Options, runSetup, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetStatusData, GetStatusError, GetStatusResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+
+/**
+ * Confirms the email address with the link from the mail and the password
+ *
+ * Does not sign in.
+ */
+export const confirmEmailMutation = (options?: Partial<Options<ConfirmEmailData>>): UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmEmail({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -205,6 +224,60 @@ export const listAuditEventsInfiniteOptions = (options?: Options<ListAuditEvents
         queryKey: listAuditEventsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const getSetupStateQueryKey = (options?: Options<GetSetupStateData>) => createQueryKey('getSetupState', options);
+
+/**
+ * Whether the first setup is still open
+ */
+export const getSetupStateOptions = (options?: Options<GetSetupStateData>) => queryOptions<GetSetupStateResponse, GetSetupStateError, GetSetupStateResponse, ReturnType<typeof getSetupStateQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSetupState({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSetupStateQueryKey(options)
+});
+
+/**
+ * Creates the User and sends the mail to confirm the address
+ *
+ * Afterwards setup is closed for good.
+ */
+export const runSetupMutation = (options?: Partial<Options<RunSetupData>>): UseMutationOptions<RunSetupResponse, RunSetupError, Options<RunSetupData>> => {
+    const mutationOptions: UseMutationOptions<RunSetupResponse, RunSetupError, Options<RunSetupData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await runSetup({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Checks the setup code from the API's log, for the first step
+ */
+export const checkSetupCodeMutation = (options?: Partial<Options<CheckSetupCodeData>>): UseMutationOptions<CheckSetupCodeResponse, CheckSetupCodeError, Options<CheckSetupCodeData>> => {
+    const mutationOptions: UseMutationOptions<CheckSetupCodeResponse, CheckSetupCodeError, Options<CheckSetupCodeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await checkSetupCode({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const getStatusQueryKey = (options?: Options<GetStatusData>) => createQueryKey('getStatus', options);

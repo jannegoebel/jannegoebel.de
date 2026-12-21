@@ -23,6 +23,7 @@ import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
+import { setupPlugin } from "./modules/setup/plugin.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -91,6 +92,7 @@ export async function createApplication({
     await app.register(mailPlugin);
     await app.register(auditPlugin, { connect: connectInfrastructure });
     await app.register(authPlugin, { environment, connect: connectInfrastructure });
+    await app.register(setupPlugin, { connect: connectInfrastructure });
     await app.register(accessEnforcementPlugin, {
       authenticate: authenticateBySession(app),
       dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,

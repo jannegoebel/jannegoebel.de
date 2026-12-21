@@ -1,7 +1,10 @@
+import { isAPIError } from "better-auth/api";
 import { type Db, ObjectId } from "mongodb";
+import type { Auth } from "../../auth/auth.ts";
 import { CoreError } from "../../errors/core-errors.ts";
 import type { Language } from "../../i18n/languages.ts";
 import { describeDevice, shortenAddress } from "../audit/client.ts";
+import { AccountError } from "./errors.ts";
 import type { AccountSession, Me, MeUpdate } from "./schemas.ts";
 
 /** better-auth's collections as stored, as far as the account needs them. */
@@ -18,6 +21,7 @@ type AccountDocument = {
   _id: ObjectId;
   userId: ObjectId;
   providerId: string;
+  password?: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -35,7 +39,7 @@ type SessionDocument = {
  * The User's profile and sessions, read from and written to better-auth's collections. better-auth's
  * own routes for this are closed: they need a fresh sign-in for the list and hand out tokens.
  */
-export function createAccountService(database: Db) {
+export function createAccountService(database: Db, auth: Auth) {
   const users = database.collection<UserDocument>("user");
   const accounts = database.collection<AccountDocument>("account");
   const sessions = database.collection<SessionDocument>("session");
@@ -66,6 +70,29 @@ export function createAccountService(database: Db) {
 
   return {
     me,
+
+    /**
+     * Confirms the address with the link from the mail and the password. The link alone is not
+     * enough: had the address a typo, it went to someone else, who could then reset the password.
+     */
+    confirmEmail: async (token: string, password: string) => {
+      const context = await auth.$context;
+      const user = await users.findOne();
+      const credential =
+        user && (await accounts.findOne({ userId: user._id, providerId: "credential" }));
+      const proven =
+        credential?.password != null &&
+        (await context.password.verify({ hash: credential.password, password }));
+      if (!proven) throw AccountError("email_verification_failed");
+
+      try {
+        await auth.api.verifyEmail({ query: { token } });
+      } catch (error) {
+        // Only a bad link is the client's fault; anything else stays a server error.
+        if (isAPIError(error)) throw AccountError("email_verification_failed", { cause: error });
+        throw error;
+      }
+    },
 
     update: async (userId: string, changes: MeUpdate): Promise<Me> => {
       await users.updateOne(

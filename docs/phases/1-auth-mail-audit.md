@@ -139,6 +139,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Bestätigen der Adresse verlangt das Passwort: `POST /internal/v1/email-verification` (`anonymous`) mit Token aus dem Link und Passwort, im Kontingent der Anmeldung. `GET /verify-email` von better-auth fällt aus der Allowlist. Sonst könnte bei einem Tippfehler im Setup die fremde Person mit dem Link die Adresse bestätigen, danach ein neues Passwort anfordern und das Konto übernehmen. Ein falsches Passwort und ein ungültiger Link ergeben denselben Fehler. Bei einem Tippfehler hilft `user:recover` (A9), das dafür auch die Adresse ändern kann
 - Die Seite „E-Mail bestätigt" im Design-System bekommt dafür ein Passwortfeld (vor D2)
 - Tests: vollständiger Ablauf, falscher Code, zwei gleichzeitige Setups, Fehler ohne Rückstände; Bestätigen ohne, mit falschem und mit richtigem Passwort
+- Umgesetzt:
+  - Der Code steht als `setup_open` mit dem Feld `setupCode` im Log des API, nicht des Workers. Er gilt bis zum nächsten Start oder bis das Setup fertig ist
+  - Höchstens ein Nutzer: Jeder Nutzer trägt `singleton: true` unter einem eindeutigen Index. Auch direkt über better-auth entsteht kein zweiter
+  - Nutzer und Passwort werden nacheinander angelegt; scheitert das zweite, wird der Nutzer wieder gelöscht. Eine gemeinsame Transaktion bietet better-auth nur über ein internes Paket
+  - Der Username wird klein gespeichert, die Schreibweise aus dem Setup bleibt als `displayUsername` erhalten
+  - Eigene Limits zählen IPv4-Adressen einzeln und IPv6 pro /48-Netz. Die Bestätigung teilt sich das Kontingent mit der Anmeldung
+  - Die Bestätigung meldet nicht an; das Dashboard meldet danach mit dem eingegebenen Passwort an (D2)
 
 **A8 – Zweiter Faktor und Google**
 - `twoFactor` wie entschieden; TOTP und Backup-Codes sind abgeschaltet

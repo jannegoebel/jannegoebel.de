@@ -9,6 +9,7 @@ import type { Db, IndexDescription } from "mongodb";
 export const AUTH_INDEXES: Record<string, IndexDescription[]> = {
   user: [
     { key: { email: 1 }, name: "user_email_uidx", unique: true },
+    { key: { singleton: 1 }, name: "user_singleton_uidx", unique: true },
     {
       key: { username: 1 },
       name: "user_username_uidx",

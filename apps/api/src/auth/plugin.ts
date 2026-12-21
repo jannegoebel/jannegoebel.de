@@ -1,6 +1,6 @@
 import fastifyPlugin from "fastify-plugin";
 import { createRateLimiter } from "../infrastructure/rate-limit.ts";
-import { type Auth, type AuthDependencies, createAuth } from "./auth.ts";
+import { type Auth, AUTH_RATE_LIMIT_PREFIX, type AuthDependencies, createAuth } from "./auth.ts";
 import { createAuthIndexes } from "./indexes.ts";
 import { createRecipientLimit } from "./recipient-limit.ts";
 
@@ -44,7 +44,7 @@ export const authPlugin = fastifyPlugin(
       environment,
       database: app.mongo.database,
       client: app.mongo.client,
-      limiter: createRateLimiter(app.redis, "auth-rate-limit"),
+      limiter: createRateLimiter(app.redis, AUTH_RATE_LIMIT_PREFIX),
       recipients: createRecipientLimit(createRateLimiter(app.redis, "mail-recipient-limit")),
       mail: app.mail,
       audit: app.audit,
