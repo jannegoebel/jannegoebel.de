@@ -9,7 +9,7 @@ pnpm api:generate   # an der Wurzel: Specs exportieren, dann alle Clients generi
 | Spec            | Ziel                                   | Plugins                                       |
 | --------------- | -------------------------------------- | --------------------------------------------- |
 | `internal.json` | `apps/dashboard/src/lib/api/internal/` | Typen, SDK, Fetch-Client, zod, TanStack Query |
-| `public.json`   | `apps/web/src/lib/api/public/` (ab W4) | Typen, SDK                                    |
+| `public.json`   | `apps/web/src/lib/api/public/`         | Typen, SDK, Fetch-Client                      |
 
 Die Ausgabe wird committet und ist von Lint und Format ausgenommen. Nach jeder Änderung an einer Route `pnpm api:generate` ausführen; der Contract-Test des API scheitert, solange die Specs veraltet sind.
 

@@ -20,9 +20,28 @@ Der Inhalt einer Seite steht in `src/views/`, je Sprache gibt es unter `src/page
 
 | Variable      | Inhalt                                                   |
 | ------------- | -------------------------------------------------------- |
+| `API_URL`     | Das API, nur vom Server der Website aufgerufen           |
 | `WEBSITE_URL` | Eigene Adresse der Website, für Canonical und `hreflang` |
 
-`dev` liest `environments/.env.development` (Vorlage: `.env.example`). Der gebaute Server liest die Variablen beim Start aus seiner Prozess-Umgebung, z. B. `WEBSITE_URL=http://127.0.0.1:4310 pnpm --filter web start`. Im Schema (`astro.config.ts`) steht dafür `access: "secret"`: Mit `"public"` schreibt Astro den Wert beim Build fest hinein.
+`src/config/environment.ts` enthält die Liste der Variablen und ihre Prüfung. `dev` liest `environments/.env.development` (Vorlage: `.env.example`), der gebaute Server seine Prozess-Umgebung. Fehlt ein Wert oder ist er keine http(s)-URL, startet keiner von beiden; ohne diese Prüfung würde Astro starten und jede Seite mit 500 beantworten.
+
+```sh
+API_URL=http://127.0.0.1:4110 WEBSITE_URL=http://127.0.0.1:4310 pnpm --filter web start
+```
+
+Im Schema steht `access: "secret"`, weil Astro Werte mit `"public"` beim Build fest hineinschreibt. `build` belegt, dass das nicht passiert: `scripts/build.ts` baut mit eindeutigen Testwerten und scheitert, wenn einer davon in `dist` oder ein Variablenname in `dist/client` auftaucht.
+
+## API-Client
+
+`src/lib/api/public/` ist aus `apps/api/openapi/public.json` generiert (`pnpm api:generate` an der Wurzel) und wird nicht von Hand geändert. Seiten importieren nur `src/lib/api/client.ts`:
+
+```ts
+import { dataOf, getStatus } from "../lib/api/client.ts";
+
+const { version } = await dataOf(getStatus({ throwOnError: true }));
+```
+
+`dataOf` packt den Envelope aus. Jeder Fehler ist ein `PublicApiError` mit `code`, `status` und `requestId`; antwortet das API nicht innerhalb von 5 Sekunden, lautet der Code `network_error`.
 
 ## TypeScript
 

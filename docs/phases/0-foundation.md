@@ -213,9 +213,9 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 
 **W4 – Server-Konfiguration und Public-Client**
 - `astro:env`-Schema: `API_URL`, später `PUBLIC_API_KEY`, beide `context: "server"` und `access: "secret"`; nichts davon im Client-Bundle. `access: "public"` scheidet auch für `API_URL` aus: Astro schreibt solche Werte beim Build fest in den Server (Befund aus W3), ein Image liefe dann nicht in allen Umgebungen
-- Fehlt eine Variable oder ist sie ungültig, startet der Server nicht. Ohne eigene Prüfung startet Astro und antwortet auf jede Seite mit 500 (Befund aus W3)
-- hey-api generiert aus `apps/api/openapi/public.json` nach `src/lib/api/public/` (nur SDK und Typen, ohne TanStack Query)
-- Ein Test bzw. Build-Check stellt sicher, dass `dist/client` keine Server-Variablen enthält
+- Fehlt eine Variable oder ist sie ungültig, startet der Server nicht. Ohne eigene Prüfung startet Astro und antwortet auf jede Seite mit 500 (Befund aus W3); auch `validateSecrets` prüft erst beim ersten Seitenaufruf. Deshalb prüft `server.ts` vor dem Start des Builds und eine kleine Integration vor dem Dev-Server, beide mit `src/config/environment.ts`
+- hey-api generiert aus `apps/api/openapi/public.json` nach `src/lib/api/public/` (SDK, Typen und Fetch-Client, ohne TanStack Query und zod); Fehler werden zum `PublicApiError`, ein Aufruf wartet höchstens 5 Sekunden
+- `build` läuft mit eindeutigen Testwerten und scheitert, wenn ein Wert irgendwo in `dist` oder ein Variablenname in `dist/client` steht (`scripts/build.ts`)
 
 **W5 – Status, Health, Platzhalter**
 - Platzhalter-Home mit der Aussage („janne göbel." …) aus dem Design-System, damit Shell und Typografie prüfbar sind

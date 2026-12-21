@@ -7,10 +7,10 @@
   "type": "module",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
-    "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "start": "node dist/server/entry.mjs",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro check && node scripts/build.ts",
+    "start": "node server.ts",
     "check:types": "ASTRO_TELEMETRY_DISABLED=1 astro check",
-    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' 'test/**/*.test.ts'",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' --test-coverage-exclude='src/lib/api/public/**' 'test/**/*.test.ts'",
     "lint": "oxlint --config ../../.oxlintrc.json",
     "format": "oxfmt --config ../../.oxfmtrc.json",
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
