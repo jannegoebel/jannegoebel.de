@@ -21,6 +21,22 @@ catalog:
   typescript: ^7.0.2
   zod: ^4.6.7
 
+# Patched versions of indirect dependencies whose parents still ask for a vulnerable one.
+# Each selector matches the vulnerable range only, so an entry has no effect once the parent
+# moves on; then remove it.
+overrides:
+  # @hey-api/openapi-ts pins these exactly.
+  "cross-spawn@>=7.0.0 <7.1.1": ^7.1.1
+  "js-yaml@>=4.0.0 <4.3.2": ^4.3.2
+  "semver@>=7.0.0 <7.8.6": ^7.8.6
+  # tap (pacote, node-gyp, c8), a major ahead of what they ask for. pacote cannot unpack with
+  # tar 8, but tap only reads package metadata through it and nothing here runs node-gyp.
+  "glob@>=13.0.0 <14.0.6": ^14.0.6
+  "minimatch@>=10.0.0 <11.0.8": ^11.0.8
+  "tar@>=7.0.0 <8.0.2": ^8.0.2
+  # astro (svgo), a major ahead of what it asks for.
+  "css-what@>=7.0.0 <8.1.0": ^8.1.0
+
 # Install scripts of dependencies stay off unless listed here.
 # mongodb-memory-server fetches its MongoDB binary on first use instead.
 allowBuilds:

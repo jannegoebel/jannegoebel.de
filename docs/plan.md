@@ -40,6 +40,8 @@ Details und Slices: [phases/0-foundation.md](./phases/0-foundation.md)
 
 ### 1 – Auth, Mail, Audit
 
+Details und Slices: [phases/1-auth-mail-audit.md](./phases/1-auth-mail-audit.md)
+
 - First-Setup (Setup-Code), Sign-in mit Username/E-Mail und Passwort, E-Mail-Verifizierung, Passwort vergessen/ändern
 - Magic Link, Mail-OTP als zweiter Faktor (nur nach Passwort), Rate-Limits, `freshAge`
 - Google verknüpfen und damit anmelden (DEV + PROD)

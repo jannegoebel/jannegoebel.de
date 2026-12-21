@@ -234,7 +234,7 @@ Abweichungen von holzhacker:
 better-auth mit **einem einzigen Nutzer**:
 
 - Das **First-Setup** legt den Admin über einen Setup-Code aus dem Log an. Danach ist die Registrierung dauerhaft geschlossen; es gibt keine Invites und keine Rollen
-- Damit später native Apps möglich sind, werden Bearer-Tokens unterstützt (better-auth Bearer- bzw. Expo-Plugin). Das API ist versioniert
+- Bearer-Tokens (better-auth Bearer- bzw. Expo-Plugin) kommen erst mit der ersten nativen App; das API ist dafür versioniert
 
 | Methode | Umgebung | Zweiter Faktor |
 | --- | --- | --- |
@@ -247,7 +247,8 @@ Weitere Regeln:
 
 - Google und Apple werden in den Kontoeinstellungen **verknüpft** und registrieren nie einen neuen User. Damit ist das Relay-Mail-Problem von Apple gelöst. Apple braucht ein Developer-Program-Konto
 - **Das Mail-Postfach ist die Vertrauensbasis.** Deshalb muss der M365-Account mit starker MFA geschützt sein
-- Sessions laufen 30 Tage; für sensible Aktionen (Provider verknüpfen, MFA ändern, Passwort ändern) braucht es eine frische Anmeldung (`freshAge`)
+- Der zweite Faktor ist nach dem Setup aus. Fällt der Mailversand aus, schaltet ihn ein Skript auf dem Server ab
+- Sessions laufen 30 Tage; für sensible Aktionen (Provider verknüpfen, MFA ändern, Passwort ändern) braucht es eine frische Anmeldung (`freshAge`, 1 Stunde)
 - Rate-Limits in Redis für Sign-in, Magic Link und OTP
 - **Später:** Passkeys als zweiter Faktor, der unabhängig vom Postfach ist
 
@@ -264,7 +265,7 @@ Weitere Regeln:
 ## Logging, Audit, Alerting
 
 - **Logging:** pino als JSON in Prod, pretty in der Entwicklung; Redaction in jeder Tiefe; Request-ID als Echo; Health-Checks ungeloggt
-- **Audit-Log** (`audit-events`, 12 Monate): Sign-ins, Fehlversuche, Änderungen an MFA, Passwort und Providern, API-Keys, Publish, Delete, Wiederherstellen. Im Dashboard einsehbar
+- **Audit-Log** (`audit-events`, 12 Monate): Sign-ins, Fehlversuche, Änderungen an MFA, Passwort und Providern, API-Keys, Publish, Delete, Wiederherstellen. IP-Adressen gekürzt. Im Dashboard einsehbar
 - **Alert-Mails** (Queue `alerts`, dedupliziert und gedrosselt):
   - neues Gerät
   - Häufung von Fehlversuchen

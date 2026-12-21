@@ -36,7 +36,7 @@
     "@jg/config": "workspace:*",
     "@oxc-node/core": "^1.0.3",
     "@types/node": "catalog:",
-    "mongodb-memory-server": "^11.5.0",
+    "mongodb-memory-server": "^12.0.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "tap": "^21.8.1",

@@ -269,7 +269,8 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - `.github/dependabot.yml`: `npm` (pnpm-Workspace), `github-actions`, `docker-compose` (Images); wöchentlich gegen `develop`, gruppiert, mit 7 Tagen Wartezeit wie `minimumReleaseAge`; Sicherheitsupdates sofort, immer gegen `main`; Commit-Präfix `fix(deps)` bzw. `chore(deps)` für release-please
 - CodeQL für JavaScript/TypeScript und Actions als Workflow: Das Default Setup prüft nur `main` und PRs dorthin, der Workflow auch `develop`
 - Dependabot liest seine Konfiguration nur von `main`; es wird erst mit dem ersten Merge von `develop` aktiv
-- Offen: Ein Sicherheitsupdate, das jünger als 7 Tage ist, scheitert womöglich an `minimumReleaseAge`. Dann kommt das Paket in `minimumReleaseAgeExclude`
+- Dependabot umgeht `minimumReleaseAge` bei Sicherheitsupdates selbst (Log des ersten Laufs). Offen: ob `pnpm install` in der CI eine so junge Version annimmt; wenn nicht, kommt das Paket in `minimumReleaseAgeExclude`
+- Indirekte Dependencies, deren übergeordnetes Paket noch eine verwundbare Version verlangt, kann Dependabot nicht anheben; der Lauf endet dann mit `security_update_not_possible`. Dafür gibt es `overrides` in `pnpm-workspace.yaml`, begrenzt auf den verwundbaren Bereich
 - `SECURITY.md`: unterstützte Version (nur die neueste), Meldeweg über GitHub Private Vulnerability Reporting, Reaktionszeit
 - Prüfung: Ein Dependabot-PR durchläuft `check` und `e2e`
 
@@ -284,7 +285,7 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - [x] Die Website liefert keine Server-Variablen und keinen API-Key im Client-Bundle aus
 - [x] `pnpm e2e` läuft in allen vier Referenz-Geräten in Hell und Dunkel grün, ohne horizontalen Überlauf
 - [x] CodeQL, Secret Scanning mit Push Protection und die Fork-Freigabe sind aktiv
-- [ ] Dependabot ist aktiv, und einer seiner PRs hat `check` und `e2e` durchlaufen: erst nach dem Merge nach `main` prüfbar
+- [x] Dependabot ist aktiv, und einer seiner PRs hat `check` und `e2e` durchlaufen (PRs #2 bis #4)
 - [x] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
 
 ## Stand der Voraussetzungen
