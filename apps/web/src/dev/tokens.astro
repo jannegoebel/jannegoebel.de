@@ -1,0 +1,103 @@
+---
+// Development only and therefore not translated: every token next to its value, to compare with the
+// design system. Names and values come from its tokens.json, so a new token shows up by itself.
+import tokens from "@jg/tokens/website.tokens.json";
+import Layout from "../layouts/Layout.astro";
+
+// Full class names, so Tailwind finds them.
+const TYPE_CLASSES = [
+  "type-hero",
+  "type-title-xl",
+  "type-title",
+  "type-text-xl",
+  "type-text-lg",
+  "type-body",
+  "type-text-sm",
+  "type-text-xs",
+  "type-meta-light",
+];
+function typeClass(name: string): string {
+  const found = TYPE_CLASSES.find((className) => className === `type-${name}`);
+  if (!found) throw new Error(`Add "type-${name}" to TYPE_CLASSES in src/dev/tokens.astro`);
+  return found;
+}
+
+const colors = tokens.color.tokens.map(({ name, value }) => ({
+  name,
+  value: typeof value === "string" ? value : `${value.light} / ${value.dark}`,
+}));
+const styles = tokens.type.groups.flatMap((group) => group.styles);
+const HEADING = "text-2xl font-bold";
+---
+
+<Layout title="Tokens">
+  <div class="flex flex-col gap-8">
+    <h1 class="text-3xl">Tokens</h1>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={HEADING}>Farben</h2>
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4 text-xs normal-case">
+        {
+          colors.map(({ name, value }) => (
+            <li class="flex items-center gap-2">
+              <span
+                class="size-10 shrink-0 border border-foreground"
+                style={`background: var(--${name})`}
+              />
+              <span class="min-w-0">
+                <span class="block font-bold">{name}</span>
+                <span class="block wrap-break-word">{value}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={HEADING}>Schriftstile</h2>
+      <ul class="flex flex-col gap-4">
+        {
+          styles.map((style) => (
+            <li class="flex flex-col gap-2">
+              <p class:list={[typeClass(style.name), "wrap-break-word"]}>{style.sample}</p>
+              <p class="text-xs normal-case">
+                {style.name} · {style.fontSize} / {style.lineHeight} · {style.fontWeight}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={HEADING}>Abstände</h2>
+      <ul class="flex flex-col gap-2 text-xs normal-case">
+        {
+          tokens.spacing.tokens.map(({ name, value }) => (
+            <li class="flex items-center gap-4">
+              <span class="w-40 shrink-0">
+                {name} · {value}
+              </span>
+              <span class="h-4 bg-accent" style={`width: var(--${name})`} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-4">
+      <h2 class={HEADING}>Ecken</h2>
+      <ul class="flex flex-wrap gap-8 text-xs normal-case">
+        {
+          tokens.radius.tokens.map(({ name, value }) => (
+            <li class="flex flex-col gap-2">
+              <span class="size-16 bg-tile" style={`border-radius: var(--${name})`} />
+              {name} · {value}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Layout>

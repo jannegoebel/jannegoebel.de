@@ -9,7 +9,7 @@ type Texts = SameKeys<typeof de>;
 de satisfies SameKeys<typeof en>;
 const texts: Record<Locale, Texts> = { de, en };
 
-/** The shell's texts in one language. */
+/** The website's own texts in one language; content comes from the API. */
 export function textsFor(locale: Locale): Texts {
   return texts[locale];
 }

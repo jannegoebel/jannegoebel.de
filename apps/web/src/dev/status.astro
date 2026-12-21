@@ -1,0 +1,38 @@
+---
+// Development only and therefore not translated: does the website reach the API?
+import Status from "../components/Status.astro";
+import Layout from "../layouts/Layout.astro";
+import { dataOf, getStatus, PublicApiError } from "../lib/api/client.ts";
+
+const call = dataOf(getStatus({ throwOnError: true }));
+const result = await call.then(
+  (data) => ({ rows: { Version: data.version }, reachable: true }),
+  (error: unknown) => {
+    if (!(error instanceof PublicApiError)) throw error;
+    const rows = {
+      Code: error.code,
+      Status: error.status ?? "–",
+      "Request-ID": error.requestId ?? "–",
+    };
+    return { rows, reachable: false };
+  },
+);
+---
+
+<Layout title="Status">
+  <div class="mx-auto flex max-w-[80ch] flex-col gap-4">
+    <h1 class="text-3xl">Status</h1>
+    <Status
+      signal={result.reachable ? "green" : "red"}
+      label={result.reachable ? "API erreichbar" : "API nicht erreichbar"}
+    />
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-2 text-sm normal-case">
+      {Object.entries(result.rows).map(([label, value]) => (
+        <>
+          <dt>{label}</dt>
+          <dd class="wrap-break-word">{value}</dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</Layout>

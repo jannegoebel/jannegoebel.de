@@ -14,5 +14,16 @@
     "dark": "Dunkel",
     "imprint": "Impressum",
     "privacy": "Datenschutz"
+  },
+  "home": {
+    "name": "Janne Göbel.",
+    "age": "26 Jahre.",
+    "role": "Softwareentwickler.",
+    "place": "Schwarzwald, Deutschland."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Adresse gibt es nicht (mehr).",
+    "home": "Zur Startseite"
   }
 }

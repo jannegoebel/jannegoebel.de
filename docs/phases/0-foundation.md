@@ -218,11 +218,12 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 - `build` läuft mit eindeutigen Testwerten und scheitert, wenn ein Wert irgendwo in `dist` oder ein Variablenname in `dist/client` steht (`scripts/build.ts`)
 
 **W5 – Status, Health, Platzhalter**
-- Platzhalter-Home mit der Aussage („janne göbel." …) aus dem Design-System, damit Shell und Typografie prüfbar sind
+- Platzhalter-Home mit der Aussage („janne göbel." …) aus dem Design-System, damit Shell und Typografie prüfbar sind; das Raster hält den Platz der Song-Karte schon frei, die Aussage liegt auf allen vier Geräten pixelgenau wie in der Vorschau. Das Alter steht fest im Text, bis das Modul Home (Phase 5) es liefert
 - `/dev/status` (nur in der Entwicklung): Version des API über `GET /public/v1/status`, server-seitig gerendert
-- `/dev/tokens` (nur in der Entwicklung): Farben, Schriftstile und Abstände der Website-Tokens
-- `GET /health` als Astro-Endpoint für spätere Container-Checks
-- Echte 404-Seite im Stil des Design-Systems (Status 404, nicht 200)
+- `/dev/tokens` (nur in der Entwicklung): Farben, Schriftstile, Abstände und Ecken der Website-Tokens, direkt aus der `tokens.json`
+- Die `/dev`-Routen trägt eine Integration nur im Dev-Server ein. Im Build fehlen sie ganz, ihre Adressen liefern dort Status 404
+- `GET /health` als Astro-Endpoint für spätere Container-Checks; ohne Abfrage des API, damit dessen Ausfall die Website nicht neu startet
+- Echte 404-Seite im Stil des Design-Systems (Status 404, nicht 200), je Sprache eine
 
 ### API-Client-Werkzeug (`tools/api-client`)
 

@@ -1,8 +1,26 @@
 ---
-// Until W5 brings the placeholder home with the statement. One view, a thin page per language.
+import { toLocale } from "../i18n/routes.ts";
+import { textsFor } from "../i18n/texts.ts";
 import Layout from "../layouts/Layout.astro";
+
+// A placeholder until the home module (phase 5) brings the song card and the link to the quiz. The
+// grid already keeps the card's place, so the statement stays where the design system has it.
+const t = textsFor(toLocale(Astro.currentLocale)).home;
+const LINE =
+  "text-3xl/9 font-bold sm:text-4xl/10 md:text-5xl/none lg:text-6xl/none xl:text-7xl/none 4xl:text-8xl/none";
 ---
 
 <Layout page="home">
-  <h1 class="type-title-xl">janne göbel.</h1>
+  <div
+    class="grid min-h-full grid-rows-[11rem_1fr_11rem] lg:grid-cols-[12rem_1fr_12rem] lg:grid-rows-1 lg:gap-x-8"
+  >
+    <div class="row-start-2 grid place-items-center lg:col-start-2 lg:row-start-1">
+      <div>
+        <h1 class={LINE}>{t.name}</h1>
+        <p class={LINE}>{t.age}</p>
+        <p class={LINE}>{t.role}</p>
+        <p class={LINE}>{t.place}</p>
+      </div>
+    </div>
+  </div>
 </Layout>

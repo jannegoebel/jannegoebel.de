@@ -14,5 +14,16 @@
     "dark": "Dark",
     "imprint": "Imprint",
     "privacy": "Privacy"
+  },
+  "home": {
+    "name": "Janne Göbel.",
+    "age": "26 years.",
+    "role": "Software developer.",
+    "place": "Black Forest, Germany."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This address does not exist (any more).",
+    "home": "Go to the home page"
   }
 }

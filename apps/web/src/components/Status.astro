@@ -1,0 +1,23 @@
+---
+/** A dot with a label (`.jg-status`); red pulses. The label always shows, colour alone says nothing. */
+const SIGNALS = {
+  muted: "bg-signal-muted",
+  neutral: "bg-signal-neutral",
+  "green-soft": "bg-signal-green-soft",
+  green: "bg-signal-green",
+  "red-soft": "animate-pulse bg-signal-red-soft",
+  red: "animate-pulse bg-signal-red",
+};
+
+interface Props {
+  signal: keyof typeof SIGNALS;
+  label: string;
+}
+
+const { signal, label } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2">
+  <span class:list={["size-3 shrink-0 rounded-full", SIGNALS[signal]]}></span>
+  <span class="text-xs">{label}</span>
+</span>

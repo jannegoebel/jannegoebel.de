@@ -32,11 +32,25 @@ const checkEnvironment: AstroIntegration = {
   },
 };
 
+/** Pages for development only: without a route in the build, their addresses are a real 404 there. */
+const devPages: AstroIntegration = {
+  name: "jg:dev-pages",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      if (command !== "dev") return;
+      for (const page of ["status", "tokens"]) {
+        const entrypoint = new URL(`./src/dev/${page}.astro`, import.meta.url);
+        injectRoute({ pattern: `/dev/${page}`, entrypoint });
+      }
+    },
+  },
+};
+
 // Same host as the API on 127.0.0.1:4110 and the dashboard on 5110.
 export default defineConfig({
   output: "server",
   adapter: node({ mode: "standalone" }),
-  integrations: [react(), checkEnvironment],
+  integrations: [react(), checkEnvironment, devPages],
   server: { host: "127.0.0.1", port: 4310 },
   devToolbar: { enabled: false },
   // German without a prefix, English under /en. No fallback: a page missing in one language is a 404.

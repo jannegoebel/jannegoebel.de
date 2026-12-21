@@ -43,6 +43,12 @@ const { version } = await dataOf(getStatus({ throwOnError: true }));
 
 `dataOf` packt den Envelope aus. Jeder Fehler ist ein `PublicApiError` mit `code`, `status` und `requestId`; antwortet das API nicht innerhalb von 5 Sekunden, lautet der Code `network_error`.
 
+## Besondere Seiten
+
+- **404:** Je Sprache eine Seite im Layout (`src/pages/404.astro`, `src/pages/en/404.astro`), mit Status 404.
+- **`/health`:** Antwortet mit 200, solange der Server läuft. Die Route fragt das API bewusst nicht ab: Dessen Ausfall soll die Website nicht neu starten.
+- **`/dev/status` und `/dev/tokens`:** Nur im Dev-Server. Eine Integration in `astro.config.ts` trägt die Routen dort ein; im Build gibt es sie nicht, ihre Adressen sind echte 404. `status` ruft das API vom Server aus auf, `tokens` zeigt alle Werte aus der `tokens.json` des Design-Systems.
+
 ## TypeScript
 
 `astro check` braucht die JavaScript-API von TypeScript und verweigert TypeScript 7 („does not currently support TypeScript 7.0“). `apps/web` hat deshalb TypeScript 6 als eigene Dev-Dependency, der Rest des Repos TypeScript 7. Der Weg zurück ist `@astrojs/ts-content-mapper`, mit dem `tsc` ab TypeScript 7.1 `.astro`-Dateien selbst prüft; er ist noch experimentell und braucht `--runExternalCode` (Stand Dezember 2026).
