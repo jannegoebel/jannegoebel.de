@@ -94,10 +94,12 @@
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* This and `destructive` are darker than shadcn's: text on `muted` and on the tint of a
+     destructive button needs 4.5:1, too. */
+  --muted-foreground: oklch(0.54 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.52 0.215 27.325);
   --success: oklch(0.527 0.154 150.069);
   --warning: oklch(0.555 0.163 48.998);
   --border: oklch(0.922 0 0);
