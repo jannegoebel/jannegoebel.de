@@ -7,6 +7,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
+import { cn } from "@/lib/_shadcn/utils.ts";
 import { PageMessage } from "@/components/page-message.tsx";
 import { AppShell } from "@/components/shell/app-shell.tsx";
 import { useTranslation } from "react-i18next";
@@ -56,7 +57,8 @@ function NotFound() {
   const { t } = useTranslation();
   return (
     <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
-      <Link to="/" className={buttonVariants({ variant: "outline" })}>
+      {/* cn resolves the base's transparent border against the variant's, as Button does itself. */}
+      <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
         {t("notFound.home")}
       </Link>
     </PageMessage>
