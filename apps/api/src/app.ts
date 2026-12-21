@@ -7,6 +7,9 @@ import {
 import type { Redis } from "ioredis";
 import type { MongoClient } from "mongodb";
 import { pino } from "pino";
+import { AUTH_BASE_PATH } from "./auth/auth.ts";
+import { authPlugin } from "./auth/plugin.ts";
+import { authRoutes } from "./auth/routes.ts";
 import type { Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
@@ -89,9 +92,11 @@ export async function createApplication({
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
     await app.register(mailPlugin);
     await app.register(auditPlugin, { connect: connectInfrastructure });
+    await app.register(authPlugin, { environment, connect: connectInfrastructure });
     await app.register(accessEnforcementPlugin, { authenticate });
 
     await app.register(healthRoutes);
+    await app.register(authRoutes, { prefix: AUTH_BASE_PATH, serverUrl: environment.SERVER_URL });
     await app.register(internalScope, { prefix: INTERNAL_PREFIX });
     await app.register(publicScope, { prefix: PUBLIC_PREFIX });
   } catch (error) {

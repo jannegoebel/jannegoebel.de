@@ -47,6 +47,8 @@ const baseSchema = z.object({
   }),
   MONGO_DATABASE: z.string(),
   REDIS_URL: z.string().regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
+  /** Signs sessions and links; changing it signs everyone out and voids every link. */
+  BETTER_AUTH_SECRET: z.string().min(32, rule("must be at least 32 characters")),
   /** The sender's address; with Graph, the mailbox that sends. */
   MAIL_FROM: z.email(rule("must be an email address")),
   /** Set by the image build; without it the status falls back to `git rev-parse`. */

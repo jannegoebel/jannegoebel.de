@@ -18,6 +18,7 @@ export function testEnvironment(overrides: Partial<SmtpEnvironment> = {}): SmtpE
     MONGO_URL: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200",
     MONGO_DATABASE: "jannegoebel-test",
     REDIS_URL: "redis://127.0.0.1:1",
+    BETTER_AUTH_SECRET: "test-secret-that-is-long-enough-for-better-auth",
     MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "127.0.0.1",
     MAIL_PORT: 1,

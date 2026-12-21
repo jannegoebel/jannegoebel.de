@@ -61,6 +61,7 @@ export default defineConfig({
         MONGO_URL,
         MONGO_DATABASE: "jannegoebel-e2e",
         REDIS_URL,
+        BETTER_AUTH_SECRET: "e2e-secret-that-is-long-enough-for-better-auth",
         MAIL_HOST: "127.0.0.1",
         MAIL_PORT: String(MAILPIT_SMTP_PORT),
         MAIL_FROM: "info@example.test",

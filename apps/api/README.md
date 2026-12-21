@@ -40,6 +40,12 @@ Adressen, Codes und Links stehen nie im Log. Vorübergehende Zustellfehler führ
 
 In Produktion verschickt Microsoft Graph statt SMTP (`MAIL_TRANSPORT=graph`, [ADR 0006](../../docs/adr/0006-mail-ueber-microsoft-graph.md)). Dafür sind die `GRAPH_…`-Variablen nötig, die `MAIL_…`-Variablen für SMTP entfallen.
 
+## Authentifizierung
+
+better-auth läuft unter `/internal/v1/auth/*` (`src/auth/`) und steht nicht im OpenAPI-Dokument; das Dashboard nutzt dafür den Client von better-auth. Der Proxy reicht nur die Pfade aus `AUTH_ENDPOINTS` durch. Ein neuer Pfad braucht dort einen Eintrag und einen Test.
+
+Die Session steht in einem `HttpOnly`-Cookie, nie in einer Antwort. Links in Mails führen auf eine Seite im Dashboard, das Token steht im Fragment. Limits gelten pro IP in Redis (Anmeldung 5 pro Minute, angeforderte Mails 3 in 5 Minuten) und pro Empfänger (1 Mail pro Minute, 10 pro Stunde).
+
 ## Audit-Log
 
 `app.audit.record({ type, outcome, method, client })` hält ein sicherheitsrelevantes Ereignis fest (`src/modules/audit/`). Es wirft nie: Ein verlorener Eintrag steht als `audit_event_lost` im Log. MongoDB löscht Einträge nach einem Jahr. Neue Ereignisse kommen in `AUDIT_EVENT_TYPES`.
@@ -50,6 +56,7 @@ Das API liest seine Konfiguration beim Start aus der Umgebung; `dev` lädt dazu 
 
 ```sh
 cp environments/.env.example environments/.env.development
+echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> environments/.env.development
 ```
 
 Fehlt die Datei, bricht `dev` sofort ab. Ist eine Variable ungültig, beendet sich das API mit einer Liste aller Probleme; die Liste nennt Variable und Regel, nie den Wert. Variablen und Regeln stehen in `src/config/environment.ts`. Variablen aus der Shell haben Vorrang vor der Datei.

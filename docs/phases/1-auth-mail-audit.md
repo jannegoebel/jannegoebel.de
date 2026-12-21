@@ -30,7 +30,7 @@ Grundlage ist die [Phase 1 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | Ablauf des Graph-Secrets | Datum in `GRAPH_SECRET_EXPIRES_AT`; ein täglicher Job alarmiert ab 30 Tagen davor | Das Datum über Graph zu lesen bräuchte eine weitere, breitere Berechtigung |
 | Audit-Log | Collection `audit-events`, 12 Monate per TTL-Index, nur anhängend. Nie enthalten: Passwörter, Codes, Tokens, eingegebene Usernames | Wer sich vertippt, schreibt sein Passwort leicht ins Username-Feld |
 | IP-Adressen | Im Audit-Log und in Alerts gekürzt: IPv4 auf /24, IPv6 auf /48 | Fehlversuche enthalten auch Adressen fremder Personen |
-| Notfall | Skript `user:recover`, nur mit Shell-Zugang zum Server: schaltet den zweiten Faktor ab und beendet alle Sessions | Fällt der Mailversand aus, kommen weder Codes noch Magic Links an |
+| Notfall | Skript `user:recover`, nur mit Shell-Zugang zum Server: schaltet den zweiten Faktor ab und beendet alle Sessions; auf Wunsch setzt es eine neue E-Mail-Adresse und schickt die Bestätigung dorthin | Fällt der Mailversand aus, kommen weder Codes noch Magic Links an. Ein Tippfehler in der Adresse beim Setup lässt sich sonst nicht beheben |
 | Neues Gerät | Zufällige ID in einem eigenen Cookie (1 Jahr), auf dem Server gehasht. Unbekannte ID bei erfolgreicher Anmeldung bedeutet neues Gerät | IP und User-Agent ändern sich zu oft |
 | Fehlercodes | Codes von better-auth bildet der Auth-Client im Dashboard auf eigene `snake_case`-Codes ab, übersetzt wie alle anderen | Ein Vokabular; die Typprüfung findet fehlende Übersetzungen |
 | Status-Route | `GET /internal/v1/status` wechselt von `anonymous` auf `user` | Version und Commit gehen nur den Nutzer etwas an; `/health` bleibt offen |
@@ -107,6 +107,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - E-Mail-Verifizierung, Passwort vergessen, zurücksetzen und ändern; die Mails laufen über A2
 - Rate-Limits und Grenzen pro Empfänger; nicht benötigte Pfade von better-auth sind abgeschaltet
 - Sign-ins, Fehlversuche und Passwort-Änderungen landen im Audit-Log
+- Umgesetzt:
+  - Statt `disabledPaths` gibt es eine Allowlist: Der Proxy reicht nur die Pfade durch, die das Dashboard braucht. Alle anderen antworten mit 404, auch solche, die ein Update von better-auth neu mitbringt
+  - Das Session-Token steht nur im `HttpOnly`-Cookie; better-auth gibt es auch in `/sign-in/*`, `/magic-link/verify` und `/get-session` zurück, der Proxy entfernt es dort
+  - Ein fehlgeschlagener Magic Link antwortet mit `400` und dem Code (z. B. `INVALID_TOKEN`) statt mit einer Weiterleitung, weil das Dashboard ihn per `fetch` prüft
+  - Magic Link und Reset gehen nur an die verifizierte Adresse, die Verifizierung nur an eine unverifizierte. Die Antwort ist immer dieselbe; das Audit-Log hält fest, ob eine Mail rausging (`link.requested`, neu `password.reset_requested`)
+  - Kontingente pro IP: Anmeldung mit E-Mail, Username und Magic Link zählen gemeinsam, ebenso die drei Arten angeforderter Mails. Die IP kommt aus Fastify (`TRUST_PROXY`), nicht aus einem Header des Clients
+  - Tokens von Reset-Links liegen wie Magic Links nur als Hash in MongoDB; Verifizierungslinks sind signiert und werden nicht gespeichert
+  - Die Indexe von better-auth werden beim Start abgewartet, damit die eindeutigen ab der ersten Anfrage gelten
 - Tests: jeder Weg mit Erfolg und Fehlschlag; Magic Link für unbekannte und unverifizierte Adressen verschickt nichts; Token nur einmal nutzbar; Reset beendet Sessions; Limits über gefälschte `X-Forwarded-For` nicht umgehbar
 
 **A6 – Zugriff und Konto**
@@ -120,7 +128,9 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `GET /internal/v1/setup` (`anonymous`): ob das Setup offen ist
 - `POST …/setup/code` prüft nur den Code; `POST …/setup` legt den Nutzer an (Name, Username, E-Mail, Passwort, Sprache) und schickt die Verifizierung
 - Danach `setup_done`; ein falscher Code ergibt `setup_code_invalid`
-- Tests: vollständiger Ablauf, falscher Code, zwei gleichzeitige Setups, Fehler ohne Rückstände
+- Bestätigen der Adresse verlangt das Passwort: `POST /internal/v1/email-verification` (`anonymous`) mit Token aus dem Link und Passwort, im Kontingent der Anmeldung. `GET /verify-email` von better-auth fällt aus der Allowlist. Sonst könnte bei einem Tippfehler im Setup die fremde Person mit dem Link die Adresse bestätigen, danach ein neues Passwort anfordern und das Konto übernehmen. Ein falsches Passwort und ein ungültiger Link ergeben denselben Fehler. Bei einem Tippfehler hilft `user:recover` (A9), das dafür auch die Adresse ändern kann
+- Die Seite „E-Mail bestätigt" im Design-System bekommt dafür ein Passwortfeld (vor D2)
+- Tests: vollständiger Ablauf, falscher Code, zwei gleichzeitige Setups, Fehler ohne Rückstände; Bestätigen ohne, mit falschem und mit richtigem Passwort
 
 **A8 – Zweiter Faktor und Google**
 - `twoFactor` wie entschieden; TOTP und Backup-Codes sind abgeschaltet
@@ -132,7 +142,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Queue `alerts`: Regeln aus der Tabelle oben, dedupliziert und gedrosselt in Redis, Versand über A2
 - Erkennung neuer Geräte über den Geräte-Cookie
 - Queue `maintenance` mit täglichem Job für den Ablauf des Graph-Secrets
-- `pnpm --filter api user:recover` wie entschieden, mit Audit-Eintrag
+- `pnpm --filter api user:recover` wie entschieden, mit Audit-Eintrag; `--email` für eine neue Adresse
 - Tests: jede Regel, Drosselung, neues und bekanntes Gerät
 
 **A10 – Flow-Test**

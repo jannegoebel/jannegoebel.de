@@ -12,6 +12,7 @@ export const AUDIT_EVENT_TYPES = [
   "session.revoked",
   "link.requested",
   "password.changed",
+  "password.reset_requested",
   "password.reset",
   "second_factor.enabled",
   "second_factor.disabled",

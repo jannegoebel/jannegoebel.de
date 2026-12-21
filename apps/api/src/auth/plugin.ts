@@ -1,0 +1,59 @@
+import fastifyPlugin from "fastify-plugin";
+import { createRateLimiter } from "../infrastructure/rate-limit.ts";
+import { type Auth, type AuthDependencies, createAuth } from "./auth.ts";
+import { createAuthIndexes } from "./indexes.ts";
+import { createRecipientLimit } from "./recipient-limit.ts";
+
+declare module "fastify" {
+  interface FastifyInstance {
+    auth: Auth;
+  }
+}
+
+export type AuthPluginOptions = {
+  environment: AuthDependencies["environment"];
+  connect: boolean;
+};
+
+function notAvailable(): never {
+  throw new Error("Auth is not available without infrastructure");
+}
+
+/** Stands in when the app is built without infrastructure, i.e. for the OpenAPI export. */
+const unavailable = {
+  get handler() {
+    return notAvailable();
+  },
+  get api() {
+    return notAvailable();
+  },
+  get $context() {
+    return notAvailable();
+  },
+} as unknown as Auth;
+
+/** better-auth over the app's MongoDB, Redis, mail and audit log. */
+export const authPlugin = fastifyPlugin(
+  async (app, { environment, connect }: AuthPluginOptions) => {
+    if (!connect) {
+      app.decorate("auth", unavailable);
+      return;
+    }
+
+    const auth = createAuth({
+      environment,
+      database: app.mongo.database,
+      client: app.mongo.client,
+      limiter: createRateLimiter(app.redis, "auth-rate-limit"),
+      recipients: createRecipientLimit(createRateLimiter(app.redis, "mail-recipient-limit")),
+      mail: app.mail,
+      audit: app.audit,
+      logger: app.log,
+    });
+    // Creating better-auth starts its index builds; the start waits until they are done.
+    await auth.$context;
+    await createAuthIndexes(app.mongo.database);
+    app.decorate("auth", auth);
+  },
+  { name: "auth", dependencies: ["database", "redis", "mail", "audit"] },
+);
