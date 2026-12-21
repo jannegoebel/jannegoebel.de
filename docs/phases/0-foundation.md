@@ -275,16 +275,17 @@ Die Slices A1 bis A8 übernehmen den Aufbau aus holzhacker. Abweichungen sind je
 
 ## Fertig, wenn
 
-- [ ] `pnpm check` läuft in allen Workspaces durch, lokal und in der CI
-- [ ] `pnpm services:up && pnpm dev` startet API, Dashboard und Website; die Dashboard-Status-Seite zeigt den Status über den generierten Client
-- [ ] Wird Redis gestoppt, färbt sich Redis auf der Status-Seite rot, ohne dass das API abstürzt
-- [ ] `/internal/docs` und `/public/docs` zeigen jeweils nur ihre eigenen Routen
-- [ ] Eine geänderte Route ohne neu exportierte Spec lässt den Contract-Test scheitern
-- [ ] Tokens, Schriften, Shell und Themes von Website und Dashboard entsprechen ihren Design-Systemen
-- [ ] Die Website liefert keine Server-Variablen und keinen API-Key im Client-Bundle aus
-- [ ] `pnpm e2e` läuft in allen vier Referenz-Geräten in Hell und Dunkel grün, ohne horizontalen Überlauf
-- [ ] Dependabot, CodeQL, Secret Scanning mit Push Protection und die Fork-Freigabe sind aktiv
-- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+- [x] `pnpm check` läuft in allen Workspaces durch, lokal und in der CI
+- [x] `pnpm services:up && pnpm dev` startet API, Dashboard und Website; die Dashboard-Status-Seite zeigt den Status über den generierten Client
+- [x] Wird Redis gestoppt, färbt sich Redis auf der Status-Seite rot, ohne dass das API abstürzt
+- [x] `/internal/docs` und `/public/docs` zeigen jeweils nur ihre eigenen Routen
+- [x] Eine geänderte Route ohne neu exportierte Spec lässt den Contract-Test scheitern
+- [x] Tokens, Schriften, Shell und Themes von Website und Dashboard entsprechen ihren Design-Systemen
+- [x] Die Website liefert keine Server-Variablen und keinen API-Key im Client-Bundle aus
+- [x] `pnpm e2e` läuft in allen vier Referenz-Geräten in Hell und Dunkel grün, ohne horizontalen Überlauf
+- [x] CodeQL, Secret Scanning mit Push Protection und die Fork-Freigabe sind aktiv
+- [ ] Dependabot ist aktiv, und einer seiner PRs hat `check` und `e2e` durchlaufen: erst nach dem Merge nach `main` prüfbar
+- [x] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
 
 ## Stand der Voraussetzungen
 
