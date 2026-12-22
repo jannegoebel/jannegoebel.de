@@ -137,7 +137,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `POST …/setup/code` prüft nur den Code; `POST …/setup` legt den Nutzer an (Name, Username, E-Mail, Passwort, Sprache) und schickt die Verifizierung
 - Danach `setup_done`; ein falscher Code ergibt `setup_code_invalid`
 - Bestätigen der Adresse verlangt das Passwort: `POST /internal/v1/email-verification` (`anonymous`) mit Token aus dem Link und Passwort, im Kontingent der Anmeldung. `GET /verify-email` von better-auth fällt aus der Allowlist. Sonst könnte bei einem Tippfehler im Setup die fremde Person mit dem Link die Adresse bestätigen, danach ein neues Passwort anfordern und das Konto übernehmen. Ein falsches Passwort und ein ungültiger Link ergeben denselben Fehler. Bei einem Tippfehler hilft `user:recover` (A9), das dafür auch die Adresse ändern kann
-- Die Seite „E-Mail bestätigt" im Design-System bekommt dafür ein Passwortfeld (vor D2)
+- Die Seite „E-Mail bestätigen" (`PageEmailVerified`) im Design-System hat dafür ein Passwortfeld (freigegeben)
 - Tests: vollständiger Ablauf, falscher Code, zwei gleichzeitige Setups, Fehler ohne Rückstände; Bestätigen ohne, mit falschem und mit richtigem Passwort
 - Umgesetzt:
   - Der Code steht als `setup_open` mit dem Feld `setupCode` im Log des API, nicht des Workers. Er gilt bis zum nächsten Start oder bis das Setup fertig ist
