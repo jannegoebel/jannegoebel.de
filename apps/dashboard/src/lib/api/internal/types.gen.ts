@@ -291,6 +291,15 @@ export type GetSignInMethodsErrors = {
     /**
      * Default Response
      */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
     500: {
         ok: false;
         message: 'internal_server_error';

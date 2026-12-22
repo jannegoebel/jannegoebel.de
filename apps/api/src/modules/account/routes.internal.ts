@@ -40,6 +40,15 @@ export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
     "sign-in",
     SIGN_IN_LIMIT,
   );
+  // The sign-in page asks once per visit; the limit only keeps anonymous callers off the database.
+  const methodsLimit = rateLimit(
+    createRateLimiter(app.redis, "api-rate-limit"),
+    "sign-in-methods",
+    {
+      window: 60,
+      max: 60,
+    },
+  );
 
   app.post(
     "/email-verification",
@@ -75,11 +84,15 @@ export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
     "/sign-in-methods",
     {
       config: { access: "anonymous" },
+      onRequest: methodsLimit,
       schema: {
         operationId: "getSignInMethods",
         tags: ["Account"],
         summary: "Which ways to sign in the sign-in page offers",
-        response: { 200: ResultSchemaOf(SignInMethodsSchema), ...errorResponses() },
+        response: {
+          200: ResultSchemaOf(SignInMethodsSchema),
+          ...errorResponses(CoreError.only("rate_limited")),
+        },
       },
     },
     async () => success(await account.signInMethods()),

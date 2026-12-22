@@ -242,3 +242,14 @@ t.test("copes with sessions and accounts that lack details", async (t) => {
   await app.mongo.database.collection("account").deleteMany({ providerId: "credential" });
   t.equal((await call(app, "GET", "/me", cookie)).json().data.password, null);
 });
+
+t.test("asking for the ways to sign in is limited per client", async (t) => {
+  const app = await buildTestApp(t);
+  const ask = (remoteAddress: string) =>
+    app.inject({ url: "/internal/v1/sign-in-methods", remoteAddress });
+  for (let index = 0; index < 60; index++) t.equal((await ask("203.0.113.7")).statusCode, 200);
+  const limited = await ask("203.0.113.7");
+  t.same([limited.statusCode, limited.json().message], [429, "rate_limited"]);
+  t.ok(Number(limited.headers["retry-after"]) > 0);
+  t.equal((await ask("203.0.113.8")).statusCode, 200, "another client is not affected");
+});
