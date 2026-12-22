@@ -1,0 +1,135 @@
+# Phase 2 – Uploads und Medien
+
+Ziel: Bilder gehen vom Browser direkt in den Bucket, der Worker rechnet daraus WebP-Varianten ohne Metadaten, und Website wie Dashboard zeigen sie mit `srcset` in der passenden Größe. Was nichts mehr verwendet, wird frühestens 7 Tage später gelöscht. Phase 3 bekommt damit fertige Bausteine: `Image` im API, ein Bild-Feld im Dashboard und die Bild-Komponente in `packages/blocks`. Siehe [plan.md](../plan.md#2--uploads-und-medien) und [app.md](../app.md#api).
+
+Grundlage ist die [Phase 2 von holzhacker](../../../holzhacker/holzhacker-docs/phases/2-organisation-core.md) mit `src/storage` und `src/modules/uploads`. Übernommen werden Storage-Plugin, Presigned `PUT`, Prüfung per `HEAD`, Zustände, Erkennung des Typs an den ersten Bytes und die Varianten mit sharp. Neu gegenüber holzhacker sind Verweise statt eines einzelnen Besitzers (ein Bild steckt in Entwurf, veröffentlichtem Stand und Versionen), die Wartezeit von 7 Tagen, größere Breiten für die Website und ein lokaler S3-Dienst. Weg fällt das Verschieben von Varianten: Es gibt keine privaten Bilder.
+
+## Entscheidungen dieser Phase
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Ablauf | `POST /internal/v1/uploads` mit Zweck, Typ und Größe liefert ein Presigned `PUT` mit signiertem `Content-Type` und `Content-Length`, 10 Minuten gültig. Danach `POST …/uploads/{id}/complete`: Das API prüft das Objekt per `HEAD` und stellt es in die Queue `images`. Das Dashboard fragt `GET …/uploads/{id}`, bis es `ready` ist | Wie holzhacker. Die signierte Länge ist die einzige Größengrenze, die ein Presigned `PUT` durchsetzen kann; das API sieht nie eine Datei (`bodyLimit` bleibt 1 MB) |
+| Zugriff | Alle Upload-Routen `user`, mit `Origin`-Prüfung wie jede schreibende Route | [ADR 0001](../adr/0001-ein-nutzer-reines-replacement.md); keine Besitzer-Prüfung nötig |
+| Zwecke | Ein Register pro Zweck: erlaubte Typen, Höchstgröße, Breiten. Phase 2 bringt `image` (Inhalte, Titelbild, OG-Bild, Markdown) und `test` (nur in Tests). Phase 5 ergänzt z. B. `profile-image` und `logo` | Eine Pipeline, Regeln pro Verwendung |
+| Typen | JPEG, PNG, WebP und AVIF, erkannt an den ersten Bytes, bevor sharp die Datei öffnet. Kein SVG, kein GIF, kein HEIC | SVG kann Skripte tragen. HEIC kann das vorgebaute sharp nicht lesen; Safari auf dem iPhone wandelt Fotos beim Upload ohnehin in JPEG um |
+| Grenzen | 30 MB pro Datei; 100 Megapixel und 16383 px pro Seite. Sonst `failed` mit `image_too_large` | Ein 48-MP-Foto vom iPhone passt; 16383 px ist die Grenze von WebP |
+| Varianten | WebP, Qualität 82, nach EXIF gedreht, ohne Metadaten. Breiten für `image`: 480, 960, 1440, 1920, 2560, 3840; nie vergrößert, ein schmaleres Bild bekommt zusätzlich seine eigene Breite | Deckt die [Referenz-Geräte](../app.md#referenz-geräte) ab: iPhone volle Breite 402 × 3 ≈ 1200, MacBook 1470 × 2 ≈ 2940, 4K volle Breite 3840. Ohne Metadaten verrät kein Foto seinen Ort |
+| AVIF als Ausgabe | Nicht in dieser Phase | Kodieren dauert ein Vielfaches; WebP können alle Zielbrowser. Lässt sich später per Reprocess nachziehen |
+| Platzhalter | Der Worker speichert die dominante Farbe (`sharp.stats().dominant`); `Image` liefert sie als `color` | Fläche statt Sprung beim Laden; billiger als BlurHash und ohne Client-Code |
+| Original | Bleibt im Bucket, privat und unter einem zufälligen Teil im Schlüssel, bis das Upload gelöscht wird | Neue Breiten oder AVIF lassen sich später aus dem Original rechnen (`uploads:reprocess`); Phase 5 kann Aufnahmedatum und Ort für Jannegram daraus lesen |
+| Schlüssel | `<S3_PREFIX>/uploads/<id>/original-<128 bit>` und `…/<breite>-<128 bit>.webp`; jeder Schlüssel läuft durch eine Funktion, die Segmente prüft und das Präfix setzt. `S3_PREFIX` z. B. `jannegoebel/development`, in Phase 6 `jannegoebel/next` und `jannegoebel/production` | Wie holzhacker. Getrennte Präfixe trennen Umgebungen; die Vorabumgebung `next.` bekommt ihr eigenes |
+| Sichtbarkeit | Varianten werden `public-read` geschrieben, mit `Cache-Control: public, max-age=31536000, immutable`. Das Original nie | Bilder auf der Website sind öffentlich. Ein Bild im Entwurf ist zwar erreichbar, aber nur über eine unratbare Adresse. Schlüssel ändern sich nie, deshalb darf ewig gecacht werden |
+| Zustände | Verarbeitung: `pending` → `processing` → `ready` oder `failed` (`not_an_image`, `image_too_large`, `processing_failed`). Verwendung: `unattached` → `attached` ↔ `released` | Wie holzhacker; Verarbeitung und Verwendung sind getrennte Fragen |
+| Verweise | Statt eines Besitzers hat jedes Upload eine Menge von Verweisen, z. B. `page:<id>:draft`, `page:<id>:published`, `page-version:<id>`. Module rufen `uploads.sync(ref, ids)` in ihrer Transaktion: Neue Ids bekommen den Verweis, alte verlieren ihn. Ohne Verweis wird es `released` mit `releasedAt`, mit einem neuen wieder `attached` | Ein Bild steckt gleichzeitig in Entwurf, veröffentlichtem Stand und bis zu 20 Versionen ([app.md](../app.md#page)). „Als Entwurf wiederherstellen" holt ein freigegebenes Bild innerhalb der 7 Tage zurück |
+| Aufräumen | Täglich 03:30 (Europe/Berlin) auf `maintenance`: löscht Uploads, die seit mindestens 7 Tagen `released` sind, und solche, die 24 Stunden nach dem letzten Schritt noch `unattached` sind. Erst wird es markiert, damit nichts es mehr anhängen kann, dann die Dateien, dann der Datensatz. Ein Fehlschlag hält die anderen nicht auf und lässt den Lauf scheitern | [app.md](../app.md#api): frühestens 7 Tage nach Freigabe |
+| `Image` | Gespeichert wird die Upload-Id. DTOs liefern `Image = { id, url, width, height, color, variants: [{ width, url }] }` mit absoluten URLs, `url` ist die größte Variante. Alt-Text und Caption gehören dem Block, nicht dem Upload | Die aufgelöste Page (Phase 3) liefert diese Form; die Renderer rechnen nichts mehr |
+| Lokaler S3-Dienst | Ein S3-kompatibler Container in `docker-compose.dev.yml` und `compose.e2e.yml`, mit Bucket, CORS und öffentlichem Lesen per Init-Container. Welcher, klärt ein kurzer Spike in A1 (Kandidaten: Garage, SeaweedFS, RustFS; MinIO veröffentlicht keine Community-Images mehr). Er muss Presigned `PUT` mit `Content-Length`, Objekt-ACL oder Bucket-Policy für öffentliches Lesen und CORS können | „Bis Phase 6 läuft alles lokal" ([plan.md](../plan.md#0--fundament)); E2E in der CI braucht keine Zugangsdaten |
+| Ohne Storage | In der Entwicklung alle `S3_*` oder keine; ohne antworten Upload-Routen `storage_unavailable`, alles andere läuft. In Produktion Pflicht | Ein frischer Clone startet auch ohne den S3-Container |
+| Dashboard-Upload | Eigene Komponente `ImageField` ohne react-dropzone: Klick, Drag-and-drop, Fortschritt über `XMLHttpRequest` (fetch kennt keinen Upload-Fortschritt), Warten auf `ready`, Vorschau, Ersetzen, Entfernen. Typ und Größe werden vor dem Upload geprüft | Eine Abhängigkeit weniger; Paste kommt mit dem Markdown-Editor (Phase 4) |
+| Bild-Komponente | `packages/blocks` entsteht in dieser Phase mit nur `Image`: `<img>` mit `srcset`, `sizes` aus dem Aufrufer, `width`/`height` gegen Layout-Sprünge, `loading="lazy"` außer bei `priority`, `decoding="async"`, Hintergrund in `color`. Kein `<picture>`, solange es nur WebP gibt | [ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md); Registry und die 9 Blocks folgen in Phase 3 |
+| Medienübersicht | Keine. Uploads erscheinen nur über die Felder, die sie verwenden | Ohne Inhalte (Phase 3) gäbe es nichts zu sehen; eine Übersicht mit „verwendet in" lohnt sich erst danach |
+| Prüfung ohne Inhalte | Dashboard `/dev/image-field` und Website `/dev/image` zeigen Feld und Komponente; ein Upload dort wird mit `dev:<id>` verwiesen, damit das Aufräumen ihn nicht nach 24 Stunden löscht | Wie `/dev/status`; Phase 6 schaltet `/dev/*` in Produktion ab |
+| Nicht in dieser Phase | Uploads aus Markdown (`upload:<id>`), Paste, Galerie, Fokuspunkt und Zuschnitt, OG-Bild im Format 1200 × 630, PDFs und andere Dateien, Migration der v2-Bilder | Kommen mit Phase 3, 4, 5 und 6 |
+
+### Ports
+
+| Dienst | Entwicklung | E2E |
+| --- | --- | --- |
+| S3-API | `127.0.0.1:9118` | `127.0.0.1:9119` |
+
+### Fehlercodes
+
+| Code | Status | Wann |
+| --- | --- | --- |
+| `upload_not_found` | 404 | Unbekannte Id |
+| `upload_missing` | 409 | `complete`, aber die Datei ist nicht im Bucket |
+| `upload_mismatch` | 409 | Größe oder Typ im Bucket weichen von der Ankündigung ab |
+| `upload_not_ready` | 409 | `sync` mit einem Upload, das nicht `ready` ist |
+| `upload_too_large` | 413 | Angekündigte Größe über der Grenze des Zwecks |
+| `upload_type_not_allowed` | 415 | Angekündigter Typ nicht erlaubt |
+| `storage_unavailable` | 503 | Kein Storage konfiguriert oder Bucket nicht erreichbar |
+
+## Slices
+
+Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wird. Die Dashboard-Slices brauchen X1 und die jeweiligen API-Slices.
+
+### Design (`X`)
+
+**X1 – Bild-Feld und Bild im Design-System**
+- Prüfen, was das [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) für Block-Formulare schon zeigt; ergänzen: `ImageField` leer (Dropzone mit Hinweis auf Typen und Größe), Drag-over, Hochladen mit Fortschritt, Verarbeiten, fertig mit Vorschau, Ersetzen und Entfernen, Fehler (Typ, Größe, Verarbeitung fehlgeschlagen, Storage nicht erreichbar)
+- [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX): Bild beim Laden mit Farbfläche, in den Breiten Text, breit und voll
+- Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor D1 beginnt**
+
+### API (`apps/api`, `A`)
+
+**A1 – Storage und lokaler S3-Dienst**
+- Spike: S3-Container auswählen (siehe Entscheidung), in `docker-compose.dev.yml` und `compose.e2e.yml` mit Init für Bucket, CORS für `http://127.0.0.1:5110` und `5111`, öffentliches Lesen der Varianten
+- Env: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PREFIX`, `S3_PUBLIC_URL`, `S3_FORCE_PATH_STYLE`; `.env.example` mit den lokalen Werten
+- `src/storage` aus holzhacker: `ObjectStore` mit `presignPut`, `head`, `get`, `putPublic`, `delete`; Schlüssel nur über `createKeyBuilder`
+- `/health` und Status melden Storage nicht: Ein Ausfall des Buckets soll API und Worker nicht neu starten lassen
+- Tests: S3-Fake im Speicher für alle späteren Slices, Schlüssel, Secrets nicht im Log; ein Test gegen den echten Container (`PUT` mit falscher Länge wird abgelehnt)
+
+**A2 – Uploads und Varianten**
+- Modul `uploads` mit Collection, Zwecken und Zuständen wie entschieden; `POST /uploads`, `POST /uploads/{id}/complete`, `GET /uploads/{id}`. Zweimal `complete` ändert nichts
+- Queue `images` und Worker: sharp, `failed` ohne Wiederholung für unbrauchbare Bilder, Wiederholung mit Backoff für Storage-Fehler; dominante Farbe
+- `ImageSchema` in `src/schemas` und `uploads.images(ids)` für spätere Module
+- Tests: falscher Typ, zu groß, `complete` vor dem Upload, abweichende Größe; JPEG, PNG, WebP und AVIF als Fixtures durch sharp; ein nach EXIF gedrehtes Foto mit GPS, dessen Varianten weder Drehung noch Metadaten tragen; eine Textdatei als `.png`; ein schmales Bild bekommt keine vergrößerten Varianten
+
+**A3 – Verweise und Aufräumen**
+- `uploads.sync(ref, ids, { session })` und `uploads.dropRef(ref)` wie entschieden, in der Transaktion des Aufrufers; ein Upload, das nicht `ready` ist, ergibt `upload_not_ready`
+- Täglicher Job auf `maintenance` wie entschieden, einmal über alle Instanzen; ein verpasster Lauf wird beim nächsten Start nachgeholt
+- `pnpm --filter api uploads:reprocess [--purpose]` rechnet Varianten aus den Originalen neu (z. B. nach neuen Breiten)
+- Tests: ein Bild in Entwurf und Version bleibt `attached`, bis beide es loslassen; `released` vor 6 und vor 8 Tagen; Wiederherstellen holt ein `released` zurück; ein im Aufräumen markiertes Upload lässt sich nicht mehr anhängen; ein fehlgeschlagenes Löschen hält die anderen nicht auf
+
+**A4 – Dev-Verweis und Flow-Test**
+- `PUT /internal/v1/dev/image` (`user`): setzt das Bild der Dev-Seiten über `sync("dev:image", [id])`. Die Website liest es über `GET /public/v1/dev/image` (`anonymous`, bis Phase 3 die API-Keys bringt). Beide Routen gibt es nur außerhalb von Produktion
+- Flow-Test mit API, Worker und S3-Fake: ankündigen, hochladen, abschließen, `ready`, verweisen, ersetzen, 7 Tage später gelöscht
+- `openapi:export` und beide Clients aktuell
+
+### Dashboard (`apps/dashboard`, `D`)
+
+**D1 – `ImageField`**
+- Komponente wie im Design: Klick und Drag-and-drop, Prüfung von Typ und Größe vorher, `PUT` mit Fortschritt, Warten auf `ready` mit wachsendem Abstand und Abbruch beim Verlassen, Vorschau aus der kleinsten passenden Variante
+- Fehlercodes übersetzt; `storage_unavailable` erklärt, dass der S3-Dienst fehlt
+- Seite `/dev/image-field`: Feld, Speichern über A4, das gespeicherte Bild mit allen Varianten und Maßen
+- E2E: Upload einer Fixture bis zur Vorschau, falscher Typ, zu groß; die Seite in `tests/visual.spec.ts`
+
+### Website (`apps/web`, `packages/blocks`, `W`)
+
+**W1 – `packages/blocks` und `Image`**
+- Paket mit `Image` wie entschieden, ohne Abhängigkeit zu Astro; Tests mit React-Rendering: `srcset` aufsteigend, `sizes` durchgereicht, `width`/`height` gesetzt
+- Seite `/dev/image` rendert das Bild aus A4 in den Breiten Text, breit und voll; ohne Bild ein Hinweis
+- E2E: Pro Referenz-Gerät lädt der Browser höchstens die nächstgrößere Variante (über `currentSrc`), kein Layout-Sprung, kein Überlauf
+
+### E2E (`apps/e2e`, `E`)
+
+**E1 – Ein Bild von der Dashboard-Seite bis zur Website**
+- Der S3-Container läuft in `compose.e2e.yml`
+- Ablauf: Bild auf `/dev/image-field` hochladen und speichern, auf `/dev/image` der Website sehen, ersetzen, das alte ist `released`
+- Beide Seiten in vier Geräten und beiden Themes
+
+## Reihenfolge
+
+```
+X1 ──────────────────────▶ D1 ─▶ E1
+A1 ─▶ A2 ─▶ A3 ─▶ A4 ──────┘     ▲
+             └──▶ W1 ─────────────┘
+```
+
+## Fertig, wenn
+
+- [ ] Ein Foto geht vom Dashboard direkt in den lokalen Bucket, das API sieht keine Datei
+- [ ] Die Varianten sind gedreht, ohne EXIF und GPS, nie größer als das Original
+- [ ] SVG, eine umbenannte Textdatei und ein zu großes Bild werden abgelehnt, mit verständlicher Meldung
+- [ ] Ein Bild mit zwei Verweisen bleibt, bis beide weg sind; ein freigegebenes wird frühestens nach 7 Tagen gelöscht und lässt sich bis dahin zurückholen
+- [ ] Die Website lädt pro Referenz-Gerät eine passende Variante, ohne Layout-Sprung
+- [ ] Ohne `S3_*` startet die Entwicklung, und Uploads antworten `storage_unavailable`
+- [ ] Jede Route antwortet `anonymous` und `user` wie deklariert
+- [ ] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
+- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+
+## Von dir benötigt
+
+- **Vor D1:** Freigabe der Designs aus X1
+
+Nicht nötig in dieser Phase: Zugang zum Hetzner-Bucket, eigene Domain für Bilder (Phase 6).

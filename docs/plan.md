@@ -52,6 +52,8 @@ Details und Slices: [phases/1-auth-mail-audit.md](./phases/1-auth-mail-audit.md)
 
 ### 2 – Uploads und Medien
 
+Details und Slices: [phases/2-uploads-media.md](./phases/2-uploads-media.md)
+
 - Presigned Uploads, sharp-Varianten im Worker, `attached`/`released`, Cleanup frühestens 7 Tage nach `released`
 - Bild-Feld und Bild-Upload im Dashboard; Bild-Komponente mit `srcset` in `packages/blocks`
 
