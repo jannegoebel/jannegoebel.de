@@ -160,10 +160,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ### E2E (`apps/e2e`, `E`)
 
-**E1 – Ein Bild von der Dashboard-Seite bis zur Website**
+**E1 – Ein Bild von der Dashboard-Seite bis zur Website** ✅
 - Der S3-Container läuft in `compose.e2e.yml`
 - Ablauf: Bild auf `/dev/image-field` hochladen und speichern, auf `/dev/image` der Website sehen, ersetzen, das alte ist `released`
 - Beide Seiten in vier Geräten und beiden Themes
+- Umgesetzt: `tests/user/image-flow.spec.ts` im Projekt `user`, allein nach allen anderen, weil die Geräte-Tests das Dev-Bild ebenfalls setzen. Nur über die Seiten: Foto im Dashboard wählen und speichern, die Website zeigt dasselbe Upload in allen drei Breiten, „Ersetzen“ und speichern, die Website zeigt das neue. Die Variante des alten liefert der Bucket weiter aus, weil es nur `released` ist; dass es nach 7 Tagen verschwindet, prüft der Flow-Test des API. Beide Seiten im gespeicherten Zustand in vier Geräten und beiden Themes (`onEveryDevice`)
 
 ## Reihenfolge
 
@@ -175,14 +176,14 @@ A1 ─▶ A2 ─▶ A3 ─▶ A4 ──────┘     ▲
 
 ## Fertig, wenn
 
-- [ ] Ein Foto geht vom Dashboard direkt in den lokalen Bucket, das API sieht keine Datei
-- [ ] Die Varianten sind gedreht, ohne EXIF und GPS, nie größer als das Original
-- [ ] SVG, eine umbenannte Textdatei und ein zu großes Bild werden abgelehnt, mit verständlicher Meldung
-- [ ] Ein Bild mit zwei Verweisen bleibt, bis beide weg sind; ein freigegebenes wird frühestens nach 7 Tagen gelöscht und lässt sich bis dahin zurückholen
-- [ ] Die Website lädt pro Referenz-Gerät eine passende Variante, ohne Layout-Sprung
-- [ ] Ohne `S3_*` startet die Entwicklung, und Uploads antworten `storage_unavailable`
-- [ ] Jede Route antwortet `anonymous` und `user` wie deklariert
-- [ ] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
+- [x] Ein Foto geht vom Dashboard direkt in den lokalen Bucket, das API sieht keine Datei
+- [x] Die Varianten sind gedreht, ohne EXIF und GPS, nie größer als das Original
+- [x] SVG, eine umbenannte Textdatei und ein zu großes Bild werden abgelehnt, mit verständlicher Meldung
+- [x] Ein Bild mit zwei Verweisen bleibt, bis beide weg sind; ein freigegebenes wird frühestens nach 7 Tagen gelöscht und lässt sich bis dahin zurückholen
+- [x] Die Website lädt pro Referenz-Gerät eine passende Variante, ohne Layout-Sprung
+- [x] Ohne `S3_*` startet die Entwicklung, und Uploads antworten `storage_unavailable`
+- [x] Jede Route antwortet `anonymous` und `user` wie deklariert
+- [x] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen. Die Dev-Seiten sind nur englisch; die englischen Texte von `ImageField` prüft die Typprüfung auf Vollständigkeit, visuell geprüft ist das Feld auf Deutsch, der Sprache des E2E-Nutzers
 - [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
 
 ## Von dir benötigt
