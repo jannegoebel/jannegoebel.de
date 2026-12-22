@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
+import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -184,6 +184,23 @@ export const setCollectionListSettings = <ThrowOnError extends boolean = false>(
  * Stop an old address of a collection from answering
  */
 export const removeCollectionPreviousSlug = <ThrowOnError extends boolean = false>(options: Options<RemoveCollectionPreviousSlugData, ThrowOnError>): RequestResult<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError> => (options.client ?? client).delete<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}/previous-slugs/{entryId}', ...options });
+
+/**
+ * Module tabs and collections in their order, with their visibility
+ */
+export const getNavigation = <ThrowOnError extends boolean = false>(options?: Options<GetNavigationData, ThrowOnError>): RequestResult<GetNavigationResponses, GetNavigationErrors, ThrowOnError> => (options?.client ?? client).get<GetNavigationResponses, GetNavigationErrors, ThrowOnError>({ url: '/internal/v1/navigation', ...options });
+
+/**
+ * Set the order and visibility of every entry
+ */
+export const setNavigation = <ThrowOnError extends boolean = false>(options: Options<SetNavigationData, ThrowOnError>): RequestResult<SetNavigationResponses, SetNavigationErrors, ThrowOnError> => (options.client ?? client).put<SetNavigationResponses, SetNavigationErrors, ThrowOnError>({
+    url: '/internal/v1/navigation',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Whether the first setup is still open

@@ -46,6 +46,30 @@ export type PublicDevImage = {
     image: PublicImage | null;
 };
 
+/**
+ * The visible entries in their order; Home and the legal texts are the website's
+ */
+export type PublicNavigation = {
+    entries: Array<{
+        kind: 'module' | 'collection';
+        /**
+         * The module's or the collection's key
+         */
+        key: string;
+        label: {
+            de: string;
+            en: string;
+        };
+        /**
+         * `/lebenslauf` and `/en/resume`
+         */
+        path: {
+            de: string;
+            en: string;
+        };
+    }>;
+};
+
 export type PublicStatus = {
     /**
      * Running platform version, e.g. 2.1.0
@@ -113,6 +137,67 @@ export type GetDevImageResponses = {
 };
 
 export type GetDevImageResponse = GetDevImageResponses[keyof GetDevImageResponses];
+
+export type GetNavigationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/navigation';
+};
+
+export type GetNavigationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetNavigationError = GetNavigationErrors[keyof GetNavigationErrors];
+
+export type GetNavigationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicNavigation;
+    };
+};
+
+export type GetNavigationResponse = GetNavigationResponses[keyof GetNavigationResponses];
 
 export type GetStatusData = {
     body?: never;

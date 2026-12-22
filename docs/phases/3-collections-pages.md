@@ -223,6 +223,12 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A3 – Navigation**
 - Reihenfolge und Sichtbarkeit von Modul-Tabs und Collections; eine neue Collection hängt sich ausgeblendet ans Ende, eine gelöschte verschwindet; Home und Quiz sind nicht verschiebbar
 - Tests: neue Modul-Tabs aus dem Register erscheinen, ohne dass Daten migriert werden
+- Umgesetzt:
+  - Gespeichert wird ein Dokument `navigation` mit der Reihenfolge und der Sichtbarkeit der Modul-Tabs; die Sichtbarkeit einer Collection steht an der Collection. Beim Lesen fällt weg, was es nicht mehr gibt, und Neues hängt sich an: zuerst Modul-Tabs aus dem Register (sichtbar), dann Collections nach ihrem Alter (ausgeblendet, wie sie anfangen). Eine Migration ist dafür nie nötig
+  - `PUT /internal/v1/navigation` setzt Reihenfolge und Sichtbarkeit aller Einträge auf einmal, in einer Transaktion mit den Collections. Fehlt ein Eintrag oder steht einer doppelt, ist die Liste veraltet (`navigation_outdated`, 409); ein unbekannter oder nicht sortierbarer Eintrag (Home, Quiz) ergibt `navigation_entry_unknown` mit seiner Stelle
+  - `GET /public/v1/navigation` kam schon mit A3 statt mit A5, weil W2 es braucht: die sichtbaren Einträge mit Label und Pfad in beiden Sprachen. Home und Rechtstexte gehören der Website
+  - Das Register der Modul-Tabs in `packages/content` hat jetzt auch die Namen pro Sprache; `pathOf(language, …segments)` baut jeden Pfad der Website
+  - Audit: `navigation.updated`
 
 **A4 – Pages, Versionen, Vorlagen**
 - Modul `pages`: Entwurf mit `revision`, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen, Versionen lesen und als Entwurf wiederherstellen, höchstens 20; Vorlagen und „Unterseite aus Vorlage“
@@ -231,7 +237,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Tests: `page_conflict`, `page_incomplete` mit Pfaden, ein Bild nur in einer alten Version bleibt `attached`, bis die Version wegfällt; Wiederherstellen holt ein `released` Bild zurück; Löschen gibt alles frei; Zurücknehmen lässt Entwurf, Versionen und deren Bilder stehen; ein Slug nur im Entwurf schreibt keine Historie, ein Slug, den eine andere Seite nimmt, verschwindet aus ihr
 
 **A5 – Aufgelöste Page und Draft-Modus**
-- `resolve`, `navigation`, `sitemap`; Sortierung und Filter der Übersicht; Preview-Token
+- `resolve`, `sitemap` (`navigation` kam mit A3); Sortierung und Filter der Übersicht; Preview-Token
 - Tests: jede Art von Pfad in beiden Sprachen; alter Slug ergibt `redirect` direkt auf den heutigen Pfad, auch über zwei Umbenennungen und für Unterseiten einer umbenannten Collection; ausgeblendete Collection ist `not_found` außer mit Token; zurückgenommene Unterseite fehlt in Übersicht und Sitemap, ihr alter Slug ergibt `not_found`
 
 **A6 – OG-Variante und Purge**

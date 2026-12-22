@@ -3,6 +3,7 @@ import { accessDeclarationPlugin } from "../http/access.ts";
 import { documentationPlugin } from "../http/documentation.ts";
 import { API_KEY_HEADER } from "../modules/api-keys/plugin.ts";
 import { devPublicRoutes } from "../modules/dev/routes.public.ts";
+import { navigationPublicRoutes } from "../modules/navigation/routes.public.ts";
 import { systemPublicRoutes } from "../modules/system/routes.public.ts";
 
 export const PUBLIC_PREFIX = "/public";
@@ -19,6 +20,7 @@ export const publicScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = async 
       "key in `x-api-key`; it sends no CORS headers.",
     tags: [
       { name: "Dev", description: "What the /dev pages show; not in production" },
+      { name: "Navigation", description: "The entries of the website's navigation" },
       { name: "System", description: "Version" },
     ],
     apiKeyHeader: API_KEY_HEADER,
@@ -28,6 +30,7 @@ export const publicScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = async 
   await app.register(
     async (v1) => {
       if (devRoutes) await v1.register(devPublicRoutes);
+      await v1.register(navigationPublicRoutes);
       await v1.register(systemPublicRoutes);
     },
     { prefix: "/v1" },

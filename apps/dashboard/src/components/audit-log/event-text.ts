@@ -29,6 +29,7 @@ const KNOWN_TYPES: Record<AuditEventType, true> = {
   "collection.created": true,
   "collection.updated": true,
   "collection.deleted": true,
+  "navigation.updated": true,
 };
 
 export const AUDIT_EVENT_TYPES = Object.keys(KNOWN_TYPES) as AuditEventType[];

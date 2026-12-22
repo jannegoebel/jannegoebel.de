@@ -26,6 +26,7 @@ import { mailPlugin } from "./mail/queue.ts";
 import { apiKeysPlugin } from "./modules/api-keys/plugin.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { collectionsPlugin } from "./modules/collections/plugin.ts";
+import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
 import type { ImageLimits } from "./modules/uploads/variants.ts";
@@ -118,6 +119,7 @@ export async function createApplication({
       e2eKey: environment.E2E_API_KEY,
     });
     await app.register(collectionsPlugin, { connect: connectInfrastructure });
+    await app.register(navigationPlugin);
     await app.register(accessEnforcementPlugin, {
       authenticate: authenticateBySession(app),
       dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,

@@ -168,7 +168,8 @@ export const zAuditEventTypeInput = z.enum([
     'api_key.revoked',
     'collection.created',
     'collection.updated',
-    'collection.deleted'
+    'collection.deleted',
+    'navigation.updated'
 ]);
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
@@ -193,6 +194,21 @@ export const zEmailVerificationInput = z.object({
 
 export const zApiKeyFieldsInput = z.object({
     name: z.string().min(1).max(60)
+});
+
+/**
+ * Every entry of the navigation, in its new order
+ */
+export const zNavigationOrderInput = z.object({
+    entries: z.array(z.union([z.object({
+            kind: z.literal('module'),
+            key: z.string(),
+            visible: z.boolean()
+        }), z.object({
+            kind: z.literal('collection'),
+            id: z.string(),
+            visible: z.boolean()
+        })]))
 });
 
 export const zSetupCodeCheckInput = z.object({
@@ -398,7 +414,8 @@ export const zAuditEventType = z.enum([
     'api_key.revoked',
     'collection.created',
     'collection.updated',
-    'collection.deleted'
+    'collection.deleted',
+    'navigation.updated'
 ]);
 
 export const zAuditOutcome = z.enum(['succeeded', 'failed']);
@@ -507,6 +524,45 @@ export const zApiKey = z.object({
 export const zNewApiKey = z.object({
     apiKey: zApiKey,
     key: z.string()
+});
+
+export const zNavigationEntry = z.union([
+    z.object({
+        kind: z.literal('module'),
+        key: z.enum([
+            'jannegram',
+            'resume',
+            'contact'
+        ]),
+        label: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        slug: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        visible: z.boolean()
+    }),
+    z.object({
+        kind: z.literal('collection'),
+        id: z.string(),
+        key: z.string(),
+        type: z.enum(['singleton', 'multiton']),
+        label: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        slug: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        visible: z.boolean()
+    })
+]);
+
+export const zNavigation = z.object({
+    entries: z.array(zNavigationEntry)
 });
 
 export const zSetupState = z.object({
@@ -797,6 +853,26 @@ export const zRemoveCollectionPreviousSlugResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zCollection
+});
+
+/**
+ * Default Response
+ */
+export const zGetNavigationResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNavigation
+});
+
+export const zSetNavigationBody = zNavigationOrderInput;
+
+/**
+ * Default Response
+ */
+export const zSetNavigationResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNavigation
 });
 
 /**

@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createUpload, deleteCollection, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listApiKeys, listAuditEvents, listCollections, listMySessions, type Options, removeCollectionPreviousSlug, revokeApiKey, runSetup, setCollectionListSettings, setCollectionProperties, setDevImage, updateCollection, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createUpload, deleteCollection, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getNavigation, getSetupState, getSignInMethods, getStatus, getUpload, listApiKeys, listAuditEvents, listCollections, listMySessions, type Options, removeCollectionPreviousSlug, revokeApiKey, runSetup, setCollectionListSettings, setCollectionProperties, setDevImage, setNavigation, updateCollection, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -459,6 +459,41 @@ export const removeCollectionPreviousSlugMutation = (options?: Partial<Options<R
     const mutationOptions: UseMutationOptions<RemoveCollectionPreviousSlugResponse, RemoveCollectionPreviousSlugError, Options<RemoveCollectionPreviousSlugData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await removeCollectionPreviousSlug({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getNavigationQueryKey = (options?: Options<GetNavigationData>) => createQueryKey('getNavigation', options);
+
+/**
+ * Module tabs and collections in their order, with their visibility
+ */
+export const getNavigationOptions = (options?: Options<GetNavigationData>) => queryOptions<GetNavigationResponse, GetNavigationError, GetNavigationResponse, ReturnType<typeof getNavigationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getNavigation({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getNavigationQueryKey(options)
+});
+
+/**
+ * Set the order and visibility of every entry
+ */
+export const setNavigationMutation = (options?: Partial<Options<SetNavigationData>>): UseMutationOptions<SetNavigationResponse, SetNavigationError, Options<SetNavigationData>> => {
+    const mutationOptions: UseMutationOptions<SetNavigationResponse, SetNavigationError, Options<SetNavigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setNavigation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

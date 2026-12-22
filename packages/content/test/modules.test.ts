@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { both } from "../src/localized.ts";
-import { MODULES, modulePath, SORTABLE_MODULES } from "../src/modules.ts";
+import { MODULES, modulePath, pathOf, SORTABLE_MODULES } from "../src/modules.ts";
 import { SlugSchema } from "../src/slug.ts";
 
 test("module paths: German without prefix, English under /en", () => {
@@ -26,4 +26,16 @@ test("every module slug but Home's is a valid slug", () => {
 
 test("both puts one value into every language", () => {
   assert.deepEqual(both("x"), { de: "x", en: "x" });
+});
+
+test("paths of collections and subpages follow the same rule", () => {
+  assert.equal(pathOf("de", "projekte", "personal-v2"), "/projekte/personal-v2");
+  assert.equal(pathOf("en", "projects"), "/en/projects");
+  assert.equal(pathOf("de"), "/");
+});
+
+test("every module has a name in both languages", () => {
+  for (const module of Object.values(MODULES)) {
+    assert.ok(module.label.de && module.label.en);
+  }
 });

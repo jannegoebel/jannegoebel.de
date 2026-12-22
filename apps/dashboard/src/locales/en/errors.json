@@ -46,5 +46,7 @@
   "collection_not_multiton": "That only works for collections with subpages.",
   "property_type_changed": "The type of a property cannot change.",
   "collection_incomplete": "Something is still missing in one language.",
-  "list_settings_invalid": "The list uses a property that does not exist or does not fit."
+  "list_settings_invalid": "The list uses a property that does not exist or does not fit.",
+  "navigation_entry_unknown": "The navigation contains an entry that does not exist.",
+  "navigation_outdated": "The navigation has changed meanwhile. Reload and sort again."
 }

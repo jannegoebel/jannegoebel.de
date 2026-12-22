@@ -14,6 +14,8 @@ export const API_ERROR_CODES = [
   "forbidden",
   "internal_server_error",
   "list_settings_invalid",
+  "navigation_entry_unknown",
+  "navigation_outdated",
   "not_found",
   "previous_slug_not_found",
   "property_type_changed",

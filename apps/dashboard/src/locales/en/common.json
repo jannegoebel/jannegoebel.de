@@ -348,6 +348,10 @@
       "collection_deleted": {
         "succeeded": "Collection deleted",
         "failed": "Collection not deleted"
+      },
+      "navigation_updated": {
+        "succeeded": "Navigation changed",
+        "failed": "Navigation not changed"
       }
     }
   },

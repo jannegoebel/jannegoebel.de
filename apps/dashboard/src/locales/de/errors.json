@@ -46,5 +46,7 @@
   "collection_not_multiton": "Das geht nur bei Collections mit Unterseiten.",
   "property_type_changed": "Der Typ einer Eigenschaft lässt sich nicht ändern.",
   "collection_incomplete": "Es fehlen noch Angaben in einer Sprache.",
-  "list_settings_invalid": "Die Liste nutzt eine Eigenschaft, die es nicht gibt oder die nicht passt."
+  "list_settings_invalid": "Die Liste nutzt eine Eigenschaft, die es nicht gibt oder die nicht passt.",
+  "navigation_entry_unknown": "Die Navigation enthält einen Eintrag, den es nicht gibt.",
+  "navigation_outdated": "Die Navigation hat sich inzwischen geändert. Lade neu und sortiere noch einmal."
 }

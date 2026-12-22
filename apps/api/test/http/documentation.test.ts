@@ -38,7 +38,11 @@ t.test("each document has only its own routes, without docs and health", async (
     internalPaths.filter((path) => !path.startsWith("/internal/v1/")),
     [],
   );
-  t.same(Object.keys(publicDocument.paths).sort(), ["/public/v1/dev/image", "/public/v1/status"]);
+  t.same(Object.keys(publicDocument.paths).sort(), [
+    "/public/v1/dev/image",
+    "/public/v1/navigation",
+    "/public/v1/status",
+  ]);
   t.equal(internal.info.title, "jannegoebel.de Internal API");
   t.equal(publicDocument.info.title, "jannegoebel.de Public API");
 });
@@ -53,6 +57,7 @@ t.test("the public document has no internal schemas", async (t) => {
     "ErrorIssue",
     "PublicDevImage",
     "PublicImage",
+    "PublicNavigation",
     "PublicStatus",
   ]);
   t.ok("InternalStatus" in internal.components.schemas, "the internal ones are where they belong");

@@ -140,7 +140,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -170,6 +170,21 @@ export type ApiKeyFieldsInput = {
      * Who uses the key, e.g. website; unique, ignoring case
      */
     name: string;
+};
+
+/**
+ * Every entry of the navigation, in its new order
+ */
+export type NavigationOrderInput = {
+    entries: Array<{
+        kind: 'module';
+        key: string;
+        visible: boolean;
+    } | {
+        kind: 'collection';
+        id: string;
+        visible: boolean;
+    }>;
 };
 
 export type SetupCodeCheckInput = {
@@ -372,7 +387,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -514,6 +529,41 @@ export type NewApiKey = {
      * The key itself, returned only this once
      */
     key: string;
+};
+
+export type NavigationEntry = {
+    kind: 'module';
+    key: 'jannegram' | 'resume' | 'contact';
+    label: {
+        de: string;
+        en: string;
+    };
+    slug: {
+        de: string;
+        en: string;
+    };
+    visible: boolean;
+} | {
+    kind: 'collection';
+    id: string;
+    key: string;
+    type: 'singleton' | 'multiton';
+    label: {
+        de: string;
+        en: string;
+    };
+    slug: {
+        de: string;
+        en: string;
+    };
+    visible: boolean;
+};
+
+export type Navigation = {
+    /**
+     * Module tabs and collections in their order; Home stays at the edge, outside
+     */
+    entries: Array<NavigationEntry>;
 };
 
 export type SetupState = {
@@ -1968,6 +2018,137 @@ export type RemoveCollectionPreviousSlugResponses = {
 };
 
 export type RemoveCollectionPreviousSlugResponse = RemoveCollectionPreviousSlugResponses[keyof RemoveCollectionPreviousSlugResponses];
+
+export type GetNavigationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/navigation';
+};
+
+export type GetNavigationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetNavigationError = GetNavigationErrors[keyof GetNavigationErrors];
+
+export type GetNavigationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Navigation;
+    };
+};
+
+export type GetNavigationResponse = GetNavigationResponses[keyof GetNavigationResponses];
+
+export type SetNavigationData = {
+    body: NavigationOrderInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/navigation';
+};
+
+export type SetNavigationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'navigation_outdated';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'navigation_entry_unknown';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetNavigationError = SetNavigationErrors[keyof SetNavigationErrors];
+
+export type SetNavigationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Navigation;
+    };
+};
+
+export type SetNavigationResponse = SetNavigationResponses[keyof SetNavigationResponses];
 
 export type GetSetupStateData = {
     body?: never;

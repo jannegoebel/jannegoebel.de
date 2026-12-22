@@ -24,6 +24,7 @@ export const AUDIT_EVENT_TYPES = [
   "collection.created",
   "collection.updated",
   "collection.deleted",
+  "navigation.updated",
 ] as const;
 
 /** How someone signed in, or tried to. */

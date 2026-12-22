@@ -10,6 +10,8 @@ import type { Language, Localized } from "./localized.ts";
 export type ModulePlacement = "fixed" | "sortable" | "footer" | "hidden";
 
 export type ModuleDefinition = {
+  /** The entry's text in the navigation or footer. */
+  label: Localized<string>;
   /** The path segment per language; empty for Home. */
   slug: Localized<string>;
   placement: ModulePlacement;
@@ -21,13 +23,37 @@ export type ModuleDefinition = {
  * entries lead to the 404 page.
  */
 export const MODULES = {
-  home: { slug: { de: "", en: "" }, placement: "fixed" },
-  jannegram: { slug: { de: "jannegram", en: "jannegram" }, placement: "sortable" },
-  resume: { slug: { de: "lebenslauf", en: "resume" }, placement: "sortable" },
-  contact: { slug: { de: "kontakt", en: "contact" }, placement: "sortable" },
-  quiz: { slug: { de: "wer-hat-gefragt", en: "cause-nobody-asked" }, placement: "hidden" },
-  imprint: { slug: { de: "impressum", en: "imprint" }, placement: "footer" },
-  privacy: { slug: { de: "datenschutz", en: "privacy" }, placement: "footer" },
+  home: { label: { de: "Home", en: "Home" }, slug: { de: "", en: "" }, placement: "fixed" },
+  jannegram: {
+    label: { de: "Jannegram", en: "Jannegram" },
+    slug: { de: "jannegram", en: "jannegram" },
+    placement: "sortable",
+  },
+  resume: {
+    label: { de: "Lebenslauf", en: "Resume" },
+    slug: { de: "lebenslauf", en: "resume" },
+    placement: "sortable",
+  },
+  contact: {
+    label: { de: "Kontakt", en: "Contact" },
+    slug: { de: "kontakt", en: "contact" },
+    placement: "sortable",
+  },
+  quiz: {
+    label: { de: "Wer hat gefragt?", en: "Cause nobody asked" },
+    slug: { de: "wer-hat-gefragt", en: "cause-nobody-asked" },
+    placement: "hidden",
+  },
+  imprint: {
+    label: { de: "Impressum", en: "Imprint" },
+    slug: { de: "impressum", en: "imprint" },
+    placement: "footer",
+  },
+  privacy: {
+    label: { de: "Datenschutz", en: "Privacy" },
+    slug: { de: "datenschutz", en: "privacy" },
+    placement: "footer",
+  },
 } as const satisfies Record<string, ModuleDefinition>;
 
 export type ModuleKey = keyof typeof MODULES;
@@ -37,8 +63,16 @@ export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 /** The modules the dashboard lists in the navigation settings, in their default order. */
 export const SORTABLE_MODULES = MODULE_KEYS.filter((key) => MODULES[key].placement === "sortable");
 
+/**
+ * A path of the website: German without a prefix, English under `/en`.
+ * `pathOf("en", "projects", "personal-v2")` → `/en/projects/personal-v2`, `pathOf("de")` → `/`.
+ */
+export function pathOf(language: Language, ...segments: string[]): string {
+  const all = [...(language === "de" ? [] : [language]), ...segments];
+  return `/${all.filter(Boolean).join("/")}`;
+}
+
 /** A module's path: `/lebenslauf`, `/en/resume`, `/` and `/en` for Home. */
 export function modulePath(key: ModuleKey, language: Language): string {
-  const segments = [...(language === "de" ? [] : [language]), MODULES[key].slug[language]];
-  return `/${segments.filter(Boolean).join("/")}`;
+  return pathOf(language, MODULES[key].slug[language]);
 }
