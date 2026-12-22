@@ -223,9 +223,16 @@
             "maximum": 9007199254740991
           },
           "color": {
-            "type": "string",
-            "pattern": "^#[0-9a-f]{6}$",
-            "description": "The dominant color, shown while the image loads"
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The dominant color, shown while the image loads; null with transparency"
           },
           "variants": {
             "type": "array",

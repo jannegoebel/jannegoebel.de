@@ -79,7 +79,7 @@ t.test("renders every accepted type as WebP with its dominant color", async (t) 
     }
     // Lossy formats shift a color by a few steps; sharp's dominant color is in bins of 16.
     t.match(color, /^#[0-9a-f]{6}$/, `${type} has a color`);
-    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(color!.slice(i, i + 2), 16));
     t.ok(
       Math.abs(r! - 0x33) <= 16 && Math.abs(g! - 0x66) <= 16 && Math.abs(b! - 0x99) <= 16,
       `${type}: ${color}`,
@@ -93,8 +93,9 @@ t.test("keeps transparency", async (t) => {
   })
     .png()
     .toBuffer();
-  const [variant] = (await renderVariants(png, rules)).variants;
-  t.equal((await sharp(variant!.body).metadata()).hasAlpha, true);
+  const { variants, color } = await renderVariants(png, rules);
+  t.equal((await sharp(variants[0]!.body).metadata()).hasAlpha, true);
+  t.equal(color, null, "no fill that would show through");
 });
 
 t.test("turns photos upright and removes their metadata, the place included", async (t) => {

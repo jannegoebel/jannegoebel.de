@@ -78,7 +78,7 @@ export const zImage = z.object({
     url: z.string(),
     width: z.int().gte(-9007199254740991).lte(9007199254740991),
     height: z.int().gte(-9007199254740991).lte(9007199254740991),
-    color: z.string().regex(/^#[0-9a-f]{6}$/),
+    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
     variants: z.array(z.object({
         width: z.int().gte(-9007199254740991).lte(9007199254740991),
         height: z.int().gte(-9007199254740991).lte(9007199254740991),

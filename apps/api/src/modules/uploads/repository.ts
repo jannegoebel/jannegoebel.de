@@ -17,7 +17,21 @@ const disposable = (releasedBefore: Date, idleBefore: Date): Filter<UploadDocume
 
 export function createUploadsRepository(database: Db) {
   const collection = database.collection<UploadDocument>("uploads");
+  /** One document per reference, written by every sync of it. */
+  const refs = database.collection<{ _id: string; syncedAt: Date }>("upload-refs");
   return {
+    /**
+     * Two transactions that sync the same reference both write here, so MongoDB lets only one
+     * commit and runs the other again. Otherwise each would read the uploads before the other's
+     * change and both images would keep the reference.
+     */
+    claimRef: async (ref: string, session?: ClientSession) => {
+      await refs.updateOne(
+        { _id: ref },
+        { $set: { syncedAt: new Date() } },
+        { upsert: true, session },
+      );
+    },
     /** The indexes the cleanup job and the references need. */
     prepare: async () => {
       await collection.createIndexes([
@@ -99,7 +113,7 @@ export function createUploadsRepository(database: Db) {
     /** Switches to newly written variants, unless they changed meanwhile; false then. */
     replaceVariants: async (
       upload: UploadDocument,
-      next: { variantToken: string; variants: StoredVariant[]; color: string },
+      next: { variantToken: string; variants: StoredVariant[]; color: string | null },
     ) => {
       const { matchedCount } = await collection.updateOne(
         { _id: upload._id, variantToken: upload.variantToken, state: "ready", ...notDisposing },

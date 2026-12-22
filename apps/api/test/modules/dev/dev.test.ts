@@ -62,6 +62,21 @@ t.test("a new image releases the old one, and none clears it", async (t) => {
   t.same((await getPublic()).json().data, { image: null });
 });
 
+t.test("saving twice at once leaves exactly one image", async (t) => {
+  const { app, storage, put, getPublic } = await setUp(t);
+  const uploads = await Promise.all(Array.from({ length: 4 }, () => insertReady(app, storage)));
+  const answers = await Promise.all(uploads.map(({ id }) => put(id)));
+  t.same(
+    answers.map((answer) => answer.statusCode),
+    [200, 200, 200, 200],
+  );
+  const attached = await app.mongo.database
+    .collection("uploads")
+    .countDocuments({ refs: "dev:image" });
+  t.equal(attached, 1, "one of them, not none and not two");
+  t.ok((await getPublic()).json().data.image);
+});
+
 t.test("only ready uploads, only the User, only from the dashboard", async (t) => {
   const { app, storage, put, getInternal } = await setUp(t);
   const pending = await insertReady(app, storage, { state: "pending" });

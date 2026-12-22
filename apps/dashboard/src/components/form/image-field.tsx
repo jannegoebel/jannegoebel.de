@@ -1,34 +1,16 @@
-import {
-  CircleAlert,
-  ImageIcon,
-  LoaderCircle,
-  TriangleAlert,
-} from "lucide-react";
+import { CircleAlert, ImageIcon, LoaderCircle, TriangleAlert } from "lucide-react";
 import { type DragEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/_shadcn/ui/alert.tsx";
+import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
 import { Badge } from "@/components/_shadcn/ui/badge.tsx";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/_shadcn/ui/field.tsx";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import type { Image, Upload } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
-import {
-  checkImage,
-  IMAGE_TYPES,
-  uploadImage,
-} from "@/lib/uploads/upload-image.ts";
+import { checkImage, IMAGE_TYPES, uploadImage } from "@/lib/uploads/upload-image.ts";
 
 type State =
   | { step: "idle" }
@@ -74,14 +56,8 @@ export function ImageField({
   // Leaving the page stops the upload; the API deletes what was never completed.
   useEffect(() => () => running.current?.abort(), []);
 
-  const preview =
-    state.step === "uploading" || state.step === "processing"
-      ? state.preview
-      : null;
-  useEffect(
-    () => (preview ? () => URL.revokeObjectURL(preview) : undefined),
-    [preview],
-  );
+  const preview = state.step === "uploading" || state.step === "processing" ? state.preview : null;
+  useEffect(() => (preview ? () => URL.revokeObjectURL(preview) : undefined), [preview]);
 
   async function start(file: File) {
     const refused = checkImage(file);
@@ -127,9 +103,7 @@ export function ImageField({
       if (controller.signal.aborted) return;
       const code = errorCode(error);
       setState(
-        code === "storage_unavailable"
-          ? { step: "unavailable" }
-          : { step: "refused", code },
+        code === "storage_unavailable" ? { step: "unavailable" } : { step: "refused", code },
       );
     } finally {
       if (running.current === controller) running.current = null;
@@ -160,9 +134,7 @@ export function ImageField({
   const invalid = state.step === "refused" || state.step === "failed";
   const errorId = `${id}-error`;
   const megabytes = (bytes: number) =>
-    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(
-      bytes / 1024 / 1024,
-    );
+    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024);
 
   const dropzone = (
     <button
@@ -218,11 +190,7 @@ export function ImageField({
       <Row
         thumbnail={
           <>
-            <img
-              src={state.preview}
-              alt=""
-              className="size-full object-cover"
-            />
+            <img src={state.preview} alt="" className="size-full object-cover" />
             {uploading ? (
               <span
                 role="progressbar"
@@ -255,18 +223,11 @@ export function ImageField({
             : t("imageField.processing")
         }
         meta={
-          uploading
-            ? `${state.name} · ${megabytes(state.size)} MB`
-            : t("imageField.processingText")
+          uploading ? `${state.name} · ${megabytes(state.size)} MB` : t("imageField.processingText")
         }
         actions={
           uploading && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={ACTION}
-              onClick={cancel}
-            >
+            <Button variant="outline" size="sm" className={ACTION} onClick={cancel}>
               {t("imageField.cancel")}
             </Button>
           )
@@ -282,24 +243,14 @@ export function ImageField({
           </span>
         }
         title={
-          <Badge
-            variant="outline"
-            className="border-destructive/40 text-destructive"
-          >
+          <Badge variant="outline" className="border-destructive/40 text-destructive">
             <CircleAlert aria-hidden />
             {t("imageField.error")}
           </Badge>
         }
-        meta={
-          <span id={errorId}>{t(`imageField.failure.${state.failure}`)}</span>
-        }
+        meta={<span id={errorId}>{t(`imageField.failure.${state.failure}`)}</span>}
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            className={ACTION}
-            onClick={choose}
-          >
+          <Button variant="outline" size="sm" className={ACTION} onClick={choose}>
             {t("imageField.chooseOther")}
           </Button>
         }
@@ -314,27 +265,17 @@ export function ImageField({
             src={smallest.url}
             alt=""
             className="size-full object-cover"
-            style={{ backgroundColor: value.color }}
+            style={{ backgroundColor: value.color ?? undefined }}
           />
         }
         title={`${value.width} × ${value.height}`}
         meta={t("imageField.sizes", { count: value.variants.length })}
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              className={ACTION}
-              onClick={choose}
-            >
+            <Button variant="outline" size="sm" className={ACTION} onClick={choose}>
               {t("imageField.replace")}
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={ACTION}
-              onClick={remove}
-            >
+            <Button variant="ghost" size="sm" className={ACTION} onClick={remove}>
               {t("imageField.remove")}
             </Button>
           </>
@@ -368,9 +309,7 @@ export function ImageField({
       {state.step === "refused" && (
         <FieldError id={errorId}>{translateError(state.code)}</FieldError>
       )}
-      {description && !invalid && (
-        <FieldDescription>{description}</FieldDescription>
-      )}
+      {description && !invalid && <FieldDescription>{description}</FieldDescription>}
     </Field>
   );
 }

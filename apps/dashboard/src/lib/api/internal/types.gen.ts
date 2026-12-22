@@ -101,9 +101,9 @@ export type Image = {
     width: number;
     height: number;
     /**
-     * The dominant color, shown while the image loads
+     * The dominant color, shown while the image loads; null with transparency
      */
-    color: string;
+    color: string | null;
     /**
      * Every size, smallest first; for `srcset`
      */

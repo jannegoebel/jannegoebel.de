@@ -10,7 +10,10 @@ export const ImageSchema = z
     color: z
       .string()
       .regex(/^#[0-9a-f]{6}$/)
-      .meta({ description: "The dominant color, shown while the image loads" }),
+      .nullable()
+      .meta({
+        description: "The dominant color, shown while the image loads; null with transparency",
+      }),
     variants: z
       .array(z.object({ width: z.int(), height: z.int(), url: z.string() }))
       .meta({ description: "Every size, smallest first; for `srcset`" }),

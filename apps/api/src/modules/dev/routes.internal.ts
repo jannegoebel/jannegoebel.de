@@ -45,8 +45,16 @@ export const devInternalRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request) => {
       const { uploadId } = request.body;
-      // Uses it like any document would: the one it replaces is released.
-      await app.uploads.sync(DEV_IMAGE_REF, uploadId === null ? [] : [uploadId]);
+      // Uses it like any document would: the one it replaces is released. In a transaction, as a
+      // document's save would be: two saves at once could otherwise each drop the other's image.
+      const session = app.mongo.client.startSession();
+      try {
+        await session.withTransaction(() =>
+          app.uploads.sync(DEV_IMAGE_REF, uploadId === null ? [] : [uploadId], { session }),
+        );
+      } finally {
+        await session.endSession();
+      }
       return success(await current());
     },
   );

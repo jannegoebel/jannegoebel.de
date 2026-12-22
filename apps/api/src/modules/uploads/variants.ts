@@ -13,7 +13,8 @@ export const IMAGE_LIMITS: ImageLimits = { maxPixels: 100_000_000, maxSide: 16_3
 const QUALITY = 82;
 
 export type RenderedVariant = StoredVariant & { body: Uint8Array };
-export type RenderedImage = { variants: RenderedVariant[]; color: string };
+/** `color` is null for an image with transparency: a fill behind it would show through. */
+export type RenderedImage = { variants: RenderedVariant[]; color: string | null };
 
 /** A file that can never become variants, so processing it is not retried. */
 export class UnusableImageError extends Error {
@@ -90,8 +91,9 @@ export async function renderVariants(
       variants.push({ width: info.width, height: info.height, body: data });
     }
     // The smallest variant has the same colors and is quick to read.
-    const { dominant } = await sharp(variants[0]!.body).stats();
-    return { variants, color: `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}` };
+    const { dominant, isOpaque } = await sharp(variants[0]!.body).stats();
+    const color = isOpaque ? `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}` : null;
+    return { variants, color };
   } catch (error) {
     if (error instanceof UnusableImageError) throw error;
     throw new UnusableImageError("not_an_image", error);

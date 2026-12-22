@@ -63,7 +63,7 @@ export function createUploadsService({
   function toImage(upload: UploadDocument): Image | null {
     const { state, variants, color } = upload;
     const largest = variants.at(-1);
-    if (state !== "ready" || !largest || !color) return null;
+    if (state !== "ready" || !largest) return null;
     return {
       id: upload._id.toHexString(),
       url: storage.publicUrl(variantKey(upload, largest.width)),
@@ -98,7 +98,8 @@ export function createUploadsService({
   /**
    * Makes `ids` the uploads `ref` uses, in the caller's transaction: they gain the reference,
    * every other upload loses it. One left without any is released and deleted after 7 days,
-   * unless a reference comes back first. Each id must be a ready upload.
+   * unless a reference comes back first. Each id must be a ready upload. Only in a transaction are
+   * two syncs of the same `ref` at once safe: without, both images could keep it, or neither.
    */
   async function sync(
     ref: string,
@@ -111,6 +112,7 @@ export function createUploadsService({
     if (objectIds.some((id) => id === null)) throw UploadError("upload_not_found");
     const keep = objectIds as ObjectId[];
 
+    await repository.claimRef(ref, session);
     // Checked before anything is written, so a refused call changes nothing.
     const found = keep.length > 0 ? await repository.findByIds(keep, session) : [];
     if (found.filter((upload) => !upload.disposing).length < keep.length) {

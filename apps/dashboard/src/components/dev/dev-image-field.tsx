@@ -78,7 +78,7 @@ function Variants({ image }: { image: Image }) {
       <CardHeader>
         <CardTitle>Saved</CardTitle>
         <CardDescription>
-          {image.width} × {image.height}, color {image.color}
+          {image.width} × {image.height}, color {image.color ?? "none (transparent)"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -92,7 +92,7 @@ function Variants({ image }: { image: Image }) {
                 src={variant.url}
                 alt=""
                 className="size-12 object-cover ring-1 ring-card-ring"
-                style={{ backgroundColor: image.color }}
+                style={{ backgroundColor: image.color ?? undefined }}
               />
               <a
                 href={variant.url}
