@@ -102,10 +102,11 @@ Navigation und Inhalte ([ADR 0004](./adr/0004-collections-singleton-multiton.md)
 
 Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 
-- Typen: Text, Auswahl (mit Optionen), Datum, URL, Zahl, Ja/Nein
+- Typen: Text, Auswahl (mit Optionen), Datum, URL, Zahl, Ja/Nein, Bild
 - Text und Auswahl-Labels können `übersetzbar` sein
 - Gepflegt werden sie in den Seiteneinstellungen jeder Unterseite
 - Sie erscheinen wahlweise auf den Übersichtskarten und über den Block **Eigenschaft** in der Page
+- Eine Bild-Eigenschaft kann das **Kartenbild** der Collection sein: Kacheln und Streifen zeigen es (ohne Wert das Titelbild), der Kopf der Unterseite zeigt es als Logo. Im Block **Eigenschaft** gibt es Bilder nicht; dafür ist der Block **Bild** da
 
 ### Page
 
@@ -116,7 +117,9 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
   - Der Entwurf wird automatisch gespeichert (debounced)
   - „Veröffentlichen" kopiert den Entwurf in den veröffentlichten Stand und legt einen Snapshot an
   - „Verwerfen" setzt den Entwurf auf den veröffentlichten Stand zurück
-- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen". Ältere löscht ein nächtlicher Job und gibt deren Uploads frei
+  - „Veröffentlichung zurücknehmen" (nur Unterseiten) entfernt den veröffentlichten Stand; Entwurf und Versionen bleiben, die Website antwortet 404. Ein Singleton nimmt man über die Sichtbarkeit seiner Collection zurück
+- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen". Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei
+- **Alte Slugs:** Ändert sich der veröffentlichte Slug einer Page oder der Slug einer erreichbaren Collection, leitet der alte Pfad mit 301 direkt auf den heutigen weiter. Nimmt eine andere Seite den alten Slug, gewinnt sie
 - Keine geplante Veröffentlichung
 
 ### Mehrsprachigkeit
@@ -194,13 +197,13 @@ Jeder Screen von Website und Dashboard wird in diesen vier Viewports und in beid
 ## Website
 
 - **Astro** mit Node-Adapter (SSR) und React Islands, nur für interaktive Teile: Globus, Quiz, Song-Karte
-- Inhalte kommen server-to-server vom Public-API; der API-Key bleibt auf dem Server. Antworten werden kurz gecacht, Publish im Dashboard löst einen Purge-Webhook aus
+- Inhalte kommen server-to-server vom Public-API; der API-Key bleibt auf dem Server. Antworten werden kurz gecacht, Publish im Dashboard löst einen Purge-Webhook aus. Ist das API nicht erreichbar, liefert die Website bis zu 24 Stunden alte Antworten
 - **SEO:**
   - Meta- und OG-Tags pro Page
   - `sitemap.xml`, `robots.txt`, `hreflang`, Canonical-URLs
   - JSON-LD (`Person`, `CreativeWork`)
   - Echte 404-Seite
-  - Redirects für alte v2-URLs
+  - Redirects für alte v2-URLs (als Einträge der Slug-Historie)
 - **Design:** Die bestehende Design-Sprache bleibt und wird als Tokens in `packages/tokens` formalisiert. Referenz ist das Design-System [jannegoebel.de website](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX)
 - Keine Drittanbieter-Inhalte, kein Tracking und self-hosted Fonts. Damit braucht es **kein Cookie-Banner**
 
@@ -219,7 +222,7 @@ Das Fundament wird aus holzhacker übernommen:
 - zod-Env-Konfiguration
 - Envelope `{ ok, message, data }` mit stabilen Error-Codes
 - OpenAPI für beide Scopes mit Scalar und Export
-- BullMQ-Queues: `mail`, `images`, `connectors`, `maintenance`, `alerts`
+- BullMQ-Queues: `mail`, `images`, `connectors`, `maintenance`, `alerts`, `website` (Purge-Webhook)
 - Presigned Uploads mit sharp-Varianten und dem Lifecycle `attached`/`released`
 - Connector-Keyring (AES-256-GCM)
 

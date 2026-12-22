@@ -59,9 +59,11 @@ Details und Slices: [phases/2-uploads-media.md](./phases/2-uploads-media.md)
 
 ### 3 – Collections, Pages, Website-Rendering
 
+Details und Slices: [phases/3-collections-pages.md](./phases/3-collections-pages.md)
+
 - `packages/content`: `Localized<T>`, Prüfung der Vollständigkeit, Metadaten, Eigenschaften, Markdown-Pipeline (`upload:<id>` → URL)
 - `packages/blocks`: Registry und die 9 Blocks (Schema und Renderer)
-- API: `collections` (Singleton/Multiton, Eigenschaften, Listen-Einstellungen, Vorlagen), `pages` (Entwurf/veröffentlicht, Versionen), aufgelöste Page, Navigation, Preview-Token, Purge-Webhook
+- API: `collections` (Singleton/Multiton, Eigenschaften, Listen-Einstellungen, Vorlagen), `pages` (Entwurf/veröffentlicht, Versionen), aufgelöste Page, Navigation, Preview-Token, Purge-Webhook, API-Keys für `/public/v1`
 - Website:
   - Routen für Singleton, Übersicht und Unterseite
   - Navigation und Footer

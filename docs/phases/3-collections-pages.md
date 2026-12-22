@@ -1,0 +1,264 @@
+# Phase 3 – Collections, Pages, Website-Rendering
+
+Ziel: Im Dashboard entsteht eine Collection mit Eigenschaften, ihre Pages bekommen Metadaten und Blocks, und nach dem Veröffentlichen zeigt die Website sie unter ihren Slugs in beiden Sprachen, mit Navigation, SEO und Draft-Modus. Die Blocks werden in dieser Phase noch als einfache Formularliste gepflegt; Drag-and-drop, Live-Vorschau, Autosave und Versionshistorie im Dashboard bringt Phase 4. Siehe [plan.md](../plan.md#3--collections-pages-website-rendering), [app.md](../app.md#collections-und-pages), [ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md), [ADR 0004](../adr/0004-collections-singleton-multiton.md) und [ADR 0005](../adr/0005-uebersetzung-pro-feld.md).
+
+Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2-uploads-media.md) und das Modul `api-keys` aus [holzhacker](../../../holzhacker/holzhacker-docs/phases/2-organisation-core.md). Ganz neu sind `packages/content`, die Block-Registry, Collections, Pages und die Routen der Website.
+
+## Entscheidungen dieser Phase
+
+### Inhalte
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| `packages/content` | `Localized<T>`, die Prüfung der Vollständigkeit, Slug-Regeln, die Schemas von Metadaten und Eigenschaften, die Markdown-Pipeline und das Register der Modul-Tabs. Abhängig nur von zod und der Markdown-Bibliothek, ohne React und ohne Astro | API, Dashboard und Website prüfen mit demselben Code; das Dashboard zeigt fehlende Felder, bevor das API sie ablehnt |
+| Vollständigkeit | `missingTranslations(schema, value)` liefert die Pfade der unvollständigen Felder, z. B. `blocks.3.alt.en`. Ein `Localized`-Feld ist vollständig, wenn beide Sprachen nach `trim` nicht leer sind; optionale Felder sind vollständig, wenn beide leer sind | [ADR 0005](../adr/0005-uebersetzung-pro-feld.md): Veröffentlichen erst mit beiden Sprachen. Dieselben Pfade markieren im Dashboard die Felder |
+| Slugs | `a-z`, `0-9` und `-`, 1 bis 80 Zeichen, pro Sprache. Eindeutig: Collections untereinander, mit den Modul-Tabs und mit reservierten Pfaden (`en`, `dev`, `health`, `preview`, `sitemap.xml`, `robots.txt`, `_astro`, Rechtstexte); Unterseiten innerhalb ihrer Collection. Ein Vorschlag entsteht aus dem Titel (`ä` → `ae`) | Ein Pfad gehört genau einer Seite; Modul-Tabs und Rechtstexte haben feste Slugs im Code |
+| Alte Slugs | Collection `slug-history`: ein Eintrag pro altem Pfad mit Sprache, Ziel (Page oder Collection) und Datum. Er entsteht, wenn sich der **veröffentlichte** Slug einer Page ändert (Slugs nur im Entwurf zählen nicht) oder der Slug einer Collection, die schon erreichbar war. `resolve` sucht erst die aktuellen Pfade, dann die Historie, und liefert `redirect` auf den heutigen Pfad: keine Ketten, ein alter Collection-Slug leitet auch ihre Unterseiten um, ein zurückgenommenes, gelöschtes oder ausgeblendetes Ziel ergibt 404. Die Website antwortet mit 301 | Geteilte Links und Suchmaschinen verlieren nichts. Phase 6 schreibt die alten v2-URLs in dieselbe Historie |
+| Konflikte mit alten Slugs | Die Eindeutigkeit prüft nur aktuelle Slugs. Nimmt eine Seite einen alten Slug, wird dessen Eintrag gelöscht; die neue Seite gewinnt | Die Historie blockiert nie. Browser cachen 301 dauerhaft; wer den alten Link schon besucht hat, landet nach so einer Wiederverwendung womöglich noch auf der alten Seite. Für eine persönliche Seite vertretbar |
+| Modul-Tabs | Ein Register in `packages/content`: Key, Slug pro Sprache, ob es in der Navigation erscheinen kann. Home ist fest am Rand, Quiz erscheint nie. Bis Phase 5 die Module baut, führen ihre Einträge auf die 404-Seite, wie heute | Modul-Tabs sind im Code definiert ([app.md](../app.md#collections-und-pages)); API und Website kennen dieselben Slugs |
+| Collection | Key (unveränderlich), Label, Slug, Typ `singleton` oder `multiton` (unveränderlich), Sichtbarkeit. Multiton zusätzlich Beschreibung (Markdown), Eigenschaften, Listen-Einstellungen und Vorlagen. Einstellungen gelten sofort, ohne Entwurf, und brauchen beide Sprachen zum Speichern | Die Collection ist Struktur, kein Inhalt; ein zweiter Entwurfsstand für sie wäre doppelte Logik |
+| Singleton | Mit der Collection entsteht ihre eine Page; sie hat keinen eigenen Slug und kein Datum, Sortierung oder Teaser. Gelöscht wird sie nur mit der Collection | [ADR 0004](../adr/0004-collections-singleton-multiton.md) |
+| Löschen | Eine Collection nur ohne Unterseiten (`collection_not_empty`); ein Singleton samt seiner Page. Eine Unterseite wird nach Rückfrage endgültig gelöscht, mit Entwurf, veröffentlichtem Stand und Versionen; ihre Uploads werden `released` und bleiben 7 Tage | [app.md](../app.md#collection); die 7 Tage aus Phase 2 sind das Fenster für Fehler |
+| Eigenschaften | Typen `text`, `select`, `date`, `url`, `number`, `boolean` und `image`. `text` und die Optionen von `select` können `translatable` sein. Optionen haben eine feste Id, Labels lassen sich ändern. Der Typ einer Eigenschaft ist unveränderlich. Wird eine Eigenschaft oder Option gelöscht, verschwinden ihre Werte aus den Entwürfen; der veröffentlichte Stand zeigt sie ab da nicht mehr | |
+| Eigenschaft `image` | Wert ist eine Upload-Id, aufgelöst `Image`; nicht übersetzbar. Die Listen-Einstellung „Kartenbild“ wählt eine `image`-Eigenschaft: Kacheln und Streifen zeigen sie, ohne Wert das Titelbild, und der Kopf der Unterseite zeigt dasselbe Bild als Logo neben dem Titel. Alt-Text ist dort `""`, weil der Titel daneben steht. Der Block Eigenschaft bietet `image` nicht an; dafür gibt es den Bild-Block | Das Design zeigt auf den Kacheln „die Logo-Eigenschaft, sonst das Titelbild“, und v2 hat ein Logo pro Projekt. Ein festes Metadatum `logo` stünde auch an Singletons und erlaubte nur ein Bild. SVG-Logos aus v2 rechnet die Migration in Phase 6 in PNG um |
+| Werte | Eigenschaftswerte gehören zur Page und haben Entwurf und veröffentlichten Stand wie die Blocks. Keine Pflicht-Eigenschaften; ein leerer Wert erscheint nirgends | Ein Status ändert sich mit dem Inhalt; Pflichtfelder bräuchten Regeln für bestehende Seiten |
+| Listen-Einstellungen | Sortierung `manual`, `date` (Veröffentlichungsdatum, neueste zuerst) oder eine Eigenschaft vom Typ `select` (Reihenfolge der Optionen), `date` oder `number`, jeweils mit Richtung. Bis zu drei Eigenschaften auf den Karten (nicht `image`), eine `image`-Eigenschaft als Kartenbild, optional eine `select`-Eigenschaft als Filter | [app.md](../app.md#collection) |
+| Page | Metadaten wie in [app.md](../app.md#page): Titel und Slug (lokalisiert), Teaser, Titelbild, Veröffentlichungsdatum, Sortierung, SEO-Titel, SEO-Beschreibung, OG-Bild. Teaser und SEO-Texte sind lokalisiert und optional; ohne SEO-Beschreibung gilt der Teaser. Das Datum ist ohne Angabe der Tag der ersten Veröffentlichung | Übersicht, Sitemap und SEO haben so verlässliche Daten ([ADR 0004](../adr/0004-collections-singleton-multiton.md)) |
+| Speichern | Der Entwurf wird als Ganzes gespeichert (`PUT …/draft`) mit `revision`; ist sie veraltet, antwortet das API `page_conflict` und das Dashboard lädt neu. Kein Autosave in dieser Phase | Zwei Tabs dürfen sich nicht still überschreiben; Autosave in Phase 4 nutzt dieselbe Route |
+| Veröffentlichen | Prüft die Vollständigkeit (`page_incomplete` mit den Pfaden), kopiert den Entwurf in den veröffentlichten Stand und legt eine Version an, in einer Transaktion mit `uploads.sync` für `page:<id>:published` und `page-version:<id>`. Ist der Entwurf unverändert, entsteht keine neue Version | [app.md](../app.md#page); Phase 2 verlangt für `sync` eine Transaktion |
+| Versionen | Höchstens 20 pro Page. Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei, statt eines nächtlichen Jobs | Die Grenze gilt dann immer, und es gibt einen Job weniger. Ändert [app.md](../app.md#page) |
+| Zurücknehmen | „Veröffentlichung zurücknehmen“ nur für Unterseiten, im Menü des Kopfs mit Rückfrage („Die Seite verschwindet von der Website. Entwurf und Versionen bleiben.“). Das API setzt den veröffentlichten Stand auf `null` und ruft `uploads.dropRef("page:<id>:published")`; Bilder darin halten die Versionen weiter fest. Audit und Purge. Der Zustand ist danach „Entwurf“. Die Website antwortet 404, die Unterseite fehlt in Übersicht und Sitemap, ihre alten Slugs leiten nicht mehr um; im Draft-Modus bleibt sie sichtbar. Wieder veröffentlichen ist ein normales Veröffentlichen, das Datum bleibt das der ersten Veröffentlichung. Ein Singleton nimmt man über die Sichtbarkeit seiner Collection zurück | Ohne das müsste man eine Unterseite löschen, um sie zu verstecken. Ein eigener Switch „sichtbar“ wäre ein zweites Konzept für dasselbe; ein vierter Zustand weichte das Vokabular des Designs auf |
+| Vorlagen | Eine Vorlage ist ein Name und eine Block-Liste an der Collection. API in dieser Phase (anlegen, ändern, löschen, „Unterseite aus Vorlage“), die Pflege im Dashboard kommt mit Phase 4 | [plan.md](../plan.md#4--seiteneditor) |
+| Audit | Collection anlegen, ändern, löschen; Page veröffentlichen, zurücknehmen, löschen; Version wiederherstellen; API-Key anlegen und widerrufen | [app.md](../app.md#logging-audit-alerting) |
+
+### Blocks und Markdown
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Registry | `packages/blocks/src/<typ>/` mit `schema.ts` (gespeicherte Form, zod) und `render.tsx` (aufgelöste Form, eine Sprache); `registry.ts` listet die 9 Typen mit Icon und Label. Ein Block hat eine feste `id` (für Anker, Auswahl im Editor und Drag-and-drop) | [app.md](../app.md#blocks-v1) |
+| Editor-Formulare | In dieser Phase im Dashboard (`src/components/blocks/`), weil sie dessen shadcn-Komponenten brauchen. Ob sie als `editor.tsx` nach `packages/blocks` wandern, entscheidet Phase 4 mit den Formularen aus den Schemas | `packages/blocks` soll nicht vom Dashboard abhängen |
+| Spalten | 2 oder 3 Spalten, jede mit einer Block-Liste ohne Spalten; das Schema verbietet die zweite Ebene | [CONTEXT.md](../CONTEXT.md#beziehungen) |
+| Eigenschaft | Verweist auf die Id einer Eigenschaft; nur in Unterseiten und Vorlagen von Multitons erlaubt. Zeigt auf eine gelöschte Eigenschaft nichts an | Der Block lebt länger als manche Eigenschaft |
+| Markdown-Pipeline | unified mit remark-gfm und rehype-sanitize, in `packages/content`. Erlaubt: Überschriften, Absätze, Listen, Links, Zitate, Code, Tabellen, Bilder; kein HTML im Markdown. Bilder nur als `upload:<id>`, aufgelöst zu `<img>` mit `srcset`, `width`, `height` und Farbe; Links nach außen mit `rel="noopener noreferrer"`. `markdownUploads(source)` liefert die Ids für `uploads.sync` | Markdown kommt nur vom Nutzer, wird aber als HTML ausgeliefert; Sanitizing schützt auch vor einem kompromittierten Dashboard |
+| Anker | Überschrift-Blocks und Markdown-Überschriften bekommen eine Id aus ihrem Text, pro Sprache und pro Page eindeutig (`-2`, `-3`) | Die aufgelöste Page enthält die fertigen Ids; der Renderer rechnet nichts |
+| Galerie | Raster und Karussell ohne JavaScript; die Lightbox ist ein `<dialog>` mit einem kleinen Skript der Website. Ohne JavaScript öffnet ein Klick die größte Variante | Renderer sind reine React-Komponenten ([app.md](../app.md#blocks-v1)); eine Island für einen Dialog lohnt nicht |
+| Nicht in dieser Phase | Inhaltsverzeichnis, Fokuspunkt und Zuschnitt, Paste und Drag-and-drop von Bildern in Markdown | Phase 4 bzw. später |
+
+### API
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| API-Keys | Wie holzhacker: `jg_` + 32 Zufallsbytes in base64url, einmal angezeigt; gespeichert werden Name, SHA-256-Hash, Präfix und `lastUsedAt` (höchstens alle 5 Minuten geschrieben). Widerrufen löscht. Jede Route unter `/public/v1` verlangt `x-api-key` (Zugriff `consumer`), auch Status und die Dev-Routen; sonst 401 `api_key_invalid`. 600 Anfragen pro Key und Minute | [app.md](../app.md#api) und Befund 2 in [analyse.md](../analyse.md#2-der-public-api-key-steht-im-browser-bundle). Phase 2 hat `GET /public/v1/dev/image` bis hierher offen gelassen |
+| Key für Entwicklung und E2E | `pnpm --filter api api-keys:create <name>` legt einen Key an und gibt ihn einmal aus; lokal kommt er nach `apps/web/environments/.env.development` als `API_KEY`. Das E2E-API legt beim Start einen Key aus `E2E_API_KEY` an, das es in Produktion nicht gibt | Ein frischer Clone braucht einen Schritt; E2E und CI brauchen keinen |
+| Aufgelöste Page | `GET /public/v1/resolve?path=/projekte/personal-v2` liefert für einen Pfad die Art (`singleton`, `overview`, `subpage`, `redirect`, `not_found`), die Page in **einer** Sprache mit aufgelösten Bildern, gerendertem Markdown, Anker-Ids und Eigenschaften mit Namen und Labels, dazu die Pfade in beiden Sprachen und die Navigation. Die Übersicht liefert die Liste schon sortiert und gefiltert | Ein Datenpfad und eine Anfrage pro Seite ([ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md)); welche Seite zu einem Pfad gehört, entscheidet nur das API |
+| Weitere öffentliche Routen | `GET /public/v1/navigation` (für 404 und Modul-Tabs) und `GET /public/v1/sitemap` (alle veröffentlichten Pfade mit Alternativen und `lastmod`) | Seiten ohne Page brauchen trotzdem Navigation und Sprachumschalter |
+| Draft-Modus | „Im Web ansehen“ holt `POST /internal/v1/preview-tokens`: zufällig, 1 Stunde gültig, gehasht in Redis. Die Website tauscht `/preview?token=…` gegen ein Cookie (`HttpOnly`, `SameSite=Lax`, 1 Stunde) und leitet ohne Token weiter. Mit `x-preview-token` liefert das API Entwürfe aller Pages, ausgeblendete Collections und neue Unterseiten | Ein Token gilt für alle Entwürfe, damit man von der Unterseite zur Übersicht gehen kann. `?token=` ist im Log bereits geschwärzt |
+| Cache der Website | Antworten des API bleiben 60 Sekunden im Speicher der Website, Entwürfe nie. Ist das API nicht erreichbar, liefert die Website bis zu 24 Stunden alte Antworten | [app.md](../app.md#website); ein Neustart des API soll die Website nicht ausfallen lassen |
+| Purge | Veröffentlichen, Zurücknehmen, Löschen und Änderungen an Collections und Navigation stellen einen Job in die neue Queue `website`; der Worker ruft `POST /purge` der Website mit einem HMAC aus `WEBSITE_PURGE_SECRET` auf, mit Debounce von 2 Sekunden und Wiederholung. Geleert wird der ganze Cache | Eine Seite hängt an Navigation und Übersicht; den ganzen Cache zu leeren ist bei dieser Größe billiger als Abhängigkeiten zu verfolgen. Ändert die Queue-Liste in [app.md](../app.md#api) |
+| OG-Bild | Jedes `image`-Upload bekommt zusätzlich eine Variante `og` als JPEG, 1200 × 630, beschnitten mit `sharp.strategy.attention`. Die Bucket-Policy gibt dafür auch `.jpg` frei; Originale haben weiter keine Endung. Bestehende Uploads rechnet `uploads:reprocess` nach | Nicht jeder Crawler kann WebP; Phase 2 hat das OG-Format hierher verschoben |
+| Nicht in dieser Phase | Versionshistorie im Dashboard, Autosave, Live-Vorschau, Pflege der Vorlagen, Redirects für alte v2-URLs, Medienübersicht | Phase 4 bzw. 6 |
+
+### Website
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Routen | Eine Catch-all-Route pro Sprache (`[...path].astro`, `en/[...path].astro`) fragt `resolve` und rendert Singleton, Übersicht oder Unterseite; Home, Modul-Tabs, Rechtstexte und `/dev/*` bleiben eigene Routen. `PATHS` in `src/i18n/routes.ts` weicht dem Register aus `packages/content` | Slugs kommen aus dem Dashboard; feste Routen gehen in Astro vor |
+| Navigation und Footer | Aus `navigation` bzw. `resolve`; der Sprachumschalter nutzt die Pfade der aufgelösten Page, ohne Gegenstück Home | [app.md](../app.md#navigation) |
+| Übersicht | Kacheln unter lg, Streifen ab lg wie im Design; das Blättern der Streifen ist ein kleines Skript, ohne JavaScript scrollt die Reihe. Der Filter ist eine Reihe von Links mit `?filter=<option>`, gerendert auf dem Server | [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX); Filter funktioniert ohne JavaScript und lässt sich teilen |
+| SEO | `<title>`, Beschreibung, Canonical, `hreflang` mit `x-default`, OG- und Twitter-Tags mit der `og`-Variante (OG-Bild, sonst Titelbild). JSON-LD: `Person` und `WebSite` auf Home, `CreativeWork` mit `author`, `datePublished`, `dateModified` auf Unterseiten, `BreadcrumbList` auf Unterseiten. `sitemap.xml` mit `xhtml:link`-Alternativen, `robots.txt` mit Verweis darauf | [app.md](../app.md#website), Befund 3 in [analyse.md](../analyse.md#3-die-spa-ist-für-seo-ungeeignet) |
+| Draft-Modus | Ein Hinweis-Streifen „Entwurf“ mit „Beenden“; `X-Robots-Tag: noindex` und `Cache-Control: private, no-store` | Ein Entwurf darf weder in Suchmaschinen noch in einen Cache |
+| Fehler | Unbekannter Pfad 404 mit Status 404; API nicht erreichbar und kein Cache: Fehlerseite mit 503 | Eine echte 404 ([app.md](../app.md#website)) |
+
+### Dashboard
+
+| Thema | Entscheidung | Warum |
+| --- | --- | --- |
+| Sidebar | Bereich „Inhalte“ mit jeder Collection (Multitons mit Anzahl der Unterseiten) und „Collection anlegen“; „Einstellungen“ bekommt Navigation und API-Keys | [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS), `PageCollection` und `PageNavigation` |
+| Collection | Multiton: Liste der Unterseiten mit Zustand (Entwurf, Veröffentlicht, Geändert) und Status wie `PageCollection`; Singleton öffnet direkt seine Page. Einstellungen in Tabs: Allgemein, Eigenschaften, Liste | |
+| Page | Kopf mit Titel, Zustand, Speichern, Verwerfen, Veröffentlichen und „Im Web ansehen“; Tabs „Inhalt“ (Blocks) und „Einstellungen“ (Metadaten, Eigenschaften, SEO). Blocks als Liste von Formularen mit Hoch, Runter, Duplizieren und Löschen. Fehlende Übersetzungen zählt der Kopf, die Felder tragen den `warning`-Punkt wie `LocalizedField`. Unter dem Slug steht „Leitet weiter von: …“ mit „Entfernen“ pro altem Pfad; in den Einstellungen einer Collection ebenso | Plan: „Blocks vorerst als einfache Formularliste“; die Formulare sind dieselben, die Phase 4 im Inspector zeigt |
+| Navigation | Sortierbare Liste mit dnd-kit und Tastatur, Switch pro Eintrag, Home gesperrt | `PageNavigation`; dnd-kit kommt damit schon in dieser Phase |
+| Markdown-Feld | Ein `Textarea` mit Monospace; Bilder darin über `UploadDropzone`, das `![](upload:<id>)` an der Cursor-Position einfügt | Der Editor ist der Spike zu Beginn von Phase 4 |
+
+### Fehlercodes
+
+| Code | Status | Wann |
+| --- | --- | --- |
+| `api_key_invalid` | 401 | Kein, ein unbekannter oder ein widerrufener Key |
+| `collection_not_found` | 404 | Unbekannte Collection |
+| `collection_not_empty` | 409 | Multiton mit Unterseiten löschen |
+| `page_not_found` | 404 | Unbekannte Page |
+| `page_conflict` | 409 | `revision` des Entwurfs ist veraltet |
+| `page_incomplete` | 422 | Veröffentlichen mit fehlenden Übersetzungen; `data.missing` nennt die Pfade |
+| `slug_taken` | 409 | Slug in einer Sprache schon vergeben oder reserviert; `data.locale` nennt sie |
+| `property_not_found` | 422 | Wert oder Block für eine unbekannte Eigenschaft |
+| `template_not_found` | 404 | Unbekannte Vorlage |
+| `version_not_found` | 404 | Unbekannte Version |
+| `preview_token_invalid` | 401 | Abgelaufenes oder unbekanntes Preview-Token |
+
+### Ports und Umgebung
+
+| Variable | App | Zweck |
+| --- | --- | --- |
+| `API_KEY` | Website | Key für `/public/v1` |
+| `WEBSITE_URL` | API, Worker | Ziel des Purge-Webhooks, Links „Im Web ansehen“ |
+| `WEBSITE_PURGE_SECRET` | Worker, Website | HMAC des Purge-Webhooks, mindestens 32 Zeichen |
+| `E2E_API_KEY` | API (nur E2E) | Key, den das E2E-API beim Start anlegt |
+
+## Slices
+
+Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wird. Die Dashboard- und Website-Slices brauchen X1 bzw. X2 und die jeweiligen API-Slices.
+
+### Design (`X`)
+
+**X1 – Website**
+- Prüfen, was das [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX) schon zeigt (alle 9 Blocks, Übersicht, Unterseite, Navigation, Footer); ergänzen:
+  - Singleton-Page
+  - Übersicht ohne Unterseiten, mit Filter, mit mehr Streifen als auf eine Seite passen
+  - Farbfläche in den eingeklappten Streifen, deren Bilder grau sind (offen aus Phase 2)
+  - Kopf der Unterseite mit Logo aus dem Kartenbild, ohne Titelbild und ohne Kartenbild
+  - Galerie mit geöffneter Lightbox
+  - Hinweis-Streifen im Draft-Modus, Fehlerseite bei nicht erreichbarem API
+- Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor W3 beginnt**
+
+**X2 – Dashboard**
+- Prüfen, was das [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) zeigt (`PageCollection`, `PageNavigation`, `BlockList`, `LocalizedField`, `PageEditor`); ergänzen:
+  - Sidebar mit Collections, leere Inhalte
+  - Collection anlegen (Dialog), Einstellungen mit Allgemein, Eigenschaften (Typen, Optionen, übersetzbar) und Liste
+  - Page mit Tabs „Inhalt“ und „Einstellungen“, Block-Formulare aller 9 Typen, Markdown-Feld mit Bild, fehlende Übersetzungen, Konflikt beim Speichern, alte Slugs mit „Entfernen“
+  - Veröffentlichen, Verwerfen, Zurücknehmen, Löschen (Dialoge)
+  - API-Keys: Liste, anlegen mit einmaliger Anzeige, widerrufen
+- Prüfung wie X1; **du gibst sie frei, bevor D1 beginnt**
+
+### Pakete (`packages/content`, `packages/blocks`, `P`)
+
+**P1 – `packages/content`**
+- `Localized<T>`, `localized(schema)`, `missingTranslations`, Slug-Regeln und Vorschlag, Register der Modul-Tabs, reservierte Pfade
+- Schemas für Metadaten, Eigenschafts-Definitionen und -Werte, Listen-Einstellungen
+- Tests: Vollständigkeit mit verschachtelten Blocks, leere optionale Felder, Slugs mit Umlauten, jede Kollision mit Modul-Tabs und reservierten Pfaden
+
+**P2 – Markdown-Pipeline**
+- `renderMarkdown(source, { images, locale })` → sicheres HTML mit Anker-Ids; `markdownUploads(source)`
+- Tests: `<script>`, `javascript:`-Links und rohes HTML verschwinden; `upload:<id>` wird zu `<img>` mit `srcset`; ein unbekanntes Upload fällt weg; doppelte Überschriften bekommen `-2`; Tabellen bleiben
+
+**P3 – Registry und Blocks**
+- Registry, Schemas und Renderer der 9 Blocks mit den Styles aus dem Design-System; Spalten mit einer Ebene, Eigenschaft nur in Multitons
+- Seite `/dev/blocks` der Website: jeder Block mit Beispieldaten, ohne API
+- Tests mit React-Rendering pro Block; eine zweite Ebene Spalten wird abgelehnt; externe Links tragen `rel`
+
+### API (`apps/api`, `A`)
+
+**A1 – API-Keys und öffentlicher Zugriff**
+- Modul `api-keys` aus holzhacker, Zugriff `consumer`, Rate-Limit pro Key, `api-keys:create`, `E2E_API_KEY`
+- Status und Dev-Routen unter `/public/v1` verlangen den Key; die Website sendet ihn (zusammen mit W1 committet, damit `develop` grün bleibt)
+- Tests: Access-Matrix mit `consumer`, `lastUsedAt` gedrosselt, Key nie im Log
+
+**A2 – Collections und Eigenschaften**
+- Modul `collections` mit Routen für anlegen, ändern, löschen, Eigenschaften und Listen-Einstellungen; Singleton legt seine Page an; Slugs gegen Collections, Modul-Tabs und reservierte Pfade; alte Slugs
+- Tests: Typ unveränderlich, `collection_not_empty`, gelöschte Option leert Werte im Entwurf, `slug_taken` pro Sprache, Kartenbild nur aus einer `image`-Eigenschaft; neuer Slug einer erreichbaren Collection schreibt die Historie, einer nie erreichbaren nicht
+
+**A3 – Navigation**
+- Reihenfolge und Sichtbarkeit von Modul-Tabs und Collections; eine neue Collection hängt sich ausgeblendet ans Ende, eine gelöschte verschwindet; Home und Quiz sind nicht verschiebbar
+- Tests: neue Modul-Tabs aus dem Register erscheinen, ohne dass Daten migriert werden
+
+**A4 – Pages, Versionen, Vorlagen**
+- Modul `pages`: Entwurf mit `revision`, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen, Versionen lesen und als Entwurf wiederherstellen, höchstens 20; Vorlagen und „Unterseite aus Vorlage“
+- `uploads.sync` für Titelbild, OG-Bild, `image`-Eigenschaften, Bild- und Galerie-Blocks und Markdown, für Entwurf, veröffentlichten Stand und jede Version
+- Slug-Historie beim Veröffentlichen; alte Slugs auflisten und entfernen
+- Tests: `page_conflict`, `page_incomplete` mit Pfaden, ein Bild nur in einer alten Version bleibt `attached`, bis die Version wegfällt; Wiederherstellen holt ein `released` Bild zurück; Löschen gibt alles frei; Zurücknehmen lässt Entwurf, Versionen und deren Bilder stehen; ein Slug nur im Entwurf schreibt keine Historie, ein Slug, den eine andere Seite nimmt, verschwindet aus ihr
+
+**A5 – Aufgelöste Page und Draft-Modus**
+- `resolve`, `navigation`, `sitemap`; Sortierung und Filter der Übersicht; Preview-Token
+- Tests: jede Art von Pfad in beiden Sprachen; alter Slug ergibt `redirect` direkt auf den heutigen Pfad, auch über zwei Umbenennungen und für Unterseiten einer umbenannten Collection; ausgeblendete Collection ist `not_found` außer mit Token; zurückgenommene Unterseite fehlt in Übersicht und Sitemap, ihr alter Slug ergibt `not_found`
+
+**A6 – OG-Variante und Purge**
+- Variante `og` im Worker, Bucket-Policy für `.jpg` in `infrastructure/s3-init.sh`, `uploads:reprocess` erzeugt sie für alte Uploads
+- Queue `website` mit Debounce und HMAC
+- Tests: `og` ist 1200 × 630 und ohne Metadaten; das Original bleibt privat; Purge nach Veröffentlichen genau einmal bei drei schnellen Änderungen
+
+**A7 – Flow-Test und Export**
+- Flow-Test: Multiton anlegen, Eigenschaft, Unterseite mit Bild, unvollständig abgelehnt, veröffentlichen, `resolve` zeigt sie, Slug ändern, alter Pfad leitet um, zurücknehmen, löschen, 7 Tage später ist das Bild weg
+- `openapi:export` und beide Clients aktuell
+
+### Website (`apps/web`, `W`)
+
+**W1 – Key und Cache**
+- `API_KEY` in der Umgebung und ihrer Prüfung; Cache mit 60 s und Rückfall auf alte Antworten; `POST /purge` mit HMAC
+- Tests: Cache, Rückfall, falsches HMAC wird abgelehnt
+
+**W2 – Navigation und Footer**
+- Aus dem API statt aus `PATHS`; Sprachumschalter über die Alternativen
+- E2E: ausgeblendeter Eintrag erscheint nicht; Reihenfolge aus dem Dashboard
+
+**W3 – Routen und Blocks**
+- Catch-all für Singleton, Übersicht (Kacheln, Streifen, Filter) und Unterseite; Galerie-Lightbox und Blättern der Streifen als kleine Skripte
+- E2E: jede Art von Seite in vier Geräten ohne Überlauf; das erste Bild lädt sofort; Filter ohne JavaScript
+
+**W4 – SEO**
+- Meta, OG, JSON-LD, `sitemap.xml`, `robots.txt`, `hreflang`, Canonical, 301 für alte Slugs, 404 und 503
+- Tests: JSON-LD ist gültiges JSON und entspricht der Page; die Sitemap enthält genau die veröffentlichten Pfade beider Sprachen
+
+**W5 – Draft-Modus**
+- `/preview`, Cookie, Hinweis-Streifen, „Beenden“, Header gegen Index und Cache
+- E2E: Entwurf sichtbar nur mit Cookie; nach Ablauf zeigt die Seite wieder den veröffentlichten Stand
+
+### Dashboard (`apps/dashboard`, `D`)
+
+**D1 – API-Keys**
+- Seite unter Einstellungen wie im Design; Key einmal mit Kopieren
+- E2E: anlegen, Key funktioniert gegen `/public/v1/status`, widerrufen, Key wird abgelehnt
+
+**D2 – Collections und Navigation**
+- Sidebar, anlegen, Einstellungen mit Eigenschaften und Liste, löschen; Navigation mit dnd-kit
+- E2E: Multiton und Singleton anlegen, Eigenschaft `select` mit Optionen, Reihenfolge ändern per Tastatur
+
+**D3 – Pages**
+- Liste der Unterseiten, anlegen (leer oder aus einer Vorlage, falls es eine gibt), Einstellungen, Block-Formulare, Markdown-Feld, Speichern mit Konflikt, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen, „Im Web ansehen“
+- E2E: fehlende Übersetzung blockiert und markiert das Feld; Konflikt aus zwei Tabs
+
+### E2E (`apps/e2e`, `E`)
+
+**E1 – Von der Collection bis zur Website**
+- Ablauf nur über die Oberflächen: Multiton „Projekte“ mit Status anlegen und einblenden, Unterseite mit Titelbild, Markdown mit Bild, Galerie und Eigenschaft, veröffentlichen, in Übersicht und Unterseite beider Sprachen sehen, Entwurf ändern, im Draft-Modus sehen, Website unverändert, veröffentlichen, Slug ändern, alter Link leitet um
+- Alle neuen Seiten in vier Geräten und beiden Themes (`onEveryDevice`)
+
+## Reihenfolge
+
+```
+P1 ─▶ P2 ─▶ P3 ───────────────────────────┐
+P1 ─▶ A1+W1 ─▶ A2 ─▶ A3 ─▶ A4 ─▶ A5 ─▶ A6 ─▶ A7
+                      └─▶ W2       └─▶ W3 ─▶ W4 ─▶ W5 ─┐
+X1 ──────────────────────────────────┘                  ├─▶ E1
+X2 ─▶ D1 ─▶ D2 ─▶ D3 ───────────────────────────────────┘
+```
+
+| Slice | braucht |
+| --- | --- |
+| A1 + W1 | P1; werden zusammen committet, damit `develop` grün bleibt |
+| W2 | A3 |
+| W3 | P3, A5, X1 |
+| D1 | X2, A1 |
+| D2 | A2, A3 |
+| D3 | A4, P3 |
+| E1 | W5, D3 |
+
+## Fertig, wenn
+
+- [ ] Eine Multiton- und eine Singleton-Collection lassen sich im Dashboard anlegen, einstellen, einblenden und sortieren
+- [ ] Eine Unterseite mit allen 9 Blocks erscheint nach dem Veröffentlichen in Übersicht und Unterseite, in beiden Sprachen unter ihren Slugs
+- [ ] Veröffentlichen ist mit einer fehlenden Übersetzung nicht möglich, und das Dashboard zeigt das Feld
+- [ ] Ein Entwurf ist nur im Draft-Modus sichtbar; dort mit `noindex` und ohne Cache
+- [ ] Nach einer Umbenennung führt der alte Link mit 301 auf den neuen; eine zurückgenommene Unterseite ist eine 404 und lässt sich wieder veröffentlichen
+- [ ] Markdown kann kein HTML und keine Skripte in die Website bringen
+- [ ] Meta, OG, JSON-LD, Sitemap, `robots.txt`, `hreflang` und Canonical stimmen für jede Art von Seite; ein unbekannter Pfad ist eine echte 404
+- [ ] Ein Bild bleibt, solange Entwurf, veröffentlichter Stand oder eine der 20 Versionen es nutzt
+- [ ] `/public/v1` antwortet nur mit Key; der Key steht nur auf dem Server der Website
+- [ ] Jede Route antwortet `anonymous`, `consumer` und `user` wie deklariert
+- [ ] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
+- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+
+## Von dir benötigt
+
+- **Vor W3:** Freigabe der Designs aus X1
+- **Vor D1:** Freigabe der Designs aus X2
+
+Nicht nötig in dieser Phase: Zugänge, Accounts oder DNS.
