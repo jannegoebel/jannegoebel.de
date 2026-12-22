@@ -13,6 +13,8 @@ import { createMailTransport, type MailTransport } from "./mail/transport.ts";
 import { mailWorkerPlugin } from "./mail/worker.ts";
 import { maintenanceWorkerPlugin } from "./maintenance/worker.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
+import { uploadsWorkerPlugin } from "./modules/uploads/plugin.ts";
+import type { ImageLimits } from "./modules/uploads/variants.ts";
 import { storageFromEnvironment } from "./storage/from-environment.ts";
 import type { ObjectStore } from "./storage/object-store.ts";
 import { storagePlugin } from "./storage/plugin.ts";
@@ -30,6 +32,8 @@ export type WorkerOptions = {
   mailTransport?: MailTransport;
   /** Object storage; tests pass an in-memory fake. Defaults to S3 from the environment. */
   objectStore?: ObjectStore | null;
+  /** Limits of uploaded images; tests make them small. */
+  imageLimits?: ImageLimits;
 };
 
 /**
@@ -44,6 +48,7 @@ export async function createWorkerApplication({
   jobPrefix,
   mailTransport = createMailTransport(environment),
   objectStore,
+  imageLimits,
 }: WorkerOptions) {
   const app = Fastify({
     loggerInstance: logger,
@@ -65,6 +70,7 @@ export async function createWorkerApplication({
       from: environment.MAIL_FROM,
       transport: mailTransport,
     });
+    await app.register(uploadsWorkerPlugin, { limits: imageLimits });
     await app.register(alertsWorkerPlugin, { dashboardUrl: environment.DASHBOARD_URL });
     await app.register(maintenanceWorkerPlugin, { environment });
 

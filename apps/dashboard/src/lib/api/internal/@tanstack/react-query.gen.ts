@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, confirmEmail, endMySession, endOtherSessions, getMe, getSetupState, getSignInMethods, getStatus, listAuditEvents, listMySessions, type Options, runSetup, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createUpload, endMySession, endOtherSessions, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listAuditEvents, listMySessions, type Options, runSetup, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
 
 /**
  * Confirms the email address with the link from the mail and the password
@@ -314,4 +314,56 @@ export const getStatusOptions = (options?: Options<GetStatusData>) => queryOptio
         return data;
     },
     queryKey: getStatusQueryKey(options)
+});
+
+/**
+ * Announce a file and get a URL to upload exactly that file to
+ */
+export const createUploadMutation = (options?: Partial<Options<CreateUploadData>>): UseMutationOptions<CreateUploadResponse, CreateUploadError, Options<CreateUploadData>> => {
+    const mutationOptions: UseMutationOptions<CreateUploadResponse, CreateUploadError, Options<CreateUploadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createUpload({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Report that the file is uploaded, so its variants are rendered
+ */
+export const completeUploadMutation = (options?: Partial<Options<CompleteUploadData>>): UseMutationOptions<CompleteUploadResponse, CompleteUploadError, Options<CompleteUploadData>> => {
+    const mutationOptions: UseMutationOptions<CompleteUploadResponse, CompleteUploadError, Options<CompleteUploadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await completeUpload({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getUploadQueryKey = (options: Options<GetUploadData>) => createQueryKey('getUpload', options);
+
+/**
+ * An upload and whether it is ready; the dashboard asks until it is
+ */
+export const getUploadOptions = (options: Options<GetUploadData>) => queryOptions<GetUploadResponse, GetUploadError, GetUploadResponse, ReturnType<typeof getUploadQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getUpload({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getUploadQueryKey(options)
 });

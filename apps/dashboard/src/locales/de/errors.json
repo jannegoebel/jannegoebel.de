@@ -27,5 +27,11 @@
   "internal_server_error": "Fehler auf dem Server. Versuch es später noch einmal.",
   "service_unavailable": "Der Server ist gerade nicht erreichbar.",
   "network_error": "Keine Verbindung zum Server. Prüfe die Internetverbindung.",
-  "unknown": "Etwas ist schiefgelaufen."
+  "unknown": "Etwas ist schiefgelaufen.",
+  "storage_unavailable": "Uploads sind gerade nicht möglich: Der Speicher für Bilder ist nicht erreichbar. Alles andere lässt sich speichern.",
+  "upload_not_found": "Dieses Bild gibt es nicht mehr. Wähle es noch einmal aus.",
+  "upload_missing": "Das Bild ist nicht beim Speicher angekommen. Versuch es noch einmal.",
+  "upload_mismatch": "Beim Speicher kam eine andere Datei an als ausgewählt. Versuch es noch einmal.",
+  "upload_too_large": "Die Datei ist zu groß, erlaubt sind 30 MB.",
+  "upload_type_not_allowed": "Dieses Format wird nicht unterstützt. Erlaubt sind JPG, PNG, WebP und AVIF."
 }

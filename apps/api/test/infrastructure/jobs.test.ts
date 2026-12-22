@@ -132,16 +132,16 @@ t.test("closing waits for a running job", async (t) => {
 t.test("retries, then logs the failure and keeps nothing of the job", async (t) => {
   const { lines, startProcess, storedJobs } = setUp(t);
   const { app } = await startProcess();
-  let runs = 0;
-  app.jobs.worker(greetings, async () => {
-    runs += 1;
+  const finals: boolean[] = [];
+  app.jobs.worker(greetings, async (_data, { final }) => {
+    finals.push(final);
     throw new Error("nobody home");
   });
   await app.jobs.producer(greetings).add({ name: "Ada" });
   await app.ready();
 
   await eventually(() => lines.some((line) => line.msg === "job_failed"));
-  t.equal(runs, 3);
+  t.same(finals, [false, false, true], "each run knows whether it is the last");
   const logged = lines.filter((line) => line.queue === "greetings");
   t.match(logged, [
     { level: 40, msg: "job_retrying", attemptsMade: 1, attempts: 3 },

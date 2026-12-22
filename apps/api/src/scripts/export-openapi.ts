@@ -17,6 +17,13 @@ const environment = loadEnvironment({
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: "1",
   MAIL_FROM: "openapi-export@example.com",
+  S3_ENDPOINT: "http://127.0.0.1:1",
+  S3_REGION: "us-east-1",
+  S3_BUCKET: "openapi-export",
+  S3_ACCESS_KEY_ID: "openapi-export",
+  S3_SECRET_ACCESS_KEY: "openapi-export",
+  S3_PUBLIC_URL: "http://127.0.0.1:1/openapi-export",
+  S3_PREFIX: "openapi-export",
   GIT_COMMIT: "0000000",
 });
 

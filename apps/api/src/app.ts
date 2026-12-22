@@ -25,6 +25,8 @@ import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
+import { uploadsPlugin } from "./modules/uploads/plugin.ts";
+import type { ImageLimits } from "./modules/uploads/variants.ts";
 import { storageFromEnvironment } from "./storage/from-environment.ts";
 import type { ObjectStore } from "./storage/object-store.ts";
 import { storagePlugin } from "./storage/plugin.ts";
@@ -50,6 +52,8 @@ export type ApplicationOptions = {
   jobPrefix?: string;
   /** Object storage; tests pass an in-memory fake. Defaults to S3 from the environment. */
   objectStore?: ObjectStore | null;
+  /** Limits of uploaded images; tests make them small. */
+  imageLimits?: ImageLimits;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -61,6 +65,7 @@ export async function createApplication({
   redis,
   jobPrefix,
   objectStore,
+  imageLimits,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
@@ -97,6 +102,7 @@ export async function createApplication({
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
     await app.register(storagePlugin, storageFromEnvironment(environment, objectStore));
+    await app.register(uploadsPlugin, { limits: imageLimits });
     await app.register(mailPlugin);
     await app.register(alertsPlugin);
     await app.register(auditPlugin, {

@@ -10,7 +10,7 @@ Grundlage ist die [Phase 2 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | --- | --- | --- |
 | Ablauf | `POST /internal/v1/uploads` mit Zweck, Typ und Größe liefert ein Presigned `PUT` mit signiertem `Content-Type` und `Content-Length`, 10 Minuten gültig. Danach `POST …/uploads/{id}/complete`: Das API prüft das Objekt per `HEAD` und stellt es in die Queue `images`. Das Dashboard fragt `GET …/uploads/{id}`, bis es `ready` ist | Wie holzhacker. Die signierte Länge ist die einzige Größengrenze, die ein Presigned `PUT` durchsetzen kann; das API sieht nie eine Datei (`bodyLimit` bleibt 1 MB) |
 | Zugriff | Alle Upload-Routen `user`, mit `Origin`-Prüfung wie jede schreibende Route | [ADR 0001](../adr/0001-ein-nutzer-reines-replacement.md); keine Besitzer-Prüfung nötig |
-| Zwecke | Ein Register pro Zweck: erlaubte Typen, Höchstgröße, Breiten. Phase 2 bringt `image` (Inhalte, Titelbild, OG-Bild, Markdown) und `test` (nur in Tests). Phase 5 ergänzt z. B. `profile-image` und `logo` | Eine Pipeline, Regeln pro Verwendung |
+| Zwecke | Ein Register pro Zweck: erlaubte Typen, Höchstgröße, Breiten. Phase 2 bringt nur `image` (Inhalte, Titelbild, OG-Bild, Markdown); die Tests nutzen ihn mit kleineren Grenzen. Phase 5 ergänzt z. B. `profile-image` und `logo` | Eine Pipeline, Regeln pro Verwendung |
 | Typen | JPEG, PNG, WebP und AVIF, erkannt an den ersten Bytes, bevor sharp die Datei öffnet. Kein SVG, kein GIF, kein HEIC | SVG kann Skripte tragen. HEIC kann das vorgebaute sharp nicht lesen; Safari auf dem iPhone wandelt Fotos beim Upload ohnehin in JPEG um |
 | Grenzen | 30 MB pro Datei; 100 Megapixel und 16383 px pro Seite. Sonst `failed` mit `image_too_large` | Ein 48-MP-Foto vom iPhone passt; 16383 px ist die Grenze von WebP |
 | Varianten | WebP, Qualität 82, nach EXIF gedreht, ohne Metadaten. Breiten für `image`: 480, 960, 1440, 1920, 2560, 3840; nie vergrößert, ein schmaleres Bild bekommt zusätzlich seine eigene Breite | Deckt die [Referenz-Geräte](../app.md#referenz-geräte) ab: iPhone volle Breite 402 × 3 ≈ 1200, MacBook 1470 × 2 ≈ 2940, 4K volle Breite 3840. Ohne Metadaten verrät kein Foto seinen Ort |
@@ -90,11 +90,20 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Der Test gegen den echten Dienst legt einen eigenen Bucket mit derselben CORS-Regel und Policy an und löscht ihn danach. In der CI läuft versitygw dafür als Service
   - Nebenbefund: Dependabot hat `mongo:8` auf `mongo:9` gehoben (`c766ba4`). MongoDB 9 startet nicht auf Daten mit der Feature-Compatibility-Version 8.2; ein bestehendes Entwicklungs-Volume muss einmal mit `mongo:8.2` auf 8.0 gesetzt werden (`setFeatureCompatibilityVersion: "8.0"`). E2E und CI starten immer frisch
 
-**A2 – Uploads und Varianten**
+**A2 – Uploads und Varianten** ✅
 - Modul `uploads` mit Collection, Zwecken und Zuständen wie entschieden; `POST /uploads`, `POST /uploads/{id}/complete`, `GET /uploads/{id}`. Zweimal `complete` ändert nichts
 - Queue `images` und Worker: sharp, `failed` ohne Wiederholung für unbrauchbare Bilder, Wiederholung mit Backoff für Storage-Fehler; dominante Farbe
 - `ImageSchema` in `src/schemas` und `uploads.images(ids)` für spätere Module
 - Tests: falscher Typ, zu groß, `complete` vor dem Upload, abweichende Größe; JPEG, PNG, WebP und AVIF als Fixtures durch sharp; ein nach EXIF gedrehtes Foto mit GPS, dessen Varianten weder Drehung noch Metadaten tragen; eine Textdatei als `.png`; ein schmales Bild bekommt keine vergrößerten Varianten
+- Umgesetzt:
+  - API und Worker sind getrennte Prozesse: `uploadsPlugin` im API (ankündigen, abschließen, lesen, `images(ids)`), `uploadsWorkerPlugin` im Worker (Varianten). Beide nutzen denselben Service
+  - Der Job trägt die Id des Uploads, zweimal `complete` stellt ihn deshalb nur einmal ein. Kann er nicht eingestellt werden, geht das Upload zurück auf `pending` und lässt sich erneut abschließen
+  - Unbrauchbare Dateien setzen `failed` mit `not_an_image` oder `image_too_large`, löschen das Original und beenden den Job ohne Fehler. Storage-Fehler werden fünfmal mit Backoff wiederholt (ab 10 s, zusammen etwa 2,5 Minuten); im letzten Versuch setzt der Worker `processing_failed`. Dafür sagt `jobs.worker` jetzt jedem Lauf, ob er der letzte ist (`{ final }`)
+  - Varianten, die vor einem Fehlschlag schon geschrieben wurden, bleiben am Upload vermerkt, damit das Aufräumen (A3) sie findet
+  - AVIF wird an der Marke im `ftyp`-Kasten erkannt, auch als kompatible Marke; HEIC trägt `heic` und bleibt draußen
+  - Die dominante Farbe kommt aus der kleinsten Variante (`sharp.stats().dominant`), als `#rrggbb`
+  - `Image` liefert jede Variante mit Breite, Höhe und URL; `url`, `width` und `height` beschreiben die größte
+  - Das Dashboard hat Texte für alle neuen Fehlercodes in DE und EN; `openapi:export` bekam Platzhalter für die S3-Variablen, die in Produktion jetzt Pflicht sind
 
 **A3 – Verweise und Aufräumen**
 - `uploads.sync(ref, ids, { session })` und `uploads.dropRef(ref)` wie entschieden, in der Transaktion des Aufrufers; ein Upload, das nicht `ready` ist, ergibt `upload_not_ready`

@@ -6,6 +6,9 @@ import { createApplication } from "../../src/app.ts";
 import type { Environment } from "../../src/config/environment.ts";
 import { loggerOptions } from "../../src/logging/logger.ts";
 import { MAINTENANCE_QUEUE } from "../../src/maintenance/worker.ts";
+import { IMAGES_QUEUE } from "../../src/modules/uploads/plugin.ts";
+import type { ImageLimits } from "../../src/modules/uploads/variants.ts";
+import type { ObjectStore } from "../../src/storage/object-store.ts";
 import { createWorkerApplication } from "../../src/worker-app.ts";
 import { sharedMongo } from "./app.ts";
 import { createUser } from "./auth.ts";
@@ -22,6 +25,9 @@ export type StackOptions = {
   user?: boolean;
   /** Without the real worker, a test's own workers have the queues to themselves. */
   worker?: boolean;
+  /** Shared by API and worker, e.g. `fakeObjectStore().store`; without one, there is none. */
+  objectStore?: ObjectStore;
+  imageLimits?: ImageLimits;
 };
 
 /**
@@ -51,7 +57,14 @@ export async function startStack(test: Teardown, options: StackOptions = {}) {
     return client;
   };
   const jobPrefix = `${keyPrefix}jobs`;
-  const shared = { environment, logger, mongoClient, jobPrefix };
+  const shared = {
+    environment,
+    logger,
+    mongoClient,
+    jobPrefix,
+    objectStore: options.objectStore ?? null,
+    imageLimits: options.imageLimits,
+  };
   const api = await createApplication({ ...shared, redis: redis() });
   const worker =
     options.worker === false
@@ -72,6 +85,8 @@ export async function startStack(test: Teardown, options: StackOptions = {}) {
   const producers = {
     alerts: api.jobs.producer(ALERTS_QUEUE),
     maintenance: api.jobs.producer(MAINTENANCE_QUEUE),
+    // Without the pause between attempts.
+    images: api.jobs.producer({ ...IMAGES_QUEUE, retryDelayMs: 1 }),
   };
   await api.ready();
   await worker?.ready();

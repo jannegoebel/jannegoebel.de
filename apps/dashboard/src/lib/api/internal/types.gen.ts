@@ -54,6 +54,20 @@ export type SetupInput = {
     language: LanguageInput;
 };
 
+export type UploadPurposeInput = 'image';
+
+export type UploadFieldsInput = {
+    purpose: UploadPurposeInput;
+    /**
+     * i.e. image/jpeg
+     */
+    contentType: string;
+    /**
+     * Exact size of the file in bytes
+     */
+    size: number;
+};
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -217,6 +231,62 @@ export type InternalStatus = {
     commit: string | null;
     mongodb: ServiceState;
     redis: ServiceState;
+};
+
+export type Image = {
+    /**
+     * The upload's id, as documents store it
+     */
+    id: string;
+    /**
+     * The largest variant
+     */
+    url: string;
+    /**
+     * Of the largest variant, in pixels
+     */
+    width: number;
+    height: number;
+    /**
+     * The dominant color, shown while the image loads
+     */
+    color: string;
+    /**
+     * Every size, smallest first; for `srcset`
+     */
+    variants: Array<{
+        width: number;
+        height: number;
+        url: string;
+    }>;
+};
+
+export type UploadPurpose = 'image';
+
+export type Upload = {
+    id: string;
+    purpose: UploadPurpose;
+    state: 'pending' | 'processing' | 'ready' | 'failed';
+    /**
+     * Why it is `failed`
+     */
+    failure: 'not_an_image' | 'image_too_large' | 'processing_failed' | null;
+    /**
+     * Once it is `ready`
+     */
+    image: Image | null;
+};
+
+export type NewUpload = {
+    upload: Upload;
+    /**
+     * Where to PUT the file, valid for 10 minutes
+     */
+    url: string;
+    /**
+     * The Content-Type header to send
+     */
+    contentType: string;
 };
 
 export type ConfirmEmailData = {
@@ -906,3 +976,244 @@ export type GetStatusResponses = {
 };
 
 export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
+
+export type CreateUploadData = {
+    body: UploadFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/uploads';
+};
+
+export type CreateUploadErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    413: {
+        ok: false;
+        message: 'upload_too_large';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    415: {
+        ok: false;
+        message: 'upload_type_not_allowed';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        ok: false;
+        message: 'storage_unavailable';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateUploadError = CreateUploadErrors[keyof CreateUploadErrors];
+
+export type CreateUploadResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: NewUpload;
+    };
+};
+
+export type CreateUploadResponse = CreateUploadResponses[keyof CreateUploadResponses];
+
+export type CompleteUploadData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/uploads/{id}/complete';
+};
+
+export type CompleteUploadErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_missing' | 'upload_mismatch';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        ok: false;
+        message: 'storage_unavailable';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CompleteUploadError = CompleteUploadErrors[keyof CompleteUploadErrors];
+
+export type CompleteUploadResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Upload;
+    };
+};
+
+export type CompleteUploadResponse = CompleteUploadResponses[keyof CompleteUploadResponses];
+
+export type GetUploadData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/uploads/{id}';
+};
+
+export type GetUploadErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetUploadError = GetUploadErrors[keyof GetUploadErrors];
+
+export type GetUploadResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Upload;
+    };
+};
+
+export type GetUploadResponse = GetUploadResponses[keyof GetUploadResponses];

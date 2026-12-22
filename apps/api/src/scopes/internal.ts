@@ -5,6 +5,7 @@ import { accountInternalRoutes } from "../modules/account/routes.internal.ts";
 import { auditInternalRoutes } from "../modules/audit/routes.internal.ts";
 import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
+import { uploadsInternalRoutes } from "../modules/uploads/routes.internal.ts";
 
 export const INTERNAL_PREFIX = "/internal";
 
@@ -18,6 +19,7 @@ export const internalScope: FastifyPluginAsyncZod = async (app) => {
       { name: "Audit", description: "What happened to the account and its content" },
       { name: "Setup", description: "The first setup of a fresh installation" },
       { name: "System", description: "Version, commit and service status" },
+      { name: "Uploads", description: "Images on their way to storage and their variants" },
     ],
   });
   await app.register(accessDeclarationPlugin);
@@ -28,6 +30,7 @@ export const internalScope: FastifyPluginAsyncZod = async (app) => {
       await v1.register(auditInternalRoutes);
       await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);
+      await v1.register(uploadsInternalRoutes);
     },
     { prefix: "/v1" },
   );
