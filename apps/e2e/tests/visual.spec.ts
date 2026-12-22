@@ -17,6 +17,13 @@ const PAGES = [
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
   { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
+  // A developer's page in English; the field itself speaks the User's language.
+  {
+    name: "dashboard-dev-image-field",
+    url: `${DASHBOARD_URL}/dev/image-field`,
+    // With or without a saved image, the field is there.
+    ready: "Cover image",
+  },
   {
     name: "dashboard-sign-in-de",
     url: `${DASHBOARD_URL}/sign-in`,

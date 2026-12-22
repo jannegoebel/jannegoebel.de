@@ -3,7 +3,13 @@ import type { ErrorIssue } from "./internal/types.gen.ts";
 const REQUEST_ID_HEADER = "x-request-id";
 
 /** Codes the client sets itself; every other code comes from the API. */
-export const CLIENT_ERROR_CODES = ["network_error", "service_unavailable", "unknown"] as const;
+export const CLIENT_ERROR_CODES = [
+  "network_error",
+  "service_unavailable",
+  "unknown",
+  // The bucket refused the upload, e.g. because its URL expired.
+  "upload_rejected",
+] as const;
 
 /** Seconds to wait from a `Retry-After` header (seconds or an HTTP date), if there is one. */
 export function retryAfterSeconds(headers: Headers): number | undefined {

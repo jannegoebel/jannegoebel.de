@@ -134,7 +134,7 @@ export default defineConfig({
       cwd: app("dashboard"),
       command: `pnpm exec vite preview --port ${portOf(DASHBOARD_URL)}`,
       url: `${DASHBOARD_URL}/config.js`,
-      env: { API_URL, WEBSITE_URL },
+      env: { API_URL, WEBSITE_URL, DEV_ROUTES: "true" },
     },
   ],
 });

@@ -131,11 +131,17 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ### Dashboard (`apps/dashboard`, `D`)
 
-**D1 – `ImageField`**
+**D1 – `ImageField`** ✅
 - Komponente wie im Design: Klick und Drag-and-drop, Prüfung von Typ und Größe vorher, `PUT` mit Fortschritt, Warten auf `ready` mit wachsendem Abstand und Abbruch beim Verlassen, Vorschau aus der kleinsten passenden Variante
 - Fehlercodes übersetzt; `storage_unavailable` erklärt, dass der S3-Dienst fehlt
 - Seite `/dev/image-field`: Feld, Speichern über A4, das gespeicherte Bild mit allen Varianten und Maßen
 - E2E: Upload einer Fixture bis zur Vorschau, falscher Typ, zu groß; die Seite in `tests/visual.spec.ts`
+- Umgesetzt:
+  - `src/lib/uploads/upload-image.ts` kündigt an, lädt per `XMLHttpRequest` mit Fortschritt hoch, schließt ab und fragt nach 250 ms, dann jeweils das 1,5-Fache, höchstens alle 2 s. Ein `AbortSignal` bricht jeden Schritt ab; das Feld bricht beim Verlassen der Seite ab. Lehnt der Bucket den `PUT` ab, gibt es den Client-Code `upload_rejected`
+  - `ImageField` zeigt das Thumbnail aus der kleinsten Variante mit der Farbe als Hintergrund. „Entfernen“ fragt nicht nach, der Toast bietet „Rückgängig“. Neu gegenüber dem Design: Der Hinweis bei nicht erreichbarem Speicher hat „Erneut versuchen“, damit das Feld nicht gesperrt bleibt
+  - Der Dateiauswahl liegt `accept` mit den vier Typen bei. Typ und Größe prüft das Feld vor dem Upload; die Grenzen stehen dafür auch im Dashboard (`IMAGE_TYPES`, `MAX_IMAGE_BYTES`)
+  - `/dev/image-field` erscheint, wenn `/config.js` `devRoutes` meldet: im Dev-Server ohne Angabe an, in jedem Build nur mit `DEV_ROUTES=true`. Das E2E-Dashboard setzt es wie das E2E-API. Die Seite selbst ist englisch, wie `/dev/tokens`; das Feld spricht die Sprache des Nutzers
+  - E2E `tests/image-field.spec.ts` in allen vier Geräten: Foto bis zu den Größen (das Thumbnail lädt ohne Session aus dem Bucket), Entfernen und Rückgängig, SVG und 30 MB + 1 Byte ohne einen Request, eine Textdatei als `.jpg` scheitert im Worker, Speichern (nur auf dem MacBook, weil es ein Dev-Bild gibt). Ein Test hält die Antwort von `complete` zurück und fotografiert den Zustand „Varianten werden erstellt“ in beiden Themes
 
 ### Website (`apps/web`, `packages/blocks`, `W`)
 

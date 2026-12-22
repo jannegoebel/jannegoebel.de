@@ -12,10 +12,20 @@ const HttpUrl = z
   })
   .transform((url) => url.replace(/\/+$/, ""));
 
-const EnvironmentSchema = z.object({ API_URL: HttpUrl, WEBSITE_URL: HttpUrl });
+const EnvironmentSchema = z.object({
+  API_URL: HttpUrl,
+  WEBSITE_URL: HttpUrl,
+  DEV_ROUTES: z.enum(["true", "false"], { error: 'must be "true" or "false"' }).optional(),
+});
 
-/** The script that sets `window.__APP_CONFIG__`; `src/config.ts` reads it. */
-export function renderConfigScript(source: Record<string, string | undefined>): string {
+/**
+ * The script that sets `window.__APP_CONFIG__`; `src/config.ts` reads it. The `/dev` pages are
+ * on in the dev server and off in a build, unless `DEV_ROUTES` says otherwise (the e2e tests).
+ */
+export function renderConfigScript(
+  source: Record<string, string | undefined>,
+  mode = "production",
+): string {
   // Blank counts as unset, as in the API's configuration.
   const values = Object.fromEntries(
     Object.entries(source).filter(([, value]) => value !== undefined && value.trim() !== ""),
@@ -30,7 +40,9 @@ export function renderConfigScript(source: Record<string, string | undefined>): 
       `Invalid dashboard configuration, see environments/.env.example:\n${problems.join("\n")}`,
     );
   }
-  const config = { apiUrl: result.data.API_URL, websiteUrl: result.data.WEBSITE_URL };
+  const { API_URL, WEBSITE_URL, DEV_ROUTES } = result.data;
+  const devRoutes = DEV_ROUTES === undefined ? mode === "development" : DEV_ROUTES === "true";
+  const config = { apiUrl: API_URL, websiteUrl: WEBSITE_URL, devRoutes };
   return `window.__APP_CONFIG__ = ${JSON.stringify(config)};\n`;
 }
 
@@ -44,7 +56,7 @@ function serve(script: string) {
 
 function scriptFor(config: ResolvedConfig): string {
   // An empty prefix reads every variable, not only VITE_*; none of them reaches the bundle.
-  return renderConfigScript(loadEnv(config.mode, config.envDir || config.root, ""));
+  return renderConfigScript(loadEnv(config.mode, config.envDir || config.root, ""), config.mode);
 }
 
 /**
