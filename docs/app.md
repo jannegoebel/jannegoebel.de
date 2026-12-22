@@ -102,7 +102,7 @@ Navigation und Inhalte ([ADR 0004](./adr/0004-collections-singleton-multiton.md)
 
 Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 
-- Typen: Text, Auswahl (mit Optionen), Datum, URL, Zahl, Ja/Nein, Bild
+- Typen: Text, Auswahl (mit Optionen, jede mit einer Signalfarbe für den Status-Punkt), Datum, URL, Zahl, Ja/Nein, Bild
 - Text und Auswahl-Labels können `übersetzbar` sein
 - Gepflegt werden sie in den Seiteneinstellungen jeder Unterseite
 - Sie erscheinen wahlweise auf den Übersichtskarten und über den Block **Eigenschaft** in der Page
@@ -127,7 +127,7 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 Übersetzt wird **pro Feld** ([ADR 0005](./adr/0005-uebersetzung-pro-feld.md)):
 
 - Eine Block-Struktur pro Page; jedes Textfeld ist `Localized<T>` = `{ de, en }`
-- Veröffentlichen ist erst möglich, wenn **beide Sprachen vollständig** sind; der Editor zeigt fehlende Felder an
+- Veröffentlichen ist erst möglich, wenn **beide Sprachen vollständig** und die Pflichtfelder gefüllt sind (Titel, Alt-Texte, Text einer Überschrift, Label und URL eines Link-Buttons); der Editor zeigt fehlende Felder an
 - URL-Schema: DE ohne Präfix, EN unter `/en`, Slugs pro Sprache, verknüpft über `hreflang`. Das gilt auch für Modul-Tabs (`/lebenslauf` und `/en/resume`)
 
 ### Blocks (v1)
@@ -191,7 +191,7 @@ Jeder Screen von Website und Dashboard wird in diesen vier Viewports und in beid
 | MacBook Air 13 Zoll | 1470 x 956 | 2x |
 | 4K-Desktop bei 100 % | 3840 x 2160 | 1x |
 
-- Nichts ragt horizontal über den Viewport hinaus. Seitlich scrollen dürfen nur dafür vorgesehene Boxen (Navigation, Tabellen, Karussell).
+- Nichts ragt horizontal über den Viewport hinaus. Seitlich scrollen dürfen nur dafür vorgesehene Boxen (Navigation, Tabellen, Karussell, Übersichts-Streifen).
 - Ab 2560px wächst die Root-Schriftgröße auf 125 %. Abstände und Steuerelemente sind in rem angegeben und wachsen mit.
 
 ## Website

@@ -12,6 +12,7 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 | --- | --- | --- |
 | `packages/content` | `Localized<T>`, die Prüfung der Vollständigkeit, Slug-Regeln, die Schemas von Metadaten und Eigenschaften, die Markdown-Pipeline und das Register der Modul-Tabs. Abhängig nur von zod und der Markdown-Bibliothek, ohne React und ohne Astro | API, Dashboard und Website prüfen mit demselben Code; das Dashboard zeigt fehlende Felder, bevor das API sie ablehnt |
 | Vollständigkeit | `missingTranslations(schema, value)` liefert die Pfade der unvollständigen Felder, z. B. `blocks.3.alt.en`. Ein `Localized`-Feld ist vollständig, wenn beide Sprachen nach `trim` nicht leer sind; optionale Felder sind vollständig, wenn beide leer sind | [ADR 0005](../adr/0005-uebersetzung-pro-feld.md): Veröffentlichen erst mit beiden Sprachen. Dieselben Pfade markieren im Dashboard die Felder |
+| Pflichtfelder | Ebenfalls Pflicht zum Veröffentlichen: der Titel, der Alt-Text jedes Bilds (Bild-Block, Galerie, Bilder im Markdown), der Text einer Überschrift, Label und URL eines Link-Buttons. Die Prüfung liefert sie mit denselben Pfaden. Ein leerer Block ohne Pflichtfeld (Markdown, Galerie ohne Bilder) wird nicht gerendert | Leere Alt-Texte sollen nicht still durchrutschen; ein Button ohne Ziel ist ein Fehler, kein Stil |
 | Slugs | `a-z`, `0-9` und `-`, 1 bis 80 Zeichen, pro Sprache. Eindeutig: Collections untereinander, mit den Modul-Tabs und mit reservierten Pfaden (`en`, `dev`, `health`, `preview`, `sitemap.xml`, `robots.txt`, `_astro`, Rechtstexte); Unterseiten innerhalb ihrer Collection. Ein Vorschlag entsteht aus dem Titel (`ä` → `ae`) | Ein Pfad gehört genau einer Seite; Modul-Tabs und Rechtstexte haben feste Slugs im Code |
 | Alte Slugs | Collection `slug-history`: ein Eintrag pro altem Pfad mit Sprache, Ziel (Page oder Collection) und Datum. Er entsteht, wenn sich der **veröffentlichte** Slug einer Page ändert (Slugs nur im Entwurf zählen nicht) oder der Slug einer Collection, die schon erreichbar war. `resolve` sucht erst die aktuellen Pfade, dann die Historie, und liefert `redirect` auf den heutigen Pfad: keine Ketten, ein alter Collection-Slug leitet auch ihre Unterseiten um, ein zurückgenommenes, gelöschtes oder ausgeblendetes Ziel ergibt 404. Die Website antwortet mit 301 | Geteilte Links und Suchmaschinen verlieren nichts. Phase 6 schreibt die alten v2-URLs in dieselbe Historie |
 | Konflikte mit alten Slugs | Die Eindeutigkeit prüft nur aktuelle Slugs. Nimmt eine Seite einen alten Slug, wird dessen Eintrag gelöscht; die neue Seite gewinnt | Die Historie blockiert nie. Browser cachen 301 dauerhaft; wer den alten Link schon besucht hat, landet nach so einer Wiederverwendung womöglich noch auf der alten Seite. Für eine persönliche Seite vertretbar |
@@ -19,7 +20,7 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 | Collection | Key (unveränderlich), Label, Slug, Typ `singleton` oder `multiton` (unveränderlich), Sichtbarkeit. Multiton zusätzlich Beschreibung (Markdown), Eigenschaften, Listen-Einstellungen und Vorlagen. Einstellungen gelten sofort, ohne Entwurf, und brauchen beide Sprachen zum Speichern | Die Collection ist Struktur, kein Inhalt; ein zweiter Entwurfsstand für sie wäre doppelte Logik |
 | Singleton | Mit der Collection entsteht ihre eine Page; sie hat keinen eigenen Slug und kein Datum, Sortierung oder Teaser. Gelöscht wird sie nur mit der Collection | [ADR 0004](../adr/0004-collections-singleton-multiton.md) |
 | Löschen | Eine Collection nur ohne Unterseiten (`collection_not_empty`); ein Singleton samt seiner Page. Eine Unterseite wird nach Rückfrage endgültig gelöscht, mit Entwurf, veröffentlichtem Stand und Versionen; ihre Uploads werden `released` und bleiben 7 Tage | [app.md](../app.md#collection); die 7 Tage aus Phase 2 sind das Fenster für Fehler |
-| Eigenschaften | Typen `text`, `select`, `date`, `url`, `number`, `boolean` und `image`. `text` und die Optionen von `select` können `translatable` sein. Optionen haben eine feste Id, Labels lassen sich ändern. Der Typ einer Eigenschaft ist unveränderlich. Wird eine Eigenschaft oder Option gelöscht, verschwinden ihre Werte aus den Entwürfen; der veröffentlichte Stand zeigt sie ab da nicht mehr | |
+| Eigenschaften | Typen `text`, `select`, `date`, `url`, `number`, `boolean` und `image`. `text` und die Optionen von `select` können `translatable` sein. Optionen haben eine feste Id, ein Label und eine Signalfarbe (`red`, `red-soft`, `green`, `green-soft`, `neutral`, `muted`); Labels und Farben lassen sich ändern. Der Typ einer Eigenschaft ist unveränderlich. Wird eine Eigenschaft oder Option gelöscht, verschwinden ihre Werte aus den Entwürfen; der veröffentlichte Stand zeigt sie ab da nicht mehr | |
 | Eigenschaft `image` | Wert ist eine Upload-Id, aufgelöst `Image`; nicht übersetzbar. Die Listen-Einstellung „Kartenbild“ wählt eine `image`-Eigenschaft: Kacheln und Streifen zeigen sie, ohne Wert das Titelbild, und der Kopf der Unterseite zeigt dasselbe Bild als Logo neben dem Titel. Alt-Text ist dort `""`, weil der Titel daneben steht. Der Block Eigenschaft bietet `image` nicht an; dafür gibt es den Bild-Block | Das Design zeigt auf den Kacheln „die Logo-Eigenschaft, sonst das Titelbild“, und v2 hat ein Logo pro Projekt. Ein festes Metadatum `logo` stünde auch an Singletons und erlaubte nur ein Bild. SVG-Logos aus v2 rechnet die Migration in Phase 6 in PNG um |
 | Werte | Eigenschaftswerte gehören zur Page und haben Entwurf und veröffentlichten Stand wie die Blocks. Keine Pflicht-Eigenschaften; ein leerer Wert erscheint nirgends | Ein Status ändert sich mit dem Inhalt; Pflichtfelder bräuchten Regeln für bestehende Seiten |
 | Listen-Einstellungen | Sortierung `manual`, `date` (Veröffentlichungsdatum, neueste zuerst) oder eine Eigenschaft vom Typ `select` (Reihenfolge der Optionen), `date` oder `number`, jeweils mit Richtung. Bis zu drei Eigenschaften auf den Karten (nicht `image`), eine `image`-Eigenschaft als Kartenbild, optional eine `select`-Eigenschaft als Filter | [app.md](../app.md#collection) |
@@ -64,7 +65,7 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 | --- | --- | --- |
 | Routen | Eine Catch-all-Route pro Sprache (`[...path].astro`, `en/[...path].astro`) fragt `resolve` und rendert Singleton, Übersicht oder Unterseite; Home, Modul-Tabs, Rechtstexte und `/dev/*` bleiben eigene Routen. `PATHS` in `src/i18n/routes.ts` weicht dem Register aus `packages/content` | Slugs kommen aus dem Dashboard; feste Routen gehen in Astro vor |
 | Navigation und Footer | Aus `navigation` bzw. `resolve`; der Sprachumschalter nutzt die Pfade der aufgelösten Page, ohne Gegenstück Home | [app.md](../app.md#navigation) |
-| Übersicht | Kacheln unter lg, Streifen ab lg wie im Design; das Blättern der Streifen ist ein kleines Skript, ohne JavaScript scrollt die Reihe. Der Filter ist eine Reihe von Links mit `?filter=<option>`, gerendert auf dem Server | [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX); Filter funktioniert ohne JavaScript und lässt sich teilen |
+| Übersicht | Kacheln unter lg, Streifen ab lg wie im Design; das Blättern der Streifen ist ein kleines Skript, ohne JavaScript scrollt die Reihe. Der Filter ist eine Reihe von Links mit `?filter=<option>`, gerendert auf dem Server; er zeigt nur Optionen mit veröffentlichten Unterseiten und entfällt bei höchstens einer | [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX); Filter funktioniert ohne JavaScript und lässt sich teilen |
 | SEO | `<title>`, Beschreibung, Canonical, `hreflang` mit `x-default`, OG- und Twitter-Tags mit der `og`-Variante (OG-Bild, sonst Titelbild). JSON-LD: `Person` und `WebSite` auf Home, `CreativeWork` mit `author`, `datePublished`, `dateModified` auf Unterseiten, `BreadcrumbList` auf Unterseiten. `sitemap.xml` mit `xhtml:link`-Alternativen, `robots.txt` mit Verweis darauf | [app.md](../app.md#website), Befund 3 in [analyse.md](../analyse.md#3-die-spa-ist-für-seo-ungeeignet) |
 | Draft-Modus | Ein Hinweis-Streifen „Entwurf“ mit „Beenden“; `X-Robots-Tag: noindex` und `Cache-Control: private, no-store` | Ein Entwurf darf weder in Suchmaschinen noch in einen Cache |
 | Fehler | Unbekannter Pfad 404 mit Status 404; API nicht erreichbar und kein Cache: Fehlerseite mit 503 | Eine echte 404 ([app.md](../app.md#website)) |
@@ -73,9 +74,13 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Sidebar | Bereich „Inhalte“ mit jeder Collection (Multitons mit Anzahl der Unterseiten) und „Collection anlegen“; „Einstellungen“ bekommt Navigation und API-Keys | [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS), `PageCollection` und `PageNavigation` |
-| Collection | Multiton: Liste der Unterseiten mit Zustand (Entwurf, Veröffentlicht, Geändert) und Status wie `PageCollection`; Singleton öffnet direkt seine Page. Einstellungen in Tabs: Allgemein, Eigenschaften, Liste | |
-| Page | Kopf mit Titel, Zustand, Speichern, Verwerfen, Veröffentlichen und „Im Web ansehen“; Tabs „Inhalt“ (Blocks) und „Einstellungen“ (Metadaten, Eigenschaften, SEO). Blocks als Liste von Formularen mit Hoch, Runter, Duplizieren und Löschen. Fehlende Übersetzungen zählt der Kopf, die Felder tragen den `warning`-Punkt wie `LocalizedField`. Unter dem Slug steht „Leitet weiter von: …“ mit „Entfernen“ pro altem Pfad; in den Einstellungen einer Collection ebenso | Plan: „Blocks vorerst als einfache Formularliste“; die Formulare sind dieselben, die Phase 4 im Inspector zeigt |
+| Sidebar | Bereich „Inhalte“ mit jeder Collection (Multitons mit Anzahl der Unterseiten) und „Collection anlegen“; „Einstellungen“ bekommt Navigation und API-Keys. „Medien“ aus dem Design von Phase D entfällt, weil es keine Medienübersicht gibt ([Phase 2](./2-uploads-media.md)). Auf iPhone und iPad öffnet „Inhalte“ die Liste der Collections | [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS), `PageCollection` und `PageNavigation` |
+| Collection | Multiton: Liste der Unterseiten mit Zustand (Entwurf, Veröffentlicht, Geändert) und Status wie `PageCollection`; Singleton öffnet direkt seine Page. Einstellungen in Tabs: Allgemein (mit der Beschreibung der Übersicht), Eigenschaften, Liste | Die Beschreibung gilt sofort wie Label und Slug; im Design aus Phase D stand sie auf der Collection-Seite |
+| Anlegen | „Collection anlegen“ fragt nach Typ, Label und Slug; „Unterseite anlegen“ nach Titel in beiden Sprachen und, wenn die Collection Vorlagen hat, nach der Vorlage. Slug und Schlüssel entstehen aus dem Text | Keine Seiten mit Platzhalter-Slug |
+| Page | Kopf mit Titel, Zustand, Speichern, Verwerfen, Veröffentlichen und „Im Web ansehen“; Tabs „Inhalt“ (Blocks) und „Einstellungen“ (Metadaten, Eigenschaften, SEO). Blocks als Liste von Formularen mit Hoch, Runter, Duplizieren und Löschen. Fehlende Übersetzungen zählt der Kopf, die Felder tragen den `warning`-Punkt wie `LocalizedField`. Unter dem Slug steht „Leitet weiter von: …“ mit „Entfernen“ pro altem Pfad; in den Einstellungen einer Collection ebenso. Unter md bleibt „Speichern“ als Icon-Button in der Leiste, „Im Web ansehen“ wandert ins Menü |
+| Ungespeichertes | Verlassen mit ungespeicherten Änderungen fragt nach. Zusätzlich liegt der ungespeicherte Stand mit `revision` in `localStorage` und wird beim nächsten Öffnen angeboten („Ungespeicherte Änderungen von 14:32“); nach dem Speichern wird er gelöscht | Bis zum Autosave in Phase 4 soll ein geschlossener Tab keine Arbeit kosten |
+| Löschen | Blocks und alte Weiterleitungen ohne Rückfrage, mit „Rückgängig“ im Toast. Eigenschaften, Optionen, Unterseiten, Collections und API-Keys fragen nach | Was nur im Entwurf steckt, lässt sich ohnehin verwerfen |
+| Signalfarben | Die Farben der Status-Punkte kommen im Dashboard aus `packages/tokens` (`signal-*`), dieselbe Quelle wie die Website | Wählt man im Dashboard eine Farbe, muss sie der Website entsprechen | Plan: „Blocks vorerst als einfache Formularliste“; die Formulare sind dieselben, die Phase 4 im Inspector zeigt |
 | Navigation | Sortierbare Liste mit dnd-kit und Tastatur, Switch pro Eintrag, Home gesperrt | `PageNavigation`; dnd-kit kommt damit schon in dieser Phase |
 | Markdown-Feld | Ein `Textarea` mit Monospace; Bilder darin über `UploadDropzone`, das `![](upload:<id>)` an der Cursor-Position einfügt | Der Editor ist der Spike zu Beginn von Phase 4 |
 
@@ -88,7 +93,7 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 | `collection_not_empty` | 409 | Multiton mit Unterseiten löschen |
 | `page_not_found` | 404 | Unbekannte Page |
 | `page_conflict` | 409 | `revision` des Entwurfs ist veraltet |
-| `page_incomplete` | 422 | Veröffentlichen mit fehlenden Übersetzungen; `data.missing` nennt die Pfade |
+| `page_incomplete` | 422 | Veröffentlichen mit fehlenden Übersetzungen oder leeren Pflichtfeldern; `data.missing` nennt die Pfade |
 | `slug_taken` | 409 | Slug in einer Sprache schon vergeben oder reserviert; `data.locale` nennt sie |
 | `property_not_found` | 422 | Wert oder Block für eine unbekannte Eigenschaft |
 | `template_not_found` | 404 | Unbekannte Vorlage |
@@ -119,6 +124,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Galerie mit geöffneter Lightbox
   - Hinweis-Streifen im Draft-Modus, Fehlerseite bei nicht erreichbarem API
 - Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor W3 beginnt**
+- Umgesetzt und freigegeben:
+  - Neue Karten: Singleton, Übersicht mit Filter, Übersicht ohne Unterseiten, Kopf einer Unterseite, Lightbox der Galerie, Draft-Modus, Fehlerseite (503, dieselbe Form wie 404)
+  - Filter: Link-Buttons „alle“ und jede Option mit Status-Punkt, aktiv `accent` mit `aria-current="true"`; bricht um statt seitlich zu scrollen. Nur Optionen mit veröffentlichten Unterseiten erscheinen; ein alter Link auf eine leere Option zeigt den leeren Zustand mit „alle zeigen“
+  - Streifen: Der Graustufen-Filter liegt auf der ganzen Fläche, damit auch die Farbe beim Laden grau ist (offen aus Phase 2). Die Chevrons stehen außerhalb der scrollenden Box (`.jg-strips-row`); ohne JavaScript scrollt die Reihe. Übersichts-Streifen gehören damit zu den Boxen, die seitlich scrollen dürfen ([app.md](../app.md#referenz-geräte))
+  - Kopf der Unterseite: Logo aus dem Kartenbild, Datum und die Karten-Eigenschaften; ohne Kartenbild entfällt die Logo-Spalte
+  - Galerie: Jedes Bild ist ein Link auf die größte Variante. Die Lightbox zeigt beim Laden keine Farbe, weil sie bei `contain` neben dem Bild stünde
+  - Draft-Modus: invertierter Streifen über der Navigation, „entwurf · sichtbar bis <uhrzeit>“ (Europe/Berlin, vom Server gerendert) und „beenden“
+  - Fehlerseite 503: Die Navigation zeigt nur Home, weil ihre Einträge vom API kommen
+  - Optionen einer Auswahl-Eigenschaft tragen eine Signalfarbe (`Status` im Design-System)
 
 **X2 – Dashboard**
 - Prüfen, was das [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) zeigt (`PageCollection`, `PageNavigation`, `BlockList`, `LocalizedField`, `PageEditor`); ergänzen:
@@ -128,6 +142,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Veröffentlichen, Verwerfen, Zurücknehmen, Löschen (Dialoge)
   - API-Keys: Liste, anlegen mit einmaliger Anzeige, widerrufen
 - Prüfung wie X1; **du gibst sie frei, bevor D1 beginnt**
+- Umgesetzt und freigegeben:
+  - Neue Seiten: Collection-Einstellungen (Eigenschaften), Unterseite mit Tab Inhalt (MacBook) und Tab Einstellungen (iPhone), API-Keys, Inhalte (iPhone)
+  - Neue Karten: `CollectionGeneral` (mit der Beschreibung der Übersicht), `CollectionList`, `CollectionCreate`, `BlockForms` (alle 9), `MarkdownField`, `PageDialogs`, `ApiKeyDialogs`, `SaveStates`, `EmptyStates`
+  - Optionen einer Auswahl wählen eine Signalfarbe; die sechs `signal-*` sind Tokens im Dashboard-Design-System mit den Werten der Website
+  - Leiste der Page: „Speichern“ (outline) neben „Veröffentlichen“; unter md als Icon-Button, „Im Web ansehen“ im Menü. Speicherstatus „Nicht gespeichert“ in `warning`
+  - Ungespeicherter Stand im Browser mit Hinweis „Ungespeicherte Änderungen von <uhrzeit>“, „Wiederherstellen“ und „Verwerfen“
+  - „Noch nicht vollständig“ listet fehlende Übersetzungen und leere Pflichtfelder mit „Zum Feld“
+  - Die Beschreibung der Übersicht ist von der Collection-Seite in die Einstellungen (Allgemein) gezogen; „Medien“ in der Sidebar ist durch „API-Keys“ ersetzt
 
 ### Pakete (`packages/content`, `packages/blocks`, `P`)
 
@@ -245,7 +267,7 @@ X2 ─▶ D1 ─▶ D2 ─▶ D3 ───────────────�
 
 - [ ] Eine Multiton- und eine Singleton-Collection lassen sich im Dashboard anlegen, einstellen, einblenden und sortieren
 - [ ] Eine Unterseite mit allen 9 Blocks erscheint nach dem Veröffentlichen in Übersicht und Unterseite, in beiden Sprachen unter ihren Slugs
-- [ ] Veröffentlichen ist mit einer fehlenden Übersetzung nicht möglich, und das Dashboard zeigt das Feld
+- [ ] Veröffentlichen ist mit einer fehlenden Übersetzung oder einem leeren Pflichtfeld nicht möglich, und das Dashboard zeigt das Feld
 - [ ] Ein Entwurf ist nur im Draft-Modus sichtbar; dort mit `noindex` und ohne Cache
 - [ ] Nach einer Umbenennung führt der alte Link mit 301 auf den neuen; eine zurückgenommene Unterseite ist eine 404 und lässt sich wieder veröffentlichen
 - [ ] Markdown kann kein HTML und keine Skripte in die Website bringen
