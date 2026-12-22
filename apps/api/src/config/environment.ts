@@ -27,6 +27,17 @@ const booleanString = z
   .enum(["true", "false"], rule('must be "true" or "false"'))
   .transform((value) => value === "true");
 
+/** Uploads work only with all of them; without any, they answer `storage_unavailable`. */
+const STORAGE_VARIABLES = [
+  "S3_ENDPOINT",
+  "S3_REGION",
+  "S3_BUCKET",
+  "S3_ACCESS_KEY_ID",
+  "S3_SECRET_ACCESS_KEY",
+  "S3_PUBLIC_URL",
+  "S3_PREFIX",
+] as const;
+
 const baseSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   HOST: z.string().default("127.0.0.1"),
@@ -54,6 +65,28 @@ const baseSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** The sender's address; with Graph, the mailbox that sends. */
   MAIL_FROM: z.email(rule("must be an email address")),
+  S3_ENDPOINT: httpUrl.optional(),
+  S3_REGION: z.string().optional(),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  /** Where public objects are read from, with the bucket, e.g. `https://bucket.host`. */
+  S3_PUBLIC_URL: httpUrl.optional(),
+  /** Every key stays below it, e.g. `development`, so environments can share a bucket. */
+  S3_PREFIX: z
+    .string()
+    .regex(
+      /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*$/,
+      rule("must be lowercase letters, digits and dashes, in segments separated by /"),
+    )
+    .optional(),
+  /** Bucket in the path instead of the host name; local S3 needs it. */
+  S3_FORCE_PATH_STYLE: booleanString.default(false),
+  /**
+   * The routes of the dashboard's and website's `/dev` pages. On outside production unless set;
+   * the end-to-end tests turn them on in their production build.
+   */
+  DEV_ROUTES: booleanString.optional(),
   /** Set by the image build; without it the status falls back to `git rev-parse`. */
   GIT_COMMIT: z
     .string()
@@ -92,10 +125,26 @@ const mailSchema = z.discriminatedUnion("MAIL_TRANSPORT", [smtpSchema, graphSche
 });
 
 export const environmentSchema = z.intersection(
-  baseSchema.refine(
-    (environment) => !environment.GOOGLE_CLIENT_ID === !environment.GOOGLE_CLIENT_SECRET,
-    { path: ["GOOGLE_CLIENT_ID"], error: "must be set together with GOOGLE_CLIENT_SECRET" },
-  ),
+  baseSchema
+    .refine((environment) => !environment.GOOGLE_CLIENT_ID === !environment.GOOGLE_CLIENT_SECRET, {
+      path: ["GOOGLE_CLIENT_ID"],
+      error: "must be set together with GOOGLE_CLIENT_SECRET",
+    })
+    .superRefine((environment, context) => {
+      const missing = STORAGE_VARIABLES.filter((name) => environment[name] === undefined);
+      const required = environment.NODE_ENV === "production";
+      if (missing.length === 0) return;
+      if (missing.length === STORAGE_VARIABLES.length && !required) return;
+      for (const name of missing) {
+        context.addIssue({
+          code: "custom",
+          path: [name],
+          message: required
+            ? "is required in production"
+            : "must be set with the other S3 variables",
+        });
+      }
+    }),
   mailSchema,
 );
 
@@ -147,4 +196,11 @@ export function loadEnvironment(
 ): Environment {
   const result = parseEnvironment(source);
   return result.ok ? result.environment : fail(result.problems);
+}
+
+/** Whether the `/dev` routes exist: `DEV_ROUTES`, else everywhere but in production. */
+export function devRoutesEnabled(
+  environment: Pick<Environment, "DEV_ROUTES" | "NODE_ENV">,
+): boolean {
+  return environment.DEV_ROUTES ?? environment.NODE_ENV !== "production";
 }

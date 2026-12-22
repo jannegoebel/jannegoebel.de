@@ -1,0 +1,8 @@
+{
+  "extends": "@jg/config/tsconfig/react.json",
+  "compilerOptions": {
+    /* Tests render with react-dom/server under Node */
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

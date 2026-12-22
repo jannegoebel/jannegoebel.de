@@ -1,0 +1,33 @@
+{
+  "name": "@jg/blocks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Blocks der Seiten: Renderer, die Website und Dashboard-Vorschau gemeinsam nutzen",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./image": "./src/image.tsx"
+  },
+  "scripts": {
+    "check:types": "tsc -p tsconfig.json",
+    "lint": "oxlint --config ../../.oxlintrc.json",
+    "format": "oxfmt --config ../../.oxfmtrc.json",
+    "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
+    "test": "node --import=@oxc-node/core/register --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' 'test/**/*.test.tsx'"
+  },
+  "devDependencies": {
+    "@jg/config": "workspace:*",
+    "@oxc-node/core": "^1.0.3",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
+}

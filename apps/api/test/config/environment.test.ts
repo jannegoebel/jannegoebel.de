@@ -42,6 +42,7 @@ t.test("parses a valid environment with defaults", async (t) => {
     MAIL_PORT: 1126,
     MAIL_SECURE: false,
     MAIL_FROM: "info@example.test",
+    S3_FORCE_PATH_STYLE: false,
   });
   t.notOk("GIT_COMMIT" in result.environment);
   t.ok(Object.isFrozen(result.environment));
@@ -144,6 +145,58 @@ t.test("Graph needs its own variables, and none of SMTP's", async (t) => {
     "GRAPH_TENANT_ID: must be a GUID",
     "GRAPH_SECRET_EXPIRES_AT: must be a date such as 2027-12-31",
   ]);
+});
+
+const storage = {
+  S3_ENDPOINT: "http://127.0.0.1:9118/",
+  S3_REGION: "us-east-1",
+  S3_BUCKET: "jannegoebel",
+  S3_ACCESS_KEY_ID: "access-key",
+  S3_SECRET_ACCESS_KEY: "secret-key",
+  S3_PUBLIC_URL: "http://127.0.0.1:9118/jannegoebel/",
+  S3_PREFIX: "development",
+};
+
+t.test("storage takes all S3 variables, or none outside production", async (t) => {
+  const result = parseEnvironment({ ...valid, ...storage, S3_FORCE_PATH_STYLE: "true" });
+  if (!result.ok) return t.fail(result.problems.join(", "));
+  t.match(result.environment, {
+    S3_ENDPOINT: "http://127.0.0.1:9118",
+    S3_PUBLIC_URL: "http://127.0.0.1:9118/jannegoebel",
+    S3_PREFIX: "development",
+    S3_FORCE_PATH_STYLE: true,
+  });
+
+  t.same(problemsFor(valid), [], "none at all");
+  t.same(problemsFor({ ...valid, S3_BUCKET: "jannegoebel", S3_PREFIX: "development" }), [
+    "S3_ENDPOINT: must be set with the other S3 variables",
+    "S3_REGION: must be set with the other S3 variables",
+    "S3_ACCESS_KEY_ID: must be set with the other S3 variables",
+    "S3_SECRET_ACCESS_KEY: must be set with the other S3 variables",
+    "S3_PUBLIC_URL: must be set with the other S3 variables",
+  ]);
+  t.same(problemsFor({ ...valid, NODE_ENV: "production" }), [
+    "S3_ENDPOINT: is required in production",
+    "S3_REGION: is required in production",
+    "S3_BUCKET: is required in production",
+    "S3_ACCESS_KEY_ID: is required in production",
+    "S3_SECRET_ACCESS_KEY: is required in production",
+    "S3_PUBLIC_URL: is required in production",
+    "S3_PREFIX: is required in production",
+  ]);
+});
+
+t.test("the S3 prefix is lowercase segments that cannot leave the bucket's root", async (t) => {
+  for (const prefix of ["production", "jannegoebel/next", "e2e"]) {
+    t.same(problemsFor({ ...valid, ...storage, S3_PREFIX: prefix }), [], prefix);
+  }
+  for (const prefix of ["/production", "production/", "a//b", "../x", "Production", "a b"]) {
+    t.same(
+      problemsFor({ ...valid, ...storage, S3_PREFIX: prefix }),
+      ["S3_PREFIX: must be lowercase letters, digits and dashes, in segments separated by /"],
+      prefix,
+    );
+  }
 });
 
 t.test("never includes values in problems", async (t) => {

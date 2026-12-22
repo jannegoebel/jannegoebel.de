@@ -339,5 +339,32 @@
   "time": {
     "today": "Heute, {{time}}",
     "yesterday": "Gestern, {{time}}"
+  },
+  "imageField": {
+    "label": "Bild",
+    "drop": "Bild hierher ziehen oder",
+    "choose": "auswählen",
+    "rules": "JPG, PNG, WebP oder AVIF · bis 30 MB",
+    "uploading": "Upload",
+    "uploadingShare": "Wird hochgeladen · {{share}} %",
+    "processing": "Varianten werden erstellt",
+    "processingText": "Du kannst weiterarbeiten.",
+    "cancel": "Abbrechen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen",
+    "removed": "Bild entfernt",
+    "undo": "Rückgängig",
+    "sizes_one": "{{count}} Größe · WebP",
+    "sizes_other": "{{count}} Größen · WebP",
+    "error": "Fehler",
+    "chooseOther": "Andere Datei wählen",
+    "unavailable": "Uploads sind gerade nicht möglich",
+    "unavailableText": "Der Speicher für Bilder ist nicht erreichbar. Alles andere in diesem Formular lässt sich speichern.",
+    "retry": "Erneut versuchen",
+    "failure": {
+      "not_an_image": "Die Datei ließ sich nicht als Bild lesen.",
+      "image_too_large": "Das Bild hat zu viele Pixel. Erlaubt sind 100 Megapixel und 16383 Pixel pro Seite.",
+      "processing_failed": "Die Varianten ließen sich nicht erstellen. Versuch es später noch einmal."
+    }
   }
 }

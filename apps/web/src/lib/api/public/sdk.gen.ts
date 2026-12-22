@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetStatusData, GetStatusErrors, GetStatusResponses } from './types.gen.ts';
+import type { GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetStatusData, GetStatusErrors, GetStatusResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,11 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * The image of the dev pages, not in production
+ */
+export const getDevImage = <ThrowOnError extends boolean = false>(options?: Options<GetDevImageData, ThrowOnError>): RequestResult<GetDevImageResponses, GetDevImageErrors, ThrowOnError> => (options?.client ?? client).get<GetDevImageResponses, GetDevImageErrors, ThrowOnError>({ url: '/public/v1/dev/image', ...options });
 
 /**
  * Running platform version

@@ -339,5 +339,32 @@
   "time": {
     "today": "Today, {{time}}",
     "yesterday": "Yesterday, {{time}}"
+  },
+  "imageField": {
+    "label": "Image",
+    "drop": "Drag an image here or",
+    "choose": "choose one",
+    "rules": "JPG, PNG, WebP or AVIF · up to 30 MB",
+    "uploading": "Upload",
+    "uploadingShare": "Uploading · {{share}} %",
+    "processing": "Creating sizes",
+    "processingText": "You can keep working.",
+    "cancel": "Cancel",
+    "replace": "Replace",
+    "remove": "Remove",
+    "removed": "Image removed",
+    "undo": "Undo",
+    "sizes_one": "{{count}} size · WebP",
+    "sizes_other": "{{count}} sizes · WebP",
+    "error": "Error",
+    "chooseOther": "Choose another file",
+    "unavailable": "Uploads are not possible right now",
+    "unavailableText": "Image storage cannot be reached. Everything else in this form can be saved.",
+    "retry": "Try again",
+    "failure": {
+      "not_an_image": "The file could not be read as an image.",
+      "image_too_large": "The image has too many pixels. Up to 100 megapixels and 16383 pixels per side are allowed.",
+      "processing_failed": "The sizes could not be created. Try again later."
+    }
   }
 }

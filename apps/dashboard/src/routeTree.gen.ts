@@ -22,6 +22,7 @@ import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
+import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 
 const AppRoute = AppRouteImport.update({
@@ -88,6 +89,11 @@ const SignInCodeRoute = SignInCodeRouteImport.update({
   path: '/sign-in/code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppDevImageFieldRoute = AppDevImageFieldRouteImport.update({
+  id: '/dev/image-field',
+  path: '/dev/image-field',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDevTokensRoute = AppDevTokensRouteImport.update({
   id: '/dev/tokens',
   path: '/dev/tokens',
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/audit-log': typeof AppAuditLogRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/sign-in/': typeof SignInIndexRoute
+  '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesByTo {
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/sign-in/code': typeof SignInCodeRoute
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInIndexRoute
+  '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesById {
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/sign-in/code': typeof SignInCodeRoute
   '/_app/': typeof AppIndexRoute
   '/sign-in/': typeof SignInIndexRoute
+  '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRouteTypes {
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/audit-log'
     | '/sign-in/code'
     | '/sign-in/'
+    | '/dev/image-field'
     | '/dev/tokens'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/sign-in/code'
     | '/'
     | '/sign-in'
+    | '/dev/image-field'
     | '/dev/tokens'
   id:
     | '__root__'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/sign-in/code'
     | '/_app/'
     | '/sign-in/'
+    | '/_app/dev/image-field'
     | '/_app/dev/tokens'
   fileRoutesById: FileRoutesById
 }
@@ -296,6 +308,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/dev/image-field': {
+      id: '/_app/dev/image-field'
+      path: '/dev/image-field'
+      fullPath: '/dev/image-field'
+      preLoaderRoute: typeof AppDevImageFieldRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dev/tokens': {
       id: '/_app/dev/tokens'
       path: '/dev/tokens'
@@ -310,6 +329,7 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAuditLogRoute: typeof AppAuditLogRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
 }
 
@@ -317,6 +337,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAuditLogRoute: AppAuditLogRoute,
   AppIndexRoute: AppIndexRoute,
+  AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
 }
 

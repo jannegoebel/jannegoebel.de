@@ -10,6 +10,8 @@ export const MAILPIT_SMTP_PORT = 1127;
 export const MONGO_URL = "mongodb://127.0.0.1:27119/?replicaSet=rs0";
 export const REDIS_URL = "redis://127.0.0.1:6481/0";
 export const WORKER_URL = "http://127.0.0.1:4113";
+/** The S3 service of compose.e2e.yml, with the bucket its init container prepares. */
+export const S3_URL = "http://127.0.0.1:9119";
 
 /** The API's log, copied to a file: the setup code is only there. */
 export const API_LOG = join(tmpdir(), "jannegoebel-e2e-api.log");

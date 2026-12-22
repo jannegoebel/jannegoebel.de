@@ -12,7 +12,7 @@ import { AUTH_BASE_PATH } from "./auth/auth.ts";
 import { authPlugin } from "./auth/plugin.ts";
 import { authRoutes } from "./auth/routes.ts";
 import { authenticateBySession } from "./auth/session.ts";
-import type { Environment } from "./config/environment.ts";
+import { devRoutesEnabled, type Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
 import { accessEnforcementPlugin } from "./http/access.ts";
@@ -25,6 +25,11 @@ import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
+import { uploadsPlugin } from "./modules/uploads/plugin.ts";
+import type { ImageLimits } from "./modules/uploads/variants.ts";
+import { storageFromEnvironment } from "./storage/from-environment.ts";
+import type { ObjectStore } from "./storage/object-store.ts";
+import { storagePlugin } from "./storage/plugin.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -45,6 +50,10 @@ export type ApplicationOptions = {
   redis?: Redis;
   /** Prefix of the job keys in Redis; tests use their own. */
   jobPrefix?: string;
+  /** Object storage; tests pass an in-memory fake. Defaults to S3 from the environment. */
+  objectStore?: ObjectStore | null;
+  /** Limits of uploaded images; tests make them small. */
+  imageLimits?: ImageLimits;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -55,13 +64,15 @@ export async function createApplication({
   mongoClient,
   redis,
   jobPrefix,
+  objectStore,
+  imageLimits,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
     loggerInstance: logger,
     ...requestLoggingOptions({ quietPaths: [HEALTH_PATH] }),
     trustProxy: environment.TRUST_PROXY,
-    // Uploads go straight to the bucket later, so JSON bodies stay small.
+    // Uploads go straight to the bucket, so JSON bodies stay small.
     bodyLimit: 1024 * 1024,
     routerOptions: { ignoreTrailingSlash: true },
   }).withTypeProvider<ZodTypeProvider>();
@@ -90,6 +101,8 @@ export async function createApplication({
       connect: connectInfrastructure,
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
+    await app.register(storagePlugin, storageFromEnvironment(environment, objectStore));
+    await app.register(uploadsPlugin, { limits: imageLimits, connect: connectInfrastructure });
     await app.register(mailPlugin);
     await app.register(alertsPlugin);
     await app.register(auditPlugin, {
@@ -105,8 +118,9 @@ export async function createApplication({
 
     await app.register(healthRoutes);
     await app.register(authRoutes, { prefix: AUTH_BASE_PATH, serverUrl: environment.SERVER_URL });
-    await app.register(internalScope, { prefix: INTERNAL_PREFIX });
-    await app.register(publicScope, { prefix: PUBLIC_PREFIX });
+    const devRoutes = devRoutesEnabled(environment);
+    await app.register(internalScope, { prefix: INTERNAL_PREFIX, devRoutes });
+    await app.register(publicScope, { prefix: PUBLIC_PREFIX, devRoutes });
   } catch (error) {
     // Closes what connected before the failure, so the process can exit.
     await app.close();

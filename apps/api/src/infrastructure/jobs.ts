@@ -30,6 +30,9 @@ export type JobProducer<Data> = {
   schedule: (id: string, pattern: string, data: Data) => Promise<void>;
 };
 
+/** Runs a job; `final` says whether a failure now is the last one. */
+export type JobRunner<Data> = (data: Data, attempt: { final: boolean }) => Promise<void>;
+
 /** Told the queue of every job that failed for good. */
 export type FailureListener = (queue: string) => Promise<void>;
 
@@ -37,7 +40,7 @@ export type Jobs = {
   /** The adding side of a queue. */
   producer: <Data>(definition: QueueDefinition<Data>) => JobProducer<Data>;
   /** The running side of a queue: starts once the app is ready, stops when it closes. */
-  worker: <Data>(definition: QueueDefinition<Data>, run: (data: Data) => Promise<void>) => void;
+  worker: <Data>(definition: QueueDefinition<Data>, run: JobRunner<Data>) => void;
   /** Listens for jobs that failed for good, in this process's workers. */
   onFailure: (listener: FailureListener) => void;
 };
@@ -146,25 +149,29 @@ function createWorker<Data>(
   app: FastifyInstance,
   prefix: string,
   { name, concurrency }: QueueDefinition<Data>,
-  run: (data: Data) => Promise<void>,
+  run: JobRunner<Data>,
   failureListeners: FailureListener[],
 ): void {
   // The worker waits out an outage instead of giving up.
   const connection = app.redis.duplicate({ keyPrefix: "", maxRetriesPerRequest: null });
-  const worker = new Worker(name, async (job: Job<Data>) => run(job.data), {
-    connection,
-    prefix,
-    concurrency,
-    autorun: false,
-    // How soon the worker looks for Redis again, and so how long closing takes during an outage.
-    // The default of 15 seconds is longer than the process has to shut down.
-    runRetryDelay: 1_000,
-    settings: {
-      // The delay comes with the job, as every other option of the producer.
-      backoffStrategy: (attemptsMade, _type, error, job) =>
-        backoff((job!.opts.backoff as { delay: number }).delay, attemptsMade, error),
+  const worker = new Worker(
+    name,
+    async (job: Job<Data>) => run(job.data, { final: job.attemptsMade + 1 >= job.opts.attempts! }),
+    {
+      connection,
+      prefix,
+      concurrency,
+      autorun: false,
+      // How soon the worker looks for Redis again, and so how long closing takes during an outage.
+      // The default of 15 seconds is longer than the process has to shut down.
+      runRetryDelay: 1_000,
+      settings: {
+        // The delay comes with the job, as every other option of the producer.
+        backoffStrategy: (attemptsMade, _type, error, job) =>
+          backoff((job!.opts.backoff as { delay: number }).delay, attemptsMade, error),
+      },
     },
-  });
+  );
 
   worker.on("failed", (job, err) => {
     /* c8 ignore next: BullMQ passes no job only when the job vanished from Redis */

@@ -1,0 +1,52 @@
+---
+// Development and e2e only, therefore not translated: Image from @jg/blocks in the three widths of
+// the image block, with the dev image the dashboard sets on /dev/image-field.
+import { DEV_ROUTES } from "astro:env/server";
+import { IMAGE_SIZES, Image } from "@jg/blocks/image";
+import Layout from "../layouts/Layout.astro";
+import { dataOf, getDevImage } from "../lib/api/client.ts";
+import NotFound from "../views/NotFound.astro";
+
+const enabled = import.meta.env.DEV || DEV_ROUTES === true;
+if (!enabled) Astro.response.status = 404;
+const image = enabled ? (await dataOf(getDevImage({ throwOnError: true }))).image : null;
+
+const WIDTHS = [
+  { name: "text", box: "max-w-[80ch]" },
+  { name: "wide", box: "max-w-[120ch]" },
+  { name: "full", box: "" },
+] as const;
+---
+
+{enabled ? (
+  <Layout title="Image">
+    <div class="flex flex-col items-center gap-8">
+      {/* 80ch of the body font, not of the heading's. */}
+      <div class="w-full max-w-[80ch]">
+        <h1 class="text-3xl">Image</h1>
+      </div>
+      {image ? (
+        WIDTHS.map(({ name, box }, index) => (
+          <figure class:list={["m-0 flex w-full flex-col gap-2", box]} data-width={name}>
+            <Image
+              image={image}
+              alt=""
+              sizes={IMAGE_SIZES[name]}
+              priority={index === 0}
+              className="block h-auto w-full"
+            />
+            <figcaption class="text-xs text-muted-foreground normal-case">
+              {name}: {image.width} × {image.height}, {image.variants.length} sizes
+            </figcaption>
+          </figure>
+        ))
+      ) : (
+        <p class="w-full max-w-[80ch] normal-case">
+          No dev image yet. Set one in the dashboard on /dev/image-field.
+        </p>
+      )}
+    </div>
+  </Layout>
+) : (
+  <NotFound />
+)}

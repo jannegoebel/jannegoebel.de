@@ -64,6 +64,45 @@ services:
       timeout: 3s
       retries: 10
 
+  # S3 for uploads (versitygw on its posix backend). Uploads go there straight from the browser.
+  s3:
+    image: versity/versitygw:v1.12.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9118:7070"
+    volumes:
+      - s3:/data
+    environment:
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+      VGW_HEALTH: /health
+      ROOT_ACCESS_KEY_ID: jannegoebel-dev
+      ROOT_SECRET_ACCESS_KEY: jannegoebel-dev-secret
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7070/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Creates the bucket and sets what production sets once by hand: the dashboard may upload
+  # (CORS), and anyone may read variants (*.webp), never originals. Safe to run again.
+  s3-init:
+    image: amazon/aws-cli:2.43.4
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: jannegoebel-dev
+      AWS_SECRET_ACCESS_KEY: jannegoebel-dev-secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://s3:7070
+      BUCKET: jannegoebel
+      DASHBOARD_ORIGIN: http://127.0.0.1:5110
+    volumes:
+      - ./infrastructure/s3-init.sh:/s3-init.sh:ro
+    entrypoint: ["sh", "/s3-init.sh"]
+
 volumes:
   mongodb:
   redis:
+  s3:

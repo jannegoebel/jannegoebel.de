@@ -3,6 +3,14 @@ import type { SmtpEnvironment } from "../../src/config/environment.ts";
 /** Redis from docker-compose.dev.yml; override with TEST_REDIS_URL. */
 export const TEST_REDIS_URL = process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6480/0";
 
+/** The S3 service from docker-compose.dev.yml; override with TEST_S3_URL. */
+export const TEST_S3 = {
+  endpoint: process.env.TEST_S3_URL ?? "http://127.0.0.1:9118",
+  region: "us-east-1",
+  accessKeyId: "jannegoebel-dev",
+  secretAccessKey: "jannegoebel-dev-secret",
+} as const;
+
 /** A valid environment pointing at addresses where nothing listens. */
 export function testEnvironment(overrides: Partial<SmtpEnvironment> = {}): SmtpEnvironment {
   return Object.freeze({
@@ -24,6 +32,7 @@ export function testEnvironment(overrides: Partial<SmtpEnvironment> = {}): SmtpE
     MAIL_PORT: 1,
     MAIL_SECURE: false,
     MAIL_FROM: "info@example.test",
+    S3_FORCE_PATH_STYLE: false,
     ...overrides,
   });
 }

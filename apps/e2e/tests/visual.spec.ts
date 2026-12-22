@@ -13,10 +13,18 @@ const PAGES = [
   { name: "website-home-en", url: `${WEBSITE_URL}/en`, ready: "Software developer." },
   { name: "website-404-de", url: `${WEBSITE_URL}/gibt-es-nicht`, ready: "Seite nicht gefunden" },
   { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
+  { name: "website-dev-image", url: `${WEBSITE_URL}/dev/image`, ready: "Image" },
   // Signed in, the User's language counts; tests/user/ looks at the overview in English.
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
   { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
+  // A developer's page in English; the field itself speaks the User's language.
+  {
+    name: "dashboard-dev-image-field",
+    url: `${DASHBOARD_URL}/dev/image-field`,
+    // With or without a saved image, the field is there.
+    ready: "Cover image",
+  },
   {
     name: "dashboard-sign-in-de",
     url: `${DASHBOARD_URL}/sign-in`,

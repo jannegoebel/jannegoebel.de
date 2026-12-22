@@ -10,7 +10,14 @@ export const API_ERROR_CODES = [
   "rate_limited",
   "setup_code_invalid",
   "setup_done",
+  "storage_unavailable",
   "unauthorized",
+  "upload_mismatch",
+  "upload_missing",
+  "upload_not_found",
+  "upload_not_ready",
+  "upload_too_large",
+  "upload_type_not_allowed",
   "validation_failed",
 ] as const;
 

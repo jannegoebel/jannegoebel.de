@@ -2,6 +2,10 @@
 
 import * as z from 'zod';
 
+export const zDevImageFieldsInput = z.object({
+    uploadId: z.string().nullable()
+});
+
 /**
  * What happened
  */
@@ -56,9 +60,37 @@ export const zSetupInput = z.object({
     language: zLanguageInput
 });
 
+export const zUploadPurposeInput = z.enum(['image']);
+
+export const zUploadFieldsInput = z.object({
+    purpose: zUploadPurposeInput,
+    contentType: z.string().min(1).max(100),
+    size: z.int().gte(1).lte(9007199254740991)
+});
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
+});
+
+export const zImage = z.object({
+    id: z.string(),
+    url: z.string(),
+    width: z.int().gte(-9007199254740991).lte(9007199254740991),
+    height: z.int().gte(-9007199254740991).lte(9007199254740991),
+    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
+    variants: z.array(z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991),
+        url: z.string()
+    }))
+});
+
+/**
+ * Only outside production
+ */
+export const zDevImage = z.object({
+    image: zImage.nullable()
 });
 
 /**
@@ -197,6 +229,51 @@ export const zInternalStatus = z.object({
     redis: zServiceState
 });
 
+export const zUploadPurpose = z.enum(['image']);
+
+export const zUpload = z.object({
+    id: z.string(),
+    purpose: zUploadPurpose,
+    state: z.enum([
+        'pending',
+        'processing',
+        'ready',
+        'failed'
+    ]),
+    failure: z.enum([
+        'not_an_image',
+        'image_too_large',
+        'processing_failed'
+    ]).nullable(),
+    image: zImage.nullable()
+});
+
+export const zNewUpload = z.object({
+    upload: zUpload,
+    url: z.string(),
+    contentType: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetDevImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zDevImage
+});
+
+export const zSetDevImageBody = zDevImageFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zSetDevImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zDevImage
+});
+
 export const zConfirmEmailBody = zEmailVerificationInput;
 
 /**
@@ -322,4 +399,41 @@ export const zGetStatusResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zInternalStatus
+});
+
+export const zCreateUploadBody = zUploadFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateUploadResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNewUpload
+});
+
+export const zCompleteUploadPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zCompleteUploadResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zUpload
+});
+
+export const zGetUploadPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetUploadResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zUpload
 });

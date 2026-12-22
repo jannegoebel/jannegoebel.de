@@ -4,6 +4,8 @@ export type RuntimeConfig = {
   apiUrl: string;
   /** The website, without a trailing slash. */
   websiteUrl: string;
+  /** Whether the `/dev` pages exist; the API has the same switch (`DEV_ROUTES`). */
+  devRoutes: boolean;
 };
 
 declare global {
@@ -28,6 +30,8 @@ export function parseRuntimeConfig(value: unknown): RuntimeConfig {
   return Object.freeze({
     apiUrl: candidate.apiUrl as string,
     websiteUrl: candidate.websiteUrl as string,
+    // A server that predates the switch shows no /dev pages.
+    devRoutes: candidate.devRoutes === true,
   });
 }
 
