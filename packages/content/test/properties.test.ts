@@ -5,6 +5,7 @@ import {
   type PropertyDefinition,
   PropertyDefinitionSchema,
   PropertyDefinitionsSchema,
+  displayProperty,
   propertyUploads,
   propertyValuesSchema,
   pruneValues,
@@ -119,4 +120,47 @@ test("pruning keeps a text when translatable is switched", () => {
 test("image properties name their uploads", () => {
   assert.deepEqual(propertyUploads({ logo: UPLOAD, note: "x" }, DEFINITIONS), [UPLOAD]);
   assert.deepEqual(propertyUploads({ logo: null }, DEFINITIONS), []);
+});
+
+test("values appear in the page's language", () => {
+  const [status, role, note, since, link, stars, open, logo] = DEFINITIONS as [
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+    PropertyDefinition,
+  ];
+  assert.deepEqual(displayProperty(status, "planning", "en"), {
+    kind: "status",
+    label: "planning",
+    color: "green-soft",
+  });
+  assert.equal(displayProperty(status, "gone", "de"), null);
+  assert.deepEqual(displayProperty(role, { de: "Entwicklung", en: "Development" }, "en"), {
+    kind: "text",
+    text: "Development",
+  });
+  assert.equal(displayProperty(role, { de: "Entwicklung", en: " " }, "en"), null);
+  assert.deepEqual(displayProperty(note, "intern", "en"), { kind: "text", text: "intern" });
+  assert.deepEqual(displayProperty(since, "2026-12-19", "de"), {
+    kind: "text",
+    text: "19.12.2026",
+  });
+  assert.deepEqual(displayProperty(since, "2026-12-19", "en"), {
+    kind: "text",
+    text: "12/19/2026",
+  });
+  assert.deepEqual(displayProperty(stars, 1234.5, "de"), { kind: "text", text: "1.234,5" });
+  assert.deepEqual(displayProperty(open, true, "de"), { kind: "text", text: "ja" });
+  assert.deepEqual(displayProperty(open, false, "en"), { kind: "text", text: "no" });
+  assert.deepEqual(displayProperty(link, "https://jannegoebel.de", "de"), {
+    kind: "link",
+    url: "https://jannegoebel.de",
+  });
+  assert.equal(displayProperty(logo, UPLOAD, "de"), null);
+  assert.equal(displayProperty(note, null, "de"), null);
+  assert.equal(displayProperty(note, undefined, "de"), null);
 });

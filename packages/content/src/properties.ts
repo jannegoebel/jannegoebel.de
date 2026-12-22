@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DaySchema, LocalIdSchema, UploadIdSchema } from "./ids.ts";
-import { both, localizedText } from "./localized.ts";
+import { both, type Language, type Localized, localizedText } from "./localized.ts";
 
 export const PROPERTY_TYPES = [
   "text",
@@ -151,4 +151,57 @@ export function propertyUploads(
     .filter((definition) => definition.type === "image")
     .map((definition) => values[definition.id])
     .filter((id): id is string => typeof id === "string");
+}
+
+/** How a value appears on the website: a status dot, a short text, or a link. */
+export const PropertyDisplaySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("status"), label: z.string(), color: z.enum(SIGNAL_COLORS) }),
+  z.object({ kind: z.literal("text"), text: z.string() }),
+  z.object({ kind: z.literal("link"), url: z.string() }),
+]);
+export type PropertyDisplay = z.infer<typeof PropertyDisplaySchema>;
+
+const LOCALES: Record<Language, string> = { de: "de-DE", en: "en-US" };
+const YES_NO: Record<Language, [string, string]> = { de: ["ja", "nein"], en: ["yes", "no"] };
+
+/** A day in the page's language: `19.12.2026`, `12/19/2026`. */
+export function formatDay(day: string, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALES[language], {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/**
+ * A value as the website shows it, in one language; null when there is nothing to show: no value,
+ * an option that is gone, an empty text, or an image (images are the card image, not a property).
+ */
+export function displayProperty(
+  definition: PropertyDefinition,
+  value: unknown,
+  language: Language,
+): PropertyDisplay | null {
+  if (value === null || value === undefined) return null;
+  switch (definition.type) {
+    case "select": {
+      const option = definition.options.find((candidate) => candidate.id === value);
+      return option ? { kind: "status", label: option.label[language], color: option.color } : null;
+    }
+    case "text": {
+      const text = definition.translatable ? (value as Localized<string>)[language] : String(value);
+      return text.trim() ? { kind: "text", text } : null;
+    }
+    case "date":
+      return { kind: "text", text: formatDay(String(value), language) };
+    case "number":
+      return { kind: "text", text: new Intl.NumberFormat(LOCALES[language]).format(Number(value)) };
+    case "boolean":
+      return { kind: "text", text: YES_NO[language][value ? 0 : 1] };
+    case "url":
+      return { kind: "link", url: String(value) };
+    case "image":
+      return null;
+  }
 }

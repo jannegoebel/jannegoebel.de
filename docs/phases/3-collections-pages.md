@@ -183,6 +183,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Registry, Schemas und Renderer der 9 Blocks mit den Styles aus dem Design-System; Spalten mit einer Ebene, Eigenschaft nur in Multitons
 - Seite `/dev/blocks` der Website: jeder Block mit Beispieldaten, ohne API
 - Tests mit React-Rendering pro Block; eine zweite Ebene Spalten wird abgelehnt; externe Links tragen `rel`
+- Umgesetzt:
+  - Jeder Typ in `packages/blocks/src/<typ>/` mit `schema.ts` und `render.tsx`. Zum Schema gehört auch `resolve`: Der Block selbst weiß, wie er in einer Sprache aussieht. So lösen API (A5) und später die Vorschau (Phase 4) mit demselben Code auf
+  - Exporte ohne React (`@jg/blocks/schema`, `@jg/blocks/registry`) für API und Dashboard, mit React (`@jg/blocks/render`) für Website und Vorschau
+  - Ein Block, der nichts zu zeigen hat, fällt beim Auflösen weg (leerer Markdown, unbekanntes Upload, Eigenschaft ohne Wert); eine leere Spalte behält ihren Platz. Leere Zeilen und Spalten einer Tabelle entfallen
+  - Pflicht zum Veröffentlichen: das Bild eines Bild-Blocks, dazu die Felder aus den Entscheidungen. `required()` in `packages/content` gilt dafür für jedes Feld, nicht nur für Text, und auch innerhalb von `.optional()`
+  - Link-Buttons erlauben `https`, `http`, `mailto` und Pfade der Website (`/kontakt`); `//host`, `javascript:` und relative Pfade ohne `/` nicht
+  - Eigenschaften zeigt `displayProperty` (in `packages/content`): Auswahl als Status, URL als Link, Datum, Zahl, Ja/Nein und Text als `name wert` in der Seitensprache. `PropertyValue` rendert das, auch für Kacheln und Kopf der Unterseite
+  - Die Galerie verlinkt jedes Bild auf seine größte Variante (`data-lightbox`); die Buttons des Karussells sind `hidden`, bis das Skript der Website sie zeigt (W3)
+  - Das HTML aus Markdown bekommt sein Aussehen aus `@jg/blocks/blocks.css` (`.jg-prose`). Die Button-Klassen liegen jetzt in `@jg/blocks/button`; `apps/web/src/lib/button.ts` reicht sie durch
+  - `/dev/blocks` gibt es nur in `astro dev`, mit `?lang=en` auf Englisch; das Beispielbild ist das Avatar der Website
 
 ### API (`apps/api`, `A`)
 

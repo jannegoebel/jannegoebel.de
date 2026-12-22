@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
 import { formatPath, missingFields } from "../src/completeness.ts";
-import { localizedText, requiredText } from "../src/localized.ts";
+import { localizedText, required } from "../src/localized.ts";
 
 /** A page-like schema with nested blocks, as packages/blocks will build them. */
 const Image = z.object({ type: z.literal("image"), alt: localizedText(200, { required: true }) });
@@ -10,7 +10,8 @@ const Markdown = z.object({ type: z.literal("markdown"), source: localizedText(1
 const Button = z.object({
   type: z.literal("button"),
   label: localizedText(60, { required: true }),
-  url: requiredText(z.string()),
+  url: required(z.string()),
+  image: required(z.string().nullable()).optional(),
 });
 const Columns = z.object({
   type: z.literal("columns"),
@@ -19,6 +20,7 @@ const Columns = z.object({
 const Page = z.object({
   title: localizedText(120, { required: true }),
   teaser: localizedText(300).optional(),
+  subtitle: localizedText(100, { required: true }).optional(),
   caption: localizedText(100).nullable(),
   tags: z.record(z.string(), localizedText(40)),
   blocks: z.array(z.union([Image, Markdown, Button, Columns])),
@@ -28,6 +30,7 @@ const Page = z.object({
 
 const complete = {
   title: { de: "Personal v2", en: "Personal v2" },
+  subtitle: { de: "Website", en: "Website" },
   teaser: { de: "", en: "" },
   caption: null,
   tags: {},
@@ -63,20 +66,28 @@ test("a required field needs both languages, even when both are empty", () => {
 
 test("a required field that is missing altogether counts in both languages", () => {
   assert.deepEqual(paths({ ...complete, title: undefined }), ["title.de", "title.en"]);
+  assert.deepEqual(paths({ ...complete, subtitle: undefined }), ["subtitle.de", "subtitle.en"]);
 });
 
 test("blocks report their index and the field of their type", () => {
   const blocks = [
     { type: "markdown", source: { de: "Text", en: "" } },
     { type: "image", alt: { de: "", en: "" } },
-    { type: "button", label: { de: "Los", en: "Go" }, url: " " },
-    { type: "button", label: { de: "Los", en: "Go" }, url: "https://jannegoebel.de" },
+    { type: "button", label: { de: "Los", en: "Go" }, url: " ", image: "logo" },
+    {
+      type: "button",
+      label: { de: "Los", en: "Go" },
+      url: "https://jannegoebel.de",
+      image: "logo",
+    },
+    { type: "button", label: { de: "Los", en: "Go" }, url: "/kontakt", image: null },
   ];
   assert.deepEqual(paths({ ...complete, blocks }), [
     "blocks.0.source.en",
     "blocks.1.alt.de",
     "blocks.1.alt.en",
     "blocks.2.url",
+    "blocks.4.image",
   ]);
 });
 

@@ -2,18 +2,27 @@
   "name": "@jg/blocks",
   "version": "0.0.0",
   "private": true,
-  "description": "Blocks der Seiten: Renderer, die Website und Dashboard-Vorschau gemeinsam nutzen",
+  "description": "Blocks der Seiten: Schemas, Auflösung und Renderer, die API, Website und Dashboard-Vorschau gemeinsam nutzen",
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./image": "./src/image.tsx"
+    "./image": "./src/image.tsx",
+    "./button": "./src/button.ts",
+    "./schema": "./src/schema.ts",
+    "./registry": "./src/registry.ts",
+    "./render": "./src/render.tsx",
+    "./blocks.css": "./src/blocks.css"
   },
   "scripts": {
     "check:types": "tsc -p tsconfig.json",
     "lint": "oxlint --config ../../.oxlintrc.json",
     "format": "oxfmt --config ../../.oxfmtrc.json",
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
-    "test": "node --import=@oxc-node/core/register --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' 'test/**/*.test.tsx'"
+    "test": "node --import=@oxc-node/core/register --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-include='src/**' --test-coverage-exclude='src/**/*.css' 'test/**/*.test.ts' 'test/**/*.test.tsx'"
+  },
+  "dependencies": {
+    "@jg/content": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@jg/config": "workspace:*",

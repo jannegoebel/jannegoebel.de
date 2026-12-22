@@ -6,6 +6,7 @@
 @import "@jg/tokens/fonts.css";
 @import "@jg/tokens/tokens.css";
 @import "@jg/tokens/theme.css";
+@import "@jg/blocks/blocks.css";
 
 /* The blocks are rendered here; Tailwind finds their classes only when it looks. */
 @source "../../../../packages/blocks/src";

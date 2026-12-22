@@ -44,7 +44,7 @@ const devPages: AstroIntegration = {
       const image = new URL("./src/dev/image.astro", import.meta.url);
       injectRoute({ pattern: "/dev/image", entrypoint: image });
       if (command !== "dev") return;
-      for (const page of ["status", "tokens"]) {
+      for (const page of ["status", "tokens", "blocks"]) {
         const entrypoint = new URL(`./src/dev/${page}.astro`, import.meta.url);
         injectRoute({ pattern: `/dev/${page}`, entrypoint });
       }

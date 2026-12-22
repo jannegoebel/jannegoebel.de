@@ -54,8 +54,10 @@ function walk(
   }
 
   if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable) {
-    if (value === undefined || value === null) return;
-    walk(schema.unwrap() as z.ZodType, value, path, missing);
+    const inner = schema.unwrap() as z.ZodType;
+    // An empty value ends the walk, unless the field inside has to be filled.
+    if ((value === undefined || value === null) && !isRequired(inner)) return;
+    walk(inner, value, path, missing);
   } else if (schema instanceof z.ZodDefault) {
     walk(schema.unwrap() as z.ZodType, value, path, missing);
   } else if (schema instanceof z.ZodPipe) {
@@ -119,6 +121,11 @@ function checkImageAlts(
 
 function requiredIn(path: (string | number)[], language: Language): MissingField {
   return { path, language, reason: "required" };
+}
+
+function isRequired(schema: z.ZodType): boolean {
+  const meta = contentRegistry.get(schema);
+  return meta?.kind === "required" || (meta?.kind === "localized" && meta.required);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

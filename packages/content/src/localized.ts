@@ -41,8 +41,11 @@ export function localizedText(max: number, options: { required?: boolean } = {})
   return localized(z.string().trim().max(max), options);
 }
 
-/** A plain string that publishing needs filled, such as the URL of a link button. */
-export function requiredText<T extends z.ZodString>(schema: T): T {
+/**
+ * A field that publishing needs filled, such as the URL of a link button or the upload of an image
+ * block. Put it around `.nullable()`, not inside, so an empty value is seen.
+ */
+export function required<T extends z.ZodType>(schema: T): T {
   contentRegistry.add(schema, { kind: "required" });
   return schema;
 }
