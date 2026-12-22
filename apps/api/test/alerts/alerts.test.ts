@@ -9,7 +9,7 @@ import { databasePlugin } from "../../src/infrastructure/database.ts";
 import { defineQueue, jobsPlugin, PermanentJobError } from "../../src/infrastructure/jobs.ts";
 import { redisPlugin } from "../../src/infrastructure/redis.ts";
 import { loggerOptions } from "../../src/logging/logger.ts";
-import { DAILY } from "../../src/maintenance/worker.ts";
+import { DAILY, NIGHTLY } from "../../src/maintenance/worker.ts";
 import type { AuditRecord } from "../../src/modules/audit/service.ts";
 import { FIREFOX } from "../helpers/auth.ts";
 import { TEST_REDIS_URL } from "../helpers/environment.ts";
@@ -261,7 +261,12 @@ t.test("the worker schedules the daily check", async (t) => {
     await queue.close();
     await connection.quit();
   });
-  t.match(await queue.getJobSchedulers(), [
-    { key: "graph-secret", pattern: DAILY, tz: "Europe/Berlin" },
-  ]);
+  const schedulers = await queue.getJobSchedulers();
+  t.match(
+    schedulers.sort((a, b) => a.key.localeCompare(b.key)),
+    [
+      { key: "graph-secret", pattern: DAILY, tz: "Europe/Berlin" },
+      { key: "uploads-cleanup", pattern: NIGHTLY, tz: "Europe/Berlin" },
+    ],
+  );
 });

@@ -105,11 +105,18 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - `Image` liefert jede Variante mit Breite, Höhe und URL; `url`, `width` und `height` beschreiben die größte
   - Das Dashboard hat Texte für alle neuen Fehlercodes in DE und EN; `openapi:export` bekam Platzhalter für die S3-Variablen, die in Produktion jetzt Pflicht sind
 
-**A3 – Verweise und Aufräumen**
+**A3 – Verweise und Aufräumen** ✅
 - `uploads.sync(ref, ids, { session })` und `uploads.dropRef(ref)` wie entschieden, in der Transaktion des Aufrufers; ein Upload, das nicht `ready` ist, ergibt `upload_not_ready`
 - Täglicher Job auf `maintenance` wie entschieden, einmal über alle Instanzen; ein verpasster Lauf wird beim nächsten Start nachgeholt
 - `pnpm --filter api uploads:reprocess [--purpose]` rechnet Varianten aus den Originalen neu (z. B. nach neuen Breiten)
 - Tests: ein Bild in Entwurf und Version bleibt `attached`, bis beide es loslassen; `released` vor 6 und vor 8 Tagen; Wiederherstellen holt ein `released` zurück; ein im Aufräumen markiertes Upload lässt sich nicht mehr anhängen; ein fehlgeschlagenes Löschen hält die anderen nicht auf
+- Umgesetzt:
+  - Ein Verweis ist `<modul>:<id>[:<teil>]`, z. B. `page:<id>:draft`. `sync` prüft zuerst alle Ids und schreibt erst dann: Ein abgelehntes `sync` ändert nichts, auch ohne Transaktion. Unbekannte, fehlerhafte oder schon zum Löschen markierte Ids ergeben `upload_not_found`, nicht fertige `upload_not_ready`
+  - Verweise entfernen ist ein einziges Pipeline-Update: Wer den letzten verliert, wird im selben Schritt `released` mit `releasedAt`. Ein neuer Verweis setzt `releasedAt` zurück
+  - Das Aufräumen markiert mit `disposing`. Ab da lehnen `sync`, `images` und der Worker das Upload ab. Kann eine Datei nicht gelöscht werden, bleibt die Markierung, und der nächste Lauf versucht es erneut, auch wenn das Upload nach seinen Daten nicht mehr fällig wäre
+  - Die Maintenance-Queue hat jetzt ein Register (`app.maintenance.register(task, pattern, run)`). Graph-Secret und Aufräumen melden sich dort an. Jeder Lauf merkt sich seine Zeit in Redis; liegt der letzte mehr als 25 Stunden zurück, holt der Worker ihn beim Start nach, einmal über alle Worker
+  - `uploads:reprocess` schreibt die neuen Varianten unter einem neuen Zufallsteil, weil die alten Adressen für immer gecacht sein dürfen, und löscht die alten danach. Hat sich das Upload in der Zwischenzeit geändert, gehen die neuen Dateien wieder
+  - Indexe für Verweise und Aufräumen legt das API beim Start an
 
 **A4 – Dev-Verweis und Flow-Test**
 - `PUT /internal/v1/dev/image` (`user`): setzt das Bild der Dev-Seiten über `sync("dev:image", [id])`. Die Website liest es über `GET /public/v1/dev/image` (`anonymous`, bis Phase 3 die API-Keys bringt). Beide Routen gibt es nur außerhalb von Produktion

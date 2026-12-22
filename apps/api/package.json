@@ -21,7 +21,8 @@
     "email:preview": "node --watch --import=@oxc-node/core/register emails/preview.ts",
     "openapi:export": "node --import=@oxc-node/core/register src/scripts/export-openapi.ts",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
-    "user:recover": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/recover-user.ts"
+    "user:recover": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/recover-user.ts",
+    "uploads:reprocess": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/reprocess-uploads.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",

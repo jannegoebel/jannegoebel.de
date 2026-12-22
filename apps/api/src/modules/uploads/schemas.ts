@@ -66,8 +66,15 @@ export type UploadDocument = {
   variants: StoredVariant[];
   /** The dominant color, `#rrggbb`; known once `ready`. */
   color: string | null;
-  /** Whether a document uses it; phase 2, A3. */
+  /**
+   * What uses it, e.g. `page:<id>:draft`. Never used: `unattached`; used: `attached`; no longer
+   * used: `released` since `releasedAt`. The cleanup job deletes what stays unused.
+   */
+  refs: string[];
   usage: "unattached" | "attached" | "released";
+  releasedAt: Date | null;
+  /** Set by the cleanup job before it deletes the files; nothing may use it anymore. */
+  disposing?: true;
   createdAt: Date;
   updatedAt: Date;
 };

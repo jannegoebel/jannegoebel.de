@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
 import type { FastifyBaseLogger } from "fastify";
-import { ObjectId } from "mongodb";
+import { type ClientSession, ObjectId } from "mongodb";
 import type { Image } from "../../schemas/image.ts";
 import type { StorageService } from "../../storage/plugin.ts";
 import { UploadError } from "./errors.ts";
-import { type ImageType, purposeRules } from "./purposes.ts";
+import { type ImageType, purposeRules, type UploadPurpose } from "./purposes.ts";
 import type { UploadsRepository } from "./repository.ts";
 import type { NewUpload, Upload, UploadDocument, UploadFailure, UploadInput } from "./schemas.ts";
 import { type ImageLimits, renderVariants, UnusableImageError } from "./variants.ts";
@@ -21,6 +21,15 @@ export type UploadsDependencies = {
 
 const newToken = () => randomBytes(16).toString("hex");
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a released upload is kept, so restoring an older version brings it back. */
+export const RELEASED_KEPT_MS = 7 * DAY_MS;
+/** How long an upload may stay unused after its last step, e.g. an abandoned form. */
+export const UNUSED_KEPT_MS = DAY_MS;
+
+/** What uses uploads: a module's name and ids, e.g. `page:<id>:draft`. */
+const REF = /^[a-z][a-z0-9-]*(:[A-Za-z0-9_-]+)+$/;
+
 /**
  * Anyone may read a variant whose key they know (the bucket's policy makes `.webp` public), so
  * keys carry random parts. Originals have no extension and stay private.
@@ -34,6 +43,8 @@ const variantKey = (
 
 const parseId = (id: string) =>
   ObjectId.isValid(id) && /^[0-9a-f]{24}$/.test(id) ? new ObjectId(id) : null;
+
+export type SyncOptions = { session?: ClientSession };
 
 export function createUploadsService({
   repository,
@@ -75,6 +86,44 @@ export function createUploadsService({
     image: toImage(upload),
   });
 
+  async function deleteVariants(upload: Pick<UploadDocument, "_id" | "variantToken" | "variants">) {
+    for (const { width } of upload.variants) await storage.delete(variantKey(upload, width));
+  }
+
+  async function deleteFiles(upload: UploadDocument) {
+    await storage.delete(originalKey(upload));
+    await deleteVariants(upload);
+  }
+
+  /**
+   * Makes `ids` the uploads `ref` uses, in the caller's transaction: they gain the reference,
+   * every other upload loses it. One left without any is released and deleted after 7 days,
+   * unless a reference comes back first. Each id must be a ready upload.
+   */
+  async function sync(
+    ref: string,
+    ids: readonly string[],
+    { session }: SyncOptions = {},
+  ): Promise<void> {
+    if (!REF.test(ref)) throw new Error(`Invalid upload reference: ${JSON.stringify(ref)}`);
+    const unique = [...new Set(ids)];
+    const objectIds = unique.map((id) => parseId(id));
+    if (objectIds.some((id) => id === null)) throw UploadError("upload_not_found");
+    const keep = objectIds as ObjectId[];
+
+    // Checked before anything is written, so a refused call changes nothing.
+    const found = keep.length > 0 ? await repository.findByIds(keep, session) : [];
+    if (found.filter((upload) => !upload.disposing).length < keep.length) {
+      throw UploadError("upload_not_found");
+    }
+    if (found.some((upload) => upload.state !== "ready")) throw UploadError("upload_not_ready");
+    // Only the cleanup job claiming one in between makes it fewer; a transaction stops that.
+    if (keep.length > 0 && (await repository.addRef(keep, ref, session)) < keep.length) {
+      throw UploadError("upload_not_found");
+    }
+    await repository.removeRef(ref, keep, session);
+  }
+
   async function fail(id: ObjectId, failure: UploadFailure) {
     // Variants written so far stay recorded, so the cleanup job deletes them too.
     await repository.transition(id, ["pending", "processing"], { state: "failed", failure });
@@ -100,7 +149,9 @@ export function createUploadsService({
         failure: null,
         variants: [],
         color: null,
+        refs: [],
         usage: "unattached",
+        releasedAt: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -177,6 +228,97 @@ export function createUploadsService({
     /** Gives up on an upload whose processing kept failing. */
     async processingFailed(id: string): Promise<void> {
       await fail(new ObjectId(id), "processing_failed");
+    },
+
+    sync,
+
+    /** `ref` no longer uses any upload, e.g. because its document was deleted. */
+    async dropRef(ref: string, options: SyncOptions = {}): Promise<void> {
+      await sync(ref, [], options);
+    },
+
+    /**
+     * Deletes uploads released at least 7 days ago and those unused for a day. Each is claimed
+     * first, so nothing can use it anymore, then its files go, then its record. One that fails
+     * does not keep the others, but fails the run, so it is tried again.
+     */
+    async cleanUp(now = new Date()): Promise<{ deleted: number }> {
+      const releasedBefore = new Date(now.getTime() - RELEASED_KEPT_MS);
+      const idleBefore = new Date(now.getTime() - UNUSED_KEPT_MS);
+      const claimed = [];
+      for (const { _id } of await repository.findDisposable(releasedBefore, idleBefore)) {
+        const upload = await repository.claimDisposable(_id, releasedBefore, idleBefore);
+        if (upload) claimed.push(upload);
+      }
+      // Also those an earlier run claimed but could not delete.
+      const known = new Set(claimed.map(({ _id }) => _id.toHexString()));
+      const left = (await repository.findClaimed()).filter(
+        ({ _id }) => !known.has(_id.toHexString()),
+      );
+
+      let deleted = 0;
+      let failed = 0;
+      for (const upload of [...claimed, ...left]) {
+        const details = {
+          upload: upload._id.toHexString(),
+          purpose: upload.purpose,
+          usage: upload.usage,
+        };
+        try {
+          await deleteFiles(upload);
+          await repository.remove(upload._id);
+          deleted += 1;
+          log.info(details, "upload_deleted");
+        } catch (err) {
+          failed += 1;
+          log.warn({ ...details, err }, "upload_not_deleted");
+        }
+      }
+      if (failed > 0) throw new Error(`${failed} of ${failed + deleted} uploads were not deleted`);
+      return { deleted };
+    },
+
+    /**
+     * Renders the variants of a ready upload again from its original, e.g. after new widths, under
+     * new addresses, since the old ones may be cached forever. Then the old files go.
+     */
+    async reprocess(id: string): Promise<"reprocessed" | "skipped"> {
+      const upload = await find(id);
+      if (upload.state !== "ready" || upload.disposing) return "skipped";
+      const file = await storage.get(originalKey(upload));
+      if (!file) return "skipped";
+
+      const { variants: rendered, color } = await renderVariants(
+        file,
+        purposeRules(upload.purpose),
+        limits,
+      );
+      const next = {
+        _id: upload._id,
+        variantToken: newToken(),
+        variants: rendered.map(({ width, height }) => ({ width, height })),
+      };
+      for (const { width, body } of rendered) {
+        await storage.put(variantKey(next, width), { body, contentType: "image/webp" });
+      }
+      if (
+        !(await repository.replaceVariants(upload, {
+          variantToken: next.variantToken,
+          variants: next.variants,
+          color,
+        }))
+      ) {
+        // It changed meanwhile; what was just written is of no use.
+        await deleteVariants(next);
+        return "skipped";
+      }
+      await deleteVariants(upload);
+      return "reprocessed";
+    },
+
+    /** Every ready upload, optionally of one purpose, for reprocessing. */
+    async readyIds(purpose?: UploadPurpose): Promise<string[]> {
+      return (await repository.findReady(purpose)).map(({ _id }) => _id.toHexString());
     },
 
     /** The images of several uploads by id; those that are not ready are left out. */

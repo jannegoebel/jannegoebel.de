@@ -79,3 +79,19 @@ t.test("an upload that changed while it was rendered gets no files", async (t) =
   t.equal(storage.objects.size, 1, "only the original");
   t.match(await service().get(upload.id), { state: "failed", failure: "processing_failed" });
 });
+
+t.test("an upload the cleanup job claims between check and write cannot be used", async (t) => {
+  const { app, cookie, storage, repository, service } = await setUp(t);
+  const upload = await putImage(app, cookie, storage, await solid(10, 10).jpeg().toBuffer());
+  await app.mongo.database
+    .collection("uploads")
+    .updateOne({ _id: new ObjectId(upload.id) }, { $set: { state: "ready" } });
+  const raced = service({
+    addRef: async (ids, ref, session) => {
+      // The cleanup job claims it just before.
+      await app.mongo.database.collection("uploads").updateOne({}, { $set: { disposing: true } });
+      return repository.addRef(ids, ref, session);
+    },
+  });
+  await t.rejects(raced.sync("page:p1:draft", [upload.id]), { code: "upload_not_found" });
+});

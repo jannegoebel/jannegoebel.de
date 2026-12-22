@@ -102,7 +102,7 @@ export async function createApplication({
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
     await app.register(storagePlugin, storageFromEnvironment(environment, objectStore));
-    await app.register(uploadsPlugin, { limits: imageLimits });
+    await app.register(uploadsPlugin, { limits: imageLimits, connect: connectInfrastructure });
     await app.register(mailPlugin);
     await app.register(alertsPlugin);
     await app.register(auditPlugin, {

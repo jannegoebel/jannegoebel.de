@@ -70,9 +70,9 @@ export async function createWorkerApplication({
       from: environment.MAIL_FROM,
       transport: mailTransport,
     });
-    await app.register(uploadsWorkerPlugin, { limits: imageLimits });
     await app.register(alertsWorkerPlugin, { dashboardUrl: environment.DASHBOARD_URL });
     await app.register(maintenanceWorkerPlugin, { environment });
+    await app.register(uploadsWorkerPlugin, { limits: imageLimits });
 
     await app.register(healthRoutes);
   } catch (error) {
