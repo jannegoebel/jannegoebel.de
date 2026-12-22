@@ -1,6 +1,7 @@
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { accessDeclarationPlugin } from "../http/access.ts";
 import { documentationPlugin } from "../http/documentation.ts";
+import { API_KEY_HEADER } from "../modules/api-keys/plugin.ts";
 import { devPublicRoutes } from "../modules/dev/routes.public.ts";
 import { systemPublicRoutes } from "../modules/system/routes.public.ts";
 
@@ -14,12 +15,13 @@ export const publicScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = async 
   await app.register(documentationPlugin, {
     title: "jannegoebel.de Public API",
     description:
-      "Published content for Consumers such as the website. Call it from your server; it sends " +
-      "no CORS headers.",
+      "Published content for Consumers such as the website. Call it from your server with an API " +
+      "key in `x-api-key`; it sends no CORS headers.",
     tags: [
       { name: "Dev", description: "What the /dev pages show; not in production" },
       { name: "System", description: "Version" },
     ],
+    apiKeyHeader: API_KEY_HEADER,
   });
   await app.register(accessDeclarationPlugin);
 

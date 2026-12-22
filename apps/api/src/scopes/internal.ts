@@ -3,6 +3,7 @@ import { accessDeclarationPlugin } from "../http/access.ts";
 import { documentationPlugin } from "../http/documentation.ts";
 import { devInternalRoutes } from "../modules/dev/routes.internal.ts";
 import { accountInternalRoutes } from "../modules/account/routes.internal.ts";
+import { apiKeysInternalRoutes } from "../modules/api-keys/routes.internal.ts";
 import { auditInternalRoutes } from "../modules/audit/routes.internal.ts";
 import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
@@ -20,6 +21,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
     description: "Content and settings for the dashboard. Answers only the dashboard's origin.",
     tags: [
       { name: "Account", description: "The signed-in User's profile and sessions" },
+      { name: "API keys", description: "Keys of the servers that read the public API" },
       { name: "Audit", description: "What happened to the account and its content" },
       { name: "Dev", description: "What the /dev pages show; not in production" },
       { name: "Setup", description: "The first setup of a fresh installation" },
@@ -33,6 +35,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
     async (v1) => {
       if (devRoutes) await v1.register(devInternalRoutes);
       await v1.register(accountInternalRoutes);
+      await v1.register(apiKeysInternalRoutes);
       await v1.register(auditInternalRoutes);
       await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);

@@ -14,7 +14,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -37,6 +37,13 @@ export type EmailVerificationInput = {
      */
     token: string;
     password: string;
+};
+
+export type ApiKeyFieldsInput = {
+    /**
+     * Who uses the key, e.g. website; unique, ignoring case
+     */
+    name: string;
 };
 
 export type SetupCodeCheckInput = {
@@ -124,7 +131,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -244,6 +251,28 @@ export type SignInMethods = {
      * Whether signing in with Google can work
      */
     google: boolean;
+};
+
+export type ApiKey = {
+    id: string;
+    name: string;
+    /**
+     * The key's first characters, to recognise it
+     */
+    prefix: string;
+    createdAt: string;
+    /**
+     * To five minutes; null until the first use
+     */
+    lastUsedAt: string | null;
+};
+
+export type NewApiKey = {
+    apiKey: ApiKey;
+    /**
+     * The key itself, returned only this once
+     */
+    key: string;
 };
 
 export type SetupState = {
@@ -835,6 +864,200 @@ export type EndMySessionResponses = {
 };
 
 export type EndMySessionResponse = EndMySessionResponses[keyof EndMySessionResponses];
+
+export type ListApiKeysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/api-keys';
+};
+
+export type ListApiKeysErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListApiKeysError = ListApiKeysErrors[keyof ListApiKeysErrors];
+
+export type ListApiKeysResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<ApiKey>;
+    };
+};
+
+export type ListApiKeysResponse = ListApiKeysResponses[keyof ListApiKeysResponses];
+
+export type CreateApiKeyData = {
+    body: ApiKeyFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/api-keys';
+};
+
+export type CreateApiKeyErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'api_key_name_taken';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateApiKeyError = CreateApiKeyErrors[keyof CreateApiKeyErrors];
+
+export type CreateApiKeyResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: NewApiKey;
+    };
+};
+
+export type CreateApiKeyResponse = CreateApiKeyResponses[keyof CreateApiKeyResponses];
+
+export type RevokeApiKeyData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/api-keys/{id}';
+};
+
+export type RevokeApiKeyErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'api_key_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RevokeApiKeyError = RevokeApiKeyErrors[keyof RevokeApiKeyErrors];
+
+export type RevokeApiKeyResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type RevokeApiKeyResponse = RevokeApiKeyResponses[keyof RevokeApiKeyResponses];
 
 export type ListAuditEventsData = {
     body?: never;

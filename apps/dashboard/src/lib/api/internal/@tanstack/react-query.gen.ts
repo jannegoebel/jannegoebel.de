@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createUpload, endMySession, endOtherSessions, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listAuditEvents, listMySessions, type Options, runSetup, setDevImage, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createUpload, endMySession, endOtherSessions, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listApiKeys, listAuditEvents, listMySessions, type Options, revokeApiKey, runSetup, setDevImage, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -192,6 +192,58 @@ export const endMySessionMutation = (options?: Partial<Options<EndMySessionData>
     const mutationOptions: UseMutationOptions<EndMySessionResponse, EndMySessionError, Options<EndMySessionData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await endMySession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listApiKeysQueryKey = (options?: Options<ListApiKeysData>) => createQueryKey('listApiKeys', options);
+
+/**
+ * The keys for the public API, by name; never the keys themselves
+ */
+export const listApiKeysOptions = (options?: Options<ListApiKeysData>) => queryOptions<ListApiKeysResponse, ListApiKeysError, ListApiKeysResponse, ReturnType<typeof listApiKeysQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listApiKeys({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listApiKeysQueryKey(options)
+});
+
+/**
+ * Create an API key and see it this once
+ */
+export const createApiKeyMutation = (options?: Partial<Options<CreateApiKeyData>>): UseMutationOptions<CreateApiKeyResponse, CreateApiKeyError, Options<CreateApiKeyData>> => {
+    const mutationOptions: UseMutationOptions<CreateApiKeyResponse, CreateApiKeyError, Options<CreateApiKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createApiKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke an API key; it stops working at once
+ */
+export const revokeApiKeyMutation = (options?: Partial<Options<RevokeApiKeyData>>): UseMutationOptions<RevokeApiKeyResponse, RevokeApiKeyError, Options<RevokeApiKeyData>> => {
+    const mutationOptions: UseMutationOptions<RevokeApiKeyResponse, RevokeApiKeyError, Options<RevokeApiKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokeApiKey({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

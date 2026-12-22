@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { API_KEY_PATTERN } from "../modules/api-keys/key.ts";
 
 /** A rule's message, keeping "is required" for missing variables. */
 function rule(message: string): { error: z.core.$ZodErrorMap } {
@@ -87,6 +88,11 @@ const baseSchema = z.object({
    * the end-to-end tests turn them on in their production build.
    */
   DEV_ROUTES: booleanString.optional(),
+  /** A key for the public API set up at every start, for the e2e website; only with the dev routes. */
+  E2E_API_KEY: z
+    .string()
+    .regex(API_KEY_PATTERN, rule("must look like an API key (jg_ and 43 characters)"))
+    .optional(),
   /** Set by the image build; without it the status falls back to `git rev-parse`. */
   GIT_COMMIT: z
     .string()
@@ -129,6 +135,11 @@ export const environmentSchema = z.intersection(
     .refine((environment) => !environment.GOOGLE_CLIENT_ID === !environment.GOOGLE_CLIENT_SECRET, {
       path: ["GOOGLE_CLIENT_ID"],
       error: "must be set together with GOOGLE_CLIENT_SECRET",
+    })
+    // A known key belongs to the e2e tests only, never to a real installation.
+    .refine((environment) => !environment.E2E_API_KEY || devRoutesEnabled(environment), {
+      path: ["E2E_API_KEY"],
+      error: "is only allowed with the dev routes (DEV_ROUTES)",
     })
     .superRefine((environment, context) => {
       const missing = STORAGE_VARIABLES.filter((name) => environment[name] === undefined);

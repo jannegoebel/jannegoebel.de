@@ -328,6 +328,14 @@
       "user_recovered": {
         "succeeded": "Account recovered",
         "failed": "Recovery failed"
+      },
+      "api_key_created": {
+        "succeeded": "API key created",
+        "failed": "API key not created"
+      },
+      "api_key_revoked": {
+        "succeeded": "API key revoked",
+        "failed": "API key not revoked"
       }
     }
   },

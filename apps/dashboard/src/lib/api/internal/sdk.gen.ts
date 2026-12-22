@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
+import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -89,6 +89,28 @@ export const endOtherSessions = <ThrowOnError extends boolean = false>(options?:
  * Ending the current one signs out.
  */
 export const endMySession = <ThrowOnError extends boolean = false>(options: Options<EndMySessionData, ThrowOnError>): RequestResult<EndMySessionResponses, EndMySessionErrors, ThrowOnError> => (options.client ?? client).delete<EndMySessionResponses, EndMySessionErrors, ThrowOnError>({ url: '/internal/v1/me/sessions/{id}', ...options });
+
+/**
+ * The keys for the public API, by name; never the keys themselves
+ */
+export const listApiKeys = <ThrowOnError extends boolean = false>(options?: Options<ListApiKeysData, ThrowOnError>): RequestResult<ListApiKeysResponses, ListApiKeysErrors, ThrowOnError> => (options?.client ?? client).get<ListApiKeysResponses, ListApiKeysErrors, ThrowOnError>({ url: '/internal/v1/api-keys', ...options });
+
+/**
+ * Create an API key and see it this once
+ */
+export const createApiKey = <ThrowOnError extends boolean = false>(options: Options<CreateApiKeyData, ThrowOnError>): RequestResult<CreateApiKeyResponses, CreateApiKeyErrors, ThrowOnError> => (options.client ?? client).post<CreateApiKeyResponses, CreateApiKeyErrors, ThrowOnError>({
+    url: '/internal/v1/api-keys',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke an API key; it stops working at once
+ */
+export const revokeApiKey = <ThrowOnError extends boolean = false>(options: Options<RevokeApiKeyData, ThrowOnError>): RequestResult<RevokeApiKeyResponses, RevokeApiKeyErrors, ThrowOnError> => (options.client ?? client).delete<RevokeApiKeyResponses, RevokeApiKeyErrors, ThrowOnError>({ url: '/internal/v1/api-keys/{id}', ...options });
 
 /**
  * The audit log, newest first, one page at a time

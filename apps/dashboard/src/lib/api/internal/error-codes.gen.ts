@@ -2,6 +2,8 @@
 
 /** Every error code the API can answer, in `message` of the error envelope. */
 export const API_ERROR_CODES = [
+  "api_key_name_taken",
+  "api_key_not_found",
   "bad_request",
   "email_verification_failed",
   "forbidden",

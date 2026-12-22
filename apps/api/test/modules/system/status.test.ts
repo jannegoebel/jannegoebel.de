@@ -4,6 +4,7 @@ import t from "tap";
 import { createApplication } from "../../../src/app.ts";
 import { VERSION } from "../../../src/config/version.ts";
 import { CHECK_TIMEOUT_MS, checkServices } from "../../../src/modules/system/service.ts";
+import { consumerHeaders } from "../../helpers/api-key.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { testEnvironment } from "../../helpers/environment.ts";
 import { captureLogs } from "../../helpers/log-capture.ts";
@@ -46,8 +47,11 @@ t.test("internal status reports unreachable services as down", async (t) => {
 });
 
 t.test("public status reports the version only", async (t) => {
-  const app = await offlineApp();
-  const response = await app.inject({ url: "/public/v1/status" });
+  const app = await buildTestApp(t);
+  const response = await app.inject({
+    url: "/public/v1/status",
+    headers: await consumerHeaders(app),
+  });
 
   t.same(response.json(), { ok: true, message: "ok", data: { version: VERSION } });
 });

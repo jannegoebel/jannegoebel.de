@@ -35,5 +35,7 @@
   "upload_too_large": "Die Datei ist zu groß, erlaubt sind 30 MB.",
   "upload_type_not_allowed": "Dieses Format wird nicht unterstützt. Erlaubt sind JPG, PNG, WebP und AVIF.",
   "upload_not_ready": "Das Bild wird noch verarbeitet. Warte, bis die Vorschau erscheint.",
-  "upload_rejected": "Der Speicher hat das Bild abgelehnt. Wähle es noch einmal aus."
+  "upload_rejected": "Der Speicher hat das Bild abgelehnt. Wähle es noch einmal aus.",
+  "api_key_name_taken": "Es gibt schon einen API-Key mit diesem Namen.",
+  "api_key_not_found": "Diesen API-Key gibt es nicht mehr."
 }

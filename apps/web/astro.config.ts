@@ -6,7 +6,7 @@ import { defineConfig, envField } from "astro/config";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
-import { environmentProblems, URL_VARIABLES } from "./src/config/environment.ts";
+import { environmentProblems, SECRET_VARIABLES, URL_VARIABLES } from "./src/config/environment.ts";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/routes.ts";
 
 const envDir = fileURLToPath(new URL("./environments", import.meta.url));
@@ -72,6 +72,12 @@ export default defineConfig({
         URL_VARIABLES.map((name) => [
           name,
           envField.string({ context: "server", access: "secret", url: true }),
+        ]),
+      ),
+      ...Object.fromEntries(
+        SECRET_VARIABLES.map((name) => [
+          name,
+          envField.string({ context: "server", access: "secret" }),
         ]),
       ),
       // The /dev pages in a build; `astro dev` has them anyway.

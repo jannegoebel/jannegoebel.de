@@ -94,6 +94,10 @@ for (const [name, content] of Object.entries(rendered)) {
             t.same(error?.properties?.ok?.enum, [false], `${status} uses the envelope`);
             t.ok(errorCodes(status).length, `${status} declares its error codes`);
           }
+          if (access === "consumer") {
+            t.ok(errorCodes("401").includes("api_key_invalid"), "declares api_key_invalid");
+            t.ok(errorCodes("429").includes("rate_limited"), "declares rate_limited");
+          }
           if (access === "user") {
             t.ok(errorCodes("401").includes("unauthorized"), "declares unauthorized");
             // Changes with the session cookie must come from the dashboard.

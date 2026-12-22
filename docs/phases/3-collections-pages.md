@@ -200,6 +200,12 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Modul `api-keys` aus holzhacker, Zugriff `consumer`, Rate-Limit pro Key, `api-keys:create`, `E2E_API_KEY`
 - Status und Dev-Routen unter `/public/v1` verlangen den Key; die Website sendet ihn (zusammen mit W1 committet, damit `develop` grün bleibt)
 - Tests: Access-Matrix mit `consumer`, `lastUsedAt` gedrosselt, Key nie im Log
+- Umgesetzt:
+  - Mit A1 kam nur der Teil von W1, ohne den `develop` rot wäre: `API_KEY` in Umgebung, Startprüfung und Build-Prüfung der Website, der Client sendet ihn als `x-api-key`. Cache und Purge bleiben in W1
+  - Keys sind `jg_` und 43 Zeichen base64url; gespeichert werden Name (eindeutig ohne Groß/Klein), SHA-256-Hash, die ersten 11 Zeichen und `lastUsedAt`. Die Routen unter `/internal/v1/api-keys` sind `user`; Anlegen und Widerrufen stehen im Audit-Log (`api_key.created`, `api_key.revoked`) und haben Texte im Dashboard
+  - `consumer`-Routen deklarieren `api_key_invalid` und `rate_limited`; der Contract-Test verlangt beides. Eine Session ersetzt keinen Key. Das Public-Dokument nennt `x-api-key` als Security-Schema
+  - `E2E_API_KEY` ist nur erlaubt, wenn die Dev-Routen an sind, und wird bei jedem Start unter dem Namen `e2e` gesetzt (ersetzt, nicht dupliziert). Playwright gibt denselben Key der Website als `API_KEY`
+  - `clientOf(request)` für das Audit-Log liegt jetzt in `modules/audit/client.ts`
 
 **A2 – Collections und Eigenschaften**
 - Modul `collections` mit Routen für anlegen, ändern, löschen, Eigenschaften und Listen-Einstellungen; Singleton legt seine Page an; Slugs gegen Collections, Modul-Tabs und reservierte Pfade; alte Slugs
@@ -230,8 +236,8 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ### Website (`apps/web`, `W`)
 
-**W1 – Key und Cache**
-- `API_KEY` in der Umgebung und ihrer Prüfung; Cache mit 60 s und Rückfall auf alte Antworten; `POST /purge` mit HMAC
+**W1 – Cache und Purge**
+- `API_KEY` in der Umgebung und ihrer Prüfung (kam mit A1); Cache mit 60 s und Rückfall auf alte Antworten; `POST /purge` mit HMAC
 - Tests: Cache, Rückfall, falsches HMAC wird abgelehnt
 
 **W2 – Navigation und Footer**
@@ -274,15 +280,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ```
 P1 ─▶ P2 ─▶ P3 ───────────────────────────┐
-P1 ─▶ A1+W1 ─▶ A2 ─▶ A3 ─▶ A4 ─▶ A5 ─▶ A6 ─▶ A7
-                      └─▶ W2       └─▶ W3 ─▶ W4 ─▶ W5 ─┐
+P1 ─▶ A1 ─▶ A2 ─▶ A3 ─▶ A4 ─▶ A5 ─▶ A6 ─▶ A7
+                   └─▶ W2       └─▶ W3 ─▶ W4 ─▶ W5 ─┐
 X1 ──────────────────────────────────┘                  ├─▶ E1
 X2 ─▶ D1 ─▶ D2 ─▶ D3 ───────────────────────────────────┘
 ```
 
 | Slice | braucht |
 | --- | --- |
-| A1 + W1 | P1; werden zusammen committet, damit `develop` grün bleibt |
+| A1 | P1; bringt den Key der Website mit, damit `develop` grün bleibt |
+| W1 | A1; der Purge-Webhook dazu kommt mit A6 |
 | W2 | A3 |
 | W3 | P3, A5, X1 |
 | D1 | X2, A1 |

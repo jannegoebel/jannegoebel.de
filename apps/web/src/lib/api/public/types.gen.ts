@@ -73,6 +73,24 @@ export type GetDevImageErrors = {
     /**
      * Default Response
      */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
     500: {
         ok: false;
         message: 'internal_server_error';
@@ -110,6 +128,24 @@ export type GetStatusErrors = {
     400: {
         ok: false;
         message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
         data: null;
         issues?: Array<ErrorIssue>;
     };

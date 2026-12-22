@@ -1,6 +1,8 @@
 import t from "tap";
 import { z } from "zod";
+import { consumerHeaders } from "../helpers/api-key.ts";
 import { buildTestApp } from "../helpers/app.ts";
+import { signedIn } from "../helpers/auth.ts";
 
 t.test("unknown routes answer not_found in and outside the scopes", async (t) => {
   const app = await buildTestApp(t);
@@ -28,8 +30,10 @@ t.test("a known path with another method answers not_found", async (t) => {
 
 t.test("trailing slashes are ignored", async (t) => {
   const app = await buildTestApp(t);
+  const { cookie } = await signedIn(app);
+  const headers = { cookie, ...(await consumerHeaders(app)) };
   for (const url of ["/internal/v1/status/", "/public/v1/status/"]) {
-    t.equal((await app.inject({ url })).statusCode, 200, url);
+    t.equal((await app.inject({ url, headers })).statusCode, 200, url);
   }
 });
 

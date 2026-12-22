@@ -2,6 +2,7 @@ import { pino } from "pino";
 import t from "tap";
 import { createApplication } from "../../../src/app.ts";
 import { devRoutesEnabled } from "../../../src/config/environment.ts";
+import { consumerHeaders } from "../../helpers/api-key.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";
 import { testEnvironment } from "../../helpers/environment.ts";
@@ -28,7 +29,8 @@ async function setUp(test: Parameters<typeof buildTestApp>[0]) {
       payload: { uploadId },
     });
   const getInternal = () => app.inject({ url: "/internal/v1/dev/image", headers: { cookie } });
-  const getPublic = () => app.inject({ url: "/public/v1/dev/image" });
+  const consumer = await consumerHeaders(app);
+  const getPublic = () => app.inject({ url: "/public/v1/dev/image", headers: consumer });
   return { app, storage, put, getInternal, getPublic };
 }
 

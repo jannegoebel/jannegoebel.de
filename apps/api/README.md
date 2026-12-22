@@ -117,3 +117,4 @@ Aufruf aus dem Repo mit `pnpm --filter api <skript>`.
 | `email:preview`          | Zeigt alle Mails im Browser                                                                                                  |
 | `openapi:export`         | Schreibt `openapi/internal.json` und `openapi/public.json`; nach jeder Änderung an einer Route ausführen und beide committen |
 | `check`                  | Typen, Lint, Format und Tests                                                                                                |
+| `api-keys:create <name>` | Legt einen Key für `/public/v1` an und zeigt ihn einmal, z. B. `website` für `API_KEY` der Website in der Entwicklung        |

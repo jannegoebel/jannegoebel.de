@@ -328,6 +328,14 @@
       "user_recovered": {
         "succeeded": "Konto wiederhergestellt",
         "failed": "Wiederherstellung fehlgeschlagen"
+      },
+      "api_key_created": {
+        "succeeded": "API-Key angelegt",
+        "failed": "API-Key nicht angelegt"
+      },
+      "api_key_revoked": {
+        "succeeded": "API-Key widerrufen",
+        "failed": "API-Key nicht widerrufen"
       }
     }
   },

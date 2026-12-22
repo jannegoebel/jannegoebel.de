@@ -33,10 +33,14 @@ export class PublicApiError extends Error {
   }
 }
 
-/** Points the generated client at the API, limits the waiting time and types every error. */
-export function configurePublicApi(apiUrl: string, timeout = TIMEOUT_MS): void {
+/**
+ * Points the generated client at the API with the website's key, limits the waiting time and
+ * types every error. The key stays on this server: no script imports the client.
+ */
+export function configurePublicApi(apiUrl: string, apiKey: string, timeout = TIMEOUT_MS): void {
   client.setConfig({
     baseUrl: apiUrl.replace(/\/+$/, ""),
+    headers: { "x-api-key": apiKey },
     fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(timeout) }),
   });
   client.interceptors.error.clear();

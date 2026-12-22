@@ -1,3 +1,4 @@
+import type { FastifyRequest } from "fastify";
 import { isIPv4, isIPv6 } from "node:net";
 
 /*
@@ -70,4 +71,9 @@ export function shortenAddress(address: string): string | null {
     return `${high >> 8}.${high & 255}.${low >> 8}.0/24`;
   }
   return `${new URL(`http://[${groups.slice(0, 3).join(":")}::]`).hostname.slice(1, -1)}/48`;
+}
+
+/** Who sent a request, as the audit log records it. */
+export function clientOf(request: FastifyRequest) {
+  return { ip: request.ip, userAgent: request.headers["user-agent"] };
 }

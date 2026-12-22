@@ -199,6 +199,30 @@ t.test("the S3 prefix is lowercase segments that cannot leave the bucket's root"
   }
 });
 
+t.test("a known API key for the e2e tests needs the dev routes", async (t) => {
+  const E2E_API_KEY = `jg_${"a".repeat(43)}`;
+  const s3 = {
+    S3_ENDPOINT: "http://127.0.0.1:9119",
+    S3_REGION: "us-east-1",
+    S3_BUCKET: "jannegoebel",
+    S3_ACCESS_KEY_ID: "id",
+    S3_SECRET_ACCESS_KEY: "secret",
+    S3_PUBLIC_URL: "http://127.0.0.1:9119/jannegoebel",
+    S3_PREFIX: "e2e",
+  };
+  t.same(problemsFor({ ...valid, E2E_API_KEY }), [], "in development");
+  t.same(
+    problemsFor({ ...valid, ...s3, NODE_ENV: "production", DEV_ROUTES: "true", E2E_API_KEY }),
+    [],
+  );
+  t.same(problemsFor({ ...valid, ...s3, NODE_ENV: "production", E2E_API_KEY }), [
+    "E2E_API_KEY: is only allowed with the dev routes (DEV_ROUTES)",
+  ]);
+  t.same(problemsFor({ ...valid, E2E_API_KEY: "not-a-key" }), [
+    "E2E_API_KEY: must look like an API key (jg_ and 43 characters)",
+  ]);
+});
+
 t.test("never includes values in problems", async (t) => {
   const secret = "s3cret-password";
   const problems = problemsFor({

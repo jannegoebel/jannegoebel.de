@@ -21,9 +21,17 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * The image of the dev pages, not in production
  */
-export const getDevImage = <ThrowOnError extends boolean = false>(options?: Options<GetDevImageData, ThrowOnError>): RequestResult<GetDevImageResponses, GetDevImageErrors, ThrowOnError> => (options?.client ?? client).get<GetDevImageResponses, GetDevImageErrors, ThrowOnError>({ url: '/public/v1/dev/image', ...options });
+export const getDevImage = <ThrowOnError extends boolean = false>(options?: Options<GetDevImageData, ThrowOnError>): RequestResult<GetDevImageResponses, GetDevImageErrors, ThrowOnError> => (options?.client ?? client).get<GetDevImageResponses, GetDevImageErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/dev/image',
+    ...options
+});
 
 /**
  * Running platform version
  */
-export const getStatus = <ThrowOnError extends boolean = false>(options?: Options<GetStatusData, ThrowOnError>): RequestResult<GetStatusResponses, GetStatusErrors, ThrowOnError> => (options?.client ?? client).get<GetStatusResponses, GetStatusErrors, ThrowOnError>({ url: '/public/v1/status', ...options });
+export const getStatus = <ThrowOnError extends boolean = false>(options?: Options<GetStatusData, ThrowOnError>): RequestResult<GetStatusResponses, GetStatusErrors, ThrowOnError> => (options?.client ?? client).get<GetStatusResponses, GetStatusErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/status',
+    ...options
+});

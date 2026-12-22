@@ -16,7 +16,7 @@ export function createDeviceRegistry(database: Db) {
   return {
     prepare: async () => {
       // Forgotten a while after the cookie would have run out.
-      await devices.createIndex({ lastSeenAt: 1 }, { expireAfterSeconds: DEVICE_SECONDS });
+      await devices.createIndexes([{ key: { lastSeenAt: 1 }, expireAfterSeconds: DEVICE_SECONDS }]);
     },
 
     /**

@@ -24,7 +24,9 @@ export const zAuditEventTypeInput = z.enum([
     'second_factor.disabled',
     'google.linked',
     'google.unlinked',
-    'user.recovered'
+    'user.recovered',
+    'api_key.created',
+    'api_key.revoked'
 ]);
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
@@ -45,6 +47,10 @@ export const zMeUpdateInput = z.object({
 export const zEmailVerificationInput = z.object({
     token: z.string().min(1).max(4096),
     password: z.string().min(1).max(128)
+});
+
+export const zApiKeyFieldsInput = z.object({
+    name: z.string().min(1).max(60)
 });
 
 export const zSetupCodeCheckInput = z.object({
@@ -111,7 +117,9 @@ export const zAuditEventType = z.enum([
     'second_factor.disabled',
     'google.linked',
     'google.unlinked',
-    'user.recovered'
+    'user.recovered',
+    'api_key.created',
+    'api_key.revoked'
 ]);
 
 export const zAuditOutcome = z.enum(['succeeded', 'failed']);
@@ -207,6 +215,19 @@ export const zEndedSessions = z.object({
  */
 export const zSignInMethods = z.object({
     google: z.boolean()
+});
+
+export const zApiKey = z.object({
+    id: z.string(),
+    name: z.string(),
+    prefix: z.string(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    lastUsedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zNewApiKey = z.object({
+    apiKey: zApiKey,
+    key: z.string()
 });
 
 export const zSetupState = z.object({
@@ -340,6 +361,39 @@ export const zEndMySessionPath = z.object({
  * Default Response
  */
 export const zEndMySessionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+/**
+ * Default Response
+ */
+export const zListApiKeysResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zApiKey)
+});
+
+export const zCreateApiKeyBody = zApiKeyFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateApiKeyResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNewApiKey
+});
+
+export const zRevokeApiKeyPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRevokeApiKeyResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: z.null()

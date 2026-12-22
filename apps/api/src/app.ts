@@ -23,6 +23,7 @@ import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
+import { apiKeysPlugin } from "./modules/api-keys/plugin.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
@@ -111,6 +112,10 @@ export async function createApplication({
     });
     await app.register(authPlugin, { environment, connect: connectInfrastructure });
     await app.register(setupPlugin, { connect: connectInfrastructure });
+    await app.register(apiKeysPlugin, {
+      connect: connectInfrastructure,
+      e2eKey: environment.E2E_API_KEY,
+    });
     await app.register(accessEnforcementPlugin, {
       authenticate: authenticateBySession(app),
       dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,
