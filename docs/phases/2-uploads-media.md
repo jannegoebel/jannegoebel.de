@@ -138,6 +138,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - E2E: Upload einer Fixture bis zur Vorschau, falscher Typ, zu groß; die Seite in `tests/visual.spec.ts`
 - Umgesetzt:
   - `src/lib/uploads/upload-image.ts` kündigt an, lädt per `XMLHttpRequest` mit Fortschritt hoch, schließt ab und fragt nach 250 ms, dann jeweils das 1,5-Fache, höchstens alle 2 s. Ein `AbortSignal` bricht jeden Schritt ab; das Feld bricht beim Verlassen der Seite ab. Lehnt der Bucket den `PUT` ab, gibt es den Client-Code `upload_rejected`
+  - Während des Uploads zeigt das Feld die gewählte Datei, gezeichnet mit `createImageBitmap` auf ein `<canvas>`. Eine Object-URL in `src` meldete CodeQL als `js/xss-through-dom`; ausnutzbar war sie nicht, aber so erreicht keine aus der Datei gebildete Adresse die Seite
   - `ImageField` zeigt das Thumbnail aus der kleinsten Variante mit der Farbe als Hintergrund. „Entfernen“ fragt nicht nach, der Toast bietet „Rückgängig“. Neu gegenüber dem Design: Der Hinweis bei nicht erreichbarem Speicher hat „Erneut versuchen“, damit das Feld nicht gesperrt bleibt
   - Der Dateiauswahl liegt `accept` mit den vier Typen bei. Typ und Größe prüft das Feld vor dem Upload; die Grenzen stehen dafür auch im Dashboard (`IMAGE_TYPES`, `MAX_IMAGE_BYTES`)
   - `/dev/image-field` erscheint, wenn `/config.js` `devRoutes` meldet: im Dev-Server ohne Angabe an, in jedem Build nur mit `DEV_ROUTES=true`. Das E2E-Dashboard setzt es wie das E2E-API. Die Seite selbst ist englisch, wie `/dev/tokens`; das Feld spricht die Sprache des Nutzers

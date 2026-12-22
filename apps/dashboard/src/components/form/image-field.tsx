@@ -17,11 +17,9 @@ type State =
   | {
       step: "uploading";
       share: number;
-      preview: string;
-      name: string;
-      size: number;
+      file: File;
     }
-  | { step: "processing"; preview: string }
+  | { step: "processing"; file: File }
   | { step: "refused"; code: string }
   | { step: "failed"; failure: NonNullable<Upload["failure"]> }
   | { step: "unavailable" };
@@ -56,9 +54,6 @@ export function ImageField({
   // Leaving the page stops the upload; the API deletes what was never completed.
   useEffect(() => () => running.current?.abort(), []);
 
-  const preview = state.step === "uploading" || state.step === "processing" ? state.preview : null;
-  useEffect(() => (preview ? () => URL.revokeObjectURL(preview) : undefined), [preview]);
-
   async function start(file: File) {
     const refused = checkImage(file);
     if (refused) return setState({ step: "refused", code: refused });
@@ -66,28 +61,15 @@ export function ImageField({
     running.current?.abort();
     const controller = new AbortController();
     running.current = controller;
-    const local = URL.createObjectURL(file);
-    setState({
-      step: "uploading",
-      share: 0,
-      preview: local,
-      name: file.name,
-      size: file.size,
-    });
+    setState({ step: "uploading", share: 0, file });
     try {
       const upload = await uploadImage(file, {
         signal: controller.signal,
         onProgress: (progress) =>
           setState(
             progress.step === "uploading"
-              ? {
-                  step: "uploading",
-                  share: progress.share,
-                  preview: local,
-                  name: file.name,
-                  size: file.size,
-                }
-              : { step: "processing", preview: local },
+              ? { step: "uploading", share: progress.share, file }
+              : { step: "processing", file },
           ),
       });
       if (upload.image) {
@@ -190,7 +172,7 @@ export function ImageField({
       <Row
         thumbnail={
           <>
-            <img src={state.preview} alt="" className="size-full object-cover" />
+            <LocalPreview file={state.file} />
             {uploading ? (
               <span
                 role="progressbar"
@@ -223,7 +205,9 @@ export function ImageField({
             : t("imageField.processing")
         }
         meta={
-          uploading ? `${state.name} · ${megabytes(state.size)} MB` : t("imageField.processingText")
+          uploading
+            ? `${state.file.name} · ${megabytes(state.file.size)} MB`
+            : t("imageField.processingText")
         }
         actions={
           uploading && (
@@ -336,5 +320,44 @@ function Row({
         {actions && <div className="mt-1 flex flex-wrap gap-2">{actions}</div>}
       </div>
     </div>
+  );
+}
+
+/** Thumbnail size in device pixels: 6rem at up to 2x, enough for the 5rem and 6rem boxes. */
+const PREVIEW_PIXELS = 192;
+
+/**
+ * The chosen file as a thumbnail while it uploads, cropped to the square like `object-fit: cover`.
+ * Drawn on a canvas: no address made from the file reaches the page. A file the browser cannot
+ * decode leaves the square empty; the worker says why.
+ */
+function LocalPreview({ file }: { file: File }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void createImageBitmap(file)
+      .then((bitmap) => {
+        const context = canvas.current?.getContext("2d");
+        if (!cancelled && context) {
+          const side = Math.min(bitmap.width, bitmap.height);
+          const x = (bitmap.width - side) / 2;
+          const y = (bitmap.height - side) / 2;
+          context.drawImage(bitmap, x, y, side, side, 0, 0, PREVIEW_PIXELS, PREVIEW_PIXELS);
+        }
+        bitmap.close();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+  return (
+    <canvas
+      ref={canvas}
+      width={PREVIEW_PIXELS}
+      height={PREVIEW_PIXELS}
+      aria-hidden
+      className="size-full"
+    />
   );
 }
