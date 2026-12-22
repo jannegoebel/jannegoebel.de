@@ -37,66 +37,58 @@ const HEADING = "text-2xl font-bold";
     <section class="flex flex-col gap-4">
       <h2 class={HEADING}>Farben</h2>
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-4 text-xs normal-case">
-        {
-          colors.map(({ name, value }) => (
-            <li class="flex items-center gap-2">
-              <span
-                class="size-10 shrink-0 border border-foreground"
-                style={`background: var(--${name})`}
-              />
-              <span class="min-w-0">
-                <span class="block font-bold">{name}</span>
-                <span class="block wrap-break-word">{value}</span>
-              </span>
-            </li>
-          ))
-        }
+        {colors.map(({ name, value }) => (
+          <li class="flex items-center gap-2">
+            <span
+              class="size-10 shrink-0 border border-foreground"
+              style={`background: var(--${name})`}
+            />
+            <span class="min-w-0">
+              <span class="block font-bold">{name}</span>
+              <span class="block wrap-break-word">{value}</span>
+            </span>
+          </li>
+        ))}
       </ul>
     </section>
 
     <section class="flex flex-col gap-4">
       <h2 class={HEADING}>Schriftstile</h2>
       <ul class="flex flex-col gap-4">
-        {
-          styles.map((style) => (
-            <li class="flex flex-col gap-2">
-              <p class:list={[typeClass(style.name), "wrap-break-word"]}>{style.sample}</p>
-              <p class="text-xs normal-case">
-                {style.name} · {style.fontSize} / {style.lineHeight} · {style.fontWeight}
-              </p>
-            </li>
-          ))
-        }
+        {styles.map((style) => (
+          <li class="flex flex-col gap-2">
+            <p class:list={[typeClass(style.name), "wrap-break-word"]}>{style.sample}</p>
+            <p class="text-xs normal-case">
+              {style.name} · {style.fontSize} / {style.lineHeight} · {style.fontWeight}
+            </p>
+          </li>
+        ))}
       </ul>
     </section>
 
     <section class="flex flex-col gap-4">
       <h2 class={HEADING}>Abstände</h2>
       <ul class="flex flex-col gap-2 text-xs normal-case">
-        {
-          tokens.spacing.tokens.map(({ name, value }) => (
-            <li class="flex items-center gap-4">
-              <span class="w-40 shrink-0">
-                {name} · {value}
-              </span>
-              <span class="h-4 bg-accent" style={`width: var(--${name})`} />
-            </li>
-          ))
-        }
+        {tokens.spacing.tokens.map(({ name, value }) => (
+          <li class="flex items-center gap-4">
+            <span class="w-40 shrink-0">
+              {name} · {value}
+            </span>
+            <span class="h-4 bg-accent" style={`width: var(--${name})`} />
+          </li>
+        ))}
       </ul>
     </section>
 
     <section class="flex flex-col gap-4">
       <h2 class={HEADING}>Ecken</h2>
       <ul class="flex flex-wrap gap-8 text-xs normal-case">
-        {
-          tokens.radius.tokens.map(({ name, value }) => (
-            <li class="flex flex-col gap-2">
-              <span class="size-16 bg-tile" style={`border-radius: var(--${name})`} />
-              {name} · {value}
-            </li>
-          ))
-        }
+        {tokens.radius.tokens.map(({ name, value }) => (
+          <li class="flex flex-col gap-2">
+            <span class="size-16 bg-tile" style={`border-radius: var(--${name})`} />
+            {name} · {value}
+          </li>
+        ))}
       </ul>
     </section>
   </div>
