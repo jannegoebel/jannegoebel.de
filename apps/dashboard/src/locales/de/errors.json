@@ -37,5 +37,14 @@
   "upload_not_ready": "Das Bild wird noch verarbeitet. Warte, bis die Vorschau erscheint.",
   "upload_rejected": "Der Speicher hat das Bild abgelehnt. Wähle es noch einmal aus.",
   "api_key_name_taken": "Es gibt schon einen API-Key mit diesem Namen.",
-  "api_key_not_found": "Diesen API-Key gibt es nicht mehr."
+  "api_key_not_found": "Diesen API-Key gibt es nicht mehr.",
+  "collection_not_found": "Diese Collection gibt es nicht (mehr).",
+  "previous_slug_not_found": "Diese alte Adresse gibt es nicht mehr.",
+  "collection_not_empty": "Lösche zuerst die Unterseiten dieser Collection.",
+  "collection_key_taken": "Es gibt schon eine Collection mit diesem Schlüssel.",
+  "slug_taken": "Diese Adresse ist schon vergeben.",
+  "collection_not_multiton": "Das geht nur bei Collections mit Unterseiten.",
+  "property_type_changed": "Der Typ einer Eigenschaft lässt sich nicht ändern.",
+  "collection_incomplete": "Es fehlen noch Angaben in einer Sprache.",
+  "list_settings_invalid": "Die Liste nutzt eine Eigenschaft, die es nicht gibt oder die nicht passt."
 }

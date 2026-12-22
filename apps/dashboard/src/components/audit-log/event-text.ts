@@ -26,6 +26,9 @@ const KNOWN_TYPES: Record<AuditEventType, true> = {
   "user.recovered": true,
   "api_key.created": true,
   "api_key.revoked": true,
+  "collection.created": true,
+  "collection.updated": true,
+  "collection.deleted": true,
 };
 
 export const AUDIT_EVENT_TYPES = Object.keys(KNOWN_TYPES) as AuditEventType[];

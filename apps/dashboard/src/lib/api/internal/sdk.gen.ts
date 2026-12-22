@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
+import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -116,6 +116,74 @@ export const revokeApiKey = <ThrowOnError extends boolean = false>(options: Opti
  * The audit log, newest first, one page at a time
  */
 export const listAuditEvents = <ThrowOnError extends boolean = false>(options?: Options<ListAuditEventsData, ThrowOnError>): RequestResult<ListAuditEventsResponses, ListAuditEventsErrors, ThrowOnError> => (options?.client ?? client).get<ListAuditEventsResponses, ListAuditEventsErrors, ThrowOnError>({ url: '/internal/v1/audit-events', ...options });
+
+/**
+ * Every collection, oldest first
+ */
+export const listCollections = <ThrowOnError extends boolean = false>(options?: Options<ListCollectionsData, ThrowOnError>): RequestResult<ListCollectionsResponses, ListCollectionsErrors, ThrowOnError> => (options?.client ?? client).get<ListCollectionsResponses, ListCollectionsErrors, ThrowOnError>({ url: '/internal/v1/collections', ...options });
+
+/**
+ * Create a collection, hidden; a singleton gets its page
+ */
+export const createCollection = <ThrowOnError extends boolean = false>(options: Options<CreateCollectionData, ThrowOnError>): RequestResult<CreateCollectionResponses, CreateCollectionErrors, ThrowOnError> => (options.client ?? client).post<CreateCollectionResponses, CreateCollectionErrors, ThrowOnError>({
+    url: '/internal/v1/collections',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a collection: a multiton without subpages, a singleton with its page
+ */
+export const deleteCollection = <ThrowOnError extends boolean = false>(options: Options<DeleteCollectionData, ThrowOnError>): RequestResult<DeleteCollectionResponses, DeleteCollectionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCollectionResponses, DeleteCollectionErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}', ...options });
+
+/**
+ * A collection with its settings
+ */
+export const getCollection = <ThrowOnError extends boolean = false>(options: Options<GetCollectionData, ThrowOnError>): RequestResult<GetCollectionResponses, GetCollectionErrors, ThrowOnError> => (options.client ?? client).get<GetCollectionResponses, GetCollectionErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}', ...options });
+
+/**
+ * Change label, slug, visibility or description; an old slug keeps answering
+ */
+export const updateCollection = <ThrowOnError extends boolean = false>(options: Options<UpdateCollectionData, ThrowOnError>): RequestResult<UpdateCollectionResponses, UpdateCollectionErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCollectionResponses, UpdateCollectionErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set a multiton's properties; values of deleted ones leave the drafts
+ */
+export const setCollectionProperties = <ThrowOnError extends boolean = false>(options: Options<SetCollectionPropertiesData, ThrowOnError>): RequestResult<SetCollectionPropertiesResponses, SetCollectionPropertiesErrors, ThrowOnError> => (options.client ?? client).put<SetCollectionPropertiesResponses, SetCollectionPropertiesErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}/properties',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * How a multiton's overview sorts, shows and filters its subpages
+ */
+export const setCollectionListSettings = <ThrowOnError extends boolean = false>(options: Options<SetCollectionListSettingsData, ThrowOnError>): RequestResult<SetCollectionListSettingsResponses, SetCollectionListSettingsErrors, ThrowOnError> => (options.client ?? client).put<SetCollectionListSettingsResponses, SetCollectionListSettingsErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}/list-settings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Stop an old address of a collection from answering
+ */
+export const removeCollectionPreviousSlug = <ThrowOnError extends boolean = false>(options: Options<RemoveCollectionPreviousSlugData, ThrowOnError>): RequestResult<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError> => (options.client ?? client).delete<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}/previous-slugs/{entryId}', ...options });
 
 /**
  * Whether the first setup is still open

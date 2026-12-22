@@ -4,6 +4,132 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type CollectionTypeInput = 'singleton' | 'multiton';
+
+/**
+ * The entry of the navigation
+ */
+export type CollectionLabelInput = {
+    de: string;
+    en: string;
+};
+
+/**
+ * The first path segment, per language
+ */
+export type CollectionSlugInput = {
+    de: string;
+    en: string;
+};
+
+export type PropertyDefinitionInput = {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'text';
+    translatable: boolean;
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'select';
+    translatable: boolean;
+    options: Array<{
+        id: string;
+        label: {
+            de: string;
+            en: string;
+        };
+        color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+    }>;
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'date';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'url';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'number';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'boolean';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'image';
+};
+
+export type ListSettingsInput = {
+    sort: {
+        by: 'manual';
+    } | {
+        by: 'date';
+        direction: 'asc' | 'desc';
+    } | {
+        by: 'property';
+        property: string;
+        direction: 'asc' | 'desc';
+    };
+    cardProperties: Array<string>;
+    cardImage: string | null;
+    filter: string | null;
+};
+
+export type NewCollectionInput = {
+    type: CollectionTypeInput;
+    label: CollectionLabelInput;
+    slug: CollectionSlugInput;
+    /**
+     * Unchangeable; made from the German label when left out
+     */
+    key?: string;
+};
+
+export type CollectionChangesInput = {
+    label?: CollectionLabelInput;
+    slug?: CollectionSlugInput;
+    visible?: boolean;
+    /**
+     * Multitons only
+     */
+    description?: {
+        de: string;
+        en: string;
+    };
+};
+
+export type CollectionPropertiesInput = {
+    properties: Array<PropertyDefinitionInput>;
+};
+
+export type CollectionListSettingsInput = {
+    listSettings: ListSettingsInput;
+};
+
 export type DevImageFieldsInput = {
     /**
      * A ready upload, or null for none
@@ -14,7 +140,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -82,6 +208,121 @@ export type UploadFieldsInput = {
     size: number;
 };
 
+export type CollectionType = 'singleton' | 'multiton';
+
+export type PropertyDefinition = {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'text';
+    translatable: boolean;
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'select';
+    translatable: boolean;
+    options: Array<{
+        id: string;
+        label: {
+            de: string;
+            en: string;
+        };
+        color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+    }>;
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'date';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'url';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'number';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'boolean';
+} | {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    type: 'image';
+};
+
+export type ListSettings = {
+    sort: {
+        by: 'manual';
+    } | {
+        by: 'date';
+        direction: 'asc' | 'desc';
+    } | {
+        by: 'property';
+        property: string;
+        direction: 'asc' | 'desc';
+    };
+    cardProperties: Array<string>;
+    cardImage: string | null;
+    filter: string | null;
+};
+
+/**
+ * An old address that answers with 301
+ */
+export type PreviousSlug = {
+    id: string;
+    language: 'de' | 'en';
+    slug: string;
+    createdAt: string;
+};
+
+export type Collection = {
+    id: string;
+    key: string;
+    type: CollectionType;
+    label: {
+        de: string;
+        en: string;
+    };
+    slug: {
+        de: string;
+        en: string;
+    };
+    visible: boolean;
+    description: {
+        de: string;
+        en: string;
+    } | null;
+    properties: Array<PropertyDefinition>;
+    listSettings: ListSettings | null;
+    pageId: string | null;
+    subpageCount: number;
+    previousSlugs: Array<PreviousSlug>;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -131,7 +372,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -1118,6 +1359,615 @@ export type ListAuditEventsResponses = {
 };
 
 export type ListAuditEventsResponse = ListAuditEventsResponses[keyof ListAuditEventsResponses];
+
+export type ListCollectionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/collections';
+};
+
+export type ListCollectionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListCollectionsError = ListCollectionsErrors[keyof ListCollectionsErrors];
+
+export type ListCollectionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Collection>;
+    };
+};
+
+export type ListCollectionsResponse = ListCollectionsResponses[keyof ListCollectionsResponses];
+
+export type CreateCollectionData = {
+    body: NewCollectionInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/collections';
+};
+
+export type CreateCollectionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'slug_taken' | 'collection_key_taken';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateCollectionError = CreateCollectionErrors[keyof CreateCollectionErrors];
+
+export type CreateCollectionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type CreateCollectionResponse = CreateCollectionResponses[keyof CreateCollectionResponses];
+
+export type DeleteCollectionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}';
+};
+
+export type DeleteCollectionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_empty';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteCollectionError = DeleteCollectionErrors[keyof DeleteCollectionErrors];
+
+export type DeleteCollectionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteCollectionResponse = DeleteCollectionResponses[keyof DeleteCollectionResponses];
+
+export type GetCollectionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}';
+};
+
+export type GetCollectionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetCollectionError = GetCollectionErrors[keyof GetCollectionErrors];
+
+export type GetCollectionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type GetCollectionResponse = GetCollectionResponses[keyof GetCollectionResponses];
+
+export type UpdateCollectionData = {
+    body: CollectionChangesInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}';
+};
+
+export type UpdateCollectionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'slug_taken' | 'collection_not_multiton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'collection_incomplete';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateCollectionError = UpdateCollectionErrors[keyof UpdateCollectionErrors];
+
+export type UpdateCollectionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type UpdateCollectionResponse = UpdateCollectionResponses[keyof UpdateCollectionResponses];
+
+export type SetCollectionPropertiesData = {
+    body: CollectionPropertiesInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/properties';
+};
+
+export type SetCollectionPropertiesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton' | 'property_type_changed';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'collection_incomplete';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetCollectionPropertiesError = SetCollectionPropertiesErrors[keyof SetCollectionPropertiesErrors];
+
+export type SetCollectionPropertiesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type SetCollectionPropertiesResponse = SetCollectionPropertiesResponses[keyof SetCollectionPropertiesResponses];
+
+export type SetCollectionListSettingsData = {
+    body: CollectionListSettingsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/list-settings';
+};
+
+export type SetCollectionListSettingsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'list_settings_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetCollectionListSettingsError = SetCollectionListSettingsErrors[keyof SetCollectionListSettingsErrors];
+
+export type SetCollectionListSettingsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type SetCollectionListSettingsResponse = SetCollectionListSettingsResponses[keyof SetCollectionListSettingsResponses];
+
+export type RemoveCollectionPreviousSlugData = {
+    body?: never;
+    path: {
+        id: string;
+        entryId: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/previous-slugs/{entryId}';
+};
+
+export type RemoveCollectionPreviousSlugErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'collection_not_found' | 'previous_slug_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RemoveCollectionPreviousSlugError = RemoveCollectionPreviousSlugErrors[keyof RemoveCollectionPreviousSlugErrors];
+
+export type RemoveCollectionPreviousSlugResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Collection;
+    };
+};
+
+export type RemoveCollectionPreviousSlugResponse = RemoveCollectionPreviousSlugResponses[keyof RemoveCollectionPreviousSlugResponses];
 
 export type GetSetupStateData = {
     body?: never;

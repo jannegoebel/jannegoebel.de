@@ -5,6 +5,7 @@ import { devInternalRoutes } from "../modules/dev/routes.internal.ts";
 import { accountInternalRoutes } from "../modules/account/routes.internal.ts";
 import { apiKeysInternalRoutes } from "../modules/api-keys/routes.internal.ts";
 import { auditInternalRoutes } from "../modules/audit/routes.internal.ts";
+import { collectionsInternalRoutes } from "../modules/collections/routes.internal.ts";
 import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
 import { uploadsInternalRoutes } from "../modules/uploads/routes.internal.ts";
@@ -23,6 +24,10 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
       { name: "Account", description: "The signed-in User's profile and sessions" },
       { name: "API keys", description: "Keys of the servers that read the public API" },
       { name: "Audit", description: "What happened to the account and its content" },
+      {
+        name: "Collections",
+        description: "Entries of the navigation with editable pages: singletons and multitons",
+      },
       { name: "Dev", description: "What the /dev pages show; not in production" },
       { name: "Setup", description: "The first setup of a fresh installation" },
       { name: "System", description: "Version, commit and service status" },
@@ -37,6 +42,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
       await v1.register(accountInternalRoutes);
       await v1.register(apiKeysInternalRoutes);
       await v1.register(auditInternalRoutes);
+      await v1.register(collectionsInternalRoutes);
       await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);
       await v1.register(uploadsInternalRoutes);

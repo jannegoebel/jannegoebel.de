@@ -21,6 +21,9 @@ export const AUDIT_EVENT_TYPES = [
   "user.recovered",
   "api_key.created",
   "api_key.revoked",
+  "collection.created",
+  "collection.updated",
+  "collection.deleted",
 ] as const;
 
 /** How someone signed in, or tried to. */

@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createUpload, endMySession, endOtherSessions, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listApiKeys, listAuditEvents, listMySessions, type Options, revokeApiKey, runSetup, setDevImage, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createUpload, deleteCollection, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listApiKeys, listAuditEvents, listCollections, listMySessions, type Options, removeCollectionPreviousSlug, revokeApiKey, runSetup, setCollectionListSettings, setCollectionProperties, setDevImage, updateCollection, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -329,6 +329,144 @@ export const listAuditEventsInfiniteOptions = (options?: Options<ListAuditEvents
         queryKey: listAuditEventsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listCollectionsQueryKey = (options?: Options<ListCollectionsData>) => createQueryKey('listCollections', options);
+
+/**
+ * Every collection, oldest first
+ */
+export const listCollectionsOptions = (options?: Options<ListCollectionsData>) => queryOptions<ListCollectionsResponse, ListCollectionsError, ListCollectionsResponse, ReturnType<typeof listCollectionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCollections({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCollectionsQueryKey(options)
+});
+
+/**
+ * Create a collection, hidden; a singleton gets its page
+ */
+export const createCollectionMutation = (options?: Partial<Options<CreateCollectionData>>): UseMutationOptions<CreateCollectionResponse, CreateCollectionError, Options<CreateCollectionData>> => {
+    const mutationOptions: UseMutationOptions<CreateCollectionResponse, CreateCollectionError, Options<CreateCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a collection: a multiton without subpages, a singleton with its page
+ */
+export const deleteCollectionMutation = (options?: Partial<Options<DeleteCollectionData>>): UseMutationOptions<DeleteCollectionResponse, DeleteCollectionError, Options<DeleteCollectionData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCollectionResponse, DeleteCollectionError, Options<DeleteCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getCollectionQueryKey = (options: Options<GetCollectionData>) => createQueryKey('getCollection', options);
+
+/**
+ * A collection with its settings
+ */
+export const getCollectionOptions = (options: Options<GetCollectionData>) => queryOptions<GetCollectionResponse, GetCollectionError, GetCollectionResponse, ReturnType<typeof getCollectionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCollection({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCollectionQueryKey(options)
+});
+
+/**
+ * Change label, slug, visibility or description; an old slug keeps answering
+ */
+export const updateCollectionMutation = (options?: Partial<Options<UpdateCollectionData>>): UseMutationOptions<UpdateCollectionResponse, UpdateCollectionError, Options<UpdateCollectionData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCollectionResponse, UpdateCollectionError, Options<UpdateCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set a multiton's properties; values of deleted ones leave the drafts
+ */
+export const setCollectionPropertiesMutation = (options?: Partial<Options<SetCollectionPropertiesData>>): UseMutationOptions<SetCollectionPropertiesResponse, SetCollectionPropertiesError, Options<SetCollectionPropertiesData>> => {
+    const mutationOptions: UseMutationOptions<SetCollectionPropertiesResponse, SetCollectionPropertiesError, Options<SetCollectionPropertiesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setCollectionProperties({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * How a multiton's overview sorts, shows and filters its subpages
+ */
+export const setCollectionListSettingsMutation = (options?: Partial<Options<SetCollectionListSettingsData>>): UseMutationOptions<SetCollectionListSettingsResponse, SetCollectionListSettingsError, Options<SetCollectionListSettingsData>> => {
+    const mutationOptions: UseMutationOptions<SetCollectionListSettingsResponse, SetCollectionListSettingsError, Options<SetCollectionListSettingsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setCollectionListSettings({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Stop an old address of a collection from answering
+ */
+export const removeCollectionPreviousSlugMutation = (options?: Partial<Options<RemoveCollectionPreviousSlugData>>): UseMutationOptions<RemoveCollectionPreviousSlugResponse, RemoveCollectionPreviousSlugError, Options<RemoveCollectionPreviousSlugData>> => {
+    const mutationOptions: UseMutationOptions<RemoveCollectionPreviousSlugResponse, RemoveCollectionPreviousSlugError, Options<RemoveCollectionPreviousSlugData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeCollectionPreviousSlug({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const getSetupStateQueryKey = (options?: Options<GetSetupStateData>) => createQueryKey('getSetupState', options);

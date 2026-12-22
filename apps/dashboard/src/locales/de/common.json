@@ -336,6 +336,18 @@
       "api_key_revoked": {
         "succeeded": "API-Key widerrufen",
         "failed": "API-Key nicht widerrufen"
+      },
+      "collection_created": {
+        "succeeded": "Collection angelegt",
+        "failed": "Collection nicht angelegt"
+      },
+      "collection_updated": {
+        "succeeded": "Collection geändert",
+        "failed": "Collection nicht geändert"
+      },
+      "collection_deleted": {
+        "succeeded": "Collection gelöscht",
+        "failed": "Collection nicht gelöscht"
       }
     }
   },

@@ -210,6 +210,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A2 – Collections und Eigenschaften**
 - Modul `collections` mit Routen für anlegen, ändern, löschen, Eigenschaften und Listen-Einstellungen; Singleton legt seine Page an; Slugs gegen Collections, Modul-Tabs und reservierte Pfade; alte Slugs
 - Tests: Typ unveränderlich, `collection_not_empty`, gelöschte Option leert Werte im Entwurf, `slug_taken` pro Sprache, Kartenbild nur aus einer `image`-Eigenschaft; neuer Slug einer erreichbaren Collection schreibt die Historie, einer nie erreichbaren nicht
+- Umgesetzt:
+  - Routen unter `/internal/v1/collections`: Liste, anlegen, lesen, `PATCH` für Label, Slug, Sichtbarkeit und Beschreibung, `PUT …/properties`, `PUT …/list-settings`, löschen und `DELETE …/previous-slugs/{entryId}`. Schlüssel und Typ stehen nicht im `PATCH`; wer sie schickt, bekommt `validation_failed`
+  - Der Schlüssel entsteht ohne Angabe aus dem deutschen Label (`slugify`); ergibt das keinen gültigen (z. B. „2026“), verlangt das API ihn (`validation_failed`, `key_invalid`). Eindeutigkeit von Schlüssel und Slugs pro Sprache sichern eindeutige Indexe, damit auch zwei gleichzeitige Anlagen nicht beide durchkommen; die Fehler nennen das Feld (`slug.en`)
+  - Einstellungen brauchen beide Sprachen: Labels und Slugs über das Schema, Beschreibung und Eigenschaften über `missingFields`, als `collection_incomplete` mit den Pfaden (`properties.0.name.en`, Code `translation_missing`)
+  - Eigenschaften werden als ganze Liste gesetzt, ihre Reihenfolge ist die der Formulare und Karten. `pruneValues` passt die Entwürfe aller Unterseiten in derselben Transaktion an, `pruneListSettings` die Liste
+  - „Erreichbar“ heißt: eingeblendet, ein Singleton zusätzlich mit veröffentlichter Page. Nur dann hinterlässt ein neuer Slug einen Eintrag in `slug-history` (pro geänderter Sprache); nimmt eine Collection einen alten Slug, verschwindet sein Eintrag
+  - Die Pages liegen schon in `pages` (Typ `PageDocument`): A2 legt die Page eines Singletons an, zählt Unterseiten und passt Entwürfe an; Entwurf, Veröffentlichen und Versionen kommen mit A4
+  - Das API importiert `@jg/content` und `@jg/blocks` als TypeScript-Quelltext. Node löst die Pakete auf ihren Pfad außerhalb von `node_modules` auf und entfernt die Typen selbst, auch im gebauten Server; das Image in Phase 6 braucht deshalb die Quellen der Pakete
+  - Audit: `collection.created`, `collection.updated`, `collection.deleted`; das Dashboard hat Texte dafür und für die neuen Fehlercodes
 
 **A3 – Navigation**
 - Reihenfolge und Sichtbarkeit von Modul-Tabs und Collections; eine neue Collection hängt sich ausgeblendet ans Ende, eine gelöschte verschwindet; Home und Quiz sind nicht verschiebbar

@@ -2,6 +2,145 @@
 
 import * as z from 'zod';
 
+export const zCollectionTypeInput = z.enum(['singleton', 'multiton']);
+
+/**
+ * The entry of the navigation
+ */
+export const zCollectionLabelInput = z.object({
+    de: z.string().min(1).max(60),
+    en: z.string().min(1).max(60)
+});
+
+/**
+ * The first path segment, per language
+ */
+export const zCollectionSlugInput = z.object({
+    de: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    en: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+});
+
+export const zPropertyDefinitionInput = z.union([
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('text'),
+        translatable: z.boolean()
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('select'),
+        translatable: z.boolean(),
+        options: z.array(z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            color: z.enum([
+                'red',
+                'red-soft',
+                'green',
+                'green-soft',
+                'neutral',
+                'muted'
+            ])
+        })).max(30)
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('date')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('url')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('number')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('boolean')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('image')
+    })
+]);
+
+export const zListSettingsInput = z.object({
+    sort: z.union([
+        z.object({
+            by: z.literal('manual')
+        }),
+        z.object({
+            by: z.literal('date'),
+            direction: z.enum(['asc', 'desc'])
+        }),
+        z.object({
+            by: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            direction: z.enum(['asc', 'desc'])
+        })
+    ]),
+    cardProperties: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)).max(3),
+    cardImage: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable(),
+    filter: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable()
+});
+
+export const zNewCollectionInput = z.object({
+    type: zCollectionTypeInput,
+    label: zCollectionLabelInput,
+    slug: zCollectionSlugInput,
+    key: z.string().max(40).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/).optional()
+});
+
+export const zCollectionChangesInput = z.object({
+    label: zCollectionLabelInput.optional(),
+    slug: zCollectionSlugInput.optional(),
+    visible: z.boolean().optional(),
+    description: z.object({
+        de: z.string().max(20000),
+        en: z.string().max(20000)
+    }).optional()
+});
+
+export const zCollectionPropertiesInput = z.object({
+    properties: z.array(zPropertyDefinitionInput)
+});
+
+export const zCollectionListSettingsInput = z.object({
+    listSettings: zListSettingsInput
+});
+
 export const zDevImageFieldsInput = z.object({
     uploadId: z.string().nullable()
 });
@@ -26,7 +165,10 @@ export const zAuditEventTypeInput = z.enum([
     'google.unlinked',
     'user.recovered',
     'api_key.created',
-    'api_key.revoked'
+    'api_key.revoked',
+    'collection.created',
+    'collection.updated',
+    'collection.deleted'
 ]);
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
@@ -74,6 +216,140 @@ export const zUploadFieldsInput = z.object({
     size: z.int().gte(1).lte(9007199254740991)
 });
 
+export const zCollectionType = z.enum(['singleton', 'multiton']);
+
+export const zPropertyDefinition = z.union([
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('text'),
+        translatable: z.boolean()
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('select'),
+        translatable: z.boolean(),
+        options: z.array(z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            color: z.enum([
+                'red',
+                'red-soft',
+                'green',
+                'green-soft',
+                'neutral',
+                'muted'
+            ])
+        })).max(30)
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('date')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('url')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('number')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('boolean')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('image')
+    })
+]);
+
+export const zListSettings = z.object({
+    sort: z.union([
+        z.object({
+            by: z.literal('manual')
+        }),
+        z.object({
+            by: z.literal('date'),
+            direction: z.enum(['asc', 'desc'])
+        }),
+        z.object({
+            by: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            direction: z.enum(['asc', 'desc'])
+        })
+    ]),
+    cardProperties: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)).max(3),
+    cardImage: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable(),
+    filter: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable()
+});
+
+/**
+ * An old address that answers with 301
+ */
+export const zPreviousSlug = z.object({
+    id: z.string(),
+    language: z.enum(['de', 'en']),
+    slug: z.string(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zCollection = z.object({
+    id: z.string(),
+    key: z.string(),
+    type: zCollectionType,
+    label: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    slug: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    visible: z.boolean(),
+    description: z.object({
+        de: z.string(),
+        en: z.string()
+    }).nullable(),
+    properties: z.array(zPropertyDefinition),
+    listSettings: zListSettings.nullable(),
+    pageId: z.string().nullable(),
+    subpageCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    previousSlugs: z.array(zPreviousSlug),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
@@ -119,7 +395,10 @@ export const zAuditEventType = z.enum([
     'google.unlinked',
     'user.recovered',
     'api_key.created',
-    'api_key.revoked'
+    'api_key.revoked',
+    'collection.created',
+    'collection.updated',
+    'collection.deleted'
 ]);
 
 export const zAuditOutcome = z.enum(['succeeded', 'failed']);
@@ -413,6 +692,111 @@ export const zListAuditEventsResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zAuditEventPage
+});
+
+/**
+ * Default Response
+ */
+export const zListCollectionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zCollection)
+});
+
+export const zCreateCollectionBody = zNewCollectionInput;
+
+/**
+ * Default Response
+ */
+export const zCreateCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zDeleteCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zGetCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zUpdateCollectionBody = zCollectionChangesInput;
+
+export const zUpdateCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zSetCollectionPropertiesBody = zCollectionPropertiesInput;
+
+export const zSetCollectionPropertiesPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSetCollectionPropertiesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zSetCollectionListSettingsBody = zCollectionListSettingsInput;
+
+export const zSetCollectionListSettingsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSetCollectionListSettingsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zRemoveCollectionPreviousSlugPath = z.object({
+    id: z.string(),
+    entryId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRemoveCollectionPreviousSlugResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
 });
 
 /**
