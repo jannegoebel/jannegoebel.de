@@ -2,6 +2,10 @@
 
 import * as z from 'zod';
 
+export const zDevImageFieldsInput = z.object({
+    uploadId: z.string().nullable()
+});
+
 /**
  * What happened
  */
@@ -67,6 +71,26 @@ export const zUploadFieldsInput = z.object({
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
+});
+
+export const zImage = z.object({
+    id: z.string(),
+    url: z.string(),
+    width: z.int().gte(-9007199254740991).lte(9007199254740991),
+    height: z.int().gte(-9007199254740991).lte(9007199254740991),
+    color: z.string().regex(/^#[0-9a-f]{6}$/),
+    variants: z.array(z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991),
+        url: z.string()
+    }))
+});
+
+/**
+ * Only outside production
+ */
+export const zDevImage = z.object({
+    image: zImage.nullable()
 });
 
 /**
@@ -205,19 +229,6 @@ export const zInternalStatus = z.object({
     redis: zServiceState
 });
 
-export const zImage = z.object({
-    id: z.string(),
-    url: z.string(),
-    width: z.int().gte(-9007199254740991).lte(9007199254740991),
-    height: z.int().gte(-9007199254740991).lte(9007199254740991),
-    color: z.string().regex(/^#[0-9a-f]{6}$/),
-    variants: z.array(z.object({
-        width: z.int().gte(-9007199254740991).lte(9007199254740991),
-        height: z.int().gte(-9007199254740991).lte(9007199254740991),
-        url: z.string()
-    }))
-});
-
 export const zUploadPurpose = z.enum(['image']);
 
 export const zUpload = z.object({
@@ -241,6 +252,26 @@ export const zNewUpload = z.object({
     upload: zUpload,
     url: z.string(),
     contentType: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetDevImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zDevImage
+});
+
+export const zSetDevImageBody = zDevImageFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zSetDevImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zDevImage
 });
 
 export const zConfirmEmailBody = zEmailVerificationInput;

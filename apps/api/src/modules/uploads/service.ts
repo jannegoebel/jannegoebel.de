@@ -321,6 +321,12 @@ export function createUploadsService({
       return (await repository.findReady(purpose)).map(({ _id }) => _id.toHexString());
     },
 
+    /** The images a reference uses, oldest first. */
+    async imagesOf(ref: string): Promise<Image[]> {
+      const images = (await repository.findByRef(ref)).map(toImage);
+      return images.filter((image) => image !== null);
+    },
+
     /** The images of several uploads by id; those that are not ready are left out. */
     async images(ids: readonly string[]): Promise<Map<string, Image>> {
       const objectIds = ids.flatMap((id) => parseId(id) ?? []);

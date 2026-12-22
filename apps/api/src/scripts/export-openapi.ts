@@ -24,6 +24,8 @@ const environment = loadEnvironment({
   S3_SECRET_ACCESS_KEY: "openapi-export",
   S3_PUBLIC_URL: "http://127.0.0.1:1/openapi-export",
   S3_PREFIX: "openapi-export",
+  // The dashboard and website clients need the routes of their /dev pages too.
+  DEV_ROUTES: "true",
   GIT_COMMIT: "0000000",
 });
 

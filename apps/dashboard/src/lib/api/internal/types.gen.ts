@@ -4,6 +4,13 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type DevImageFieldsInput = {
+    /**
+     * A ready upload, or null for none
+     */
+    uploadId: string | null;
+};
+
 /**
  * What happened
  */
@@ -77,6 +84,41 @@ export type ErrorIssue = {
      * Stable code the dashboard translates
      */
     code: string;
+};
+
+export type Image = {
+    /**
+     * The upload's id, as documents store it
+     */
+    id: string;
+    /**
+     * The largest variant
+     */
+    url: string;
+    /**
+     * Of the largest variant, in pixels
+     */
+    width: number;
+    height: number;
+    /**
+     * The dominant color, shown while the image loads
+     */
+    color: string;
+    /**
+     * Every size, smallest first; for `srcset`
+     */
+    variants: Array<{
+        width: number;
+        height: number;
+        url: string;
+    }>;
+};
+
+/**
+ * Only outside production
+ */
+export type DevImage = {
+    image: Image | null;
 };
 
 /**
@@ -233,34 +275,6 @@ export type InternalStatus = {
     redis: ServiceState;
 };
 
-export type Image = {
-    /**
-     * The upload's id, as documents store it
-     */
-    id: string;
-    /**
-     * The largest variant
-     */
-    url: string;
-    /**
-     * Of the largest variant, in pixels
-     */
-    width: number;
-    height: number;
-    /**
-     * The dominant color, shown while the image loads
-     */
-    color: string;
-    /**
-     * Every size, smallest first; for `srcset`
-     */
-    variants: Array<{
-        width: number;
-        height: number;
-        url: string;
-    }>;
-};
-
 export type UploadPurpose = 'image';
 
 export type Upload = {
@@ -288,6 +302,137 @@ export type NewUpload = {
      */
     contentType: string;
 };
+
+export type GetDevImageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/dev/image';
+};
+
+export type GetDevImageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetDevImageError = GetDevImageErrors[keyof GetDevImageErrors];
+
+export type GetDevImageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: DevImage;
+    };
+};
+
+export type GetDevImageResponse = GetDevImageResponses[keyof GetDevImageResponses];
+
+export type SetDevImageData = {
+    body: DevImageFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/dev/image';
+};
+
+export type SetDevImageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetDevImageError = SetDevImageErrors[keyof SetDevImageErrors];
+
+export type SetDevImageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: DevImage;
+    };
+};
+
+export type SetDevImageResponse = SetDevImageResponses[keyof SetDevImageResponses];
 
 export type ConfirmEmailData = {
     body: EmailVerificationInput;

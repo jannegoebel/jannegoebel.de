@@ -15,12 +15,86 @@ export type ErrorIssue = {
     code: string;
 };
 
+export type PublicImage = {
+    /**
+     * The largest variant
+     */
+    url: string;
+    /**
+     * Of the largest variant, in pixels
+     */
+    width: number;
+    height: number;
+    /**
+     * The dominant color, shown while the image loads
+     */
+    color: string;
+    /**
+     * Every size, smallest first; for `srcset`
+     */
+    variants: Array<{
+        width: number;
+        height: number;
+        url: string;
+    }>;
+};
+
+/**
+ * Only outside production
+ */
+export type PublicDevImage = {
+    image: PublicImage | null;
+};
+
 export type PublicStatus = {
     /**
      * Running platform version, e.g. 2.1.0
      */
     version: string;
 };
+
+export type GetDevImageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/dev/image';
+};
+
+export type GetDevImageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetDevImageError = GetDevImageErrors[keyof GetDevImageErrors];
+
+export type GetDevImageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicDevImage;
+    };
+};
+
+export type GetDevImageResponse = GetDevImageResponses[keyof GetDevImageResponses];
 
 export type GetStatusData = {
     body?: never;

@@ -28,7 +28,7 @@ Grundlage ist die [Phase 2 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | Dashboard-Upload | Eigene Komponente `ImageField` ohne react-dropzone: Klick, Drag-and-drop, Fortschritt über `XMLHttpRequest` (fetch kennt keinen Upload-Fortschritt), Warten auf `ready`, Vorschau, Ersetzen, Entfernen. Typ und Größe werden vor dem Upload geprüft | Eine Abhängigkeit weniger; Paste kommt mit dem Markdown-Editor (Phase 4) |
 | Bild-Komponente | `packages/blocks` entsteht in dieser Phase mit nur `Image`: `<img>` mit `srcset`, `sizes` aus dem Aufrufer, `width`/`height` gegen Layout-Sprünge, `loading="lazy"` außer bei `priority`, `decoding="async"`, Hintergrund in `color`. Kein `<picture>`, solange es nur WebP gibt | [ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md); Registry und die 9 Blocks folgen in Phase 3 |
 | Medienübersicht | Keine. Uploads erscheinen nur über die Felder, die sie verwenden | Ohne Inhalte (Phase 3) gäbe es nichts zu sehen; eine Übersicht mit „verwendet in" lohnt sich erst danach |
-| Prüfung ohne Inhalte | Dashboard `/dev/image-field` und Website `/dev/image` zeigen Feld und Komponente; ein Upload dort wird mit `dev:<id>` verwiesen, damit das Aufräumen ihn nicht nach 24 Stunden löscht | Wie `/dev/status`; Phase 6 schaltet `/dev/*` in Produktion ab |
+| Prüfung ohne Inhalte | Dashboard `/dev/image-field` und Website `/dev/image` zeigen Feld und Komponente; das Bild dort trägt den Verweis `dev:image`, damit das Aufräumen es nicht nach 24 Stunden löscht. Die Routen dafür gibt es, wenn `DEV_ROUTES` an ist: standardmäßig überall außer in Produktion, im E2E-Build ausdrücklich an | Wie `/dev/status`; Phase 6 schaltet `/dev/*` in Produktion ab |
 | Nicht in dieser Phase | Uploads aus Markdown (`upload:<id>`), Paste, Galerie, Fokuspunkt und Zuschnitt, OG-Bild im Format 1200 × 630, PDFs und andere Dateien, Migration der v2-Bilder | Kommen mit Phase 3, 4, 5 und 6 |
 
 ### Ports
@@ -118,10 +118,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - `uploads:reprocess` schreibt die neuen Varianten unter einem neuen Zufallsteil, weil die alten Adressen für immer gecacht sein dürfen, und löscht die alten danach. Hat sich das Upload in der Zwischenzeit geändert, gehen die neuen Dateien wieder
   - Indexe für Verweise und Aufräumen legt das API beim Start an
 
-**A4 – Dev-Verweis und Flow-Test**
+**A4 – Dev-Verweis und Flow-Test** ✅
 - `PUT /internal/v1/dev/image` (`user`): setzt das Bild der Dev-Seiten über `sync("dev:image", [id])`. Die Website liest es über `GET /public/v1/dev/image` (`anonymous`, bis Phase 3 die API-Keys bringt). Beide Routen gibt es nur außerhalb von Produktion
 - Flow-Test mit API, Worker und S3-Fake: ankündigen, hochladen, abschließen, `ready`, verweisen, ersetzen, 7 Tage später gelöscht
 - `openapi:export` und beide Clients aktuell
+- Umgesetzt:
+  - „Nur außerhalb von Produktion“ hätte die Routen auch im E2E-Build abgeschaltet, der mit `NODE_ENV=production` läuft. `DEV_ROUTES` entscheidet deshalb: ohne Angabe an, außer in Produktion. Playwright setzt `DEV_ROUTES=true`; die Produktion in Phase 6 setzt es nie, dort antworten die Routen 404
+  - Dazu `GET /internal/v1/dev/image` für die Seite im Dashboard. Welches Bild gezeigt wird, steht in keiner eigenen Collection: Es ist das Upload mit dem Verweis `dev:image` (`uploads.imagesOf(ref)`)
+  - Das öffentliche Dokument bekommt `PublicImage`, `Image` ohne die Upload-Id; Phase 3 nutzt es für die aufgelöste Page
+  - Der Export schaltet `DEV_ROUTES` ein, damit Dashboard und Website Clients für ihre Dev-Seiten haben. Die Routen tragen das Tag „Dev“ und sagen, dass es sie in Produktion nicht gibt
+  - Flow-Test `test/uploads-flow.test.ts`: ein nicht fertiges Bild wird abgelehnt, ein fertiges erscheint im öffentlichen API, ein zweites ersetzt es, das erste ist nach 6 Tagen noch da und nach 8 Tagen samt Dateien weg; im Log steht kein Schlüssel
 
 ### Dashboard (`apps/dashboard`, `D`)
 

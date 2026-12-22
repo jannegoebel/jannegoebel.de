@@ -46,6 +46,8 @@ const backend = {
   S3_PUBLIC_URL: `${S3_URL}/jannegoebel`,
   S3_PREFIX: "e2e",
   S3_FORCE_PATH_STYLE: "true",
+  // The /dev pages of dashboard and website, which the e2e tests use; never in real production.
+  DEV_ROUTES: "true",
 };
 
 /** Signed in as the one User, after the setup project made the session. */

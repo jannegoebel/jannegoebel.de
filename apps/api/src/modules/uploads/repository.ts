@@ -93,6 +93,7 @@ export function createUploadsRepository(database: Db) {
       await collection.deleteOne({ _id: id, disposing: true });
     },
 
+    findByRef: (ref: string) => collection.find({ refs: ref, ...notDisposing }).toArray(),
     findReady: (purpose?: UploadPurpose) =>
       collection.find({ state: "ready", ...notDisposing, ...(purpose && { purpose }) }).toArray(),
     /** Switches to newly written variants, unless they changed meanwhile; false then. */

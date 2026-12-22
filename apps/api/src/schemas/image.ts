@@ -18,3 +18,8 @@ export const ImageSchema = z
   .meta({ id: "Image" });
 
 export type Image = z.infer<typeof ImageSchema>;
+
+/** The same for Consumers, without the upload's id. */
+export const PublicImageSchema = ImageSchema.omit({ id: true }).meta({ id: "PublicImage" });
+
+export type PublicImage = z.infer<typeof PublicImageSchema>;

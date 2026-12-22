@@ -33,5 +33,6 @@
   "upload_missing": "The image did not reach storage. Try again.",
   "upload_mismatch": "Storage received a different file than the one you chose. Try again.",
   "upload_too_large": "The file is too large; up to 30 MB are allowed.",
-  "upload_type_not_allowed": "This format is not supported. JPG, PNG, WebP and AVIF are allowed."
+  "upload_type_not_allowed": "This format is not supported. JPG, PNG, WebP and AVIF are allowed.",
+  "upload_not_ready": "The image is still being processed. Wait until the preview appears."
 }

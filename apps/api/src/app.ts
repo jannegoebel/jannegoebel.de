@@ -12,7 +12,7 @@ import { AUTH_BASE_PATH } from "./auth/auth.ts";
 import { authPlugin } from "./auth/plugin.ts";
 import { authRoutes } from "./auth/routes.ts";
 import { authenticateBySession } from "./auth/session.ts";
-import type { Environment } from "./config/environment.ts";
+import { devRoutesEnabled, type Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
 import { accessEnforcementPlugin } from "./http/access.ts";
@@ -118,8 +118,9 @@ export async function createApplication({
 
     await app.register(healthRoutes);
     await app.register(authRoutes, { prefix: AUTH_BASE_PATH, serverUrl: environment.SERVER_URL });
-    await app.register(internalScope, { prefix: INTERNAL_PREFIX });
-    await app.register(publicScope, { prefix: PUBLIC_PREFIX });
+    const devRoutes = devRoutesEnabled(environment);
+    await app.register(internalScope, { prefix: INTERNAL_PREFIX, devRoutes });
+    await app.register(publicScope, { prefix: PUBLIC_PREFIX, devRoutes });
   } catch (error) {
     // Closes what connected before the failure, so the process can exit.
     await app.close();

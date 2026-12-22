@@ -82,6 +82,11 @@ const baseSchema = z.object({
     .optional(),
   /** Bucket in the path instead of the host name; local S3 needs it. */
   S3_FORCE_PATH_STYLE: booleanString.default(false),
+  /**
+   * The routes of the dashboard's and website's `/dev` pages. On outside production unless set;
+   * the end-to-end tests turn them on in their production build.
+   */
+  DEV_ROUTES: booleanString.optional(),
   /** Set by the image build; without it the status falls back to `git rev-parse`. */
   GIT_COMMIT: z
     .string()
@@ -191,4 +196,11 @@ export function loadEnvironment(
 ): Environment {
   const result = parseEnvironment(source);
   return result.ok ? result.environment : fail(result.problems);
+}
+
+/** Whether the `/dev` routes exist: `DEV_ROUTES`, else everywhere but in production. */
+export function devRoutesEnabled(
+  environment: Pick<Environment, "DEV_ROUTES" | "NODE_ENV">,
+): boolean {
+  return environment.DEV_ROUTES ?? environment.NODE_ENV !== "production";
 }

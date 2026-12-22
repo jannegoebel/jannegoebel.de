@@ -3,27 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createUpload, endMySession, endOtherSessions, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listAuditEvents, listMySessions, type Options, runSetup, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
-
-/**
- * Confirms the email address with the link from the mail and the password
- *
- * Does not sign in.
- */
-export const confirmEmailMutation = (options?: Partial<Options<ConfirmEmailData>>): UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> => {
-    const mutationOptions: UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await confirmEmail({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
+import { checkSetupCode, completeUpload, confirmEmail, createUpload, endMySession, endOtherSessions, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listAuditEvents, listMySessions, type Options, runSetup, setDevImage, updateMe } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -56,6 +37,60 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
         params.query = options.query;
     }
     return [params];
+};
+
+export const getDevImageQueryKey = (options?: Options<GetDevImageData>) => createQueryKey('getDevImage', options);
+
+/**
+ * The image of the dev pages, not in production
+ */
+export const getDevImageOptions = (options?: Options<GetDevImageData>) => queryOptions<GetDevImageResponse, GetDevImageError, GetDevImageResponse, ReturnType<typeof getDevImageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getDevImage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getDevImageQueryKey(options)
+});
+
+/**
+ * Set or clear the image of the dev pages, not in production
+ */
+export const setDevImageMutation = (options?: Partial<Options<SetDevImageData>>): UseMutationOptions<SetDevImageResponse, SetDevImageError, Options<SetDevImageData>> => {
+    const mutationOptions: UseMutationOptions<SetDevImageResponse, SetDevImageError, Options<SetDevImageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setDevImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Confirms the email address with the link from the mail and the password
+ *
+ * Does not sign in.
+ */
+export const confirmEmailMutation = (options?: Partial<Options<ConfirmEmailData>>): UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmEmailResponse, ConfirmEmailError, Options<ConfirmEmailData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmEmail({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const getSignInMethodsQueryKey = (options?: Options<GetSignInMethodsData>) => createQueryKey('getSignInMethods', options);
