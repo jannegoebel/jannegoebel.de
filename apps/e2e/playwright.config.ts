@@ -1,11 +1,14 @@
 import { defineConfig } from "@playwright/test";
 import {
+  API_LOG,
   API_URL,
   DASHBOARD_URL,
   MAILPIT_SMTP_PORT,
   MONGO_URL,
   REDIS_URL,
+  SIGNED_IN,
   WEBSITE_URL,
+  WORKER_URL,
 } from "./src/environment.ts";
 
 const portOf = (url: string) => new URL(url).port;
@@ -16,6 +19,30 @@ const server = { reuseExistingServer: false, timeout: 30_000, stdout: "pipe" } a
 /** The reference devices of docs/app.md. Scale 1 keeps the screenshots small and fast. */
 const phoneOrTablet = { deviceScaleFactor: 1, isMobile: true, hasTouch: true };
 const desktop = { deviceScaleFactor: 1 };
+
+/** API and worker share their environment, as in production. */
+const backend = {
+  NODE_ENV: "production",
+  HOST: "127.0.0.1",
+  SERVER_URL: API_URL,
+  DASHBOARD_URL,
+  WEBSITE_URL,
+  LOG_LEVEL: "warn",
+  // Each test is a client of its own through X-Forwarded-For, so the limits per IP stay on.
+  TRUST_PROXY: "true",
+  MONGO_URL,
+  MONGO_DATABASE: "jannegoebel-e2e",
+  REDIS_URL,
+  BETTER_AUTH_SECRET: "e2e-secret-that-is-long-enough-for-better-auth",
+  MAIL_HOST: "127.0.0.1",
+  MAIL_PORT: String(MAILPIT_SMTP_PORT),
+  MAIL_FROM: "info@example.test",
+};
+
+/** Signed in as the one User, after the setup project made the session. */
+const signedIn = { dependencies: ["setup"], use: { storageState: SIGNED_IN } };
+/** Tests that change the one User run alone, after all others. */
+const DEVICES = ["iphone", "ipad", "macbook", "4k"];
 
 // `pnpm e2e` at the root starts the services and builds the apps before this runs.
 export default defineConfig({
@@ -36,36 +63,49 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "iphone", use: { viewport: { width: 402, height: 874 }, ...phoneOrTablet } },
-    { name: "ipad", use: { viewport: { width: 820, height: 1180 }, ...phoneOrTablet } },
-    { name: "macbook", use: { viewport: { width: 1470, height: 956 }, ...desktop } },
-    { name: "4k", use: { viewport: { width: 3840, height: 2160 }, ...desktop } },
+    // Sets the User up through the API and signs in on the page, once for every project.
+    { name: "setup", testMatch: /\.setup\.ts$/, use: desktop },
+    ...(
+      [
+        ["iphone", { viewport: { width: 402, height: 874 }, ...phoneOrTablet }],
+        ["ipad", { viewport: { width: 820, height: 1180 }, ...phoneOrTablet }],
+        ["macbook", { viewport: { width: 1470, height: 956 }, ...desktop }],
+        ["4k", { viewport: { width: 3840, height: 2160 }, ...desktop }],
+      ] as const
+    ).map(([name, device]) => ({
+      name,
+      testIgnore: /user\//,
+      ...signedIn,
+      use: { ...device, ...signedIn.use },
+    })),
+    {
+      name: "user",
+      testMatch: /user\/.*\.spec\.ts$/,
+      fullyParallel: false,
+      dependencies: ["setup", ...DEVICES],
+      use: { viewport: { width: 1470, height: 956 }, ...desktop, storageState: SIGNED_IN },
+    },
   ],
   webServer: [
     {
       ...server,
       name: "api",
       cwd: app("api"),
-      command: "node dist/server.js",
+      // A copy of the log for the setup project, which reads the setup code from it.
+      command: `node dist/server.js | tee ${API_LOG}`,
       url: `${API_URL}/health`,
       // Lets the API close its connections, as in production.
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
-      env: {
-        NODE_ENV: "production",
-        HOST: "127.0.0.1",
-        PORT: portOf(API_URL),
-        SERVER_URL: API_URL,
-        DASHBOARD_URL,
-        WEBSITE_URL,
-        LOG_LEVEL: "warn",
-        MONGO_URL,
-        MONGO_DATABASE: "jannegoebel-e2e",
-        REDIS_URL,
-        BETTER_AUTH_SECRET: "e2e-secret-that-is-long-enough-for-better-auth",
-        MAIL_HOST: "127.0.0.1",
-        MAIL_PORT: String(MAILPIT_SMTP_PORT),
-        MAIL_FROM: "info@example.test",
-      },
+      env: { ...backend, PORT: portOf(API_URL) },
+    },
+    {
+      ...server,
+      name: "worker",
+      cwd: app("api"),
+      command: "node dist/worker.js",
+      url: `${WORKER_URL}/health`,
+      gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
+      env: { ...backend, WORKER_PORT: portOf(WORKER_URL) },
     },
     {
       ...server,

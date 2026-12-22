@@ -76,7 +76,7 @@ Die Adresse bestätigt `POST /internal/v1/email-verification` mit dem Link aus d
 
 ## First-Setup
 
-Solange es keinen Nutzer gibt, schreibt das API bei jedem Start einen Setup-Code ins Log (`setup_open`, Feld `setupCode`) und speichert nur dessen Hash. `POST /internal/v1/setup` legt mit dem Code den einzigen Nutzer an; danach ist das Setup dauerhaft zu.
+Solange es keinen Nutzer gibt, schreibt das API bei jedem Start einen Setup-Code ins Log, als Warnung (`setup_open`, Feld `setupCode`) und speichert nur dessen Hash. `POST /internal/v1/setup` legt mit dem Code den einzigen Nutzer an; danach ist das Setup dauerhaft zu.
 
 ## Audit-Log
 

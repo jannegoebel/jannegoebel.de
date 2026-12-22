@@ -20,12 +20,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
+// Pages before signing in have no shell; the app's pages get it from `_app`.
 function RootLayout() {
-  return (
-    <AppShell>
-      <Outlet />
-    </AppShell>
-  );
+  return <Outlet />;
 }
 
 // Replaces the whole shell: the error may come from the shell itself.
@@ -52,15 +49,17 @@ function RootError({ error, reset }: ErrorComponentProps) {
   );
 }
 
-// Inside the shell, in place of the page.
+// Inside the shell, in place of the page: an unknown address is no secret.
 function NotFound() {
   const { t } = useTranslation();
   return (
-    <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
-      {/* cn resolves the base's transparent border against the variant's, as Button does itself. */}
-      <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
-        {t("notFound.home")}
-      </Link>
-    </PageMessage>
+    <AppShell>
+      <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
+        {/* cn resolves the base's transparent border against the variant's, as Button does. */}
+        <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
+          {t("notFound.home")}
+        </Link>
+      </PageMessage>
+    </AppShell>
   );
 }

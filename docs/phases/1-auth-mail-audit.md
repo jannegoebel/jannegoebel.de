@@ -190,6 +190,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Layouts für Seiten ohne Shell und für die App; Guards führen zum Setup, zur Anmeldung und zurück zur gewünschten Seite. `returnTo` akzeptiert nur eigene Pfade
 - TanStack Form mit Feldern aus shadcn; Feldfehler aus `issues`
 - Die Sprache des Nutzers löst die des Browsers ab
+- Umgesetzt, mit zwei Verschiebungen:
+  - Die Anmeldung mit Passwort und Code (`/sign-in`, `/sign-in/code`) kommt schon mit D1, damit Guards und `returnTo` echt geprüft sind. D2 bringt den Rest: Setup, Magic Link, Bestätigung, Reset, „Prüfe dein Postfach", abgelaufener Link, Google
+  - Aus E1 vorgezogen: Das Projekt `setup` richtet den Nutzer über das API ein (Setup-Code aus dem Log, Bestätigung über Mailpit) und meldet sich auf der Seite an; die Geräte-Projekte laufen damit angemeldet. Der Worker läuft als weiterer `webServer`, das E2E-API vertraut `X-Forwarded-For`, und jeder Test, der sich anmeldet, hat eine eigene IP. Playwright setzt den Header ohne CORS-Preflight. Tests, die den Nutzer ändern, laufen im Projekt `user` nacheinander. E1 stellt `setup` auf die Oberfläche um
+  - Der Setup-Code steht im Log jetzt als Warnung, damit er auch mit `LOG_LEVEL=warn` erscheint
+  - Die Code-Seite nennt die Adresse nicht („an deine E-Mail-Adresse" statt „an ja•••@example.com"): better-auth sagt nach dem Passwort nicht, wohin der Code geht
 
 **D2 – Setup und Anmeldung**
 - Setup, Anmeldung, Code, Magic Link, Bestätigung, Passwort vergessen und zurücksetzen

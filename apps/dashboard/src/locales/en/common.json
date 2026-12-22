@@ -55,5 +55,41 @@
   "appearance": {
     "title": "Appearance",
     "description": "Applies to this browser."
+  },
+  "auth": {
+    "backToSignIn": "Back to sign-in",
+    "signIn": {
+      "title": "Sign in",
+      "identifier": "Username or email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitIn": "Sign in in {{seconds}} s"
+    },
+    "code": {
+      "title": "Enter code",
+      "text": "The code is on its way to your email address. It is valid for 5 minutes.",
+      "label": "Code from the email",
+      "incomplete": "The code has 6 digits.",
+      "trust": "Trust this device for 30 days",
+      "resend": "Send code again",
+      "resendIn": "Send code again in {{seconds}} s"
+    },
+    "setup": {
+      "title": "Set up the dashboard",
+      "text": "The setup code is in the API's log. Every start makes a new one."
+    }
+  },
+  "form": {
+    "required": "Please fill in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "issues": {
+      "invalid_type": "That does not fit here.",
+      "too_small": "That is too short.",
+      "too_big": "That is too long.",
+      "invalid_format": "The format is not right.",
+      "invalid_value": "That choice does not exist.",
+      "other": "Please check this entry."
+    }
   }
 }

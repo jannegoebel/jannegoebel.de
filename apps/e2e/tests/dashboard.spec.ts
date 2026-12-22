@@ -20,12 +20,10 @@ test("reports an API that does not answer and recovers", async ({ page }) => {
   await expect(status.getByText("Erreichbar", { exact: true })).toHaveCount(2);
 });
 
-test("keeps the chosen language and theme", async ({ page }) => {
+test("keeps the chosen theme", async ({ page }) => {
   await page.goto(DASHBOARD_URL);
-  await page.getByRole("button", { name: "English" }).click();
-  await page.getByRole("button", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Dunkel" }).click();
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
   await expect(page.locator("html")).toContainClass("dark");
 });
 

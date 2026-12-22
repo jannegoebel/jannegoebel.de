@@ -1,4 +1,5 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import { errorCode } from "@/lib/api/api-error.ts";
 
 /** Queries are retried this often after the first failure; mutations never are. */
 export const MAX_QUERY_RETRIES = 2;
@@ -19,8 +20,17 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
   return failureCount < MAX_QUERY_RETRIES;
 }
 
-export function createQueryClient(): QueryClient {
+/**
+ * `onUnauthorized` runs when any request finds the session gone, e.g. ended on another device:
+ * nothing cached belongs to anyone any more.
+ */
+export function createQueryClient({ onUnauthorized }: { onUnauthorized: () => void }): QueryClient {
+  const signedOut = (error: unknown) => {
+    if (errorCode(error) === "unauthorized") onUnauthorized();
+  };
   return new QueryClient({
+    queryCache: new QueryCache({ onError: signedOut }),
+    mutationCache: new MutationCache({ onError: signedOut }),
     defaultOptions: {
       queries: {
         retry: shouldRetryQuery,

@@ -9,68 +9,152 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DevTokensRouteImport } from './routes/dev/tokens'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
+import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
+import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DevTokensRoute = DevTokensRouteImport.update({
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const SignInIndexRoute = SignInIndexRouteImport.update({
+  id: '/sign-in/',
+  path: '/sign-in/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInCodeRoute = SignInCodeRouteImport.update({
+  id: '/sign-in/code',
+  path: '/sign-in/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDevTokensRoute = AppDevTokensRouteImport.update({
   id: '/dev/tokens',
   path: '/dev/tokens',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/': typeof AppIndexRoute
+  '/setup': typeof SetupRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/setup': typeof SetupRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/': typeof AppIndexRoute
+  '/sign-in': typeof SignInIndexRoute
+  '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/_app': typeof AppRouteWithChildren
+  '/setup': typeof SetupRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/_app/': typeof AppIndexRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/_app/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev/tokens'
+  fullPaths: '/' | '/setup' | '/sign-in/code' | '/sign-in/' | '/dev/tokens'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/tokens'
-  id: '__root__' | '/' | '/dev/tokens'
+  to: '/setup' | '/sign-in/code' | '/' | '/sign-in' | '/dev/tokens'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/setup'
+    | '/sign-in/code'
+    | '/_app/'
+    | '/sign-in/'
+    | '/_app/dev/tokens'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  DevTokensRoute: typeof DevTokensRoute
+  AppRoute: typeof AppRouteWithChildren
+  SetupRoute: typeof SetupRoute
+  SignInCodeRoute: typeof SignInCodeRoute
+  SignInIndexRoute: typeof SignInIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dev/tokens': {
-      id: '/dev/tokens'
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/sign-in/': {
+      id: '/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof SignInIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in/code': {
+      id: '/sign-in/code'
+      path: '/sign-in/code'
+      fullPath: '/sign-in/code'
+      preLoaderRoute: typeof SignInCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/dev/tokens': {
+      id: '/_app/dev/tokens'
       path: '/dev/tokens'
       fullPath: '/dev/tokens'
-      preLoaderRoute: typeof DevTokensRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppDevTokensRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppIndexRoute: typeof AppIndexRoute
+  AppDevTokensRoute: typeof AppDevTokensRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppIndexRoute: AppIndexRoute,
+  AppDevTokensRoute: AppDevTokensRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  DevTokensRoute: DevTokensRoute,
+  AppRoute: AppRouteWithChildren,
+  SetupRoute: SetupRoute,
+  SignInCodeRoute: SignInCodeRoute,
+  SignInIndexRoute: SignInIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

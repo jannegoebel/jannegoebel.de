@@ -14,6 +14,8 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+# The e2e session of the one User; made anew on every run
+apps/e2e/.auth/
 
 # Environment: only the examples are committed
 .env

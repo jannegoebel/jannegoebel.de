@@ -55,5 +55,41 @@
   "appearance": {
     "title": "Darstellung",
     "description": "Gilt für diesen Browser."
+  },
+  "auth": {
+    "backToSignIn": "Zurück zur Anmeldung",
+    "signIn": {
+      "title": "Anmelden",
+      "identifier": "Username oder E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitIn": "Anmelden in {{seconds}} s"
+    },
+    "code": {
+      "title": "Code eingeben",
+      "text": "Der Code ist unterwegs an deine E-Mail-Adresse. Er gilt 5 Minuten.",
+      "label": "Code aus der E-Mail",
+      "incomplete": "Der Code hat 6 Ziffern.",
+      "trust": "Diesem Gerät 30 Tage vertrauen",
+      "resend": "Code erneut senden",
+      "resendIn": "Code erneut senden in {{seconds}} s"
+    },
+    "setup": {
+      "title": "Dashboard einrichten",
+      "text": "Der Setup-Code steht im Log des API. Mit jedem Start entsteht ein neuer."
+    }
+  },
+  "form": {
+    "required": "Bitte ausfüllen.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "issues": {
+      "invalid_type": "Das passt hier nicht.",
+      "too_small": "Das ist zu kurz.",
+      "too_big": "Das ist zu lang.",
+      "invalid_format": "Das Format stimmt nicht.",
+      "invalid_value": "Diese Auswahl gibt es nicht.",
+      "other": "Bitte prüfe diese Eingabe."
+    }
   }
 }

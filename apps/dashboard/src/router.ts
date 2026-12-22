@@ -3,8 +3,15 @@ import { createQueryClient } from "@/lib/query/query-client.ts";
 import { routeTree } from "@/routeTree.gen.ts";
 
 export function createAppRouter() {
-  const queryClient = createQueryClient();
-  return createRouter({
+  const queryClient = createQueryClient({
+    onUnauthorized: () => {
+      queryClient.clear();
+      const { pathname, href } = router.state.location;
+      if (pathname.startsWith("/sign-in")) return;
+      void router.navigate({ to: "/sign-in", search: { returnTo: href } });
+    },
+  });
+  const router = createRouter({
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
@@ -12,6 +19,7 @@ export function createAppRouter() {
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
   });
+  return router;
 }
 
 declare module "@tanstack/react-router" {

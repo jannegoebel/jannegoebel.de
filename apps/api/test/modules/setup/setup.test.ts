@@ -137,7 +137,10 @@ t.test("each start prints a new code; only its hash is stored", async (t) => {
   t.not(next, code);
   t.equal((await post(app, "/setup/code", { code })).statusCode, 403, "the old one is void");
   t.equal((await post(app, "/setup/code", { code: next })).statusCode, 200);
-  t.ok(lines.some((line) => line.msg === "setup_open"));
+  t.ok(
+    lines.some((line) => line.msg === "setup_open" && line.level === 40),
+    "as a warning, which every log level shows",
+  );
 });
 
 t.test("of two setups at the same time, one wins", async (t) => {

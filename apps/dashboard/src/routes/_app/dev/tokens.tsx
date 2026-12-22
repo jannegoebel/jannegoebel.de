@@ -4,7 +4,7 @@ import { Page } from "@/components/page.tsx";
 
 // Development only: the production build answers with the not-found page, and the bundler drops
 // the sheet because the component is undefined there.
-export const Route = createFileRoute("/dev/tokens")({
+export const Route = createFileRoute("/_app/dev/tokens")({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
   },

@@ -45,7 +45,8 @@ export function createSetupService({ database, auth, log }: SetupDependencies) {
         { hash: hashSetupCode(code), createdAt: new Date() },
         { upsert: true },
       );
-      log.info({ setupCode: code }, "setup_open");
+      // A warning, so it shows even where only warnings are logged: someone has to act on it.
+      log.warn({ setupCode: code }, "setup_open");
       return code;
     },
 

@@ -9,17 +9,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/_shadcn/ui/card.tsx";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getMeQueryKey, updateMeMutation } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { setLanguage } from "@/lib/i18n/i18n.ts";
-import { LANGUAGES } from "@/lib/i18n/languages.ts";
+import { LANGUAGES, type Language } from "@/lib/i18n/languages.ts";
 import { THEMES, type Theme } from "@/lib/theme/theme.ts";
 import { useTheme } from "@/lib/theme/use-theme.ts";
 
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } satisfies Record<Theme, unknown>;
 
-/** Theme and language; both are stored per browser until the account has its own (phase 1). */
+/**
+ * Theme and language. The theme belongs to this browser; the language to the account, so the mails
+ * speak it, too.
+ */
 export function AppearanceCard() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const queryClient = useQueryClient();
+  const updateMe = useMutation({
+    ...updateMeMutation(),
+    onSuccess: (result) => queryClient.setQueryData(getMeQueryKey(), result),
+  });
+  const chooseLanguage = (language: Language) => {
+    // At once here, and for the sign-in page of this browser; the account follows.
+    setLanguage(language);
+    updateMe.mutate({ body: { language } });
+  };
 
   return (
     <Card>
@@ -51,7 +66,7 @@ export function AppearanceCard() {
               lang={language}
               variant={i18n.resolvedLanguage === language ? "secondary" : "ghost"}
               aria-pressed={i18n.resolvedLanguage === language}
-              onClick={() => setLanguage(language)}
+              onClick={() => chooseLanguage(language)}
             >
               {t(`language.${language}`)}
             </Button>
