@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contentRegistry, LANGUAGES, type Language } from "./localized.ts";
+import { markdownImages } from "./markdown.ts";
 
 /**
  * A field that keeps a page from being published.
@@ -7,11 +8,12 @@ import { contentRegistry, LANGUAGES, type Language } from "./localized.ts";
  * - `translation`: one language is filled, `language` is the empty one.
  * - `required`: a required field is empty; for a localized one there is an entry per language,
  *   for a plain one `language` is null.
+ * - `image_alt`: an image in a Markdown text of that language has no alt text.
  */
 export type MissingField = {
   path: (string | number)[];
   language: Language | null;
-  reason: "translation" | "required";
+  reason: "translation" | "required" | "image_alt";
 };
 
 /** The path as the dashboard and the API's `data.missing` write it: `blocks.3.alt.en`. */
@@ -43,6 +45,7 @@ function walk(
   const meta = contentRegistry.get(schema);
   if (meta?.kind === "localized") {
     checkLocalized(value, meta.required, path, missing);
+    if (meta.markdown && isRecord(value)) checkImageAlts(value, path, missing);
     return;
   }
   if (meta?.kind === "required") {
@@ -99,6 +102,19 @@ function checkLocalized(
     return;
   }
   for (const language of empty) missing.push({ path, language, reason: "translation" });
+}
+
+function checkImageAlts(
+  value: Record<string, unknown>,
+  path: (string | number)[],
+  missing: MissingField[],
+): void {
+  for (const language of LANGUAGES) {
+    // A parsed draft has a string in every language.
+    if (markdownImages(String(value[language])).some((image) => image.alt === "")) {
+      missing.push({ path, language, reason: "image_alt" });
+    }
+  }
 }
 
 function requiredIn(path: (string | number)[], language: Language): MissingField {

@@ -1,6 +1,6 @@
 # @jg/content
 
-Was API, Dashboard und Website über Inhalte gleich wissen müssen: `Localized<T>`, die Prüfung vor dem Veröffentlichen, Slugs, die Modul-Tabs und die Schemas von Metadaten, Eigenschaften und Listen-Einstellungen. Abhängig nur von zod, ohne React und ohne Astro. Die Markdown-Pipeline kommt in P2 dazu, die Blocks liegen in `@jg/blocks`. Siehe [Phase 3](../../docs/phases/3-collections-pages.md).
+Was API, Dashboard und Website über Inhalte gleich wissen müssen: `Localized<T>`, die Prüfung vor dem Veröffentlichen, Slugs, die Modul-Tabs und die Schemas von Metadaten, Eigenschaften und Listen-Einstellungen. Abhängig von zod und unified (Markdown), ohne React und ohne Astro. Die Blocks liegen in `@jg/blocks`. Siehe [Phase 3](../../docs/phases/3-collections-pages.md).
 
 | Modul              | Inhalt                                                                                                                                                                       |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -11,6 +11,8 @@ Was API, Dashboard und Website über Inhalte gleich wissen müssen: `Localized<T
 | `page.ts`          | `SubpageMetaSchema`, `SingletonMetaSchema`, `metaUploads`                                                                                                                    |
 | `properties.ts`    | `PropertyDefinitionSchema` (7 Typen, Optionen mit Signalfarbe), `propertyValuesSchema(definitions)`, `pruneValues`, `propertyUploads`                                        |
 | `list-settings.ts` | `ListSettingsSchema`, `DEFAULT_LIST_SETTINGS`, `listSettingsProblems`, `pruneListSettings`                                                                                   |
+| `markdown.ts`      | `renderMarkdown(source, options)` → sicheres HTML, `markdownImages`, `markdownUploads`, `localizedMarkdown()`                                                                |
+| `anchors.ts`       | `createAnchors(language)`: eindeutige Ids für die Überschriften einer Page                                                                                                   |
 | `ids.ts`           | `UploadIdSchema`, `LocalIdSchema`, `CollectionKeySchema`, `DaySchema`                                                                                                        |
 
 ## Entwurf und Veröffentlichen
@@ -21,3 +23,13 @@ Die Schemas beschreiben einen **Entwurf**: Texte dürfen leer sein, damit man sp
 - `required: true` bzw. `requiredText` verlangen einen Wert. Ein lokalisiertes Pflichtfeld meldet dann beide Sprachen.
 
 `missingFields` erkennt die Felder über ein eigenes zod-Registry. `.optional()` und `.nullable()` um ein Feld behalten es; `.meta()` direkt am Feld macht eine Kopie ohne Eintrag. OpenAPI-Ids gehören deshalb an die umgebenden Objekte.
+
+## Markdown
+
+`renderMarkdown` läuft im API, wenn es eine Page auflöst; Website und Vorschau bekommen nur noch HTML.
+
+1. remark mit GFM (Tabellen, Durchgestrichen, Aufgabenlisten, Autolinks, Fußnoten). Überschriften rücken eine Ebene tiefer: `#` wird `<h2>`, weil der Seitentitel das einzige H1 ist.
+2. `rehype-sanitize` mit dem Schema von GitHub. Rohes HTML kommt gar nicht erst durch, Links nur mit `http`, `https`, `mailto` und relativen Pfaden, Bilder nur aus `upload:`.
+3. Danach, also unverfälschbar: Bilder werden zu `<img>` mit `srcset`, `sizes`, `width`, `height` und der Farbe als Hintergrund; ein Upload, das `images` nicht kennt, und jedes fremde Bild fallen weg. Überschriften bekommen Anker über `anchors`, Links auf andere Hosts `target="_blank"` und `rel="noopener noreferrer"`, Tabellen eine Box mit `data-scroll-x`.
+
+Mehrere Markdown-Blocks einer Page teilen sich `anchors` und bekommen je ein eigenes `idPrefix`, damit Fußnoten nicht dieselben Ids tragen. `localizedMarkdown()` markiert ein Feld so, dass `missingFields` zusätzlich Bilder ohne Alt-Text meldet (`image_alt`).

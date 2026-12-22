@@ -167,8 +167,17 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Abdeckung 100 % für Zeilen, Zweige und Funktionen
 
 **P2 – Markdown-Pipeline**
-- `renderMarkdown(source, { images, locale })` → sicheres HTML mit Anker-Ids; `markdownUploads(source)`
+- `renderMarkdown(source, { images, language, siteUrl, anchors, idPrefix })` → sicheres HTML mit Anker-Ids; `markdownUploads(source)`
 - Tests: `<script>`, `javascript:`-Links und rohes HTML verschwinden; `upload:<id>` wird zu `<img>` mit `srcset`; ein unbekanntes Upload fällt weg; doppelte Überschriften bekommen `-2`; Tabellen bleiben
+- Umgesetzt:
+  - Die Pipeline liegt in `packages/content` (`markdown.ts`, `anchors.ts`): remark mit GFM, `rehype-sanitize` mit dem Schema von GitHub, danach erst Bilder, Anker, Link-Ziele und Tabellen-Boxen, damit nichts aus dem Markdown sie fälschen kann
+  - Überschriften rücken eine Ebene tiefer (`#` wird `<h2>`), weil der Seitentitel das einzige H1 ist; `######` bleibt `<h6>`
+  - Bilder nur aus `upload:`; auch Verweise (`![Logo][logo]` mit `[logo]: upload:<id>`) zählen. Ein fremdes oder unbekanntes Bild fällt weg. `sizes` ist die 80ch-Spalte wie `IMAGE_SIZES.text`, die Farbe steht als Hintergrund, außer bei Transparenz
+  - Links auf andere Hosts als `WEBSITE_URL` öffnen in einem neuen Tab mit `rel="noopener noreferrer"`; eigene und relative Links nicht
+  - Tabellen stehen in einer Box mit `data-scroll-x`, die die Prüfung auf Überlauf in den E2E-Tests schon kennt
+  - Fußnoten bleiben erlaubt, mit Beschriftung in der Seitensprache. Jeder Markdown-Block bekommt ein eigenes `idPrefix` (die Block-Id), sonst trügen zwei Blocks mit `[^1]` dieselben Ids. `rehype-sanitize` setzt kein zweites Präfix, weil ohne rohes HTML niemand eigene Ids setzen kann
+  - Überschrift-Blocks und Markdown einer Page teilen sich `createAnchors(language)`; leere Überschriften heißen `abschnitt` bzw. `section`
+  - `localizedMarkdown()` lässt `missingFields` Bilder ohne Alt-Text melden (Grund `image_alt`, pro Sprache)
 
 **P3 – Registry und Blocks**
 - Registry, Schemas und Renderer der 9 Blocks mit den Styles aus dem Design-System; Spalten mit einer Ebene, Eigenschaft nur in Multitons

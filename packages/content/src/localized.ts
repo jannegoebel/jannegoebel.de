@@ -13,7 +13,9 @@ export type Localized<T> = Record<Language, T>;
  * `.optional()` or `.nullable()` around a field keep it; `.meta()` on the field itself would make
  * a copy without it, so the OpenAPI ids go on the surrounding objects instead.
  */
-export type ContentMeta = { kind: "localized"; required: boolean } | { kind: "required" };
+export type ContentMeta =
+  | { kind: "localized"; required: boolean; markdown: boolean }
+  | { kind: "required" };
 
 export const contentRegistry = z.registry<ContentMeta>();
 
@@ -21,9 +23,16 @@ export const contentRegistry = z.registry<ContentMeta>();
  * `{ de, en }` of the same schema. Drafts may leave a language empty; publishing needs both, or
  * neither if the field is optional (see `missingFields`).
  */
-export function localized<T extends z.ZodType>(schema: T, options: { required?: boolean } = {}) {
+export function localized<T extends z.ZodType>(
+  schema: T,
+  options: { required?: boolean; markdown?: boolean } = {},
+) {
   const object = z.object({ de: schema, en: schema });
-  contentRegistry.add(object, { kind: "localized", required: options.required ?? false });
+  contentRegistry.add(object, {
+    kind: "localized",
+    required: options.required ?? false,
+    markdown: options.markdown ?? false,
+  });
   return object;
 }
 
