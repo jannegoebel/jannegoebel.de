@@ -17,13 +17,13 @@ Grundlage ist die [Phase 2 von holzhacker](../../../holzhacker/holzhacker-docs/p
 | AVIF als Ausgabe | Nicht in dieser Phase | Kodieren dauert ein Vielfaches; WebP können alle Zielbrowser. Lässt sich später per Reprocess nachziehen |
 | Platzhalter | Der Worker speichert die dominante Farbe (`sharp.stats().dominant`); `Image` liefert sie als `color` | Fläche statt Sprung beim Laden; billiger als BlurHash und ohne Client-Code |
 | Original | Bleibt im Bucket, privat und unter einem zufälligen Teil im Schlüssel, bis das Upload gelöscht wird | Neue Breiten oder AVIF lassen sich später aus dem Original rechnen (`uploads:reprocess`); Phase 5 kann Aufnahmedatum und Ort für Jannegram daraus lesen |
-| Schlüssel | `<S3_PREFIX>/uploads/<id>/original-<128 bit>` und `…/<breite>-<128 bit>.webp`; jeder Schlüssel läuft durch eine Funktion, die Segmente prüft und das Präfix setzt. `S3_PREFIX` z. B. `jannegoebel/development`, in Phase 6 `jannegoebel/next` und `jannegoebel/production` | Wie holzhacker. Getrennte Präfixe trennen Umgebungen; die Vorabumgebung `next.` bekommt ihr eigenes |
-| Sichtbarkeit | Varianten werden `public-read` geschrieben, mit `Cache-Control: public, max-age=31536000, immutable`. Das Original nie | Bilder auf der Website sind öffentlich. Ein Bild im Entwurf ist zwar erreichbar, aber nur über eine unratbare Adresse. Schlüssel ändern sich nie, deshalb darf ewig gecacht werden |
+| Schlüssel | `<S3_PREFIX>/uploads/<id>/original-<128 bit>` und `…/<breite>-<128 bit>.webp`; jeder Schlüssel läuft durch eine Funktion, die Segmente prüft und das Präfix setzt. `S3_PREFIX` lokal `development` und `e2e` (eigener Bucket), in Phase 6 z. B. `jannegoebel/next` und `jannegoebel/production` | Wie holzhacker. Getrennte Präfixe trennen Umgebungen; die Vorabumgebung `next.` bekommt ihr eigenes |
+| Sichtbarkeit | Öffentlich macht die Bucket-Policy, nicht eine ACL am Objekt: anonym lesbar ist nur, was auf `.webp` endet. Originale haben keine Endung und bleiben privat; auch eine Liste des Buckets gibt es nicht. Varianten tragen `Cache-Control: public, max-age=31536000, immutable` | Bilder auf der Website sind öffentlich. Ein Bild im Entwurf ist zwar erreichbar, aber nur über eine unratbare Adresse. Schlüssel ändern sich nie, deshalb darf ewig gecacht werden. Objekt-ACLs ignorieren versitygw und RustFS; die Policy wirkt bei allen getesteten Diensten und hängt nicht davon ab, ob ein Bucket ACLs erlaubt |
 | Zustände | Verarbeitung: `pending` → `processing` → `ready` oder `failed` (`not_an_image`, `image_too_large`, `processing_failed`). Verwendung: `unattached` → `attached` ↔ `released` | Wie holzhacker; Verarbeitung und Verwendung sind getrennte Fragen |
 | Verweise | Statt eines Besitzers hat jedes Upload eine Menge von Verweisen, z. B. `page:<id>:draft`, `page:<id>:published`, `page-version:<id>`. Module rufen `uploads.sync(ref, ids)` in ihrer Transaktion: Neue Ids bekommen den Verweis, alte verlieren ihn. Ohne Verweis wird es `released` mit `releasedAt`, mit einem neuen wieder `attached` | Ein Bild steckt gleichzeitig in Entwurf, veröffentlichtem Stand und bis zu 20 Versionen ([app.md](../app.md#page)). „Als Entwurf wiederherstellen" holt ein freigegebenes Bild innerhalb der 7 Tage zurück |
 | Aufräumen | Täglich 03:30 (Europe/Berlin) auf `maintenance`: löscht Uploads, die seit mindestens 7 Tagen `released` sind, und solche, die 24 Stunden nach dem letzten Schritt noch `unattached` sind. Erst wird es markiert, damit nichts es mehr anhängen kann, dann die Dateien, dann der Datensatz. Ein Fehlschlag hält die anderen nicht auf und lässt den Lauf scheitern | [app.md](../app.md#api): frühestens 7 Tage nach Freigabe |
 | `Image` | Gespeichert wird die Upload-Id. DTOs liefern `Image = { id, url, width, height, color, variants: [{ width, url }] }` mit absoluten URLs, `url` ist die größte Variante. Alt-Text und Caption gehören dem Block, nicht dem Upload | Die aufgelöste Page (Phase 3) liefert diese Form; die Renderer rechnen nichts mehr |
-| Lokaler S3-Dienst | Ein S3-kompatibler Container in `docker-compose.dev.yml` und `compose.e2e.yml`, mit Bucket, CORS und öffentlichem Lesen per Init-Container. Welcher, klärt ein kurzer Spike in A1 (Kandidaten: Garage, SeaweedFS, RustFS; MinIO veröffentlicht keine Community-Images mehr). Er muss Presigned `PUT` mit `Content-Length`, Objekt-ACL oder Bucket-Policy für öffentliches Lesen und CORS können | „Bis Phase 6 läuft alles lokal" ([plan.md](../plan.md#0--fundament)); E2E in der CI braucht keine Zugangsdaten |
+| Lokaler S3-Dienst | versitygw (`versity/versitygw`) mit dem posix-Backend in `docker-compose.dev.yml` (Volume) und `compose.e2e.yml` (tmpfs). Ein Init-Container mit der AWS-CLI legt den Bucket an und setzt CORS für das Dashboard und die Policy (`infrastructure/s3-init.sh`); Produktion bekommt dieselben Einstellungen in Phase 6 einmal von Hand. Ergebnis des Spikes in A1 | „Bis Phase 6 läuft alles lokal" ([plan.md](../plan.md#0--fundament)); E2E in der CI braucht keine Zugangsdaten |
 | Ohne Storage | In der Entwicklung alle `S3_*` oder keine; ohne antworten Upload-Routen `storage_unavailable`, alles andere läuft. In Produktion Pflicht | Ein frischer Clone startet auch ohne den S3-Container |
 | Dashboard-Upload | Eigene Komponente `ImageField` ohne react-dropzone: Klick, Drag-and-drop, Fortschritt über `XMLHttpRequest` (fetch kennt keinen Upload-Fortschritt), Warten auf `ready`, Vorschau, Ersetzen, Entfernen. Typ und Größe werden vor dem Upload geprüft | Eine Abhängigkeit weniger; Paste kommt mit dem Markdown-Editor (Phase 4) |
 | Bild-Komponente | `packages/blocks` entsteht in dieser Phase mit nur `Image`: `<img>` mit `srcset`, `sizes` aus dem Aufrufer, `width`/`height` gegen Layout-Sprünge, `loading="lazy"` außer bei `priority`, `decoding="async"`, Hintergrund in `color`. Kein `<picture>`, solange es nur WebP gibt | [ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md); Registry und die 9 Blocks folgen in Phase 3 |
@@ -35,7 +35,7 @@ Grundlage ist die [Phase 2 von holzhacker](../../../holzhacker/holzhacker-docs/p
 
 | Dienst | Entwicklung | E2E |
 | --- | --- | --- |
-| S3-API | `127.0.0.1:9118` | `127.0.0.1:9119` |
+| S3 (versitygw) | `127.0.0.1:9118` | `127.0.0.1:9119` |
 
 ### Fehlercodes
 
@@ -66,12 +66,29 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ### API (`apps/api`, `A`)
 
-**A1 – Storage und lokaler S3-Dienst**
+**A1 – Storage und lokaler S3-Dienst** ✅
 - Spike: S3-Container auswählen (siehe Entscheidung), in `docker-compose.dev.yml` und `compose.e2e.yml` mit Init für Bucket, CORS für `http://127.0.0.1:5110` und `5111`, öffentliches Lesen der Varianten
 - Env: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PREFIX`, `S3_PUBLIC_URL`, `S3_FORCE_PATH_STYLE`; `.env.example` mit den lokalen Werten
 - `src/storage` aus holzhacker: `ObjectStore` mit `presignPut`, `head`, `get`, `putPublic`, `delete`; Schlüssel nur über `createKeyBuilder`
 - `/health` und Status melden Storage nicht: Ein Ausfall des Buckets soll API und Worker nicht neu starten lassen
 - Tests: S3-Fake im Speicher für alle späteren Slices, Schlüssel, Secrets nicht im Log; ein Test gegen den echten Container (`PUT` mit falscher Länge wird abgelehnt)
+- Spike: geprüft wurden Presigned `PUT` (genau, andere Länge, anderer Typ), `HEAD`, anonymes Lesen einer Variante und eines Originals, anonyme Liste und CORS-Preflight für das Dashboard und eine fremde Origin, jeweils mit ACL und mit Bucket-Policy
+
+  | Dienst | Ergebnis | RAM | Image |
+  | --- | --- | --- | --- |
+  | versitygw 1.12 | alles mit Policy, ACL wird ignoriert | 22 MiB | 116 MB |
+  | SeaweedFS 4.59 | alles mit ACL und mit Policy | 112 MiB | 1,08 GB |
+  | RustFS | alles mit Policy, ACL wird ignoriert | 35 MiB | 1,05 GB |
+
+  Garage fiel vorab heraus: Es kennt weder ACLs noch Bucket-Policies, öffentlich lesen geht nur über den Website-Modus mit eigenem Hostnamen pro Bucket. MinIO veröffentlicht keine Community-Images mehr
+- Umgesetzt:
+  - versitygw, weil es mit Abstand am kleinsten ist, sofort startet und sich ganz über Umgebungsvariablen einrichten lässt. Damit läuft es auch als Service der CI, die keine Startargumente kennt
+  - `ObjectStore.put` statt `putPublic`: Ob jemand ein Objekt lesen darf, entscheidet die Policy des Buckets, nicht der Aufruf. Der Fake im Speicher bildet die Policy nach (`readPublic`)
+  - Das AWS-SDK schreibt standardmäßig eine Prüfsumme des leeren Bodys in Presigned-URLs; SeaweedFS und RustFS lehnen jeden Upload dann mit `BadDigest` ab. Der Client rechnet Prüfsummen deshalb nur, wo S3 sie verlangt (wie holzhacker)
+  - `S3_PREFIX` ersetzt holzhackers Projekt und Umgebung: ein Präfix aus Segmenten, z. B. `development`, `e2e` oder `jannegoebel/production`. `S3_FORCE_PATH_STYLE` für versitygw; Hetzner nutzt den Bucket im Hostnamen
+  - Das E2E-API läuft mit `NODE_ENV=production`, wo Storage Pflicht ist; es nutzt deshalb schon jetzt den S3-Container der E2E-Umgebung
+  - Der Test gegen den echten Dienst legt einen eigenen Bucket mit derselben CORS-Regel und Policy an und löscht ihn danach. In der CI läuft versitygw dafür als Service
+  - Nebenbefund: Dependabot hat `mongo:8` auf `mongo:9` gehoben (`c766ba4`). MongoDB 9 startet nicht auf Daten mit der Feature-Compatibility-Version 8.2; ein bestehendes Entwicklungs-Volume muss einmal mit `mongo:8.2` auf 8.0 gesetzt werden (`setFeatureCompatibilityVersion: "8.0"`). E2E und CI starten immer frisch
 
 **A2 – Uploads und Varianten**
 - Modul `uploads` mit Collection, Zwecken und Zuständen wie entschieden; `POST /uploads`, `POST /uploads/{id}/complete`, `GET /uploads/{id}`. Zweimal `complete` ändert nichts

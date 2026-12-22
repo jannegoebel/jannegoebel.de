@@ -1,6 +1,6 @@
 # Services for the end-to-end tests: the same as docker-compose.dev.yml, on their own ports and
 # without volumes. All data lives in memory and is gone with the containers, so every run starts
-# fresh and never touches development data. No credentials: reachable from this machine only.
+# fresh and never touches development data. Credentials are for this machine only.
 name: jannegoebel-e2e
 
 services:
@@ -49,3 +49,38 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+
+  s3:
+    image: versity/versitygw:v1.12.0
+    ports:
+      - "127.0.0.1:9119:7070"
+    tmpfs:
+      - /data
+    environment:
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+      VGW_HEALTH: /health
+      ROOT_ACCESS_KEY_ID: jannegoebel-e2e
+      ROOT_SECRET_ACCESS_KEY: jannegoebel-e2e-secret
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7070/health"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # Bucket, CORS for the e2e dashboard and public variants, as in development.
+  s3-init:
+    image: amazon/aws-cli:2.43.4
+    depends_on:
+      s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: jannegoebel-e2e
+      AWS_SECRET_ACCESS_KEY: jannegoebel-e2e-secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://s3:7070
+      BUCKET: jannegoebel
+      DASHBOARD_ORIGIN: http://127.0.0.1:5111
+    volumes:
+      - ./s3-init.sh:/s3-init.sh:ro
+    entrypoint: ["sh", "/s3-init.sh"]

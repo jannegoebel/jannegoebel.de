@@ -27,6 +27,18 @@ jobs:
         ports:
           - 6480:6379
         options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 15
+      # The API's storage tests run against the same S3 service as development.
+      s3:
+        image: versity/versitygw:v1.12.0
+        ports:
+          - 9118:7070
+        env:
+          VGW_BACKEND: posix
+          VGW_BACKEND_ARG: /tmp
+          VGW_HEALTH: /health
+          ROOT_ACCESS_KEY_ID: jannegoebel-dev
+          ROOT_SECRET_ACCESS_KEY: jannegoebel-dev-secret
+        options: --health-cmd "wget -q -O /dev/null http://127.0.0.1:7070/health" --health-interval 2s --health-timeout 3s --health-retries 15
 
     env:
       MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries

@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import { pino } from "pino";
 import t from "tap";
 import { createApplication } from "../../src/app.ts";
+import type { ObjectStore } from "../../src/storage/object-store.ts";
 import type { SmtpEnvironment } from "../../src/config/environment.ts";
 import { TEST_REDIS_URL, testEnvironment } from "./environment.ts";
 
@@ -30,6 +31,8 @@ export function sharedMongo() {
 export type TestAppOptions = {
   environment?: Partial<SmtpEnvironment>;
   logger?: FastifyBaseLogger;
+  /** Object storage, e.g. `fakeObjectStore().store`; without one, storage is not set up. */
+  objectStore?: ObjectStore;
 };
 
 /**
@@ -54,6 +57,7 @@ export async function buildTestApp(test: Teardown, options: TestAppOptions = {})
     redis,
     // Under the key prefix, so the jobs are removed with everything else.
     jobPrefix: `${keyPrefix}jobs`,
+    objectStore: options.objectStore ?? null,
   });
 
   test.teardown(async () => {

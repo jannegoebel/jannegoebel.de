@@ -6,6 +6,7 @@ import {
   MAILPIT_SMTP_PORT,
   MONGO_URL,
   REDIS_URL,
+  S3_URL,
   SIGNED_IN,
   WEBSITE_URL,
   WORKER_URL,
@@ -37,6 +38,14 @@ const backend = {
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: String(MAILPIT_SMTP_PORT),
   MAIL_FROM: "info@example.test",
+  S3_ENDPOINT: S3_URL,
+  S3_REGION: "us-east-1",
+  S3_BUCKET: "jannegoebel",
+  S3_ACCESS_KEY_ID: "jannegoebel-e2e",
+  S3_SECRET_ACCESS_KEY: "jannegoebel-e2e-secret",
+  S3_PUBLIC_URL: `${S3_URL}/jannegoebel`,
+  S3_PREFIX: "e2e",
+  S3_FORCE_PATH_STYLE: "true",
 };
 
 /** Signed in as the one User, after the setup project made the session. */

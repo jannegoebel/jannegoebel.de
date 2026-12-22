@@ -13,6 +13,9 @@ import { createMailTransport, type MailTransport } from "./mail/transport.ts";
 import { mailWorkerPlugin } from "./mail/worker.ts";
 import { maintenanceWorkerPlugin } from "./maintenance/worker.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
+import { storageFromEnvironment } from "./storage/from-environment.ts";
+import type { ObjectStore } from "./storage/object-store.ts";
+import { storagePlugin } from "./storage/plugin.ts";
 
 export type WorkerOptions = {
   environment: Environment;
@@ -25,6 +28,8 @@ export type WorkerOptions = {
   jobPrefix?: string;
   /** Defaults to the SMTP server from the environment. */
   mailTransport?: MailTransport;
+  /** Object storage; tests pass an in-memory fake. Defaults to S3 from the environment. */
+  objectStore?: ObjectStore | null;
 };
 
 /**
@@ -38,6 +43,7 @@ export async function createWorkerApplication({
   redis,
   jobPrefix,
   mailTransport = createMailTransport(environment),
+  objectStore,
 }: WorkerOptions) {
   const app = Fastify({
     loggerInstance: logger,
@@ -54,6 +60,7 @@ export async function createWorkerApplication({
     });
     await app.register(redisPlugin, { url: environment.REDIS_URL, client: redis, connect: true });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: true });
+    await app.register(storagePlugin, storageFromEnvironment(environment, objectStore));
     await app.register(mailWorkerPlugin, {
       from: environment.MAIL_FROM,
       transport: mailTransport,

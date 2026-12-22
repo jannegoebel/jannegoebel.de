@@ -25,6 +25,9 @@ import { requestIdPlugin } from "./logging/request-id.ts";
 import { mailPlugin } from "./mail/queue.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
+import { storageFromEnvironment } from "./storage/from-environment.ts";
+import type { ObjectStore } from "./storage/object-store.ts";
+import { storagePlugin } from "./storage/plugin.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -45,6 +48,8 @@ export type ApplicationOptions = {
   redis?: Redis;
   /** Prefix of the job keys in Redis; tests use their own. */
   jobPrefix?: string;
+  /** Object storage; tests pass an in-memory fake. Defaults to S3 from the environment. */
+  objectStore?: ObjectStore | null;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -55,13 +60,14 @@ export async function createApplication({
   mongoClient,
   redis,
   jobPrefix,
+  objectStore,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
     loggerInstance: logger,
     ...requestLoggingOptions({ quietPaths: [HEALTH_PATH] }),
     trustProxy: environment.TRUST_PROXY,
-    // Uploads go straight to the bucket later, so JSON bodies stay small.
+    // Uploads go straight to the bucket, so JSON bodies stay small.
     bodyLimit: 1024 * 1024,
     routerOptions: { ignoreTrailingSlash: true },
   }).withTypeProvider<ZodTypeProvider>();
@@ -90,6 +96,7 @@ export async function createApplication({
       connect: connectInfrastructure,
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
+    await app.register(storagePlugin, storageFromEnvironment(environment, objectStore));
     await app.register(mailPlugin);
     await app.register(alertsPlugin);
     await app.register(auditPlugin, {
