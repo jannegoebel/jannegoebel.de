@@ -126,7 +126,13 @@ export default defineConfig({
       cwd: app("web"),
       command: "node server.ts",
       url: `${WEBSITE_URL}/health`,
-      env: { HOST: "127.0.0.1", PORT: portOf(WEBSITE_URL), API_URL, WEBSITE_URL },
+      env: {
+        HOST: "127.0.0.1",
+        PORT: portOf(WEBSITE_URL),
+        API_URL,
+        WEBSITE_URL,
+        DEV_ROUTES: "true",
+      },
     },
     {
       ...server,

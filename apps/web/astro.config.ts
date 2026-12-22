@@ -32,11 +32,17 @@ const checkEnvironment: AstroIntegration = {
   },
 };
 
-/** Pages for development only: without a route in the build, their addresses are a real 404 there. */
+/**
+ * Pages for development only: without a route in the build, their addresses are a real 404 there.
+ * `/dev/image` is in every build and answers 404 unless `DEV_ROUTES` is set: the e2e tests need it
+ * in their production build, as they need the API's dev routes.
+ */
 const devPages: AstroIntegration = {
   name: "jg:dev-pages",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
+      const image = new URL("./src/dev/image.astro", import.meta.url);
+      injectRoute({ pattern: "/dev/image", entrypoint: image });
       if (command !== "dev") return;
       for (const page of ["status", "tokens"]) {
         const entrypoint = new URL(`./src/dev/${page}.astro`, import.meta.url);
@@ -61,12 +67,16 @@ export default defineConfig({
   },
   env: {
     // "secret" means read at run time; Astro writes "public" values into the build.
-    schema: Object.fromEntries(
-      URL_VARIABLES.map((name) => [
-        name,
-        envField.string({ context: "server", access: "secret", url: true }),
-      ]),
-    ),
+    schema: {
+      ...Object.fromEntries(
+        URL_VARIABLES.map((name) => [
+          name,
+          envField.string({ context: "server", access: "secret", url: true }),
+        ]),
+      ),
+      // The /dev pages in a build; `astro dev` has them anyway.
+      DEV_ROUTES: envField.boolean({ context: "server", access: "secret", optional: true }),
+    },
   },
   vite: {
     plugins: [tailwindcss()],

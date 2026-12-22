@@ -19,6 +19,7 @@
   "dependencies": {
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
+    "@jg/blocks": "workspace:*",
     "@jg/tokens": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",

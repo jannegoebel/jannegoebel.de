@@ -145,10 +145,18 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 ### Website (`apps/web`, `packages/blocks`, `W`)
 
-**W1 – `packages/blocks` und `Image`**
+**W1 – `packages/blocks` und `Image`** ✅
 - Paket mit `Image` wie entschieden, ohne Abhängigkeit zu Astro; Tests mit React-Rendering: `srcset` aufsteigend, `sizes` durchgereicht, `width`/`height` gesetzt
 - Seite `/dev/image` rendert das Bild aus A4 in den Breiten Text, breit und voll; ohne Bild ein Hinweis
 - E2E: Pro Referenz-Gerät lädt der Browser höchstens die nächstgrößere Variante (über `currentSrc`), kein Layout-Sprung, kein Überlauf
+- Umgesetzt:
+  - `@jg/blocks/image` exportiert `Image` und `IMAGE_SIZES`. Die freigegebenen `sizes` in `ch` hätten zu kleine Varianten gewählt: `sizes` rechnet `ch` und `rem` mit der Standardschrift des Browsers, nicht mit IBM Plex Mono. Dieselben Spalten stehen deshalb in rem (80ch = 48rem, 120ch = 72rem), dazu ab 2560px die um 125 % gewachsenen; das Website-Design-System ist nachgezogen
+  - `color` ist `null` für Bilder mit Transparenz (`sharp.stats().isOpaque`): Die Fläche liegt als Hintergrund hinter dem Bild und schiene bei einem Logo dauerhaft durch, und ohne JavaScript lässt sie sich nach dem Laden nicht entfernen. Solche Bilder bleiben beim Laden leer. Das ändert `Image` im API und beiden Clients
+  - Für `priority` setzt `Image` `fetchPriority="high"`; React 19 legt dafür selbst ein `<link rel="preload">` in den Kopf
+  - Die Website scannt das Paket mit (`@source` in `global.css`), weil seine Klassen sonst fehlen würden
+  - `/dev/image` steckt in jedem Build und antwortet mit 404, außer in `astro dev` oder mit `DEV_ROUTES=true` zur Laufzeit (`astro:env`). `/dev/status` und `/dev/tokens` bleiben nur in `astro dev`
+  - Gefundener Fehler in A3: Zwei gleichzeitige `sync` desselben Verweises konnten beide Bilder behalten oder keines, auch in Transaktionen, weil jede die Uploads vor der Änderung der anderen liest. Jedes `sync` schreibt deshalb zuerst ein Dokument pro Verweis (`upload-refs`); zwei Transaktionen stoßen dort zusammen und MongoDB wiederholt eine. `PUT /dev/image` speichert in einer Transaktion. Ohne Transaktion bleibt das Rennen möglich; Phase 3 speichert Seiten deshalb immer in einer
+  - E2E `tests/website-image.spec.ts` in allen vier Geräten: jede Breite lädt die passende Variante oder eine größer, der Platz steht schon, während die Bilder zurückgehalten werden, nur das erste lädt sofort
 
 ### E2E (`apps/e2e`, `E`)
 

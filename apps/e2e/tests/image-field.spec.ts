@@ -1,11 +1,9 @@
-import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { collectBrowserErrors } from "../src/browser-errors.ts";
+import { PHOTO } from "../src/dev-image.ts";
 import { API_URL, DASHBOARD_URL } from "../src/environment.ts";
 import { saveScreenshot } from "../src/screenshot.ts";
 import { forEachTheme } from "../src/themes.ts";
-
-const PHOTO = await readFile(new URL("../fixtures/photo.jpg", import.meta.url));
 
 /** The field itself, not the card that shows what was saved. */
 const field = (page: Page) => page.getByRole("main").locator('[data-slot="field"]');
