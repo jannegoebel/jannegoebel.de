@@ -181,6 +181,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A10 – Flow-Test**
 - Vom Setup über Verifizierung, Passwort mit Code, Magic Link und Reset bis zum Alert, in beiden Sprachen; Mails aus einem Test-Transport
 - `openapi:export` und beide Clients aktuell
+- Umgesetzt: `test/flow.test.ts` mit API und Worker wie in Produktion (`test/helpers/stack.ts`). Zwei Browser, Laptop und Telefon, holen Links und Codes aus den gerenderten Mails. Geprüft werden auch das Audit-Log am Ende, Sprache und Anrede jeder Mail und dass kein Passwort, Code, Token oder keine Adresse im Log steht
 
 ### Dashboard (`apps/dashboard`, `D`)
 

@@ -14,7 +14,7 @@ type Teardown = { teardown: (fn: () => unknown) => void };
 let shared: Promise<{ replicaSet: MongoMemoryReplSet; mongoClient: MongoClient }> | undefined;
 
 /** One in-memory replica set and client per test file, stopped when the file ends. */
-function sharedMongo() {
+export function sharedMongo() {
   shared ??= (async () => {
     const replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     const mongoClient = await new MongoClient(replicaSet.getUri()).connect();

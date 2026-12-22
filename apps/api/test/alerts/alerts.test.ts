@@ -1,117 +1,32 @@
-import { randomUUID } from "node:crypto";
 import { Queue } from "bullmq";
-import { Redis } from "ioredis";
-import { MongoClient } from "mongodb";
-import { MongoMemoryReplSet } from "mongodb-memory-server";
-import t from "tap";
 import Fastify from "fastify";
-import { ALERTS_QUEUE, mayAlert } from "../../src/alerts/queue.ts";
+import { Redis } from "ioredis";
+import t from "tap";
+import { mayAlert } from "../../src/alerts/queue.ts";
 import { alertsWorkerPlugin } from "../../src/alerts/worker.ts";
+import type { GraphEnvironment } from "../../src/config/environment.ts";
 import { databasePlugin } from "../../src/infrastructure/database.ts";
-import { jobsPlugin } from "../../src/infrastructure/jobs.ts";
+import { defineQueue, jobsPlugin, PermanentJobError } from "../../src/infrastructure/jobs.ts";
 import { redisPlugin } from "../../src/infrastructure/redis.ts";
-import { createApplication } from "../../src/app.ts";
-import type { Environment, GraphEnvironment } from "../../src/config/environment.ts";
-import { PermanentJobError, defineQueue } from "../../src/infrastructure/jobs.ts";
 import { loggerOptions } from "../../src/logging/logger.ts";
-import { DAILY, MAINTENANCE_QUEUE } from "../../src/maintenance/worker.ts";
+import { DAILY } from "../../src/maintenance/worker.ts";
 import type { AuditRecord } from "../../src/modules/audit/service.ts";
-import { createWorkerApplication } from "../../src/worker-app.ts";
-import { createUser, FIREFOX } from "../helpers/auth.ts";
-import { TEST_REDIS_URL, testEnvironment } from "../helpers/environment.ts";
+import { FIREFOX } from "../helpers/auth.ts";
+import { TEST_REDIS_URL } from "../helpers/environment.ts";
 import { eventually } from "../helpers/eventually.ts";
 import { captureLogs } from "../helpers/log-capture.ts";
-import { fakeMailTransport } from "../helpers/mail.ts";
-
-const replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
-const mongoClient = await new MongoClient(replicaSet.getUri()).connect();
-t.teardown(async () => {
-  await mongoClient.close();
-  await replicaSet.stop();
-});
+import { settled, type Stack, type StackOptions, startStack } from "../helpers/stack.ts";
 
 const client = { ip: "198.51.100.77", userAgent: FIREFOX };
 const DAY = 24 * 60 * 60 * 1000;
 
-type SetUpOptions = {
-  environment?: Partial<Environment>;
-  user?: boolean;
-  /** Without the real worker, a test's own workers have the queues to themselves. */
-  worker?: boolean;
-};
 type Teardown = { teardown: (fn: () => unknown) => void };
+type Setup = Stack & { record: (event: Omit<AuditRecord, "client">) => Promise<void> };
 
-/** API and worker as in production, each with its own Redis prefix and database. */
-async function setUp(test: Teardown, options: SetUpOptions = {}) {
-  const mail = fakeMailTransport();
-  const { lines, logger } = captureLogs(
-    loggerOptions({ NODE_ENV: "production", LOG_LEVEL: "info" }),
-  );
-  const keyPrefix = `test:${randomUUID()}:`;
-  const environment = {
-    ...testEnvironment({
-      MONGO_URL: replicaSet.getUri(),
-      MONGO_DATABASE: `test-${randomUUID()}`,
-      REDIS_URL: TEST_REDIS_URL,
-    }),
-    ...options.environment,
-  } as Environment;
-  // The apps leave clients they were given open; the test closes them.
-  const clients: Redis[] = [];
-  const redis = () => {
-    const client = new Redis(TEST_REDIS_URL, { keyPrefix, lazyConnect: true });
-    clients.push(client);
-    return client;
-  };
-  const jobPrefix = `${keyPrefix}jobs`;
-  const shared = { environment, logger, mongoClient, jobPrefix };
-  const api = await createApplication({ ...shared, redis: redis() });
-  const worker =
-    options.worker === false
-      ? null
-      : await createWorkerApplication({ ...shared, redis: redis(), mailTransport: mail.transport });
-  test.teardown(async () => {
-    await api.close();
-    await worker?.close();
-    for (const client of clients) client.disconnect();
-    await mongoClient.db(environment.MONGO_DATABASE).dropDatabase();
-    const raw = new Redis(TEST_REDIS_URL);
-    const keys = await raw.keys(`${keyPrefix}*`);
-    if (keys.length > 0) await raw.unlink(...keys);
-    await raw.quit();
-  });
-  if (options.user !== false) await createUser(api);
-  // Producers hook into closing, which is only possible before the start.
-  const producers = {
-    alerts: api.jobs.producer(ALERTS_QUEUE),
-    maintenance: api.jobs.producer(MAINTENANCE_QUEUE),
-  };
-  await api.ready();
-  await worker?.ready();
-
-  const logged = (msg: string) => lines.filter((line) => line.msg === msg);
-  const record = (event: Omit<AuditRecord, "client">) => api.audit.record({ ...event, client });
-  return { api, worker, mail, logged, record, producers, jobPrefix, keyPrefix, environment };
-}
-
-type Setup = Awaited<ReturnType<typeof setUp>>;
-
-/** Waits until a queue has nothing left to do. */
-async function settled(jobPrefix: string, queue = "alerts") {
-  const connection = new Redis(TEST_REDIS_URL);
-  const jobs = new Queue(queue, { connection, prefix: jobPrefix });
-  try {
-    await eventually(async () => {
-      // The maintenance queue always holds the next scheduled run, delayed until the morning.
-      const states =
-        queue === "maintenance" ? ["waiting", "active"] : ["waiting", "active", "delayed"];
-      const counts = await jobs.getJobCounts(...(states as ["waiting"]));
-      return Object.values(counts).every((count) => count === 0);
-    });
-  } finally {
-    await jobs.close();
-    await connection.quit();
-  }
+/** The stack, and a way to write to its audit log as a browser would. */
+async function setUp(test: Teardown, options: StackOptions = {}): Promise<Setup> {
+  const stack = await startStack(test, options);
+  return { ...stack, record: (event) => stack.api.audit.record({ ...event, client }) };
 }
 
 /**
@@ -129,9 +44,9 @@ async function failingWorker(
   );
   const app = Fastify({ loggerInstance: logger });
   await app.register(databasePlugin, {
-    url: replicaSet.getUri(),
+    url: setup.replicaSet.getUri(),
     database: setup.environment.MONGO_DATABASE,
-    client: mongoClient,
+    client: setup.mongoClient,
     connect: true,
   });
   const redis = new Redis(TEST_REDIS_URL, { keyPrefix: setup.keyPrefix, lazyConnect: true });
