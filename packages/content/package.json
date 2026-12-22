@@ -1,0 +1,23 @@
+{
+  "name": "@jg/content",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Inhalte von Collections und Pages: Localized<T>, Vollständigkeit, Slugs, Metadaten, Eigenschaften und Modul-Tabs",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -p tsconfig.json",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='src/**' 'test/**/*.test.ts'"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@jg/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

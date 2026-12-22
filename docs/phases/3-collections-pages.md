@@ -11,7 +11,7 @@ Grundlage sind `Image`, `uploads.sync` und die Bild-Komponente aus [Phase 2](./2
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
 | `packages/content` | `Localized<T>`, die Prüfung der Vollständigkeit, Slug-Regeln, die Schemas von Metadaten und Eigenschaften, die Markdown-Pipeline und das Register der Modul-Tabs. Abhängig nur von zod und der Markdown-Bibliothek, ohne React und ohne Astro | API, Dashboard und Website prüfen mit demselben Code; das Dashboard zeigt fehlende Felder, bevor das API sie ablehnt |
-| Vollständigkeit | `missingTranslations(schema, value)` liefert die Pfade der unvollständigen Felder, z. B. `blocks.3.alt.en`. Ein `Localized`-Feld ist vollständig, wenn beide Sprachen nach `trim` nicht leer sind; optionale Felder sind vollständig, wenn beide leer sind | [ADR 0005](../adr/0005-uebersetzung-pro-feld.md): Veröffentlichen erst mit beiden Sprachen. Dieselben Pfade markieren im Dashboard die Felder |
+| Vollständigkeit | `missingFields(schema, value)` liefert die unvollständigen Felder mit Pfad, Sprache und Grund (`translation` oder `required`), z. B. `blocks.3.alt.en`. Ein `Localized`-Feld ist vollständig, wenn beide Sprachen nach `trim` nicht leer sind; optionale Felder sind vollständig, wenn beide leer sind | [ADR 0005](../adr/0005-uebersetzung-pro-feld.md): Veröffentlichen erst mit beiden Sprachen. Dieselben Pfade markieren im Dashboard die Felder |
 | Pflichtfelder | Ebenfalls Pflicht zum Veröffentlichen: der Titel, der Alt-Text jedes Bilds (Bild-Block, Galerie, Bilder im Markdown), der Text einer Überschrift, Label und URL eines Link-Buttons. Die Prüfung liefert sie mit denselben Pfaden. Ein leerer Block ohne Pflichtfeld (Markdown, Galerie ohne Bilder) wird nicht gerendert | Leere Alt-Texte sollen nicht still durchrutschen; ein Button ohne Ziel ist ein Fehler, kein Stil |
 | Slugs | `a-z`, `0-9` und `-`, 1 bis 80 Zeichen, pro Sprache. Eindeutig: Collections untereinander, mit den Modul-Tabs und mit reservierten Pfaden (`en`, `dev`, `health`, `preview`, `sitemap.xml`, `robots.txt`, `_astro`, Rechtstexte); Unterseiten innerhalb ihrer Collection. Ein Vorschlag entsteht aus dem Titel (`ä` → `ae`) | Ein Pfad gehört genau einer Seite; Modul-Tabs und Rechtstexte haben feste Slugs im Code |
 | Alte Slugs | Collection `slug-history`: ein Eintrag pro altem Pfad mit Sprache, Ziel (Page oder Collection) und Datum. Er entsteht, wenn sich der **veröffentlichte** Slug einer Page ändert (Slugs nur im Entwurf zählen nicht) oder der Slug einer Collection, die schon erreichbar war. `resolve` sucht erst die aktuellen Pfade, dann die Historie, und liefert `redirect` auf den heutigen Pfad: keine Ketten, ein alter Collection-Slug leitet auch ihre Unterseiten um, ein zurückgenommenes, gelöschtes oder ausgeblendetes Ziel ergibt 404. Die Website antwortet mit 301 | Geteilte Links und Suchmaschinen verlieren nichts. Phase 6 schreibt die alten v2-URLs in dieselbe Historie |
@@ -154,9 +154,17 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 ### Pakete (`packages/content`, `packages/blocks`, `P`)
 
 **P1 – `packages/content`**
-- `Localized<T>`, `localized(schema)`, `missingTranslations`, Slug-Regeln und Vorschlag, Register der Modul-Tabs, reservierte Pfade
+- `Localized<T>`, `localized(schema)`, `missingFields`, Slug-Regeln und Vorschlag, Register der Modul-Tabs, reservierte Pfade
 - Schemas für Metadaten, Eigenschafts-Definitionen und -Werte, Listen-Einstellungen
 - Tests: Vollständigkeit mit verschachtelten Blocks, leere optionale Felder, Slugs mit Umlauten, jede Kollision mit Modul-Tabs und reservierten Pfaden
+- Umgesetzt:
+  - Die Schemas beschreiben einen Entwurf, Texte dürfen leer sein. `missingFields(schema, value)` prüft fürs Veröffentlichen fehlende Übersetzungen und Pflichtfelder in einem Durchgang und meldet Pfad, Sprache und Grund (`translation`, `required`); ein lokalisiertes Pflichtfeld ohne Text meldet beide Sprachen. Die Felder sind über ein eigenes zod-Registry markiert (`localized(…, { required })`, `requiredText`), das `.optional()` und `.nullable()` übersteht; OpenAPI-Ids gehören deshalb an die umgebenden Objekte, nicht an ein Feld
+  - Das Register der Modul-Tabs kennt auch die Rechtstexte (`footer`) und das Quiz (`hidden`, Slugs `wer-hat-gefragt` und `cause-nobody-asked` wie die Route aus v2). Reserviert sind `en`, `dev`, `health`, `preview`, `purge` und `api`; Pfade wie `sitemap.xml` können ohnehin keine Slugs sein
+  - Optionen einer Auswahl haben immer ein lokalisiertes Label; ohne `translatable` schreibt das Dashboard denselben Text in beide Sprachen. Text-Werte sind mit `translatable` lokalisiert, sonst ein String
+  - `pruneValues` passt die Werte an geänderte Definitionen an: gelöschte Eigenschaften und Optionen fallen weg, ein Text behält seine Worte, wenn `translatable` umgeschaltet wird. `pruneListSettings` entfernt Verweise auf gelöschte Eigenschaften, eine Sortierung danach fällt auf das Datum zurück
+  - Neue Multitons sortieren nach Datum, neueste zuerst (`DEFAULT_LIST_SETTINGS`)
+  - Grenzen: Titel 120, Teaser 300, SEO-Titel 70, SEO-Beschreibung 160 Zeichen; Name einer Eigenschaft und Label einer Option 60, Text-Wert 200; höchstens 30 Optionen
+  - Abdeckung 100 % für Zeilen, Zweige und Funktionen
 
 **P2 – Markdown-Pipeline**
 - `renderMarkdown(source, { images, locale })` → sicheres HTML mit Anker-Ids; `markdownUploads(source)`

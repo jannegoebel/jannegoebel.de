@@ -1,0 +1,4 @@
+{
+  "extends": "@jg/config/tsconfig/node.json",
+  "include": ["src", "test"]
+}

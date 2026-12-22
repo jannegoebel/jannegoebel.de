@@ -565,6 +565,22 @@ importers:
 
   packages/config: {}
 
+  packages/content:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@jg/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/tokens:
     dependencies:
       '@fontsource/ibm-plex-mono':
