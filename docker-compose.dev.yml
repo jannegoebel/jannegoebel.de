@@ -4,7 +4,7 @@ name: jannegoebel-dev
 
 services:
   mongodb:
-    image: mongo:8
+    image: mongo:9
     restart: unless-stopped
     ports:
       - "127.0.0.1:27118:27118"

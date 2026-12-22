@@ -34,7 +34,8 @@
     "quiz": "Quiz",
     "legal": "Legal",
     "navigation": "Navigation",
-    "media": "Media"
+    "media": "Media",
+    "auditLog": "Audit log"
   },
   "overview": {
     "title": "Overview"
@@ -55,5 +56,288 @@
   "appearance": {
     "title": "Appearance",
     "description": "Applies to this browser."
+  },
+  "auth": {
+    "backToSignIn": "Back to sign-in",
+    "signIn": {
+      "title": "Sign in",
+      "identifier": "Username or email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitIn": "Sign in in {{seconds}} s",
+      "or": "or",
+      "magicLink": "Send a link by email",
+      "google": "Sign in with Google",
+      "forgot": "Forgot password?"
+    },
+    "code": {
+      "title": "Enter code",
+      "text": "The code is on its way to your email address. It is valid for 5 minutes.",
+      "label": "Code from the email",
+      "incomplete": "The code has 6 digits.",
+      "trust": "Trust this device for 30 days",
+      "resend": "Send code again",
+      "resendIn": "Send code again in {{seconds}} s"
+    },
+    "setup": {
+      "title": "Set up the dashboard",
+      "text": "The setup code is in the API's log. Every start makes a new one.",
+      "step1": "Step 1 of 2",
+      "code": "Setup code",
+      "next": "Next",
+      "accountTitle": "Create the account",
+      "accountText": "There is exactly one account. Afterwards the setup is closed.",
+      "step2": "Step 2 of 2",
+      "name": "Name",
+      "username": "Username",
+      "email": "Email",
+      "emailHint": "Codes, links and warnings go here.",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "language": "Language",
+      "submit": "Create account"
+    },
+    "checkMail": {
+      "title": "Check your inbox",
+      "verify": "The link to confirm is on its way to {{email}}. It is valid for 24 hours.",
+      "magic": "The link to sign in is on its way, if there is an account with this address. It is valid for 15 minutes.",
+      "reset": "The link for a new password is on its way, if there is an account with this address. It is valid for 1 hour.",
+      "resend": "Send again",
+      "resendIn": "Send again in {{seconds}} s"
+    },
+    "requestLink": {
+      "magicTitle": "Sign in without a password",
+      "magicText": "You get a link that signs you in once.",
+      "resetTitle": "Reset password",
+      "resetText": "You get a link to set a new password.",
+      "verifyTitle": "Confirm email",
+      "verifyText": "You get a new link to confirm your address.",
+      "email": "Email",
+      "submit": "Send link",
+      "submitIn": "Send link in {{seconds}} s"
+    },
+    "magicLink": {
+      "title": "Sign in with the link",
+      "text": "The link works once. One click signs you in on this device.",
+      "submit": "Sign in"
+    },
+    "verifyEmail": {
+      "title": "Confirm email",
+      "text": "Enter your password. That shows this inbox belongs to your account.",
+      "password": "Password",
+      "submit": "Confirm and sign in",
+      "newLink": "Ask for a new link"
+    },
+    "resetPassword": {
+      "title": "Set a new password",
+      "text": "Afterwards you are signed out on all devices.",
+      "password": "New password",
+      "hint": "At least 10 characters.",
+      "submit": "Save password",
+      "saved": "Password saved",
+      "savedText": "Sign in with the new one now."
+    },
+    "linkExpired": {
+      "title": "Link expired",
+      "text": "Links from mails work only once and only for a short time. Ask for a new one.",
+      "submit": "Ask for a new link"
+    }
+  },
+  "form": {
+    "required": "Please fill in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "issues": {
+      "invalid_type": "That does not fit here.",
+      "too_small": "That is too short.",
+      "too_big": "That is too long.",
+      "invalid_format": "The format is not right.",
+      "invalid_value": "That choice does not exist.",
+      "other": "Please check this entry."
+    }
+  },
+  "account": {
+    "title": "Account",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "profile": {
+      "title": "Profile",
+      "description": "The language applies to the dashboard and to mails.",
+      "name": "Name",
+      "language": "Language",
+      "username": "Username",
+      "email": "Email",
+      "save": "Save profile",
+      "saved": "Profile saved"
+    },
+    "signIn": {
+      "title": "Sign-in",
+      "description": "Changes need a sign-in from the last hour.",
+      "password": "Password",
+      "passwordChanged": "Last changed on {{date}}",
+      "noPassword": "No password set",
+      "changePassword": "Change password",
+      "code": "Code by email",
+      "codeText": "Second factor after the password",
+      "on": "On",
+      "off": "Off",
+      "enable": "Switch on",
+      "disable": "Switch off",
+      "google": "Google",
+      "linkedAt": "Linked on {{date}}",
+      "notLinked": "Not linked",
+      "linked": "Linked",
+      "link": "Link",
+      "unlink": "Unlink"
+    },
+    "password": {
+      "title": "Change password",
+      "text": "Afterwards all other sessions have ended.",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least 10 characters.",
+      "submit": "Change password",
+      "done": "Password changed",
+      "doneText": "All other sessions have ended."
+    },
+    "code": {
+      "enableTitle": "Switch on code by email?",
+      "enableText": "After the password, signing in then asks for a code by email.",
+      "disableTitle": "Switch off code by email?",
+      "disableText": "Afterwards the password is enough to sign in.",
+      "password": "Current password",
+      "enabled": "Code by email switched on",
+      "disabled": "Code by email switched off"
+    },
+    "google": {
+      "unlinkTitle": "Unlink Google?",
+      "unlinkText": "Afterwards you no longer sign in with Google.",
+      "unlinked": "Google unlinked"
+    },
+    "fresh": {
+      "title": "Sign in again",
+      "text": "Your sign-in is older than an hour. This change needs a new one. Afterwards you come back here.",
+      "submit": "Sign in again"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Where you are signed in. A session ends after 30 days without a visit.",
+      "current": "This device",
+      "now": "Active now",
+      "end": "End",
+      "endLabel": "End session: {{device}}",
+      "endOthers": "End all others",
+      "endOthersTitle": "End all other sessions?",
+      "endOthersText": "All other devices are signed out afterwards.",
+      "ended": "Session ended",
+      "endedOthers": "{{count}} sessions ended",
+      "endedOthers_one": "1 session ended",
+      "none": "No other sessions."
+    },
+    "device": {
+      "named": "{{browser}} on {{system}}",
+      "unknown": "Unknown"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Applies to this browser."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "description": "Entries are kept for 12 months. Addresses are shortened.",
+    "event": "Event",
+    "outcome": "Outcome",
+    "all": "All",
+    "time": "Time",
+    "method": "Method",
+    "device": "Device",
+    "network": "Network",
+    "outcomes": {
+      "succeeded": "Success",
+      "failed": "Failure"
+    },
+    "methods": {
+      "password": "Password",
+      "password_and_code": "Password and code",
+      "magic_link": "Magic link",
+      "google": "Google"
+    },
+    "server": "Server",
+    "empty": "No entries yet.",
+    "emptyFiltered": "No entries for this filter.",
+    "resetFilter": "Reset filter",
+    "loadMore": "Load more",
+    "events": {
+      "setup_completed": {
+        "succeeded": "Set up",
+        "failed": "Setup failed"
+      },
+      "email_verified": {
+        "succeeded": "Email confirmed",
+        "failed": "Confirmation failed"
+      },
+      "sign_in": {
+        "succeeded": "Signed in",
+        "failed": "Sign-in failed"
+      },
+      "sign_in_new_device": {
+        "succeeded": "New device",
+        "failed": "Sign-in failed"
+      },
+      "sign_out": {
+        "succeeded": "Signed out",
+        "failed": "Sign-out failed"
+      },
+      "session_revoked": {
+        "succeeded": "Session ended",
+        "failed": "Ending session failed"
+      },
+      "link_requested": {
+        "succeeded": "Link requested",
+        "failed": "Link not sent"
+      },
+      "password_changed": {
+        "succeeded": "Password changed",
+        "failed": "Changing password failed"
+      },
+      "password_reset_requested": {
+        "succeeded": "New password requested",
+        "failed": "Link for new password not sent"
+      },
+      "password_reset": {
+        "succeeded": "Password reset",
+        "failed": "Reset failed"
+      },
+      "second_factor_enabled": {
+        "succeeded": "Code enabled",
+        "failed": "Enabling code failed"
+      },
+      "second_factor_disabled": {
+        "succeeded": "Code disabled",
+        "failed": "Disabling code failed"
+      },
+      "google_linked": {
+        "succeeded": "Google linked",
+        "failed": "Linking failed"
+      },
+      "google_unlinked": {
+        "succeeded": "Google unlinked",
+        "failed": "Unlinking failed"
+      },
+      "user_recovered": {
+        "succeeded": "Account recovered",
+        "failed": "Recovery failed"
+      }
+    }
+  },
+  "secondFactorHint": {
+    "title": "Second factor is off",
+    "text": "With a code by email, a stolen password is not enough to sign in.",
+    "action": "To the account"
+  },
+  "time": {
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday, {{time}}"
   }
 }

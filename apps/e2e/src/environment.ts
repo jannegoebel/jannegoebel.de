@@ -1,7 +1,26 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 /** Where the tested apps and services listen; next to the development ports, never on them. */
 export const API_URL = "http://127.0.0.1:4111";
 export const DASHBOARD_URL = "http://127.0.0.1:5111";
 export const WEBSITE_URL = "http://127.0.0.1:4311";
 export const MAILPIT_URL = "http://127.0.0.1:8127";
+export const MAILPIT_SMTP_PORT = 1127;
 export const MONGO_URL = "mongodb://127.0.0.1:27119/?replicaSet=rs0";
 export const REDIS_URL = "redis://127.0.0.1:6481/0";
+export const WORKER_URL = "http://127.0.0.1:4113";
+
+/** The API's log, copied to a file: the setup code is only there. */
+export const API_LOG = join(tmpdir(), "jannegoebel-e2e-api.log");
+/** The session of the one User, made by the setup project and used by the others. */
+export const SIGNED_IN = join(import.meta.dirname, "../.auth/user.json");
+
+/** The one User, set up before every run. */
+export const E2E_USER = {
+  name: "Janne Göbel",
+  username: "janne",
+  email: "janne@e2e.example",
+  password: "the e2e password",
+  language: "de",
+} as const;

@@ -1,6 +1,9 @@
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { accessDeclarationPlugin } from "../http/access.ts";
 import { documentationPlugin } from "../http/documentation.ts";
+import { accountInternalRoutes } from "../modules/account/routes.internal.ts";
+import { auditInternalRoutes } from "../modules/audit/routes.internal.ts";
+import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
 
 export const INTERNAL_PREFIX = "/internal";
@@ -10,12 +13,20 @@ export const internalScope: FastifyPluginAsyncZod = async (app) => {
   await app.register(documentationPlugin, {
     title: "jannegoebel.de Internal API",
     description: "Content and settings for the dashboard. Answers only the dashboard's origin.",
-    tags: [{ name: "System", description: "Version, commit and service status" }],
+    tags: [
+      { name: "Account", description: "The signed-in User's profile and sessions" },
+      { name: "Audit", description: "What happened to the account and its content" },
+      { name: "Setup", description: "The first setup of a fresh installation" },
+      { name: "System", description: "Version, commit and service status" },
+    ],
   });
   await app.register(accessDeclarationPlugin);
 
   await app.register(
     async (v1) => {
+      await v1.register(accountInternalRoutes);
+      await v1.register(auditInternalRoutes);
+      await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);
     },
     { prefix: "/v1" },

@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { pino } from "pino";
 import t from "tap";
 import { createApplication } from "../../src/app.ts";
-import type { Environment } from "../../src/config/environment.ts";
+import type { SmtpEnvironment } from "../../src/config/environment.ts";
 import { TEST_REDIS_URL, testEnvironment } from "./environment.ts";
 
 type Teardown = { teardown: (fn: () => unknown) => void };
@@ -14,7 +14,7 @@ type Teardown = { teardown: (fn: () => unknown) => void };
 let shared: Promise<{ replicaSet: MongoMemoryReplSet; mongoClient: MongoClient }> | undefined;
 
 /** One in-memory replica set and client per test file, stopped when the file ends. */
-function sharedMongo() {
+export function sharedMongo() {
   shared ??= (async () => {
     const replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     const mongoClient = await new MongoClient(replicaSet.getUri()).connect();
@@ -28,7 +28,7 @@ function sharedMongo() {
 }
 
 export type TestAppOptions = {
-  environment?: Partial<Environment>;
+  environment?: Partial<SmtpEnvironment>;
   logger?: FastifyBaseLogger;
 };
 
@@ -52,6 +52,8 @@ export async function buildTestApp(test: Teardown, options: TestAppOptions = {})
     logger: options.logger ?? pino({ level: "silent" }),
     mongoClient,
     redis,
+    // Under the key prefix, so the jobs are removed with everything else.
+    jobPrefix: `${keyPrefix}jobs`,
   });
 
   test.teardown(async () => {

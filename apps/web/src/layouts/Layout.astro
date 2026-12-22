@@ -23,11 +23,9 @@ const links = page && seoLinks(page, locale, WEBSITE_URL);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} · janne göbel` : "janne göbel"}</title>
     {links && <link rel="canonical" href={links.canonical} />}
-    {
-      links?.alternates.map((link) => (
-        <link rel="alternate" hreflang={link.hreflang} href={link.href} />
-      ))
-    }
+    {links?.alternates.map((link) => (
+      <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+    ))}
     <link rel="icon" type="image/png" href="/avatar-mark.png" />
     <script is:inline>
       // Applies the theme before the first paint: the stored choice, otherwise the system's, which

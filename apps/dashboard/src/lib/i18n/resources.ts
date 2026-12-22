@@ -1,4 +1,5 @@
 import type { CLIENT_ERROR_CODES } from "@/lib/api/api-error.ts";
+import type { AuthErrorCode } from "@/lib/auth/auth-errors.ts";
 import type { ApiErrorCode } from "@/lib/api/internal/error-codes.gen.ts";
 import deCommon from "@/locales/de/common.json";
 import deErrors from "@/locales/de/errors.json";
@@ -22,7 +23,7 @@ deErrors satisfies SameKeys<typeof enErrors>;
 
 // Every code an ApiError can carry needs a text; the error names the codes without one.
 type Untranslated = Exclude<
-  ApiErrorCode | (typeof CLIENT_ERROR_CODES)[number],
+  ApiErrorCode | AuthErrorCode | (typeof CLIENT_ERROR_CODES)[number],
   keyof typeof deErrors
 >;
 true satisfies [Untranslated] extends [never]

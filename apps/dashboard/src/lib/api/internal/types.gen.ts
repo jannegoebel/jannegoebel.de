@@ -4,6 +4,56 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * What happened
+ */
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+
+export type AuditOutcomeInput = 'succeeded' | 'failed';
+
+/**
+ * Of the dashboard and the mails
+ */
+export type LanguageInput = 'de' | 'en';
+
+/**
+ * Fields left out stay as they are
+ */
+export type MeUpdateInput = {
+    name?: string;
+    language?: LanguageInput;
+};
+
+export type EmailVerificationInput = {
+    /**
+     * From the link in the mail
+     */
+    token: string;
+    password: string;
+};
+
+export type SetupCodeCheckInput = {
+    /**
+     * The code from the API's log, e.g. 7K4F-Q9X2
+     */
+    code: string;
+};
+
+export type SetupInput = {
+    /**
+     * The code from the API's log, e.g. 7K4F-Q9X2
+     */
+    code: string;
+    name: string;
+    /**
+     * Letters, digits, `_` and `.`; signing in ignores the case
+     */
+    username: string;
+    email: string;
+    password: string;
+    language: LanguageInput;
+};
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -13,6 +63,142 @@ export type ErrorIssue = {
      * Stable code the dashboard translates
      */
     code: string;
+};
+
+/**
+ * What happened
+ */
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered';
+
+export type AuditOutcome = 'succeeded' | 'failed';
+
+/**
+ * How someone signed in, or tried to
+ */
+export type SignInMethod = 'password' | 'password_and_code' | 'magic_link' | 'google';
+
+export type Device = {
+    /**
+     * Null when unknown
+     */
+    browser: 'Edge' | 'Opera' | 'Firefox' | 'Chrome' | 'Safari' | null;
+    /**
+     * Null when unknown
+     */
+    system: 'iOS' | 'Android' | 'Windows' | 'macOS' | 'Linux' | null;
+};
+
+export type AuditEvent = {
+    id: string;
+    at: string;
+    type: AuditEventType;
+    outcome: AuditOutcome;
+    method: SignInMethod | null;
+    /**
+     * Null when no browser was involved, e.g. for a script on the server
+     */
+    device: Device | null;
+    /**
+     * Shortened address: /24 for IPv4, /48 for IPv6
+     */
+    network: string | null;
+};
+
+export type AuditEventPage = {
+    /**
+     * Newest first
+     */
+    events: Array<AuditEvent>;
+    /**
+     * `before` for the next page; null at the end
+     */
+    next: string | null;
+};
+
+/**
+ * Of the dashboard and the mails
+ */
+export type Language = 'de' | 'en';
+
+/**
+ * The signed-in User
+ */
+export type Me = {
+    id: string;
+    name: string;
+    username: string;
+    email: string;
+    language: Language;
+    /**
+     * Whether a code by email follows the password
+     */
+    secondFactor: boolean;
+    /**
+     * Null without a password
+     */
+    password: {
+        changedAt: string;
+    } | null;
+    /**
+     * Null when the server has no Google client
+     */
+    google: {
+        /**
+         * Null while not linked
+         */
+        linkedAt: string | null;
+    } | null;
+};
+
+/**
+ * Where the User is signed in; never its token
+ */
+export type AccountSession = {
+    id: string;
+    /**
+     * The session of this request
+     */
+    current: boolean;
+    device: Device;
+    /**
+     * Shortened address it signed in from: /24 for IPv4, /48 for IPv6
+     */
+    network: string | null;
+    signedInAt: string;
+    /**
+     * Accurate to five minutes
+     */
+    lastActiveAt: string;
+};
+
+/**
+ * The current session first, then by last activity
+ */
+export type AccountSessionList = Array<AccountSession>;
+
+export type EndedSessions = {
+    ended: number;
+};
+
+/**
+ * Ways to sign in besides password and magic link
+ */
+export type SignInMethods = {
+    /**
+     * Whether signing in with Google can work
+     */
+    google: boolean;
+};
+
+export type SetupState = {
+    /**
+     * Whether the first setup can still be done
+     */
+    open: boolean;
+};
+
+export type SetupResult = {
+    email: string;
 };
 
 /**
@@ -32,6 +218,651 @@ export type InternalStatus = {
     mongodb: ServiceState;
     redis: ServiceState;
 };
+
+export type ConfirmEmailData = {
+    body: EmailVerificationInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/email-verification';
+};
+
+export type ConfirmEmailErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request' | 'email_verification_failed';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ConfirmEmailError = ConfirmEmailErrors[keyof ConfirmEmailErrors];
+
+export type ConfirmEmailResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type ConfirmEmailResponse = ConfirmEmailResponses[keyof ConfirmEmailResponses];
+
+export type GetSignInMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/sign-in-methods';
+};
+
+export type GetSignInMethodsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetSignInMethodsError = GetSignInMethodsErrors[keyof GetSignInMethodsErrors];
+
+export type GetSignInMethodsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SignInMethods;
+    };
+};
+
+export type GetSignInMethodsResponse = GetSignInMethodsResponses[keyof GetSignInMethodsResponses];
+
+export type GetMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/me';
+};
+
+export type GetMeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetMeError = GetMeErrors[keyof GetMeErrors];
+
+export type GetMeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Me;
+    };
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
+export type UpdateMeData = {
+    body: MeUpdateInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/me';
+};
+
+export type UpdateMeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateMeError = UpdateMeErrors[keyof UpdateMeErrors];
+
+export type UpdateMeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Me;
+    };
+};
+
+export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type ListMySessionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/me/sessions';
+};
+
+export type ListMySessionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListMySessionsError = ListMySessionsErrors[keyof ListMySessionsErrors];
+
+export type ListMySessionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: AccountSessionList;
+    };
+};
+
+export type ListMySessionsResponse = ListMySessionsResponses[keyof ListMySessionsResponses];
+
+export type EndOtherSessionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/me/sessions/others';
+};
+
+export type EndOtherSessionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type EndOtherSessionsError = EndOtherSessionsErrors[keyof EndOtherSessionsErrors];
+
+export type EndOtherSessionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: EndedSessions;
+    };
+};
+
+export type EndOtherSessionsResponse = EndOtherSessionsResponses[keyof EndOtherSessionsResponses];
+
+export type EndMySessionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/me/sessions/{id}';
+};
+
+export type EndMySessionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type EndMySessionError = EndMySessionErrors[keyof EndMySessionErrors];
+
+export type EndMySessionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type EndMySessionResponse = EndMySessionResponses[keyof EndMySessionResponses];
+
+export type ListAuditEventsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        type?: AuditEventTypeInput;
+        outcome?: AuditOutcomeInput;
+        /**
+         * Only events older than this one; `next` of the previous page
+         */
+        before?: string;
+        limit?: number;
+    };
+    url: '/internal/v1/audit-events';
+};
+
+export type ListAuditEventsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListAuditEventsError = ListAuditEventsErrors[keyof ListAuditEventsErrors];
+
+export type ListAuditEventsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: AuditEventPage;
+    };
+};
+
+export type ListAuditEventsResponse = ListAuditEventsResponses[keyof ListAuditEventsResponses];
+
+export type GetSetupStateData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup';
+};
+
+export type GetSetupStateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetSetupStateError = GetSetupStateErrors[keyof GetSetupStateErrors];
+
+export type GetSetupStateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SetupState;
+    };
+};
+
+export type GetSetupStateResponse = GetSetupStateResponses[keyof GetSetupStateResponses];
+
+export type RunSetupData = {
+    body: SetupInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup';
+};
+
+export type RunSetupErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'setup_code_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'setup_done';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RunSetupError = RunSetupErrors[keyof RunSetupErrors];
+
+export type RunSetupResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: SetupResult;
+    };
+};
+
+export type RunSetupResponse = RunSetupResponses[keyof RunSetupResponses];
+
+export type CheckSetupCodeData = {
+    body: SetupCodeCheckInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/setup/code';
+};
+
+export type CheckSetupCodeErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'setup_code_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'setup_done';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CheckSetupCodeError = CheckSetupCodeErrors[keyof CheckSetupCodeErrors];
+
+export type CheckSetupCodeResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type CheckSetupCodeResponse = CheckSetupCodeResponses[keyof CheckSetupCodeResponses];
 
 export type GetStatusData = {
     body?: never;

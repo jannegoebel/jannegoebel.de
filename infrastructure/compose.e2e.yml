@@ -5,7 +5,7 @@ name: jannegoebel-e2e
 
 services:
   mongodb:
-    image: mongo:8
+    image: mongo:9
     ports:
       - "127.0.0.1:27119:27119"
     tmpfs:

@@ -7,14 +7,24 @@ import {
 import type { Redis } from "ioredis";
 import type { MongoClient } from "mongodb";
 import { pino } from "pino";
+import { alertsPlugin } from "./alerts/queue.ts";
+import { AUTH_BASE_PATH } from "./auth/auth.ts";
+import { authPlugin } from "./auth/plugin.ts";
+import { authRoutes } from "./auth/routes.ts";
+import { authenticateBySession } from "./auth/session.ts";
 import type { Environment } from "./config/environment.ts";
 import { resolveCommit, VERSION } from "./config/version.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
+import { accessEnforcementPlugin } from "./http/access.ts";
 import { corsPlugin } from "./http/cors.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
+import { jobsPlugin } from "./infrastructure/jobs.ts";
 import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { requestIdPlugin } from "./logging/request-id.ts";
+import { mailPlugin } from "./mail/queue.ts";
+import { auditPlugin } from "./modules/audit/plugin.ts";
+import { setupPlugin } from "./modules/setup/plugin.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { INTERNAL_PREFIX, internalScope } from "./scopes/internal.ts";
 import { PUBLIC_PREFIX, publicScope } from "./scopes/public.ts";
@@ -33,6 +43,8 @@ export type ApplicationOptions = {
   /** Clients the caller owns and closes, e.g. in tests. */
   mongoClient?: MongoClient;
   redis?: Redis;
+  /** Prefix of the job keys in Redis; tests use their own. */
+  jobPrefix?: string;
   /** `false` builds the app without connecting, e.g. to export the OpenAPI documents. */
   connectInfrastructure?: boolean;
 };
@@ -42,6 +54,7 @@ export async function createApplication({
   logger = pino(loggerOptions(environment)),
   mongoClient,
   redis,
+  jobPrefix,
   connectInfrastructure = true,
 }: ApplicationOptions) {
   const app = Fastify({
@@ -76,8 +89,22 @@ export async function createApplication({
       client: redis,
       connect: connectInfrastructure,
     });
+    await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
+    await app.register(mailPlugin);
+    await app.register(alertsPlugin);
+    await app.register(auditPlugin, {
+      connect: connectInfrastructure,
+      onRecorded: (event) => app.alerts.consider(event),
+    });
+    await app.register(authPlugin, { environment, connect: connectInfrastructure });
+    await app.register(setupPlugin, { connect: connectInfrastructure });
+    await app.register(accessEnforcementPlugin, {
+      authenticate: authenticateBySession(app),
+      dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,
+    });
 
     await app.register(healthRoutes);
+    await app.register(authRoutes, { prefix: AUTH_BASE_PATH, serverUrl: environment.SERVER_URL });
     await app.register(internalScope, { prefix: INTERNAL_PREFIX });
     await app.register(publicScope, { prefix: PUBLIC_PREFIX });
   } catch (error) {

@@ -34,7 +34,8 @@
     "quiz": "Quiz",
     "legal": "Rechtstexte",
     "navigation": "Navigation",
-    "media": "Medien"
+    "media": "Medien",
+    "auditLog": "Audit-Log"
   },
   "overview": {
     "title": "Übersicht"
@@ -55,5 +56,288 @@
   "appearance": {
     "title": "Darstellung",
     "description": "Gilt für diesen Browser."
+  },
+  "auth": {
+    "backToSignIn": "Zurück zur Anmeldung",
+    "signIn": {
+      "title": "Anmelden",
+      "identifier": "Username oder E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "submitIn": "Anmelden in {{seconds}} s",
+      "or": "oder",
+      "magicLink": "Link per E-Mail senden",
+      "google": "Mit Google anmelden",
+      "forgot": "Passwort vergessen?"
+    },
+    "code": {
+      "title": "Code eingeben",
+      "text": "Der Code ist unterwegs an deine E-Mail-Adresse. Er gilt 5 Minuten.",
+      "label": "Code aus der E-Mail",
+      "incomplete": "Der Code hat 6 Ziffern.",
+      "trust": "Diesem Gerät 30 Tage vertrauen",
+      "resend": "Code erneut senden",
+      "resendIn": "Code erneut senden in {{seconds}} s"
+    },
+    "setup": {
+      "title": "Dashboard einrichten",
+      "text": "Der Setup-Code steht im Log des API. Mit jedem Start entsteht ein neuer.",
+      "step1": "Schritt 1 von 2",
+      "code": "Setup-Code",
+      "next": "Weiter",
+      "accountTitle": "Konto anlegen",
+      "accountText": "Es gibt genau ein Konto. Danach ist die Einrichtung geschlossen.",
+      "step2": "Schritt 2 von 2",
+      "name": "Name",
+      "username": "Username",
+      "email": "E-Mail",
+      "emailHint": "Hierhin gehen Codes, Links und Warnungen.",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 10 Zeichen.",
+      "language": "Sprache",
+      "submit": "Konto anlegen"
+    },
+    "checkMail": {
+      "title": "Prüfe dein Postfach",
+      "verify": "Der Bestätigungslink ist unterwegs an {{email}}. Er gilt 24 Stunden.",
+      "magic": "Der Link zum Anmelden ist unterwegs, falls es ein Konto mit dieser Adresse gibt. Er gilt 15 Minuten.",
+      "reset": "Der Link für ein neues Passwort ist unterwegs, falls es ein Konto mit dieser Adresse gibt. Er gilt 1 Stunde.",
+      "resend": "Erneut senden",
+      "resendIn": "Erneut senden in {{seconds}} s"
+    },
+    "requestLink": {
+      "magicTitle": "Ohne Passwort anmelden",
+      "magicText": "Du bekommst einen Link, der dich einmal anmeldet.",
+      "resetTitle": "Passwort zurücksetzen",
+      "resetText": "Du bekommst einen Link, mit dem du ein neues Passwort setzt.",
+      "verifyTitle": "E-Mail bestätigen",
+      "verifyText": "Du bekommst einen neuen Link, mit dem du deine Adresse bestätigst.",
+      "email": "E-Mail",
+      "submit": "Link senden",
+      "submitIn": "Link senden in {{seconds}} s"
+    },
+    "magicLink": {
+      "title": "Mit Link anmelden",
+      "text": "Der Link gilt einmal. Ein Klick meldet dich auf diesem Gerät an.",
+      "submit": "Anmelden"
+    },
+    "verifyEmail": {
+      "title": "E-Mail bestätigen",
+      "text": "Gib dein Passwort ein. So sehen wir, dass dieses Postfach zu deinem Konto gehört.",
+      "password": "Passwort",
+      "submit": "Bestätigen und anmelden",
+      "newLink": "Neuen Link anfordern"
+    },
+    "resetPassword": {
+      "title": "Neues Passwort setzen",
+      "text": "Danach bist du auf allen Geräten abgemeldet.",
+      "password": "Neues Passwort",
+      "hint": "Mindestens 10 Zeichen.",
+      "submit": "Passwort speichern",
+      "saved": "Passwort gespeichert",
+      "savedText": "Melde dich jetzt mit dem neuen an."
+    },
+    "linkExpired": {
+      "title": "Link abgelaufen",
+      "text": "Links aus Mails gelten nur einmal und nur für kurze Zeit. Fordere einen neuen an.",
+      "submit": "Neuen Link anfordern"
+    }
+  },
+  "form": {
+    "required": "Bitte ausfüllen.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "issues": {
+      "invalid_type": "Das passt hier nicht.",
+      "too_small": "Das ist zu kurz.",
+      "too_big": "Das ist zu lang.",
+      "invalid_format": "Das Format stimmt nicht.",
+      "invalid_value": "Diese Auswahl gibt es nicht.",
+      "other": "Bitte prüfe diese Eingabe."
+    }
+  },
+  "account": {
+    "title": "Konto",
+    "signOut": "Abmelden",
+    "cancel": "Abbrechen",
+    "profile": {
+      "title": "Profil",
+      "description": "Die Sprache gilt für das Dashboard und für Mails.",
+      "name": "Name",
+      "language": "Sprache",
+      "username": "Username",
+      "email": "E-Mail",
+      "save": "Profil speichern",
+      "saved": "Profil gespeichert"
+    },
+    "signIn": {
+      "title": "Anmeldung",
+      "description": "Änderungen verlangen eine Anmeldung aus der letzten Stunde.",
+      "password": "Passwort",
+      "passwordChanged": "Zuletzt geändert am {{date}}",
+      "noPassword": "Kein Passwort gesetzt",
+      "changePassword": "Passwort ändern",
+      "code": "Code per E-Mail",
+      "codeText": "Zweiter Faktor nach dem Passwort",
+      "on": "An",
+      "off": "Aus",
+      "enable": "Aktivieren",
+      "disable": "Abschalten",
+      "google": "Google",
+      "linkedAt": "Verknüpft am {{date}}",
+      "notLinked": "Nicht verknüpft",
+      "linked": "Verknüpft",
+      "link": "Verknüpfen",
+      "unlink": "Trennen"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "text": "Danach sind alle anderen Sessions beendet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "hint": "Mindestens 10 Zeichen.",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert",
+      "doneText": "Alle anderen Sessions sind beendet."
+    },
+    "code": {
+      "enableTitle": "Code per E-Mail aktivieren?",
+      "enableText": "Nach dem Passwort fragt die Anmeldung dann nach einem Code per E-Mail.",
+      "disableTitle": "Code per E-Mail abschalten?",
+      "disableText": "Danach reicht das Passwort für die Anmeldung.",
+      "password": "Aktuelles Passwort",
+      "enabled": "Code per E-Mail aktiviert",
+      "disabled": "Code per E-Mail abgeschaltet"
+    },
+    "google": {
+      "unlinkTitle": "Google trennen?",
+      "unlinkText": "Danach meldest du dich nicht mehr mit Google an.",
+      "unlinked": "Google getrennt"
+    },
+    "fresh": {
+      "title": "Noch einmal anmelden",
+      "text": "Deine Anmeldung ist älter als eine Stunde. Für diese Änderung brauchst du eine neue. Danach kommst du hierher zurück.",
+      "submit": "Neu anmelden"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Hier bist du angemeldet. Eine Session endet nach 30 Tagen ohne Besuch.",
+      "current": "Dieses Gerät",
+      "now": "Jetzt aktiv",
+      "end": "Beenden",
+      "endLabel": "Session beenden: {{device}}",
+      "endOthers": "Alle anderen beenden",
+      "endOthersTitle": "Alle anderen Sessions beenden?",
+      "endOthersText": "Alle anderen Geräte sind danach abgemeldet.",
+      "ended": "Session beendet",
+      "endedOthers": "{{count}} Sessions beendet",
+      "endedOthers_one": "1 Session beendet",
+      "none": "Keine weiteren Sessions."
+    },
+    "device": {
+      "named": "{{browser}} auf {{system}}",
+      "unknown": "Unbekannt"
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "description": "Gilt für diesen Browser."
+    }
+  },
+  "auditLog": {
+    "title": "Audit-Log",
+    "description": "Einträge bleiben 12 Monate. Adressen sind gekürzt.",
+    "event": "Ereignis",
+    "outcome": "Ergebnis",
+    "all": "Alle",
+    "time": "Zeit",
+    "method": "Methode",
+    "device": "Gerät",
+    "network": "Netz",
+    "outcomes": {
+      "succeeded": "Erfolg",
+      "failed": "Fehler"
+    },
+    "methods": {
+      "password": "Passwort",
+      "password_and_code": "Passwort und Code",
+      "magic_link": "Magic Link",
+      "google": "Google"
+    },
+    "server": "Server",
+    "empty": "Noch keine Einträge.",
+    "emptyFiltered": "Keine Einträge für diesen Filter.",
+    "resetFilter": "Filter zurücksetzen",
+    "loadMore": "Mehr laden",
+    "events": {
+      "setup_completed": {
+        "succeeded": "Eingerichtet",
+        "failed": "Einrichtung fehlgeschlagen"
+      },
+      "email_verified": {
+        "succeeded": "E-Mail bestätigt",
+        "failed": "Bestätigung fehlgeschlagen"
+      },
+      "sign_in": {
+        "succeeded": "Angemeldet",
+        "failed": "Anmeldung fehlgeschlagen"
+      },
+      "sign_in_new_device": {
+        "succeeded": "Neues Gerät",
+        "failed": "Anmeldung fehlgeschlagen"
+      },
+      "sign_out": {
+        "succeeded": "Abgemeldet",
+        "failed": "Abmelden fehlgeschlagen"
+      },
+      "session_revoked": {
+        "succeeded": "Session beendet",
+        "failed": "Session beenden fehlgeschlagen"
+      },
+      "link_requested": {
+        "succeeded": "Link angefordert",
+        "failed": "Link nicht versandt"
+      },
+      "password_changed": {
+        "succeeded": "Passwort geändert",
+        "failed": "Passwort ändern fehlgeschlagen"
+      },
+      "password_reset_requested": {
+        "succeeded": "Neues Passwort angefordert",
+        "failed": "Link für neues Passwort nicht versandt"
+      },
+      "password_reset": {
+        "succeeded": "Passwort zurückgesetzt",
+        "failed": "Zurücksetzen fehlgeschlagen"
+      },
+      "second_factor_enabled": {
+        "succeeded": "Code aktiviert",
+        "failed": "Code aktivieren fehlgeschlagen"
+      },
+      "second_factor_disabled": {
+        "succeeded": "Code deaktiviert",
+        "failed": "Code deaktivieren fehlgeschlagen"
+      },
+      "google_linked": {
+        "succeeded": "Google verknüpft",
+        "failed": "Verknüpfen fehlgeschlagen"
+      },
+      "google_unlinked": {
+        "succeeded": "Google getrennt",
+        "failed": "Trennen fehlgeschlagen"
+      },
+      "user_recovered": {
+        "succeeded": "Konto wiederhergestellt",
+        "failed": "Wiederherstellung fehlgeschlagen"
+      }
+    }
+  },
+  "secondFactorHint": {
+    "title": "Zweiter Faktor ist aus",
+    "text": "Mit einem Code per E-Mail reicht ein gestohlenes Passwort nicht für die Anmeldung.",
+    "action": "Zum Konto"
+  },
+  "time": {
+    "today": "Heute, {{time}}",
+    "yesterday": "Gestern, {{time}}"
   }
 }

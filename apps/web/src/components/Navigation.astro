@@ -22,17 +22,15 @@ const current = (entry: Page) => (page === entry ? "page" : undefined);
   class="flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:justify-end md:gap-8 md:px-8 md:py-4"
 >
   <nav aria-label={t.label} class="contents">
-    {
-      entries.map((entry) => (
-        <a
-          href={PATHS[entry][locale]}
-          class:list={[BUTTON, "snap-start"]}
-          aria-current={current(entry)}
-        >
-          <span class:list={[LABEL_SM, "md:text-base/6"]}>{t[entry]}</span>
-        </a>
-      ))
-    }
+    {entries.map((entry) => (
+      <a
+        href={PATHS[entry][locale]}
+        class:list={[BUTTON, "snap-start"]}
+        aria-current={current(entry)}
+      >
+        <span class:list={[LABEL_SM, "md:text-base/6"]}>{t[entry]}</span>
+      </a>
+    ))}
     <a href={PATHS.home[locale]} class:list={[BUTTON, "snap-start"]} aria-current={current("home")}>
       <House aria-hidden className="size-5 md:hidden" />
       <span class:list={["sr-only md:not-sr-only", LABEL]}>{t.home}</span>

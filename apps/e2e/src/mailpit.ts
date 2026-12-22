@@ -51,3 +51,27 @@ export async function waitForMailTo(recipient: string, timeout = 10_000): Promis
 export async function deleteMailsTo(recipient: string): Promise<void> {
   await request(searchFor(recipient), { method: "DELETE" });
 }
+
+/** Waits for a mail to this address that `matches`, e.g. a sign-in code among alerts. */
+export async function waitForMailMatching(
+  recipient: string,
+  matches: (mail: Mail) => boolean,
+  timeout = 10_000,
+): Promise<Mail> {
+  let found: Mail | undefined;
+  let seen: string[] = [];
+  await expect
+    .poll(
+      async () => {
+        const mails = await mailsTo(recipient);
+        seen = mails.map(({ subject }) => subject);
+        return (found = mails.find(matches));
+      },
+      { message: `a matching mail to ${recipient}`, timeout },
+    )
+    .toBeDefined()
+    .catch((error: Error) => {
+      throw new Error(`${error.message}\nMails there, newest first: ${seen.join(" | ")}`);
+    });
+  return found!;
+}

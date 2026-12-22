@@ -9,68 +9,330 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DevTokensRouteImport } from './routes/dev/tokens'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as CheckMailRouteImport } from './routes/check-mail'
+import { Route as LinkExpiredRouteImport } from './routes/link-expired'
+import { Route as MagicLinkRouteImport } from './routes/magic-link'
+import { Route as RequestLinkRouteImport } from './routes/request-link'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SetupRouteImport } from './routes/setup'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAccountRouteImport } from './routes/_app/account'
+import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
+import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
+import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
+import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DevTokensRoute = DevTokensRouteImport.update({
+const CheckMailRoute = CheckMailRouteImport.update({
+  id: '/check-mail',
+  path: '/check-mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinkExpiredRoute = LinkExpiredRouteImport.update({
+  id: '/link-expired',
+  path: '/link-expired',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MagicLinkRoute = MagicLinkRouteImport.update({
+  id: '/magic-link',
+  path: '/magic-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestLinkRoute = RequestLinkRouteImport.update({
+  id: '/request-link',
+  path: '/request-link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAuditLogRoute = AppAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AppRoute,
+} as any)
+const SignInIndexRoute = SignInIndexRouteImport.update({
+  id: '/sign-in/',
+  path: '/sign-in/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInCodeRoute = SignInCodeRouteImport.update({
+  id: '/sign-in/code',
+  path: '/sign-in/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDevTokensRoute = AppDevTokensRouteImport.update({
   id: '/dev/tokens',
   path: '/dev/tokens',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/': typeof AppIndexRoute
+  '/check-mail': typeof CheckMailRoute
+  '/link-expired': typeof LinkExpiredRoute
+  '/magic-link': typeof MagicLinkRoute
+  '/request-link': typeof RequestLinkRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/account': typeof AppAccountRoute
+  '/audit-log': typeof AppAuditLogRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/check-mail': typeof CheckMailRoute
+  '/link-expired': typeof LinkExpiredRoute
+  '/magic-link': typeof MagicLinkRoute
+  '/request-link': typeof RequestLinkRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/account': typeof AppAccountRoute
+  '/audit-log': typeof AppAuditLogRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/': typeof AppIndexRoute
+  '/sign-in': typeof SignInIndexRoute
+  '/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/dev/tokens': typeof DevTokensRoute
+  '/_app': typeof AppRouteWithChildren
+  '/check-mail': typeof CheckMailRoute
+  '/link-expired': typeof LinkExpiredRoute
+  '/magic-link': typeof MagicLinkRoute
+  '/request-link': typeof RequestLinkRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/_app/account': typeof AppAccountRoute
+  '/_app/audit-log': typeof AppAuditLogRoute
+  '/sign-in/code': typeof SignInCodeRoute
+  '/_app/': typeof AppIndexRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/_app/dev/tokens': typeof AppDevTokensRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dev/tokens'
+  fullPaths:
+    | '/'
+    | '/check-mail'
+    | '/link-expired'
+    | '/magic-link'
+    | '/request-link'
+    | '/reset-password'
+    | '/setup'
+    | '/verify-email'
+    | '/account'
+    | '/audit-log'
+    | '/sign-in/code'
+    | '/sign-in/'
+    | '/dev/tokens'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dev/tokens'
-  id: '__root__' | '/' | '/dev/tokens'
+  to:
+    | '/check-mail'
+    | '/link-expired'
+    | '/magic-link'
+    | '/request-link'
+    | '/reset-password'
+    | '/setup'
+    | '/verify-email'
+    | '/account'
+    | '/audit-log'
+    | '/sign-in/code'
+    | '/'
+    | '/sign-in'
+    | '/dev/tokens'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/check-mail'
+    | '/link-expired'
+    | '/magic-link'
+    | '/request-link'
+    | '/reset-password'
+    | '/setup'
+    | '/verify-email'
+    | '/_app/account'
+    | '/_app/audit-log'
+    | '/sign-in/code'
+    | '/_app/'
+    | '/sign-in/'
+    | '/_app/dev/tokens'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  DevTokensRoute: typeof DevTokensRoute
+  AppRoute: typeof AppRouteWithChildren
+  CheckMailRoute: typeof CheckMailRoute
+  LinkExpiredRoute: typeof LinkExpiredRoute
+  MagicLinkRoute: typeof MagicLinkRoute
+  RequestLinkRoute: typeof RequestLinkRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SetupRoute: typeof SetupRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
+  SignInCodeRoute: typeof SignInCodeRoute
+  SignInIndexRoute: typeof SignInIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dev/tokens': {
-      id: '/dev/tokens'
+    '/check-mail': {
+      id: '/check-mail'
+      path: '/check-mail'
+      fullPath: '/check-mail'
+      preLoaderRoute: typeof CheckMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/link-expired': {
+      id: '/link-expired'
+      path: '/link-expired'
+      fullPath: '/link-expired'
+      preLoaderRoute: typeof LinkExpiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/magic-link': {
+      id: '/magic-link'
+      path: '/magic-link'
+      fullPath: '/magic-link'
+      preLoaderRoute: typeof MagicLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request-link': {
+      id: '/request-link'
+      path: '/request-link'
+      fullPath: '/request-link'
+      preLoaderRoute: typeof RequestLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/audit-log': {
+      id: '/_app/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AppAuditLogRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/sign-in/': {
+      id: '/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof SignInIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in/code': {
+      id: '/sign-in/code'
+      path: '/sign-in/code'
+      fullPath: '/sign-in/code'
+      preLoaderRoute: typeof SignInCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/dev/tokens': {
+      id: '/_app/dev/tokens'
       path: '/dev/tokens'
       fullPath: '/dev/tokens'
-      preLoaderRoute: typeof DevTokensRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppDevTokensRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
+  AppAuditLogRoute: typeof AppAuditLogRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppDevTokensRoute: typeof AppDevTokensRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
+  AppAuditLogRoute: AppAuditLogRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppDevTokensRoute: AppDevTokensRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  DevTokensRoute: DevTokensRoute,
+  AppRoute: AppRouteWithChildren,
+  CheckMailRoute: CheckMailRoute,
+  LinkExpiredRoute: LinkExpiredRoute,
+  MagicLinkRoute: MagicLinkRoute,
+  RequestLinkRoute: RequestLinkRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SetupRoute: SetupRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
+  SignInCodeRoute: SignInCodeRoute,
+  SignInIndexRoute: SignInIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

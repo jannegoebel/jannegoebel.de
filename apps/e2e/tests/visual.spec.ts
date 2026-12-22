@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { collectBrowserErrors } from "../src/browser-errors.ts";
+import { SIGNED_OUT } from "../src/client.ts";
 import { DASHBOARD_URL, WEBSITE_URL } from "../src/environment.ts";
 import { expectNoHorizontalOverflow } from "../src/overflow.ts";
 import { saveScreenshot } from "../src/screenshot.ts";
@@ -12,8 +13,42 @@ const PAGES = [
   { name: "website-home-en", url: `${WEBSITE_URL}/en`, ready: "Software developer." },
   { name: "website-404-de", url: `${WEBSITE_URL}/gibt-es-nicht`, ready: "Seite nicht gefunden" },
   { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
+  // Signed in, the User's language counts; tests/user/ looks at the overview in English.
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
-  { name: "dashboard-overview-en", url: `${DASHBOARD_URL}/`, ready: "Reachable", locale: "en-US" },
+  { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
+  { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
+  {
+    name: "dashboard-sign-in-de",
+    url: `${DASHBOARD_URL}/sign-in`,
+    ready: "Anmelden",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-sign-in-en",
+    url: `${DASHBOARD_URL}/sign-in`,
+    ready: "Sign in",
+    locale: "en-US",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-request-link-magic",
+    url: `${DASHBOARD_URL}/request-link?for=magic`,
+    ready: "Ohne Passwort anmelden",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-request-link-reset",
+    url: `${DASHBOARD_URL}/request-link?for=reset`,
+    ready: "Passwort zurücksetzen",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-request-link-reset-en",
+    url: `${DASHBOARD_URL}/request-link?for=reset`,
+    ready: "Reset password",
+    locale: "en-US",
+    signedOut: true,
+  },
   {
     name: "dashboard-404-de",
     url: `${DASHBOARD_URL}/gibt-es-nicht`,
@@ -21,15 +56,18 @@ const PAGES = [
   },
 ];
 
-for (const { name, url, ready, locale = "de-DE" } of PAGES) {
+for (const { name, url, ready, locale = "de-DE", signedOut = false } of PAGES) {
   test.describe(name, () => {
-    test.use({ locale });
+    test.use({ locale, ...(signedOut && SIGNED_OUT) });
 
     forEachTheme((theme) => {
       test("fits the device", async ({ page }) => {
         const errors = collectBrowserErrors(page);
         const response = await page.goto(url);
-        await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
+        // Some pages hold a text twice, e.g. in a table only shown on wide screens.
+        await expect(
+          page.getByText(ready, { exact: true }).filter({ visible: true }).first(),
+        ).toBeVisible();
         const html = page.locator("html");
         if (theme === "dark") await expect(html).toContainClass("dark");
         else await expect(html).not.toContainClass("dark");

@@ -43,9 +43,31 @@ Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeu
 
 TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt.
 
+## Anmeldung
+
+Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, `/request-link`, `/magic-link`, `/verify-email`, `/reset-password`, `/link-expired`) haben keine Shell und nutzen `AuthPage` aus `src/components/auth/`. Alle anderen liegen unter `src/routes/_app/`: Dessen `beforeLoad` verlangt einen angemeldeten Nutzer und führt sonst zum Setup oder zur Anmeldung, mit `returnTo` zurück zur gewünschten Seite. `safeReturnTo` lässt dabei nur Pfade des Dashboards zu.
+
+- Wer angemeldet ist, sagt `/me` über den generierten Client. Ob überhaupt eine Session besteht, fragt das Dashboard vorher bei better-auth (`get-session`), das ohne Session `200` antwortet; so erscheint kein fehlgeschlagener Aufruf in der Konsole.
+- Anmelden, Codes, Links und Passwörter laufen über den Client von better-auth (`src/lib/auth/auth-client.ts`). `authRequest(...)` macht aus seinen Fehlern `ApiError`s mit eigenen Codes in `snake_case`, die `errors.json` übersetzt; die Typprüfung findet fehlende Texte.
+- Antwortet irgendeine Abfrage mit `unauthorized`, etwa weil die Session auf einem anderen Gerät beendet wurde, leert das Dashboard den Cache und führt zur Anmeldung.
+- Angemeldet gilt die Sprache des Kontos statt der des Browsers; das Profil auf der Kontoseite ändert sie.
+- Links aus Mails tragen das Token im Fragment. `useLinkToken` nimmt es beim Öffnen aus der Adresszeile; fehlt es, geht es zu „Link abgelaufen".
+
+## Konto
+
+`/account` setzt sich aus den Cards in `src/components/account/` zusammen: Profil, Anmeldung, Sessions und Darstellung. Änderungen an der Anmeldung (Passwort, Code, Google) laufen über `useFreshSignIn()`: `guard` öffnet den Dialog der Änderung nur, wenn die aktuelle Session jünger als eine Stunde ist (`signedInAt` aus `/me/sessions`), sonst den Dialog zur neuen Anmeldung, der mit `returnTo` zurückführt. `stale` zeigt denselben Dialog, wenn das API trotzdem `session_not_fresh` meldet. Dialoge mit Formular nutzen `ActionDialog`, Zeilen mit Aktion `SettingRow`.
+
+## Audit-Log
+
+`/audit-log` liest `GET /internal/v1/audit-events` seitenweise mit `useInfiniteQuery`. Der Filter steht in der Adresse (`?type=`, `?outcome=`), damit ein Alert auf passende Einträge verweisen kann. Texte zu einem Ereignis liefert `useEventText()` aus `src/components/audit-log/`; ein neuer Typ im API scheitert an der Typprüfung, bis er dort und in `common.json` steht.
+
+## Formulare
+
+TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler eines Felds erscheinen, sobald es verlassen oder das Formular gesendet wurde. Fehler des API kommen mit `applyIssues(form, error, useIssueText())` an ihr Feld und verschwinden, wenn sich der Wert ändert; alle anderen zeigt `FormError` über der Hauptaktion. Auf `rate_limited` zählt der Button mit `useCountdown` herunter, statt erneut zu scheitern.
+
 ## Sprachen
 
-Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Die Sprache kommt aus dem Browser, Fallback ist Deutsch; eine Wahl im Dashboard wird pro Browser gespeichert. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.
+Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Vor der Anmeldung kommt die Sprache aus dem Browser, Fallback ist Deutsch; danach die des Kontos. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.
 
 ## Skripte
 

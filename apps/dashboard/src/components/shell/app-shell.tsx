@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/_shadcn/utils.ts";
@@ -99,6 +99,8 @@ const BOTTOM_BAR_ITEM =
 
 function BottomBarItem({ entry }: { entry: NavigationEntry }) {
   const { t } = useTranslation();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const standsFor = entry.also?.some((path) => path === pathname) ?? false;
   const label = t(`nav.${entry.label}`);
   const content = (
     <>
@@ -112,6 +114,7 @@ function BottomBarItem({ entry }: { entry: NavigationEntry }) {
     <Link
       to={entry.to}
       activeOptions={{ exact: true }}
+      aria-current={standsFor ? "page" : undefined}
       className={cn(
         BOTTOM_BAR_ITEM,
         FOCUS,

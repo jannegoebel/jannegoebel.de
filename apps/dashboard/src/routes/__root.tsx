@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { PageMessage } from "@/components/page-message.tsx";
 import { AppShell } from "@/components/shell/app-shell.tsx";
+import { Toaster } from "@/components/toaster.tsx";
 import { useTranslation } from "react-i18next";
 
 export type RouterContext = { queryClient: QueryClient };
@@ -20,11 +21,13 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
+// Pages before signing in have no shell; the app's pages get it from `_app`.
 function RootLayout() {
   return (
-    <AppShell>
+    <>
       <Outlet />
-    </AppShell>
+      <Toaster />
+    </>
   );
 }
 
@@ -52,15 +55,17 @@ function RootError({ error, reset }: ErrorComponentProps) {
   );
 }
 
-// Inside the shell, in place of the page.
+// Inside the shell, in place of the page: an unknown address is no secret.
 function NotFound() {
   const { t } = useTranslation();
   return (
-    <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
-      {/* cn resolves the base's transparent border against the variant's, as Button does itself. */}
-      <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
-        {t("notFound.home")}
-      </Link>
-    </PageMessage>
+    <AppShell>
+      <PageMessage title={t("notFound.title")} description={t("notFound.description")}>
+        {/* cn resolves the base's transparent border against the variant's, as Button does. */}
+        <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
+          {t("notFound.home")}
+        </Link>
+      </PageMessage>
+    </AppShell>
   );
 }
