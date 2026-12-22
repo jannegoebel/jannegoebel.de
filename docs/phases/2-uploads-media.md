@@ -59,6 +59,10 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Prüfen, was das [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) für Block-Formulare schon zeigt; ergänzen: `ImageField` leer (Dropzone mit Hinweis auf Typen und Größe), Drag-over, Hochladen mit Fortschritt, Verarbeiten, fertig mit Vorschau, Ersetzen und Entfernen, Fehler (Typ, Größe, Verarbeitung fehlgeschlagen, Storage nicht erreichbar)
 - [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX): Bild beim Laden mit Farbfläche, in den Breiten Text, breit und voll
 - Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor D1 beginnt**
+- Umgesetzt und freigegeben:
+  - Dashboard: neue Komponente `ImageField` mit allen Zuständen. „Entfernen“ fragt nicht nach, weil erst nach 7 Tagen gelöscht wird; „Rückgängig“ steht im Toast. Während die Varianten entstehen, lässt sich das Formular speichern. `UploadDropzone` bleibt für mehrere Bilder (Galerie, Markdown) und nennt dieselben Typen und Grenzen
+  - Website: `Image` füllt sich beim Laden ruhig mit `color`, ohne Farbe pulsiert weiter `skeleton`; `width` und `height` reservieren den Platz. Der Bild-Block legt `sizes` je Breite fest: `text` `(min-width: 80ch) 80ch, 100vw`, `wide` `(min-width: 120ch) 120ch, 100vw`, `full` `100vw`
+  - Offen für Phase 3: wie die Farbfläche in den eingeklappten Streifen der Übersicht aussieht, deren Bilder grau sind
 
 ### API (`apps/api`, `A`)
 
