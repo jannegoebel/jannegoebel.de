@@ -57,6 +57,10 @@ Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, 
 
 `/account` setzt sich aus den Cards in `src/components/account/` zusammen: Profil, Anmeldung, Sessions und Darstellung. Änderungen an der Anmeldung (Passwort, Code, Google) laufen über `useFreshSignIn()`: `guard` öffnet den Dialog der Änderung nur, wenn die aktuelle Session jünger als eine Stunde ist (`signedInAt` aus `/me/sessions`), sonst den Dialog zur neuen Anmeldung, der mit `returnTo` zurückführt. `stale` zeigt denselben Dialog, wenn das API trotzdem `session_not_fresh` meldet. Dialoge mit Formular nutzen `ActionDialog`, Zeilen mit Aktion `SettingRow`.
 
+## Audit-Log
+
+`/audit-log` liest `GET /internal/v1/audit-events` seitenweise mit `useInfiniteQuery`. Der Filter steht in der Adresse (`?type=`, `?outcome=`), damit ein Alert auf passende Einträge verweisen kann. Texte zu einem Ereignis liefert `useEventText()` aus `src/components/audit-log/`; ein neuer Typ im API scheitert an der Typprüfung, bis er dort und in `common.json` steht.
+
 ## Formulare
 
 TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler eines Felds erscheinen, sobald es verlassen oder das Formular gesendet wurde. Fehler des API kommen mit `applyIssues(form, error, useIssueText())` an ihr Feld und verschwinden, wenn sich der Wert ändert; alle anderen zeigt `FormError` über der Hauptaktion. Auf `rate_limited` zählt der Button mit `useCountdown` herunter, statt erneut zu scheitern.

@@ -34,7 +34,8 @@
     "quiz": "Quiz",
     "legal": "Rechtstexte",
     "navigation": "Navigation",
-    "media": "Medien"
+    "media": "Medien",
+    "auditLog": "Audit-Log"
   },
   "overview": {
     "title": "Übersicht"
@@ -240,6 +241,94 @@
     "appearance": {
       "title": "Darstellung",
       "description": "Gilt für diesen Browser."
+    }
+  },
+  "auditLog": {
+    "title": "Audit-Log",
+    "description": "Einträge bleiben 12 Monate. Adressen sind gekürzt.",
+    "event": "Ereignis",
+    "outcome": "Ergebnis",
+    "all": "Alle",
+    "time": "Zeit",
+    "method": "Methode",
+    "device": "Gerät",
+    "network": "Netz",
+    "outcomes": {
+      "succeeded": "Erfolg",
+      "failed": "Fehler"
+    },
+    "methods": {
+      "password": "Passwort",
+      "password_and_code": "Passwort und Code",
+      "magic_link": "Magic Link",
+      "google": "Google"
+    },
+    "server": "Server",
+    "empty": "Noch keine Einträge.",
+    "emptyFiltered": "Keine Einträge für diesen Filter.",
+    "resetFilter": "Filter zurücksetzen",
+    "loadMore": "Mehr laden",
+    "events": {
+      "setup_completed": {
+        "succeeded": "Eingerichtet",
+        "failed": "Einrichtung fehlgeschlagen"
+      },
+      "email_verified": {
+        "succeeded": "E-Mail bestätigt",
+        "failed": "Bestätigung fehlgeschlagen"
+      },
+      "sign_in": {
+        "succeeded": "Angemeldet",
+        "failed": "Anmeldung fehlgeschlagen"
+      },
+      "sign_in_new_device": {
+        "succeeded": "Neues Gerät",
+        "failed": "Anmeldung fehlgeschlagen"
+      },
+      "sign_out": {
+        "succeeded": "Abgemeldet",
+        "failed": "Abmelden fehlgeschlagen"
+      },
+      "session_revoked": {
+        "succeeded": "Session beendet",
+        "failed": "Session beenden fehlgeschlagen"
+      },
+      "link_requested": {
+        "succeeded": "Link angefordert",
+        "failed": "Link nicht versandt"
+      },
+      "password_changed": {
+        "succeeded": "Passwort geändert",
+        "failed": "Passwort ändern fehlgeschlagen"
+      },
+      "password_reset_requested": {
+        "succeeded": "Neues Passwort angefordert",
+        "failed": "Link für neues Passwort nicht versandt"
+      },
+      "password_reset": {
+        "succeeded": "Passwort zurückgesetzt",
+        "failed": "Zurücksetzen fehlgeschlagen"
+      },
+      "second_factor_enabled": {
+        "succeeded": "Code aktiviert",
+        "failed": "Code aktivieren fehlgeschlagen"
+      },
+      "second_factor_disabled": {
+        "succeeded": "Code deaktiviert",
+        "failed": "Code deaktivieren fehlgeschlagen"
+      },
+      "google_linked": {
+        "succeeded": "Google verknüpft",
+        "failed": "Verknüpfen fehlgeschlagen"
+      },
+      "google_unlinked": {
+        "succeeded": "Google getrennt",
+        "failed": "Trennen fehlgeschlagen"
+      },
+      "user_recovered": {
+        "succeeded": "Konto wiederhergestellt",
+        "failed": "Wiederherstellung fehlgeschlagen"
+      }
     }
   },
   "secondFactorHint": {

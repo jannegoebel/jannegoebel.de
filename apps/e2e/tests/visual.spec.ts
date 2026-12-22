@@ -16,6 +16,7 @@ const PAGES = [
   // Signed in, the User's language counts; tests/user/ looks at the overview in English.
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
+  { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
   {
     name: "dashboard-sign-in-de",
     url: `${DASHBOARD_URL}/sign-in`,
@@ -63,7 +64,10 @@ for (const { name, url, ready, locale = "de-DE", signedOut = false } of PAGES) {
       test("fits the device", async ({ page }) => {
         const errors = collectBrowserErrors(page);
         const response = await page.goto(url);
-        await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
+        // Some pages hold a text twice, e.g. in a table only shown on wide screens.
+        await expect(
+          page.getByText(ready, { exact: true }).filter({ visible: true }).first(),
+        ).toBeVisible();
         const html = page.locator("html");
         if (theme === "dark") await expect(html).toContainClass("dark");
         else await expect(html).not.toContainClass("dark");

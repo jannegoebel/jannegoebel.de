@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   Music,
   PanelLeft,
+  ScrollText,
   Tag,
   User,
 } from "lucide-react";
@@ -27,9 +28,12 @@ export type NavigationEntry = {
     | "quiz"
     | "legal"
     | "navigation"
-    | "media";
+    | "media"
+    | "auditLog";
   icon: LucideIcon;
-  to?: "/" | "/account";
+  to?: "/" | "/account" | "/audit-log";
+  /** Further pages the entry stands for, e.g. pages reached only from its own. */
+  also?: "/audit-log"[];
 };
 
 export type NavigationGroup = {
@@ -57,6 +61,7 @@ export const SIDEBAR: NavigationGroup[] = [
       { label: "navigation", icon: PanelLeft },
       { label: "media", icon: Folder },
       { label: "account", icon: Lock, to: "/account" },
+      { label: "auditLog", icon: ScrollText, to: "/audit-log" },
     ],
   },
 ];
@@ -67,5 +72,6 @@ export const BOTTOM_BAR: NavigationEntry[] = [
   { label: "content", icon: FileText },
   { label: "modules", icon: ListOrdered },
   { label: "settings", icon: PanelLeft },
-  { label: "account", icon: User, to: "/account" },
+  // Below md the audit log is reached from the account page.
+  { label: "account", icon: User, to: "/account", also: ["/audit-log"] },
 ];

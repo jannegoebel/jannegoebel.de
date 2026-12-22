@@ -14,6 +14,8 @@ export function useDateFormat() {
 
   return {
     date: (iso: string) => dateOnly.format(new Date(iso)),
+    /** "21.12.2026, 15:42", for lists where days must line up. */
+    dateTime: (iso: string) => dateTime.format(new Date(iso)),
     /** Relative for today and yesterday, otherwise date and time. */
     recent: (iso: string) => {
       const date = new Date(iso);

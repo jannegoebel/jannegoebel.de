@@ -19,6 +19,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
+import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
@@ -72,6 +73,11 @@ const AppAccountRoute = AppAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAuditLogRoute = AppAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
+  getParentRoute: () => AppRoute,
+} as any)
 const SignInIndexRoute = SignInIndexRouteImport.update({
   id: '/sign-in/',
   path: '/sign-in/',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AppAccountRoute
+  '/audit-log': typeof AppAuditLogRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/sign-in/': typeof SignInIndexRoute
   '/dev/tokens': typeof AppDevTokensRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AppAccountRoute
+  '/audit-log': typeof AppAuditLogRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInIndexRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_app/account': typeof AppAccountRoute
+  '/_app/audit-log': typeof AppAuditLogRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/_app/': typeof AppIndexRoute
   '/sign-in/': typeof SignInIndexRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/verify-email'
     | '/account'
+    | '/audit-log'
     | '/sign-in/code'
     | '/sign-in/'
     | '/dev/tokens'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/verify-email'
     | '/account'
+    | '/audit-log'
     | '/sign-in/code'
     | '/'
     | '/sign-in'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/verify-email'
     | '/_app/account'
+    | '/_app/audit-log'
     | '/sign-in/code'
     | '/_app/'
     | '/sign-in/'
@@ -263,6 +275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/audit-log': {
+      id: '/_app/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AppAuditLogRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/sign-in/': {
       id: '/sign-in/'
       path: '/sign-in'
@@ -289,12 +308,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
+  AppAuditLogRoute: typeof AppAuditLogRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
+  AppAuditLogRoute: AppAuditLogRoute,
   AppIndexRoute: AppIndexRoute,
   AppDevTokensRoute: AppDevTokensRoute,
 }

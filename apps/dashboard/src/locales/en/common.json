@@ -34,7 +34,8 @@
     "quiz": "Quiz",
     "legal": "Legal",
     "navigation": "Navigation",
-    "media": "Media"
+    "media": "Media",
+    "auditLog": "Audit log"
   },
   "overview": {
     "title": "Overview"
@@ -240,6 +241,94 @@
     "appearance": {
       "title": "Appearance",
       "description": "Applies to this browser."
+    }
+  },
+  "auditLog": {
+    "title": "Audit log",
+    "description": "Entries are kept for 12 months. Addresses are shortened.",
+    "event": "Event",
+    "outcome": "Outcome",
+    "all": "All",
+    "time": "Time",
+    "method": "Method",
+    "device": "Device",
+    "network": "Network",
+    "outcomes": {
+      "succeeded": "Success",
+      "failed": "Failure"
+    },
+    "methods": {
+      "password": "Password",
+      "password_and_code": "Password and code",
+      "magic_link": "Magic link",
+      "google": "Google"
+    },
+    "server": "Server",
+    "empty": "No entries yet.",
+    "emptyFiltered": "No entries for this filter.",
+    "resetFilter": "Reset filter",
+    "loadMore": "Load more",
+    "events": {
+      "setup_completed": {
+        "succeeded": "Set up",
+        "failed": "Setup failed"
+      },
+      "email_verified": {
+        "succeeded": "Email confirmed",
+        "failed": "Confirmation failed"
+      },
+      "sign_in": {
+        "succeeded": "Signed in",
+        "failed": "Sign-in failed"
+      },
+      "sign_in_new_device": {
+        "succeeded": "New device",
+        "failed": "Sign-in failed"
+      },
+      "sign_out": {
+        "succeeded": "Signed out",
+        "failed": "Sign-out failed"
+      },
+      "session_revoked": {
+        "succeeded": "Session ended",
+        "failed": "Ending session failed"
+      },
+      "link_requested": {
+        "succeeded": "Link requested",
+        "failed": "Link not sent"
+      },
+      "password_changed": {
+        "succeeded": "Password changed",
+        "failed": "Changing password failed"
+      },
+      "password_reset_requested": {
+        "succeeded": "New password requested",
+        "failed": "Link for new password not sent"
+      },
+      "password_reset": {
+        "succeeded": "Password reset",
+        "failed": "Reset failed"
+      },
+      "second_factor_enabled": {
+        "succeeded": "Code enabled",
+        "failed": "Enabling code failed"
+      },
+      "second_factor_disabled": {
+        "succeeded": "Code disabled",
+        "failed": "Disabling code failed"
+      },
+      "google_linked": {
+        "succeeded": "Google linked",
+        "failed": "Linking failed"
+      },
+      "google_unlinked": {
+        "succeeded": "Google unlinked",
+        "failed": "Unlinking failed"
+      },
+      "user_recovered": {
+        "succeeded": "Account recovered",
+        "failed": "Recovery failed"
+      }
     }
   },
   "secondFactorHint": {

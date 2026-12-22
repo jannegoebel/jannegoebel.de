@@ -223,6 +223,12 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **D4 – Audit-Log**
 - `/audit-log` mit Filter und „Mehr laden", in der Sidebar unter Einstellungen; auf iPhone und iPad über die Kontoseite erreichbar
+- Umgesetzt:
+  - Ab dem MacBook eine Tabelle, darunter eine Liste in einer Card. Fehlgeschlagenes trägt einen eigenen Titel („Anmeldung fehlgeschlagen") und das Badge „Fehler"; was der Server selbst tut, etwa die Wiederherstellung per Skript, steht mit dem Gerät „Server"
+  - Ereignis und Ergebnis stehen als `?type=` und `?outcome=` in der Adresse; unbekannte Werte fallen weg. „Mehr laden" holt die nächsten 50 über `before`
+  - Auf iPhone und iPad führt ein Button im Kopf der Kontoseite hierher, und „Konto" in der unteren Leiste bleibt markiert
+  - Das Dashboard listet alle Ereignisse des API in einem `Record`; ein neues lässt die Typprüfung scheitern, bis es Texte hat
+  - E2E: Weg über Sidebar oder Kontoseite, Filter in der Adresse und nach einem Reload, „Mehr laden" mit einem Eintrag pro Seite gegen das echte API; die Seite in `tests/visual.spec.ts`
 
 ### E2E (`apps/e2e`, `E`)
 

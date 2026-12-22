@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { LogOut, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/_shadcn/ui/button.tsx";
+import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { ProfileCard } from "@/components/account/profile-card.tsx";
 import { SessionsCard } from "@/components/account/sessions-card.tsx";
 import { SignInCard } from "@/components/account/sign-in-card.tsx";
@@ -12,6 +12,7 @@ import { AppearanceCard } from "@/components/settings/appearance-card.tsx";
 import { getMeOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { authClient } from "@/lib/auth/auth-client.ts";
 import { googleError } from "@/lib/auth/auth-errors.ts";
+import { cn } from "@/lib/_shadcn/utils.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 export const Route = createFileRoute("/_app/account")({
@@ -40,14 +41,24 @@ function AccountPage() {
     <Page
       title={t("account.title")}
       actions={
-        <Button
-          variant="outline"
-          className="h-control-touch md:h-control"
-          onClick={() => void signOut()}
-        >
-          <LogOut aria-hidden />
-          {t("account.signOut")}
-        </Button>
+        <>
+          {/* From md the sidebar links the audit log. */}
+          <Link
+            to="/audit-log"
+            className={cn(buttonVariants({ variant: "outline" }), "h-control-touch md:hidden")}
+          >
+            <ScrollText aria-hidden />
+            {t("nav.auditLog")}
+          </Link>
+          <Button
+            variant="outline"
+            className="h-control-touch md:h-control"
+            onClick={() => void signOut()}
+          >
+            <LogOut aria-hidden />
+            {t("account.signOut")}
+          </Button>
+        </>
       }
     >
       {error && <FormError message={translateError(googleError(error))} />}
