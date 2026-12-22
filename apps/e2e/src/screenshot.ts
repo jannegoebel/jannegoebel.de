@@ -13,6 +13,8 @@ export async function saveScreenshot(page: Page, name: string): Promise<void> {
     .evaluate((main) => Math.max(0, main.scrollHeight - main.clientHeight));
   const { width, height } = page.viewportSize()!;
   if (hidden > 0) await page.setViewportSize({ width, height: height + hidden });
+  // Fixed elements, such as a dialog, settle a frame after the resize.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
 
   const path = join(config.rootDir, "../test-results/screenshots", project.name, `${name}.png`);
   await page.screenshot({ path });

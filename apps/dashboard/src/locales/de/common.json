@@ -154,5 +154,101 @@
       "invalid_value": "Diese Auswahl gibt es nicht.",
       "other": "Bitte prüfe diese Eingabe."
     }
+  },
+  "account": {
+    "title": "Konto",
+    "signOut": "Abmelden",
+    "cancel": "Abbrechen",
+    "profile": {
+      "title": "Profil",
+      "description": "Die Sprache gilt für das Dashboard und für Mails.",
+      "name": "Name",
+      "language": "Sprache",
+      "username": "Username",
+      "email": "E-Mail",
+      "save": "Profil speichern",
+      "saved": "Profil gespeichert"
+    },
+    "signIn": {
+      "title": "Anmeldung",
+      "description": "Änderungen verlangen eine Anmeldung aus der letzten Stunde.",
+      "password": "Passwort",
+      "passwordChanged": "Zuletzt geändert am {{date}}",
+      "noPassword": "Kein Passwort gesetzt",
+      "changePassword": "Passwort ändern",
+      "code": "Code per E-Mail",
+      "codeText": "Zweiter Faktor nach dem Passwort",
+      "on": "An",
+      "off": "Aus",
+      "enable": "Aktivieren",
+      "disable": "Abschalten",
+      "google": "Google",
+      "linkedAt": "Verknüpft am {{date}}",
+      "notLinked": "Nicht verknüpft",
+      "linked": "Verknüpft",
+      "link": "Verknüpfen",
+      "unlink": "Trennen"
+    },
+    "password": {
+      "title": "Passwort ändern",
+      "text": "Danach sind alle anderen Sessions beendet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "hint": "Mindestens 10 Zeichen.",
+      "submit": "Passwort ändern",
+      "done": "Passwort geändert",
+      "doneText": "Alle anderen Sessions sind beendet."
+    },
+    "code": {
+      "enableTitle": "Code per E-Mail aktivieren?",
+      "enableText": "Nach dem Passwort fragt die Anmeldung dann nach einem Code per E-Mail.",
+      "disableTitle": "Code per E-Mail abschalten?",
+      "disableText": "Danach reicht das Passwort für die Anmeldung.",
+      "password": "Aktuelles Passwort",
+      "enabled": "Code per E-Mail aktiviert",
+      "disabled": "Code per E-Mail abgeschaltet"
+    },
+    "google": {
+      "unlinkTitle": "Google trennen?",
+      "unlinkText": "Danach meldest du dich nicht mehr mit Google an.",
+      "unlinked": "Google getrennt"
+    },
+    "fresh": {
+      "title": "Noch einmal anmelden",
+      "text": "Deine Anmeldung ist älter als eine Stunde. Für diese Änderung brauchst du eine neue. Danach kommst du hierher zurück.",
+      "submit": "Neu anmelden"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Hier bist du angemeldet. Eine Session endet nach 30 Tagen ohne Besuch.",
+      "current": "Dieses Gerät",
+      "now": "Jetzt aktiv",
+      "end": "Beenden",
+      "endLabel": "Session beenden: {{device}}",
+      "endOthers": "Alle anderen beenden",
+      "endOthersTitle": "Alle anderen Sessions beenden?",
+      "endOthersText": "Alle anderen Geräte sind danach abgemeldet.",
+      "ended": "Session beendet",
+      "endedOthers": "{{count}} Sessions beendet",
+      "endedOthers_one": "1 Session beendet",
+      "none": "Keine weiteren Sessions."
+    },
+    "device": {
+      "named": "{{browser}} auf {{system}}",
+      "unknown": "Unbekannt"
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "description": "Gilt für diesen Browser."
+    }
+  },
+  "secondFactorHint": {
+    "title": "Zweiter Faktor ist aus",
+    "text": "Mit einem Code per E-Mail reicht ein gestohlenes Passwort nicht für die Anmeldung.",
+    "action": "Zum Konto"
+  },
+  "time": {
+    "today": "Heute, {{time}}",
+    "yesterday": "Gestern, {{time}}"
   }
 }

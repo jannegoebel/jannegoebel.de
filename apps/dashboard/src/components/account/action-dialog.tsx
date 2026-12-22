@@ -1,0 +1,69 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/_shadcn/ui/button.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/_shadcn/ui/dialog.tsx";
+
+/**
+ * A question or a short form in a dialog (design system: Dialog). The title asks, the text tells
+ * what follows; the main action comes last, on the phone at the top. A destructive one never has
+ * the focus first: Cancel comes before it.
+ */
+export function ActionDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  action,
+  destructive = false,
+  busy = false,
+  onAction,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  action: string;
+  destructive?: boolean;
+  busy?: boolean;
+  /** Runs on the main action, also when a field inside is sent with Enter. */
+  onAction: () => void;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent showCloseButton={false} className="max-w-[min(24rem,calc(100%-2rem))]">
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onAction();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle className="type-card-title">{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          {children}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              {t("account.cancel")}
+            </Button>
+            <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={busy}>
+              {action}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

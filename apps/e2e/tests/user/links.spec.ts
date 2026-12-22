@@ -4,6 +4,7 @@ import { onEveryDevice } from "../../src/devices.ts";
 import { API_URL, DASHBOARD_URL, E2E_USER } from "../../src/environment.ts";
 import { mailsTo, waitForMailMatching } from "../../src/mailpit.ts";
 import { skipMailSpacing } from "../../src/redis.ts";
+import { renewSharedSession } from "../../src/session.ts";
 
 /** A browser that never signed in, as a client of its own. */
 async function freshBrowser(browser: Browser) {
@@ -104,6 +105,7 @@ test("a new password by mail, which signs out everywhere", async ({ browser, pag
   } finally {
     await context.close();
     await restorePassword(page);
+    await renewSharedSession(browser);
   }
 });
 

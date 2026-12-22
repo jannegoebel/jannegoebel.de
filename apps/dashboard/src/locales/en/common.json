@@ -154,5 +154,101 @@
       "invalid_value": "That choice does not exist.",
       "other": "Please check this entry."
     }
+  },
+  "account": {
+    "title": "Account",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "profile": {
+      "title": "Profile",
+      "description": "The language applies to the dashboard and to mails.",
+      "name": "Name",
+      "language": "Language",
+      "username": "Username",
+      "email": "Email",
+      "save": "Save profile",
+      "saved": "Profile saved"
+    },
+    "signIn": {
+      "title": "Sign-in",
+      "description": "Changes need a sign-in from the last hour.",
+      "password": "Password",
+      "passwordChanged": "Last changed on {{date}}",
+      "noPassword": "No password set",
+      "changePassword": "Change password",
+      "code": "Code by email",
+      "codeText": "Second factor after the password",
+      "on": "On",
+      "off": "Off",
+      "enable": "Switch on",
+      "disable": "Switch off",
+      "google": "Google",
+      "linkedAt": "Linked on {{date}}",
+      "notLinked": "Not linked",
+      "linked": "Linked",
+      "link": "Link",
+      "unlink": "Unlink"
+    },
+    "password": {
+      "title": "Change password",
+      "text": "Afterwards all other sessions have ended.",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least 10 characters.",
+      "submit": "Change password",
+      "done": "Password changed",
+      "doneText": "All other sessions have ended."
+    },
+    "code": {
+      "enableTitle": "Switch on code by email?",
+      "enableText": "After the password, signing in then asks for a code by email.",
+      "disableTitle": "Switch off code by email?",
+      "disableText": "Afterwards the password is enough to sign in.",
+      "password": "Current password",
+      "enabled": "Code by email switched on",
+      "disabled": "Code by email switched off"
+    },
+    "google": {
+      "unlinkTitle": "Unlink Google?",
+      "unlinkText": "Afterwards you no longer sign in with Google.",
+      "unlinked": "Google unlinked"
+    },
+    "fresh": {
+      "title": "Sign in again",
+      "text": "Your sign-in is older than an hour. This change needs a new one. Afterwards you come back here.",
+      "submit": "Sign in again"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Where you are signed in. A session ends after 30 days without a visit.",
+      "current": "This device",
+      "now": "Active now",
+      "end": "End",
+      "endLabel": "End session: {{device}}",
+      "endOthers": "End all others",
+      "endOthersTitle": "End all other sessions?",
+      "endOthersText": "All other devices are signed out afterwards.",
+      "ended": "Session ended",
+      "endedOthers": "{{count}} sessions ended",
+      "endedOthers_one": "1 session ended",
+      "none": "No other sessions."
+    },
+    "device": {
+      "named": "{{browser}} on {{system}}",
+      "unknown": "Unknown"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Applies to this browser."
+    }
+  },
+  "secondFactorHint": {
+    "title": "Second factor is off",
+    "text": "With a code by email, a stolen password is not enough to sign in.",
+    "action": "To the account"
+  },
+  "time": {
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday, {{time}}"
   }
 }

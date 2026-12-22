@@ -138,3 +138,16 @@ t.test("confirming the address counts as signing in", async (t) => {
   t.same([response.statusCode, response.json().message], [429, "rate_limited"]);
   t.ok(Number(response.headers["retry-after"]) > 0);
 });
+
+t.test("reading the session is not limited", async (t) => {
+  const app = await buildTestApp(t);
+  const statuses = new Set<number>();
+  for (let index = 0; index < 70; index++) {
+    const response = await app.inject({
+      url: "/internal/v1/auth/get-session",
+      remoteAddress: "203.0.113.70",
+    });
+    statuses.add(response.statusCode);
+  }
+  t.same([...statuses], [200]);
+});

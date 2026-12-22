@@ -29,7 +29,7 @@ export type NavigationEntry = {
     | "navigation"
     | "media";
   icon: LucideIcon;
-  to?: "/";
+  to?: "/" | "/account";
 };
 
 export type NavigationGroup = {
@@ -56,7 +56,7 @@ export const SIDEBAR: NavigationGroup[] = [
     entries: [
       { label: "navigation", icon: PanelLeft },
       { label: "media", icon: Folder },
-      { label: "account", icon: Lock },
+      { label: "account", icon: Lock, to: "/account" },
     ],
   },
 ];
@@ -67,5 +67,5 @@ export const BOTTOM_BAR: NavigationEntry[] = [
   { label: "content", icon: FileText },
   { label: "modules", icon: ListOrdered },
   { label: "settings", icon: PanelLeft },
-  { label: "account", icon: User },
+  { label: "account", icon: User, to: "/account" },
 ];

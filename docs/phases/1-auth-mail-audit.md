@@ -212,6 +212,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `/account` mit Profil und Sprache, Passwort, zweitem Faktor, Google, Sessions und Abmelden; „Darstellung" zieht von der Übersicht hierher
 - Bei `session_not_fresh` erklärt ein Dialog die neue Anmeldung und führt zurück
 - Übersicht: Hinweis, solange der zweite Faktor aus ist
+- Umgesetzt:
+  - `/account` mit den Cards Profil (Name, Sprache; Username und Adresse nur lesbar), Anmeldung (Passwort, Code per E-Mail, Google), Sessions und Darstellung; „Abmelden" steht im Kopf der Seite. Die Einträge „Konto" in Sidebar und unterer Leiste führen hierher
+  - Passwort ändern, Code an- und ausschalten, Google verknüpfen und trennen prüfen vorher, ob die Anmeldung frisch ist. Ist sie älter als eine Stunde, erklärt ein Dialog die neue Anmeldung und führt mit `returnTo` zurück; antwortet das API trotzdem `session_not_fresh`, erscheint derselbe Dialog
+  - Sessions: eine beenden oder alle anderen nach einer Rückfrage. Die eigene ist als „Dieses Gerät" markiert und lässt sich nur über „Abmelden" beenden
+  - Die Google-Zeile nennt das Datum der Verknüpfung, nicht die Google-Adresse: Tokens werden nicht gespeichert, die Adresse kennt das API deshalb nicht
+  - Die Übersicht zeigt den Hinweis zum zweiten Faktor mit einem Link zur Kontoseite; „Darstellung" wählt nur noch das Theme, als Tabs wie im Design
+  - API: `get-session` hat kein Rate-Limit mehr. Es verrät nichts und jede Seite des Dashboards fragt es ab; mit 60 pro Minute landete ein schnelles Durchklicken auf der Fehlerseite
+  - E2E: Zweiter Faktor und Sprache werden jetzt über die Kontoseite umgestellt. Profil, Sessions, Passwort und der Dialog zur frischen Anmeldung laufen im Projekt `user`, die Dialoge in allen Geräten und beiden Themes
 
 **D4 – Audit-Log**
 - `/audit-log` mit Filter und „Mehr laden", in der Sidebar unter Einstellungen; auf iPhone und iPad über die Kontoseite erreichbar

@@ -15,6 +15,7 @@ const PAGES = [
   { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
   // Signed in, the User's language counts; tests/user/ looks at the overview in English.
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
+  { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
   {
     name: "dashboard-sign-in-de",
     url: `${DASHBOARD_URL}/sign-in`,

@@ -277,6 +277,8 @@ export function createAuth({
         },
       },
       customRules: {
+        // Reading the session reveals nothing to guess; every page of the dashboard asks for it.
+        "/get-session": false,
         "/sign-in/magic-link": MAIL_LIMIT,
         "/request-password-reset": MAIL_LIMIT,
         "/send-verification-email": MAIL_LIMIT,

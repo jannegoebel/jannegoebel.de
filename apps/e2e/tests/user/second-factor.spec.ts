@@ -1,43 +1,38 @@
-import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { ownClientIp, SIGNED_OUT } from "../../src/client.ts";
-import { API_URL, DASHBOARD_URL, E2E_USER } from "../../src/environment.ts";
+import { DASHBOARD_URL, E2E_USER } from "../../src/environment.ts";
+import { signedInBrowser, signIn } from "../../src/session.ts";
 import { onEveryDevice } from "../../src/devices.ts";
 import { mailsTo, waitForMailMatching } from "../../src/mailpit.ts";
 
 const CODE_MAIL = /^(\d{6}) ist dein Code$/;
 
-/** A browser of its own that signed in with the password, and its client IP. */
-async function signedInBrowser(browser: Browser) {
-  const context = await browser.newContext(SIGNED_OUT);
-  const page = await context.newPage();
-  const ip = await ownClientIp(page);
-  await page.goto(`${DASHBOARD_URL}/sign-in`);
-  await signIn(page);
-  return { context, page, ip };
-}
-
-async function signIn(page: Page) {
-  await page.getByLabel("Username oder E-Mail").fill(E2E_USER.username);
-  await page.getByLabel("Passwort").fill(E2E_USER.password);
-  await page.getByRole("button", { name: "Anmelden" }).click();
-}
-
-/** Calls better-auth as the page's browser, from its IP, as the dashboard would. */
-function auth(request: APIRequestContext, ip: string, path: string, data: object) {
-  return request.post(`${API_URL}/internal/v1/auth${path}`, {
-    data,
-    headers: { origin: DASHBOARD_URL, "x-forwarded-for": ip },
+/** Switches the code on or off on the account page, with the password. */
+async function switchCode(page: Page, on: boolean) {
+  await page.goto(`${DASHBOARD_URL}/account`);
+  await page.getByRole("button", { name: on ? "Aktivieren" : "Abschalten" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: on ? "Code per E-Mail aktivieren?" : "Code per E-Mail abschalten?",
   });
+  await dialog.getByLabel("Aktuelles Passwort").fill("not the password");
+  await dialog.getByRole("button", { name: on ? "Aktivieren" : "Abschalten" }).click();
+  await expect(dialog.getByText("Das Passwort stimmt nicht.")).toBeVisible();
+  await dialog.getByLabel("Aktuelles Passwort").fill(E2E_USER.password);
+  await dialog.getByRole("button", { name: on ? "Aktivieren" : "Abschalten" }).click();
+  await expect(
+    page.getByText(on ? "Code per E-Mail aktiviert" : "Code per E-Mail abgeschaltet"),
+  ).toBeVisible();
 }
 
 // Changes the one User, so it runs alone. Its own browsers keep the shared session untouched.
 test("after the password, the code from the mail", async ({ browser }) => {
   const owner = await signedInBrowser(browser);
-  await expect(owner.page).toHaveURL(`${DASHBOARD_URL}/`);
-  const enabled = await auth(owner.context.request, owner.ip, "/two-factor/enable", {
-    password: E2E_USER.password,
-  });
-  expect(enabled.ok(), await enabled.text()).toBe(true);
+  // While it is off, the overview says so.
+  await expect(owner.page.getByText("Zweiter Faktor ist aus")).toBeVisible();
+  await switchCode(owner.page, true);
+  await owner.page.goto(DASHBOARD_URL);
+  await expect(owner.page.getByRole("heading", { level: 1 })).toHaveText("Übersicht");
+  await expect(owner.page.getByText("Zweiter Faktor ist aus")).toHaveCount(0);
   const before = new Set((await mailsTo(E2E_USER.email)).map(({ id }) => id));
 
   const other = await browser.newContext(SIGNED_OUT);
@@ -67,11 +62,7 @@ test("after the password, the code from the mail", async ({ browser }) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Übersicht");
   } finally {
     await other.close();
-    const disabled = await auth(owner.context.request, owner.ip, "/two-factor/disable", {
-      password: E2E_USER.password,
-    });
-    const answer = await disabled.text();
+    await switchCode(owner.page, false);
     await owner.context.close();
-    expect(disabled.ok(), answer).toBe(true);
   }
 });

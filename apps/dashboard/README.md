@@ -50,8 +50,12 @@ Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, 
 - Wer angemeldet ist, sagt `/me` über den generierten Client. Ob überhaupt eine Session besteht, fragt das Dashboard vorher bei better-auth (`get-session`), das ohne Session `200` antwortet; so erscheint kein fehlgeschlagener Aufruf in der Konsole.
 - Anmelden, Codes, Links und Passwörter laufen über den Client von better-auth (`src/lib/auth/auth-client.ts`). `authRequest(...)` macht aus seinen Fehlern `ApiError`s mit eigenen Codes in `snake_case`, die `errors.json` übersetzt; die Typprüfung findet fehlende Texte.
 - Antwortet irgendeine Abfrage mit `unauthorized`, etwa weil die Session auf einem anderen Gerät beendet wurde, leert das Dashboard den Cache und führt zur Anmeldung.
-- Angemeldet gilt die Sprache des Kontos statt der des Browsers; die Wahl in „Darstellung" ändert sie im Konto.
+- Angemeldet gilt die Sprache des Kontos statt der des Browsers; das Profil auf der Kontoseite ändert sie.
 - Links aus Mails tragen das Token im Fragment. `useLinkToken` nimmt es beim Öffnen aus der Adresszeile; fehlt es, geht es zu „Link abgelaufen".
+
+## Konto
+
+`/account` setzt sich aus den Cards in `src/components/account/` zusammen: Profil, Anmeldung, Sessions und Darstellung. Änderungen an der Anmeldung (Passwort, Code, Google) laufen über `useFreshSignIn()`: `guard` öffnet den Dialog der Änderung nur, wenn die aktuelle Session jünger als eine Stunde ist (`signedInAt` aus `/me/sessions`), sonst den Dialog zur neuen Anmeldung, der mit `returnTo` zurückführt. `stale` zeigt denselben Dialog, wenn das API trotzdem `session_not_fresh` meldet. Dialoge mit Formular nutzen `ActionDialog`, Zeilen mit Aktion `SettingRow`.
 
 ## Formulare
 

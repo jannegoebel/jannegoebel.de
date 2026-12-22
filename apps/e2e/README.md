@@ -17,6 +17,7 @@ Vor allen anderen läuft das Projekt `setup` (`tests/auth.setup.ts`). Es liest d
 
 - Die Limits pro IP bleiben an. Wer sich anmeldet, wird mit `ownClientIp(page)` ein Client mit eigener IP (`X-Forwarded-For`, dem das E2E-API vertraut).
 - Tests, die den Nutzer ändern (Sprache, zweiter Faktor, Links, Passwort), liegen in `tests/user/`. Das Projekt `user` führt sie mit einem Worker nacheinander aus, nach allen anderen, und sie stellen den alten Zustand wieder her.
+- Beendet ein Test alle anderen Sessions, etwa durch ein neues Passwort, legt `renewSharedSession(browser)` aus `src/session.ts` danach eine neue gemeinsame Session an. Einen eigenen angemeldeten Browser gibt `signedInBrowser(browser)`.
 - Das API schickt derselben Person höchstens einen Link pro Minute. `skipMailSpacing(userId)` aus `src/redis.ts` überspringt die Wartezeit zwischen zwei Tests.
 
 ## Neue Seiten prüfen
@@ -35,3 +36,5 @@ Die Screenshots liegen nach dem Lauf unter `test-results/screenshots/<gerät>/` 
 | `src/browser-errors.ts` | `collectBrowserErrors(page)`: Ausnahmen und Konsolen-Fehler                                                                                                                                                                                               |
 | `src/mailpit.ts`        | `waitForMailTo`, `waitForMailMatching`, `mailsTo`, `deleteMailsTo`. Tests laufen parallel und teilen sich ein Postfach, deshalb nutzt jeder Test eine eigene Adresse, z. B. mit `randomUUID()`; nur die Mails des einen Nutzers gehen an `E2E_USER.email` |
 | `src/client.ts`         | `ownClientIp(page)` und `SIGNED_OUT`                                                                                                                                                                                                                      |
+| `src/session.ts`        | `signIn(page)`, `signedInBrowser(browser)` und `renewSharedSession(browser)`                                                                                                                                                                              |
+| `src/devices.ts`        | `onEveryDevice(page, name, ready)`: Screenshots einer Seite in allen Geräten und beiden Themes. Mit `reload: false` bleibt ein geöffneter Dialog stehen                                                                                                   |
