@@ -112,7 +112,7 @@ t.test("after the password, a code by mail completes the sign-in", async (t) => 
 
   t.match(
     (await auditTrail(app)).map(({ type, outcome, method }) => `${type} ${outcome} ${method}`),
-    ["sign_in failed password_and_code", "sign_in succeeded password_and_code"],
+    ["sign_in failed password_and_code", "sign_in.new_device succeeded password_and_code"],
   );
 });
 
@@ -262,6 +262,10 @@ t.test("switching it off needs the password; changes need a fresh sign-in", asyn
   // Refused for staleness, nothing was tried, so nothing is recorded.
   t.match(
     (await auditTrail(app)).map(({ type, outcome }) => `${type} ${outcome}`),
-    ["second_factor.disabled failed", "second_factor.disabled succeeded", "sign_in succeeded"],
+    [
+      "second_factor.disabled failed",
+      "second_factor.disabled succeeded",
+      "sign_in.new_device succeeded",
+    ],
   );
 });

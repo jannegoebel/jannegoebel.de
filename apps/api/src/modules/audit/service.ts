@@ -12,7 +12,14 @@ export type AuditRecord = Pick<AuditEvent, "type"> &
     client?: { ip: string; userAgent?: string };
   };
 
-export function createAuditService(database: Db, log: FastifyBaseLogger) {
+/** Told of every event once it is stored, e.g. to send alerts. */
+export type AuditListener = (event: AuditEvent) => Promise<void>;
+
+export function createAuditService(
+  database: Db,
+  log: FastifyBaseLogger,
+  onRecorded?: AuditListener,
+) {
   const events = database.collection<AuditEventDocument>(COLLECTION);
 
   return {
@@ -29,18 +36,24 @@ export function createAuditService(database: Db, log: FastifyBaseLogger) {
      * so a lost event only goes to the server's log.
      */
     record: async ({ type, outcome = "succeeded", method = null, client }: AuditRecord) => {
+      const document: AuditEventDocument = {
+        _id: new ObjectId(),
+        at: new Date(),
+        type,
+        outcome,
+        method,
+        device: client ? describeDevice(client.userAgent) : null,
+        network: client ? shortenAddress(client.ip) : null,
+      };
       try {
-        await events.insertOne({
-          _id: new ObjectId(),
-          at: new Date(),
-          type,
-          outcome,
-          method,
-          device: client ? describeDevice(client.userAgent) : null,
-          network: client ? shortenAddress(client.ip) : null,
-        });
+        await events.insertOne(document);
       } catch (err) {
-        log.error({ err, type, outcome }, "audit_event_lost");
+        return log.error({ err, type, outcome }, "audit_event_lost");
+      }
+      try {
+        await onRecorded?.(toEvent(document));
+      } catch (err) {
+        log.error({ err, type, outcome }, "audit_listener_failed");
       }
     },
 
@@ -57,14 +70,15 @@ export function createAuditService(database: Db, log: FastifyBaseLogger) {
         .sort({ _id: -1 })
         .limit(limit + 1)
         .toArray();
-      const page = found.slice(0, limit).map(({ _id, at, ...event }) => ({
-        id: _id.toHexString(),
-        at: at.toISOString(),
-        ...event,
-      }));
+      const page = found.slice(0, limit).map(toEvent);
       return { events: page, next: found.length > limit ? page.at(-1)!.id : null };
     },
   };
+}
+
+/** An event as the API shows it. */
+function toEvent({ _id, at, ...event }: AuditEventDocument): AuditEvent {
+  return { id: _id.toHexString(), at: at.toISOString(), ...event };
 }
 
 export type AuditService = ReturnType<typeof createAuditService>;

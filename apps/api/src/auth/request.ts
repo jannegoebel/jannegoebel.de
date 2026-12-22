@@ -7,6 +7,8 @@ export type AuthRequest = {
   mail?: "queued" | "withheld";
   /** Whether the way back from Google linked an account instead of signing in. */
   linked?: boolean;
+  /** `Set-Cookie` values of the API's own, set on whatever better-auth answers. */
+  cookies: string[];
 };
 
 const requests = new AsyncLocalStorage<AuthRequest>();

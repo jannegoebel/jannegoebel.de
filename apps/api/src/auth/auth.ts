@@ -9,6 +9,7 @@ import type { Language } from "../i18n/languages.ts";
 import type { RateLimiter, RateLimitRule } from "../infrastructure/rate-limit.ts";
 import type { LinkMail, MailMessage } from "../mail/messages.ts";
 import { type AuditSink, auditTrail, recordLinked } from "./audit.ts";
+import type { DeviceRegistry } from "./devices.ts";
 import { googleProvider, withoutTokens } from "./google.ts";
 import { currentAuthRequest } from "./request.ts";
 import type { RecipientLimit } from "./recipient-limit.ts";
@@ -98,6 +99,7 @@ export type AuthDependencies = {
   recipients: RecipientLimit;
   mail: { send: (message: MailMessage) => Promise<void> };
   audit: AuditSink;
+  devices: DeviceRegistry;
   logger: FastifyBaseLogger;
 };
 
@@ -109,6 +111,7 @@ export function createAuth({
   recipients,
   mail,
   audit,
+  devices,
   logger,
 }: AuthDependencies) {
   const { DASHBOARD_URL, SERVER_URL } = environment;
@@ -320,7 +323,7 @@ export function createAuth({
         trustDeviceMaxAge: TRUSTED_DEVICE_SECONDS,
       }),
       // Last, so it sees every other plugin's answer.
-      auditTrail(audit),
+      auditTrail(audit, devices),
     ],
     advanced: {
       cookiePrefix: COOKIE_PREFIX,

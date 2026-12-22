@@ -168,6 +168,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Queue `maintenance` mit täglichem Job für den Ablauf des Graph-Secrets
 - `pnpm --filter api user:recover` wie entschieden, mit Audit-Eintrag; `--email` für eine neue Adresse
 - Tests: jede Regel, Drosselung, neues und bekanntes Gerät
+- Umgesetzt:
+  - Das API reicht passende Audit-Ereignisse an die Queue `alerts`; der Worker wendet die Regeln an, drosselt in Redis und stellt die Mail in die Mail-Queue. So gelten für Alerts dieselben Wiederholungen wie für jede Mail
+  - Eine Anmeldung von einem neuen Gerät steht als `sign_in.new_device` im Audit-Log, statt als `sign_in`. Das Geräte-Cookie setzt der Proxy, weil better-auth Cookies aus Hooks bei Weiterleitungen verwirft (Google, Magic Link mit `callbackURL`)
+  - Erfolg einer Anmeldung erkennt das Audit an der neuen Session; eine Weiterleitung nach erfolgreicher Anmeldung zählte vorher als Fehlschlag
+  - Fehlversuche zählen alle Wege: Passwort, Code, Magic Link, Google
+  - Alerts zu Jobs gibt es nicht für die Queues `mail` und `alerts`, weil sie auf demselben Weg verschickt würden
+  - Zeiten in Alerts stehen in Berliner Zeit
+  - `user:recover` macht zusätzlich offene Links, Codes und vertraute Geräte ungültig und setzt die Grenzen pro Empfänger zurück, damit die Mail an eine neue Adresse sofort rausgeht
+  - Ein Alert zu `user.recovered` gibt es nicht; wer das Skript ausführt, hat ohnehin Zugang zum Server
 
 **A10 – Flow-Test**
 - Vom Setup über Verifizierung, Passwort mit Code, Magic Link und Reset bis zum Alert, in beiden Sprachen; Mails aus einem Test-Transport

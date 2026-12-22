@@ -140,3 +140,22 @@ t.test("a lost event is logged and stops nothing", async (t) => {
     { level: 50, type: "sign_in", outcome: "succeeded", err: { message: "not writable" } },
   );
 });
+
+t.test("a failing listener is logged and stops nothing", async (t) => {
+  const { lines, logger } = captureLogs();
+  const app = await buildTestApp(t, { logger });
+  t.intercept(app.alerts, "consider", {
+    value: async () => {
+      throw new Error("queue gone");
+    },
+  });
+  await app.audit.record({ type: "password.changed", client });
+  t.equal(await app.mongo.database.collection("audit-events").countDocuments(), 1);
+  t.match(
+    lines.find((line) => line.msg === "audit_listener_failed"),
+    {
+      type: "password.changed",
+      err: { message: "queue gone" },
+    },
+  );
+});

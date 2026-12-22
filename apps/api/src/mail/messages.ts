@@ -12,9 +12,45 @@ type Recipient = {
 export const LINK_MAILS = ["verify-email", "magic-link", "reset-password"] as const;
 export type LinkMail = (typeof LINK_MAILS)[number];
 
+/** What an alert is about. Account alerts link to the account page; the others do not. */
+export const ALERT_KINDS = [
+  "new_device",
+  "failed_sign_ins",
+  "password_changed",
+  "password_reset",
+  "second_factor_enabled",
+  "second_factor_disabled",
+  "google_linked",
+  "google_unlinked",
+  "job_failed",
+  "graph_secret_expiring",
+] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+
+/** The facts an alert names; each kind uses some of them. */
+export type Alert = {
+  kind: AlertKind;
+  /** When it happened, as an ISO time. */
+  at: string;
+  device?: { browser: string | null; system: string | null } | null;
+  /** Already shortened, as in the audit log. */
+  network?: string | null;
+  method?: "password" | "password_and_code" | "magic_link" | "google" | null;
+  /** Failed sign-ins in the window. */
+  count?: number;
+  /** The queue of a failed job. */
+  queue?: string;
+  /** When the Graph secret expires, as a date. */
+  expiresAt?: string;
+};
+
 /** One mail to send. It holds an address and a link or code, so it is never logged. */
 export type MailMessage = Recipient &
-  ({ template: LinkMail; url: string } | { template: "sign-in-code"; code: string });
+  (
+    | { template: LinkMail; url: string }
+    | { template: "sign-in-code"; code: string }
+    | { template: "alert"; alert: Alert; accountUrl: string }
+  );
 
 type LinkCopy = {
   subject: string;

@@ -2,7 +2,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { FastifyPluginAsync } from "fastify";
 import { CoreError } from "../errors/core-errors.ts";
 import { CLIENT_IP_HEADER } from "./auth.ts";
-import { runAuthRequest } from "./request.ts";
+import { type AuthRequest, runAuthRequest } from "./request.ts";
 
 /**
  * The parts of better-auth the dashboard uses. Every other path answers 404, so an update of
@@ -68,16 +68,18 @@ export const authRoutes: FastifyPluginAsync<{ serverUrl: string }> = async (app,
       // Rate limits count per IP. Fastify resolved it, honouring TRUST_PROXY.
       headers.set(CLIENT_IP_HEADER, request.ip);
 
-      const response = await runAuthRequest(
-        { client: { ip: request.ip, userAgent: request.headers["user-agent"] } },
-        () =>
-          app.auth.handler(
-            new Request(new URL(request.url, serverUrl), {
-              method: request.method,
-              headers,
-              ...(request.body != null && { body: JSON.stringify(request.body) }),
-            }),
-          ),
+      const authRequest: AuthRequest = {
+        client: { ip: request.ip, userAgent: request.headers["user-agent"] },
+        cookies: [],
+      };
+      const response = await runAuthRequest(authRequest, () =>
+        app.auth.handler(
+          new Request(new URL(request.url, serverUrl), {
+            method: request.method,
+            headers,
+            ...(request.body != null && { body: JSON.stringify(request.body) }),
+          }),
+        ),
       );
 
       // better-auth answers a failed magic link with a redirect, meant for a link opened in the
@@ -90,7 +92,7 @@ export const authRoutes: FastifyPluginAsync<{ serverUrl: string }> = async (app,
         if (key === "set-cookie" || key === "content-length") return;
         reply.header(key, value);
       });
-      const cookies = response.headers.getSetCookie();
+      const cookies = [...response.headers.getSetCookie(), ...authRequest.cookies];
       if (cookies.length > 0) reply.header("set-cookie", cookies);
       // The standard header, too, which the dashboard reads for every `rate_limited`.
       const retryAfter = response.headers.get("x-retry-after");

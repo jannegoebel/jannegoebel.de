@@ -188,7 +188,7 @@ t.test("resetting the password ends every session", async (t) => {
       "password.reset failed",
       "password.reset succeeded",
       "sign_in failed",
-      "sign_in succeeded",
+      "sign_in.new_device succeeded",
       "password.reset failed",
     ],
   );

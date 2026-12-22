@@ -224,4 +224,8 @@ t.test("without infrastructure nothing can be queued or run", async (t) => {
 
   await t.rejects(app.jobs.producer(greetings).add({ name: "Ada" }), /without infrastructure/);
   t.throws(() => app.jobs.worker(greetings, async () => {}), /without infrastructure/);
+  await t.rejects(
+    app.jobs.producer(greetings).schedule("daily", "0 8 * * *", { name: "Ada" }),
+    /without infrastructure/,
+  );
 });

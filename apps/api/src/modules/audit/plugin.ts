@@ -1,5 +1,5 @@
 import fastifyPlugin from "fastify-plugin";
-import { type AuditService, createAuditService } from "./service.ts";
+import { type AuditListener, type AuditService, createAuditService } from "./service.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -8,8 +8,8 @@ declare module "fastify" {
 }
 
 export const auditPlugin = fastifyPlugin(
-  async (app, { connect }: { connect: boolean }) => {
-    const service = createAuditService(app.mongo.database, app.log);
+  async (app, { connect, onRecorded }: { connect: boolean; onRecorded?: AuditListener }) => {
+    const service = createAuditService(app.mongo.database, app.log, onRecorded);
     if (connect) await service.prepare();
     app.decorate("audit", service);
   },

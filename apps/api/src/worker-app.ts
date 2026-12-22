@@ -2,6 +2,7 @@ import Fastify, { type FastifyBaseLogger } from "fastify";
 import type { Redis } from "ioredis";
 import type { MongoClient } from "mongodb";
 import { pino } from "pino";
+import { alertsWorkerPlugin } from "./alerts/worker.ts";
 import type { Environment } from "./config/environment.ts";
 import { errorHandlerPlugin } from "./errors/error-handler.ts";
 import { databasePlugin } from "./infrastructure/database.ts";
@@ -10,6 +11,7 @@ import { redisPlugin } from "./infrastructure/redis.ts";
 import { loggerOptions, requestLoggingOptions } from "./logging/logger.ts";
 import { createMailTransport, type MailTransport } from "./mail/transport.ts";
 import { mailWorkerPlugin } from "./mail/worker.ts";
+import { maintenanceWorkerPlugin } from "./maintenance/worker.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 
 export type WorkerOptions = {
@@ -56,6 +58,8 @@ export async function createWorkerApplication({
       from: environment.MAIL_FROM,
       transport: mailTransport,
     });
+    await app.register(alertsWorkerPlugin, { dashboardUrl: environment.DASHBOARD_URL });
+    await app.register(maintenanceWorkerPlugin, { environment });
 
     await app.register(healthRoutes);
   } catch (error) {

@@ -50,9 +50,9 @@ async function setUp(test: { teardown: (fn: () => unknown) => void }, options?: 
   const impatient = api.jobs.producer({ ...MAIL_QUEUE, retryDelayMs: 1 });
 
   const redis = new Redis(TEST_REDIS_URL);
-  /** Everything Redis holds for these queues, as one text. */
+  /** Every mail job Redis holds, as one text. */
   const stored = async () => {
-    const keys = await redis.keys(`${jobPrefix}:*`);
+    const keys = await redis.keys(`${jobPrefix}:mail:*`);
     const jobs = keys.filter((key) => /:\d+$/.test(key));
     return JSON.stringify(await Promise.all(jobs.map((key) => redis.hgetall(key))));
   };

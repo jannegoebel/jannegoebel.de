@@ -140,7 +140,10 @@ t.test("cookies are Secure when the API is served over https", async (t) => {
   const app = await buildTestApp(t, { environment: { SERVER_URL: "https://api.example.test" } });
   await createUser(app);
   const response = await signIn(app);
-  t.match(response.cookies, [{ name: `__Secure-${SESSION_COOKIE}`, secure: true, httpOnly: true }]);
+  t.match(response.cookies, [
+    { name: `__Secure-${SESSION_COOKIE}`, secure: true, httpOnly: true },
+    { name: "__Secure-jannegoebel.device", secure: true, httpOnly: true },
+  ]);
 });
 
 t.test("only the paths the dashboard needs exist", async (t) => {

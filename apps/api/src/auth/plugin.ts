@@ -1,6 +1,7 @@
 import fastifyPlugin from "fastify-plugin";
 import { createRateLimiter } from "../infrastructure/rate-limit.ts";
 import { type Auth, AUTH_RATE_LIMIT_PREFIX, type AuthDependencies, createAuth } from "./auth.ts";
+import { createDeviceRegistry } from "./devices.ts";
 import { googleProvider } from "./google.ts";
 import { createAuthIndexes } from "./indexes.ts";
 import { createRecipientLimit } from "./recipient-limit.ts";
@@ -44,6 +45,7 @@ export const authPlugin = fastifyPlugin(
       return;
     }
 
+    const devices = createDeviceRegistry(app.mongo.database);
     const auth = createAuth({
       environment,
       database: app.mongo.database,
@@ -52,11 +54,13 @@ export const authPlugin = fastifyPlugin(
       recipients: createRecipientLimit(createRateLimiter(app.redis, "mail-recipient-limit")),
       mail: app.mail,
       audit: app.audit,
+      devices,
       logger: app.log,
     });
     // Creating better-auth starts its index builds; the start waits until they are done.
     await auth.$context;
     await createAuthIndexes(app.mongo.database);
+    await devices.prepare();
     app.decorate("auth", auth);
   },
   { name: "auth", dependencies: ["database", "redis", "mail", "audit"] },

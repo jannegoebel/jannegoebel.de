@@ -29,6 +29,30 @@ app.jobs.worker(queue, async (data) => {}); // Worker
 - Was ein Job enthält, wird nie geloggt. In Redis bleibt nichts von ihm zurück, wenn er erledigt oder gescheitert ist.
 - Beim Beenden wartet der Worker auf laufende Jobs. Ein Job kann nach einem harten Abbruch noch einmal laufen und muss das vertragen.
 - Fällt Redis aus, wird das einmal geloggt; danach arbeitet der Worker von selbst weiter.
+- `producer(queue).schedule(id, cron, data)` plant einen Job wiederkehrend, in Berliner Zeit.
+
+## Alerts und Wartung
+
+Sicherheitsrelevante Audit-Ereignisse gehen an die Queue `alerts` (`src/alerts/`). Der Worker entscheidet nach den Regeln aus dem Phasenplan, drosselt in Redis und schickt die Mail an den Nutzer:
+
+- sofort: neues Gerät, Passwort geändert oder zurückgesetzt, zweiter Faktor an oder aus, Google verknüpft oder getrennt
+- 5 Fehlversuche in 15 Minuten über alle IPs: höchstens einer pro Stunde, mit Anzahl
+- ein Job, der endgültig scheitert: höchstens einer pro Stunde und Queue; nicht für `mail` und `alerts` selbst, die nur loggen
+
+Neue Geräte erkennt ein eigenes Cookie mit zufälliger ID (1 Jahr); gespeichert wird nur ihr Hash. Die erste Anmeldung nach dem Setup ist kein neues Gerät.
+
+Die Queue `maintenance` läuft täglich um 8 Uhr. Mit `MAIL_TRANSPORT=graph` prüft sie `GRAPH_SECRET_EXPIRES_AT` und meldet den Ablauf ab 30 Tagen vorher wöchentlich, in der letzten Woche täglich.
+
+## Notfall
+
+Kommen keine Mails an, hilft nur die Shell auf dem Server:
+
+```sh
+pnpm --filter api user:recover                    # zweiter Faktor aus, alle Sessions beendet
+pnpm --filter api user:recover --email neu@x.de   # dazu eine neue Adresse, die per Link und Passwort bestätigt wird
+```
+
+Im Container: `node dist/scripts/recover-user.js`. Das Skript macht auch offene Links und vertraute Geräte ungültig und steht als `user.recovered` im Audit-Log.
 
 ## Mails
 
@@ -36,7 +60,7 @@ app.jobs.worker(queue, async (data) => {}); // Worker
 
 `pnpm --filter api email:preview` zeigt auf http://127.0.0.1:4114 jede Mail in beiden Sprachen, hell und dunkel, mit Text-Fassung. Eine neue Mail braucht einen Eintrag in `emails/samples.ts`; damit ist sie auch getestet.
 
-Adressen, Codes und Links stehen nie im Log. Vorübergehende Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten. Lehnt der Server eine Mail endgültig ab oder scheitert das Template, gibt es keinen weiteren.
+Alerts nennen Zeit (Berliner Zeit), Gerät und gekürztes Netz. Adressen, Codes und Links stehen nie im Log. Vorübergehende Zustellfehler führen zu bis zu 6 Versuchen in etwa 5 Minuten. Lehnt der Server eine Mail endgültig ab oder scheitert das Template, gibt es keinen weiteren.
 
 In Produktion verschickt Microsoft Graph statt SMTP (`MAIL_TRANSPORT=graph`, [ADR 0006](../../docs/adr/0006-mail-ueber-microsoft-graph.md)). Dafür sind die `GRAPH_…`-Variablen nötig, die `MAIL_…`-Variablen für SMTP entfallen.
 

@@ -94,6 +94,42 @@ export function PlainLink({ href }: { href: string }) {
   );
 }
 
+/** Label and value per row, as in the design's alert (`m-facts`). */
+export function Facts({ rows }: { rows: [label: string, value: string][] }) {
+  const cell: CSSProperties = {
+    padding: "8px 0",
+    borderTop: `1px solid ${LIGHT.line}`,
+    verticalAlign: "top",
+    fontSize: 14,
+    lineHeight: "22px",
+  };
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{ borderCollapse: "collapse", margin: "0 0 24px" }}
+    >
+      <tbody>
+        {rows.map(([label, value]) => (
+          <tr key={label}>
+            <td
+              className="m-muted m-line"
+              style={{ ...cell, width: 96, paddingRight: 12, color: LIGHT.muted }}
+            >
+              {label}
+            </td>
+            <td className="m-text m-line" style={{ ...cell, color: LIGHT.text }}>
+              {value}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** Digits only, without spaces, so the code can be copied. */
 export function CodeBox({ code }: { code: string }) {
   return (

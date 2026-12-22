@@ -1,6 +1,8 @@
+import { randomBytes } from "node:crypto";
 import type { BetterAuthPlugin } from "better-auth";
 import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import type { AuditRecord } from "../modules/audit/service.ts";
+import { DEVICE_SECONDS, type DeviceRegistry, deviceCookie } from "./devices.ts";
 import { currentAuthRequest } from "./request.ts";
 
 export type AuditSink = { record: (event: AuditRecord) => Promise<void> };
@@ -10,10 +12,34 @@ export type AuditSink = { record: (event: AuditRecord) => Promise<void> };
  * after every other plugin, e.g. that a password still needs a code. Calls from the server itself
  * are not written down.
  */
-export function auditTrail(audit: AuditSink): BetterAuthPlugin {
+export function auditTrail(audit: AuditSink, devices: DeviceRegistry): BetterAuthPlugin {
   async function record(event: Omit<AuditRecord, "client">) {
     const request = currentAuthRequest();
     if (request) await audit.record({ ...event, client: request.client });
+  }
+
+  type Context = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
+  const DEVICE_ID = /^[A-Za-z0-9_-]{32}$/;
+
+  /**
+   * Records a sign-in: when it worked, there is a new session, even if the answer is a redirect.
+   * The device keeps its ID in a cookie of its own for a year; every sign-in renews it. The proxy
+   * sets it, because better-auth drops cookies from hooks on redirects.
+   */
+  async function signIn(context: Context, method: NonNullable<AuditRecord["method"]>) {
+    const session = context.context.newSession;
+    if (!session) return record({ type: "sign_in", outcome: "failed", method });
+
+    const { name, attributes } = context.context.createAuthCookie("device", {
+      maxAge: DEVICE_SECONDS,
+    });
+    const existing = context.getCookie(name);
+    const deviceId =
+      existing && DEVICE_ID.test(existing) ? existing : randomBytes(24).toString("base64url");
+    currentAuthRequest()?.cookies.push(deviceCookie(name, deviceId, attributes.secure === true));
+    const seen = await devices.remember(session.user.id, deviceId);
+    const type = seen === "new" ? "sign_in.new_device" : "sign_in";
+    return record({ type, outcome: "succeeded", method });
   }
 
   return {
@@ -35,19 +61,15 @@ export function auditTrail(audit: AuditSink): BetterAuthPlugin {
                 if (returned && typeof returned === "object" && "twoFactorRedirect" in returned) {
                   return;
                 }
-                return record({ type: "sign_in", outcome, method: "password" });
+                return signIn(context, "password");
               case "/two-factor/verify-otp":
-                return record({ type: "sign_in", outcome, method: "password_and_code" });
+                return signIn(context, "password_and_code");
               case "/magic-link/verify":
-                return record({ type: "sign_in", outcome, method: "magic_link" });
+                return signIn(context, "magic_link");
               case "/callback/:id":
                 // Linking is recorded when the account is created. Both ways end in a redirect.
                 if (request?.linked) return;
-                return record({
-                  type: "sign_in",
-                  outcome: context.context.newSession ? "succeeded" : "failed",
-                  method: "google",
-                });
+                return signIn(context, "google");
               case "/sign-in/magic-link":
                 if (outcome === "failed") return;
                 return record({

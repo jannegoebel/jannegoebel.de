@@ -20,7 +20,8 @@
     "test": "tap",
     "email:preview": "node --watch --import=@oxc-node/core/register emails/preview.ts",
     "openapi:export": "node --import=@oxc-node/core/register src/scripts/export-openapi.ts",
-    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
+    "user:recover": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/recover-user.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

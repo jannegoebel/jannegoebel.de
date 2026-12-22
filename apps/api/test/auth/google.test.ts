@@ -139,7 +139,11 @@ t.test("links Google, then signs in with it, keeping none of its tokens", async 
 
   t.match(
     (await auditTrail(app)).map(({ type, outcome, method }) => `${type} ${outcome} ${method}`),
-    ["sign_in succeeded password", "google.linked succeeded null", "sign_in succeeded google"],
+    [
+      "sign_in succeeded password",
+      "google.linked succeeded null",
+      "sign_in.new_device succeeded google",
+    ],
   );
 });
 

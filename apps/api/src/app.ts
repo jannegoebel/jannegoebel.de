@@ -7,6 +7,7 @@ import {
 import type { Redis } from "ioredis";
 import type { MongoClient } from "mongodb";
 import { pino } from "pino";
+import { alertsPlugin } from "./alerts/queue.ts";
 import { AUTH_BASE_PATH } from "./auth/auth.ts";
 import { authPlugin } from "./auth/plugin.ts";
 import { authRoutes } from "./auth/routes.ts";
@@ -90,7 +91,11 @@ export async function createApplication({
     });
     await app.register(jobsPlugin, { prefix: jobPrefix, connect: connectInfrastructure });
     await app.register(mailPlugin);
-    await app.register(auditPlugin, { connect: connectInfrastructure });
+    await app.register(alertsPlugin);
+    await app.register(auditPlugin, {
+      connect: connectInfrastructure,
+      onRecorded: (event) => app.alerts.consider(event),
+    });
     await app.register(authPlugin, { environment, connect: connectInfrastructure });
     await app.register(setupPlugin, { connect: connectInfrastructure });
     await app.register(accessEnforcementPlugin, {

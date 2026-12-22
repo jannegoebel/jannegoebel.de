@@ -26,13 +26,20 @@ export function defineQueue<Data>(definition: Omit<QueueDefinition<Data>, "data"
 export type JobProducer<Data> = {
   /** Queues a job. With an `id`, a second one is ignored while the first is not done. */
   add: (data: Data, options?: { id?: string }) => Promise<void>;
+  /** Queues a job by a cron pattern, in Berlin time; the same `id` replaces the schedule. */
+  schedule: (id: string, pattern: string, data: Data) => Promise<void>;
 };
+
+/** Told the queue of every job that failed for good. */
+export type FailureListener = (queue: string) => Promise<void>;
 
 export type Jobs = {
   /** The adding side of a queue. */
   producer: <Data>(definition: QueueDefinition<Data>) => JobProducer<Data>;
   /** The running side of a queue: starts once the app is ready, stops when it closes. */
   worker: <Data>(definition: QueueDefinition<Data>, run: (data: Data) => Promise<void>) => void;
+  /** Listens for jobs that failed for good, in this process's workers. */
+  onFailure: (listener: FailureListener) => void;
 };
 
 declare module "fastify" {
@@ -99,17 +106,18 @@ function createProducer<Data>(
     enableOfflineQueue: false,
     maxRetriesPerRequest: 1,
   });
+  // Jobs can hold addresses, links and codes, so none stays longer than needed. What failed for
+  // good is in the log.
+  const jobOptions = {
+    attempts,
+    backoff: { type: "custom", delay: retryDelayMs },
+    removeOnComplete: true,
+    removeOnFail: true,
+  };
   const queue = new Queue(name, {
     connection,
     prefix,
-    defaultJobOptions: {
-      attempts,
-      backoff: { type: "custom", delay: retryDelayMs },
-      // Jobs can hold addresses, links and codes, so none stays longer than needed. What failed
-      // for good is in the log.
-      removeOnComplete: true,
-      removeOnFail: true,
-    },
+    defaultJobOptions: jobOptions,
   });
   queue.on("error", logError(app, name, "job_queue_error"));
 
@@ -123,6 +131,14 @@ function createProducer<Data>(
       await queue.waitUntilReady();
       await queue.add(name, data, { jobId: id });
     },
+    schedule: async (id, pattern, data) => {
+      await queue.waitUntilReady();
+      await queue.upsertJobScheduler(
+        id,
+        { pattern, tz: "Europe/Berlin" },
+        { name, data, opts: jobOptions },
+      );
+    },
   };
 }
 
@@ -131,6 +147,7 @@ function createWorker<Data>(
   prefix: string,
   { name, concurrency }: QueueDefinition<Data>,
   run: (data: Data) => Promise<void>,
+  failureListeners: FailureListener[],
 ): void {
   // The worker waits out an outage instead of giving up.
   const connection = app.redis.duplicate({ keyPrefix: "", maxRetriesPerRequest: null });
@@ -166,6 +183,12 @@ function createWorker<Data>(
       },
       final ? "job_failed" : "job_retrying",
     );
+    if (!final) return;
+    for (const listener of failureListeners) {
+      listener(name).catch((err: unknown) =>
+        app.log.error({ err, queue: name }, "job_failure_not_reported"),
+      );
+    }
   });
   worker.on("error", logError(app, name, "job_worker_error"));
 
@@ -187,11 +210,15 @@ export const jobsPlugin = fastifyPlugin(
     const unavailable = () => {
       throw new Error("Jobs are not available without infrastructure");
     };
+    const failureListeners: FailureListener[] = [];
     app.decorate<Jobs>("jobs", {
       producer: (definition) =>
-        connect ? createProducer(app, prefix, definition) : { add: async () => unavailable() },
+        connect
+          ? createProducer(app, prefix, definition)
+          : { add: async () => unavailable(), schedule: async () => unavailable() },
       worker: (definition, run) =>
-        connect ? createWorker(app, prefix, definition, run) : unavailable(),
+        connect ? createWorker(app, prefix, definition, run, failureListeners) : unavailable(),
+      onFailure: (listener) => void failureListeners.push(listener),
     });
   },
   { name: "jobs", dependencies: ["redis"] },
