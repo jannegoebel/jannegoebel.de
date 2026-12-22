@@ -22,7 +22,22 @@ const AUTH_ERRORS = {
   ALREADY_SIGNED_IN: "already_signed_in",
 } as const;
 
-export type AuthErrorCode = (typeof AUTH_ERRORS)[keyof typeof AUTH_ERRORS];
+/** Why the way back from Google ended on the sign-in page (`?error=`); see `googleError`. */
+const GOOGLE_ERRORS = ["google_not_linked", "google_failed"] as const;
+
+export type AuthErrorCode =
+  | (typeof AUTH_ERRORS)[keyof typeof AUTH_ERRORS]
+  | (typeof GOOGLE_ERRORS)[number];
+
+/**
+ * The code for better-auth's reason after Google. A Google account that is not linked, by
+ * address or not, is told apart from everything else that can fail on the way.
+ */
+export function googleError(reason: string): AuthErrorCode {
+  return ["account_not_linked", "signup_disabled"].includes(reason)
+    ? "google_not_linked"
+    : "google_failed";
+}
 
 type AuthFailure = { code?: string; status: number } | null;
 type AuthResult<Data> =

@@ -63,7 +63,11 @@
       "identifier": "Username or email",
       "password": "Password",
       "submit": "Sign in",
-      "submitIn": "Sign in in {{seconds}} s"
+      "submitIn": "Sign in in {{seconds}} s",
+      "or": "or",
+      "magicLink": "Send a link by email",
+      "google": "Sign in with Google",
+      "forgot": "Forgot password?"
     },
     "code": {
       "title": "Enter code",
@@ -76,7 +80,66 @@
     },
     "setup": {
       "title": "Set up the dashboard",
-      "text": "The setup code is in the API's log. Every start makes a new one."
+      "text": "The setup code is in the API's log. Every start makes a new one.",
+      "step1": "Step 1 of 2",
+      "code": "Setup code",
+      "next": "Next",
+      "accountTitle": "Create the account",
+      "accountText": "There is exactly one account. Afterwards the setup is closed.",
+      "step2": "Step 2 of 2",
+      "name": "Name",
+      "username": "Username",
+      "email": "Email",
+      "emailHint": "Codes, links and warnings go here.",
+      "password": "Password",
+      "passwordHint": "At least 10 characters.",
+      "language": "Language",
+      "submit": "Create account"
+    },
+    "checkMail": {
+      "title": "Check your inbox",
+      "verify": "The link to confirm is on its way to {{email}}. It is valid for 24 hours.",
+      "magic": "The link to sign in is on its way, if there is an account with this address. It is valid for 15 minutes.",
+      "reset": "The link for a new password is on its way, if there is an account with this address. It is valid for 1 hour.",
+      "resend": "Send again",
+      "resendIn": "Send again in {{seconds}} s"
+    },
+    "requestLink": {
+      "magicTitle": "Sign in without a password",
+      "magicText": "You get a link that signs you in once.",
+      "resetTitle": "Reset password",
+      "resetText": "You get a link to set a new password.",
+      "verifyTitle": "Confirm email",
+      "verifyText": "You get a new link to confirm your address.",
+      "email": "Email",
+      "submit": "Send link",
+      "submitIn": "Send link in {{seconds}} s"
+    },
+    "magicLink": {
+      "title": "Sign in with the link",
+      "text": "The link works once. One click signs you in on this device.",
+      "submit": "Sign in"
+    },
+    "verifyEmail": {
+      "title": "Confirm email",
+      "text": "Enter your password. That shows this inbox belongs to your account.",
+      "password": "Password",
+      "submit": "Confirm and sign in",
+      "newLink": "Ask for a new link"
+    },
+    "resetPassword": {
+      "title": "Set a new password",
+      "text": "Afterwards you are signed out on all devices.",
+      "password": "New password",
+      "hint": "At least 10 characters.",
+      "submit": "Save password",
+      "saved": "Password saved",
+      "savedText": "Sign in with the new one now."
+    },
+    "linkExpired": {
+      "title": "Link expired",
+      "text": "Links from mails work only once and only for a short time. Ask for a new one.",
+      "submit": "Ask for a new link"
     }
   },
   "form": {

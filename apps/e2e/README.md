@@ -13,10 +13,11 @@ pnpm --filter e2e report            # HTML-Report des letzten Laufs
 
 ## Der eine Nutzer
 
-Vor allen anderen läuft das Projekt `setup` (`tests/auth.setup.ts`). Es liest den Setup-Code aus dem Log des API, das dafür nach `API_LOG` kopiert wird, richtet den Nutzer aus `E2E_USER` ein, bestätigt die Adresse über Mailpit und meldet sich auf der Seite an. Die Session liegt danach in `.auth/user.json`; die Projekte der Geräte starten damit angemeldet. Ein Test ohne Session nutzt `test.use(SIGNED_OUT)`.
+Vor allen anderen läuft das Projekt `setup` (`tests/auth.setup.ts`). Es liest den Setup-Code aus dem Log des API, das dafür nach `API_LOG` kopiert wird, richtet den Nutzer aus `E2E_USER` über die Setup-Seiten ein und bestätigt die Adresse mit dem Link aus Mailpit. Die Setup-Seiten sind danach geschlossen, deshalb prüft es jede auf allen Geräten in beiden Themes (`onEveryDevice` aus `src/devices.ts`). Die Session liegt danach in `.auth/user.json`; die Projekte der Geräte starten damit angemeldet. Ein Test ohne Session nutzt `test.use(SIGNED_OUT)`.
 
 - Die Limits pro IP bleiben an. Wer sich anmeldet, wird mit `ownClientIp(page)` ein Client mit eigener IP (`X-Forwarded-For`, dem das E2E-API vertraut).
-- Tests, die den Nutzer ändern (Sprache, zweiter Faktor), liegen in `tests/user/`. Das Projekt `user` führt sie nacheinander aus, nach allen anderen, und sie stellen den alten Zustand wieder her.
+- Tests, die den Nutzer ändern (Sprache, zweiter Faktor, Links, Passwort), liegen in `tests/user/`. Das Projekt `user` führt sie mit einem Worker nacheinander aus, nach allen anderen, und sie stellen den alten Zustand wieder her.
+- Das API schickt derselben Person höchstens einen Link pro Minute. `skipMailSpacing(userId)` aus `src/redis.ts` überspringt die Wartezeit zwischen zwei Tests.
 
 ## Neue Seiten prüfen
 

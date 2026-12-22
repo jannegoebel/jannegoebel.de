@@ -63,7 +63,11 @@
       "identifier": "Username oder E-Mail",
       "password": "Passwort",
       "submit": "Anmelden",
-      "submitIn": "Anmelden in {{seconds}} s"
+      "submitIn": "Anmelden in {{seconds}} s",
+      "or": "oder",
+      "magicLink": "Link per E-Mail senden",
+      "google": "Mit Google anmelden",
+      "forgot": "Passwort vergessen?"
     },
     "code": {
       "title": "Code eingeben",
@@ -76,7 +80,66 @@
     },
     "setup": {
       "title": "Dashboard einrichten",
-      "text": "Der Setup-Code steht im Log des API. Mit jedem Start entsteht ein neuer."
+      "text": "Der Setup-Code steht im Log des API. Mit jedem Start entsteht ein neuer.",
+      "step1": "Schritt 1 von 2",
+      "code": "Setup-Code",
+      "next": "Weiter",
+      "accountTitle": "Konto anlegen",
+      "accountText": "Es gibt genau ein Konto. Danach ist die Einrichtung geschlossen.",
+      "step2": "Schritt 2 von 2",
+      "name": "Name",
+      "username": "Username",
+      "email": "E-Mail",
+      "emailHint": "Hierhin gehen Codes, Links und Warnungen.",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 10 Zeichen.",
+      "language": "Sprache",
+      "submit": "Konto anlegen"
+    },
+    "checkMail": {
+      "title": "Prüfe dein Postfach",
+      "verify": "Der Bestätigungslink ist unterwegs an {{email}}. Er gilt 24 Stunden.",
+      "magic": "Der Link zum Anmelden ist unterwegs, falls es ein Konto mit dieser Adresse gibt. Er gilt 15 Minuten.",
+      "reset": "Der Link für ein neues Passwort ist unterwegs, falls es ein Konto mit dieser Adresse gibt. Er gilt 1 Stunde.",
+      "resend": "Erneut senden",
+      "resendIn": "Erneut senden in {{seconds}} s"
+    },
+    "requestLink": {
+      "magicTitle": "Ohne Passwort anmelden",
+      "magicText": "Du bekommst einen Link, der dich einmal anmeldet.",
+      "resetTitle": "Passwort zurücksetzen",
+      "resetText": "Du bekommst einen Link, mit dem du ein neues Passwort setzt.",
+      "verifyTitle": "E-Mail bestätigen",
+      "verifyText": "Du bekommst einen neuen Link, mit dem du deine Adresse bestätigst.",
+      "email": "E-Mail",
+      "submit": "Link senden",
+      "submitIn": "Link senden in {{seconds}} s"
+    },
+    "magicLink": {
+      "title": "Mit Link anmelden",
+      "text": "Der Link gilt einmal. Ein Klick meldet dich auf diesem Gerät an.",
+      "submit": "Anmelden"
+    },
+    "verifyEmail": {
+      "title": "E-Mail bestätigen",
+      "text": "Gib dein Passwort ein. So sehen wir, dass dieses Postfach zu deinem Konto gehört.",
+      "password": "Passwort",
+      "submit": "Bestätigen und anmelden",
+      "newLink": "Neuen Link anfordern"
+    },
+    "resetPassword": {
+      "title": "Neues Passwort setzen",
+      "text": "Danach bist du auf allen Geräten abgemeldet.",
+      "password": "Neues Passwort",
+      "hint": "Mindestens 10 Zeichen.",
+      "submit": "Passwort speichern",
+      "saved": "Passwort gespeichert",
+      "savedText": "Melde dich jetzt mit dem neuen an."
+    },
+    "linkExpired": {
+      "title": "Link abgelaufen",
+      "text": "Links aus Mails gelten nur einmal und nur für kurze Zeit. Fordere einen neuen an.",
+      "submit": "Neuen Link anfordern"
     }
   },
   "form": {

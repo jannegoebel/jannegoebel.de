@@ -81,7 +81,9 @@ export default defineConfig({
     {
       name: "user",
       testMatch: /user\/.*\.spec\.ts$/,
+      // One test at a time: they all change the same account.
       fullyParallel: false,
+      workers: 1,
       dependencies: ["setup", ...DEVICES],
       use: { viewport: { width: 1470, height: 956 }, ...desktop, storageState: SIGNED_IN },
     },

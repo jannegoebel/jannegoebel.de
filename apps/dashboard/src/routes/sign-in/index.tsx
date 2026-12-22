@@ -1,22 +1,25 @@
 import { useForm } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link as LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/_shadcn/ui/button.tsx";
+import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { AuthHead, AuthPage, MAIN_ACTION } from "@/components/auth/auth-page.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
 import { TextField } from "@/components/form/text-field.tsx";
+import { cn } from "@/lib/_shadcn/utils.ts";
 import { ApiError, errorCode } from "@/lib/api/api-error.ts";
+import { getSignInMethodsOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { authClient } from "@/lib/auth/auth-client.ts";
-import { authRequest } from "@/lib/auth/auth-errors.ts";
-import { returnToSearch, safeReturnTo } from "@/lib/auth/return-to.ts";
+import { authRequest, googleError } from "@/lib/auth/auth-errors.ts";
+import { safeReturnTo, signInSearch } from "@/lib/auth/return-to.ts";
 import { currentUser, sessionChanged, setupIsOpen } from "@/lib/auth/session.ts";
 import { useCountdown } from "@/lib/form/use-countdown.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 export const Route = createFileRoute("/sign-in/")({
-  validateSearch: returnToSearch,
+  validateSearch: signInSearch,
   beforeLoad: async ({ context, search }) => {
     if (await currentUser(context.queryClient)) {
       throw redirect({ href: safeReturnTo(search.returnTo) });
@@ -29,11 +32,14 @@ export const Route = createFileRoute("/sign-in/")({
 function SignInPage() {
   const { t } = useTranslation();
   const translateError = useTranslateError();
-  const { returnTo } = Route.useSearch();
+  const { returnTo, error: googleReason } = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(
+    googleReason ? translateError(googleError(googleReason)) : null,
+  );
+  const methods = useQuery({ ...getSignInMethodsOptions(), select: (result) => result.data });
   const wait = useCountdown();
   const required = ({ value }: { value: string }) =>
     value.trim() ? undefined : t("form.required");
@@ -114,7 +120,67 @@ function SignInPage() {
             </Button>
           )}
         </form.Subscribe>
+        <Separator />
+        <form.Subscribe selector={(state) => state.values.identifier}>
+          {(identifier) => (
+            <>
+              {/* An address typed above is filled in there; a username is not. */}
+              <Link
+                to="/request-link"
+                search={{ for: "magic" }}
+                state={{ email: identifier.includes("@") ? identifier.trim() : undefined }}
+                className={cn(buttonVariants({ variant: "outline" }), MAIN_ACTION)}
+              >
+                <LinkIcon aria-hidden />
+                {t("auth.signIn.magicLink")}
+              </Link>
+              {methods.data?.google && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={MAIN_ACTION}
+                  onClick={() => void signInWithGoogle(returnTo)}
+                >
+                  {t("auth.signIn.google")}
+                </Button>
+              )}
+              <Link
+                to="/request-link"
+                search={{ for: "reset" }}
+                state={{ email: identifier.includes("@") ? identifier.trim() : undefined }}
+                className={cn(buttonVariants({ variant: "link" }), "self-center")}
+              >
+                {t("auth.signIn.forgot")}
+              </Link>
+            </>
+          )}
+        </form.Subscribe>
       </form>
     </AuthPage>
   );
+}
+
+/** "or", between signing in with the password and the other ways. */
+function Separator() {
+  const { t } = useTranslation();
+  return (
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-muted-foreground">
+      <span className="h-px bg-border" />
+      {t("auth.signIn.or")}
+      <span className="h-px bg-border" />
+    </div>
+  );
+}
+
+/**
+ * Leaves for Google. Back from there, the API sends the browser on to the page it was meant for,
+ * or here with the reason in `?error=`.
+ */
+async function signInWithGoogle(returnTo: string | undefined) {
+  const { origin } = window.location;
+  await authClient.signIn.social({
+    provider: "google",
+    callbackURL: `${origin}${safeReturnTo(returnTo)}`,
+    errorCallbackURL: `${origin}/sign-in`,
+  });
 }

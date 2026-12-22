@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { PageMessage } from "@/components/page-message.tsx";
 import { AppShell } from "@/components/shell/app-shell.tsx";
+import { Toaster } from "@/components/toaster.tsx";
 import { useTranslation } from "react-i18next";
 
 export type RouterContext = { queryClient: QueryClient };
@@ -22,7 +23,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 // Pages before signing in have no shell; the app's pages get it from `_app`.
 function RootLayout() {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <Toaster />
+    </>
+  );
 }
 
 // Replaces the whole shell: the error may come from the shell itself.

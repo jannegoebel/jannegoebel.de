@@ -59,11 +59,19 @@ export async function waitForMailMatching(
   timeout = 10_000,
 ): Promise<Mail> {
   let found: Mail | undefined;
+  let seen: string[] = [];
   await expect
-    .poll(async () => (found = (await mailsTo(recipient)).find(matches)), {
-      message: `a matching mail to ${recipient}`,
-      timeout,
-    })
-    .toBeDefined();
+    .poll(
+      async () => {
+        const mails = await mailsTo(recipient);
+        seen = mails.map(({ subject }) => subject);
+        return (found = mails.find(matches));
+      },
+      { message: `a matching mail to ${recipient}`, timeout },
+    )
+    .toBeDefined()
+    .catch((error: Error) => {
+      throw new Error(`${error.message}\nMails there, newest first: ${seen.join(" | ")}`);
+    });
   return found!;
 }

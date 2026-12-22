@@ -200,6 +200,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Setup, Anmeldung, Code, Magic Link, Bestätigung, Passwort vergessen und zurücksetzen
 - Countdown aus `Retry-After`; Google nur, wenn verknüpft
 - Autofill: `autocomplete` für Username, Passwort und `one-time-code`
+- Umgesetzt:
+  - Seiten: `/setup` (zwei Schritte), `/check-mail`, `/request-link`, `/magic-link`, `/verify-email`, `/reset-password`, `/link-expired`; die Anmeldung bekommt Magic Link, Google (nur wenn verknüpft) und „Passwort vergessen?". Eine Adresse aus dem Anmeldefeld wird mitgenommen, über den History-State, nie in der URL
+  - Tokens aus Mails werden beim Öffnen aus der Adresszeile entfernt; ohne Token geht es zu „Link abgelaufen". Der Magic Link meldet erst mit dem Klick an
+  - „E-Mail bestätigen" meldet danach mit demselben Passwort an; die Adresse dafür liest das Dashboard aus dem signierten Token
+  - Neu gegenüber dem Design: „Link anfordern" gibt es auch für die Bestätigung, damit „Link abgelaufen" bei jedem Link zu einem Formular führt
+  - Kommt Google mit `?error=` zurück, nennt die Anmeldung den Grund: nicht verknüpft oder fehlgeschlagen
+  - Aus E1 vorgezogen: Das Projekt `setup` richtet den Nutzer jetzt über die Seiten ein und prüft dabei jede in vier Geräten und beiden Themes. Magic Link und neues Passwort laufen als Abläufe im Projekt `user`, mit den Seiten in allen Geräten; dieses Projekt läuft jetzt mit einem Worker
 
 **D3 – Kontoseite**
 - `/account` mit Profil und Sprache, Passwort, zweitem Faktor, Google, Sessions und Abmelden; „Darstellung" zieht von der Übersicht hierher

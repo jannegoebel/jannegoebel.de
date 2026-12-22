@@ -1,6 +1,7 @@
 import { expect, test as setup } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { API_LOG, API_URL, DASHBOARD_URL, E2E_USER, SIGNED_IN } from "../src/environment.ts";
+import { onEveryDevice } from "../src/devices.ts";
+import { API_LOG, DASHBOARD_URL, E2E_USER, SIGNED_IN } from "../src/environment.ts";
 import { waitForMailTo } from "../src/mailpit.ts";
 
 /** The setup code the API wrote to its log when it started on the fresh database. */
@@ -19,29 +20,53 @@ async function setupCode(): Promise<string> {
   return code!;
 }
 
-// Through the API for now; D2 brings the setup pages, and then this goes through them.
-setup("sets the User up and signs in", async ({ page, request }) => {
-  const { password, ...profile } = E2E_USER;
-  const setup = await request.post(`${API_URL}/internal/v1/setup`, {
-    data: { code: await setupCode(), password, ...profile },
-  });
-  expect(setup.ok(), await setup.text()).toBe(true);
-
-  const verification = await waitForMailTo(E2E_USER.email);
-  const token = verification.text.match(/#token=([\w.-]+)/)?.[1];
-  const confirmed = await request.post(`${API_URL}/internal/v1/email-verification`, {
-    data: { token, password },
-  });
-  expect(confirmed.ok(), await confirmed.text()).toBe(true);
-
-  // The app sends whoever is not signed in to the sign-in page and back afterwards.
+// The setup pages can be seen once only: afterwards the setup is closed. So this looks at each of
+// them on every device and in both themes on the way.
+setup("sets the User up through the pages and signs in", async ({ page }) => {
   await page.goto(DASHBOARD_URL);
-  await expect(page).toHaveURL(`${DASHBOARD_URL}/sign-in?returnTo=%2F`);
-  await page.getByLabel("Username oder E-Mail").fill(E2E_USER.username);
-  await page.getByLabel("Passwort").fill(password);
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page).toHaveURL(`${DASHBOARD_URL}/setup`);
+  await onEveryDevice(page, "dashboard-setup-code", "Dashboard einrichten");
+
+  const code = page.getByLabel("Setup-Code");
+  await code.fill("AAAA-AAAA");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await expect(page.getByText("Dieser Code stimmt nicht. Der neueste steht im Log.")).toBeVisible();
+  // Case, dash and spaces do not matter.
+  await code.fill((await setupCode()).toLowerCase().replace("-", " "));
+  await page.getByRole("button", { name: "Weiter" }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Konto anlegen");
+  await onEveryDevice(page, "dashboard-setup-account", "Konto anlegen", { reload: false });
+  await page.getByLabel("Name", { exact: true }).fill(E2E_USER.name);
+  await page.getByLabel("Username").fill(E2E_USER.username);
+  await page.getByLabel("E-Mail", { exact: true }).fill(E2E_USER.email);
+  await page.getByLabel("Passwort", { exact: true }).fill("too short");
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+  await expect(page.getByText("Das ist zu kurz.")).toBeVisible();
+  await page.getByLabel("Passwort", { exact: true }).fill(E2E_USER.password);
+  // The browser speaks German, and so does the account.
+  await expect(page.getByLabel("Sprache")).toHaveText(/Deutsch/);
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+
+  await expect(page).toHaveURL(`${DASHBOARD_URL}/check-mail?for=verify`);
+  await expect(page.getByText(`unterwegs an ${E2E_USER.email}`, { exact: false })).toBeVisible();
+  await onEveryDevice(page, "dashboard-check-mail-verify", "Prüfe dein Postfach");
+
+  // The link from the mail, and the password to go with it.
+  const mail = await waitForMailTo(E2E_USER.email);
+  const link = mail.text.match(/https?:\/\/\S+\/verify-email#token=[\w.-]+/)![0];
+  await page.goto(link);
+  await expect(page).toHaveURL(`${DASHBOARD_URL}/verify-email`);
+  await onEveryDevice(page, "dashboard-verify-email", "E-Mail bestätigen", { reload: false });
+  await page.getByLabel("Passwort", { exact: true }).fill("not the password");
+  await page.getByRole("button", { name: "Bestätigen und anmelden" }).click();
+  await expect(
+    page.getByText("Prüfe dein Passwort oder fordere einen neuen Link an.", { exact: false }),
+  ).toBeVisible();
+  await page.getByLabel("Passwort", { exact: true }).fill(E2E_USER.password);
+  await page.getByRole("button", { name: "Bestätigen und anmelden" }).click();
+
   await expect(page).toHaveURL(`${DASHBOARD_URL}/`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Übersicht");
-
   await page.context().storageState({ path: SIGNED_IN });
 });

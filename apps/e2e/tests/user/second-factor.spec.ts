@@ -1,16 +1,9 @@
 import { type APIRequestContext, type Browser, expect, type Page, test } from "@playwright/test";
 import { ownClientIp, SIGNED_OUT } from "../../src/client.ts";
 import { API_URL, DASHBOARD_URL, E2E_USER } from "../../src/environment.ts";
+import { onEveryDevice } from "../../src/devices.ts";
 import { mailsTo, waitForMailMatching } from "../../src/mailpit.ts";
-import { expectNoHorizontalOverflow } from "../../src/overflow.ts";
-import { saveScreenshot } from "../../src/screenshot.ts";
 
-const DEVICES = {
-  iphone: { width: 402, height: 874 },
-  ipad: { width: 820, height: 1180 },
-  macbook: { width: 1470, height: 956 },
-  "4k": { width: 3840, height: 2160 },
-};
 const CODE_MAIL = /^(\d{6}) ist dein Code$/;
 
 /** A browser of its own that signed in with the password, and its client IP. */
@@ -59,16 +52,7 @@ test("after the password, the code from the mail", async ({ browser }) => {
     ).toBeDisabled();
 
     // The page on every device, in both themes; a reload keeps the step.
-    for (const [device, size] of Object.entries(DEVICES)) {
-      for (const theme of ["light", "dark"] as const) {
-        await page.setViewportSize(size);
-        await page.emulateMedia({ colorScheme: theme });
-        await page.reload();
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Code eingeben");
-        await expectNoHorizontalOverflow(page);
-        await saveScreenshot(page, `dashboard-sign-in-code-${device}-${theme}`);
-      }
-    }
+    await onEveryDevice(page, "dashboard-sign-in-code", "Code eingeben");
 
     const mail = await waitForMailMatching(
       E2E_USER.email,

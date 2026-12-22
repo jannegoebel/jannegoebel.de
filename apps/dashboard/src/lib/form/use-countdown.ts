@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ApiError } from "@/lib/api/api-error.ts";
 
 /**
  * Seconds left until something may be tried again, e.g. after `rate_limited` with `Retry-After`.
@@ -22,4 +23,13 @@ export function useCountdown(initialSeconds = 0) {
       setUntil(Date.now() + seconds * 1000);
     },
   };
+}
+
+/** Starts the countdown if the API asked to wait; true if it did, so the error needs no text. */
+export function waitIfLimited(error: unknown, countdown: { start: (seconds: number) => void }) {
+  if (!(error instanceof ApiError) || error.code !== "rate_limited" || !error.retryAfter) {
+    return false;
+  }
+  countdown.start(error.retryAfter);
+  return true;
 }

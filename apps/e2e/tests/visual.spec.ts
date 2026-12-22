@@ -29,6 +29,25 @@ const PAGES = [
     signedOut: true,
   },
   {
+    name: "dashboard-request-link-magic",
+    url: `${DASHBOARD_URL}/request-link?for=magic`,
+    ready: "Ohne Passwort anmelden",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-request-link-reset",
+    url: `${DASHBOARD_URL}/request-link?for=reset`,
+    ready: "Passwort zurücksetzen",
+    signedOut: true,
+  },
+  {
+    name: "dashboard-request-link-reset-en",
+    url: `${DASHBOARD_URL}/request-link?for=reset`,
+    ready: "Reset password",
+    locale: "en-US",
+    signedOut: true,
+  },
+  {
     name: "dashboard-404-de",
     url: `${DASHBOARD_URL}/gibt-es-nicht`,
     ready: "Seite nicht gefunden",

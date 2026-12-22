@@ -6,6 +6,17 @@ export function returnToSearch(search: Record<string, unknown>): { returnTo?: st
   return typeof search.returnTo === "string" ? { returnTo: search.returnTo } : {};
 }
 
+/** The sign-in page's search: also why the way back from Google ended there, if it did. */
+export function signInSearch(search: Record<string, unknown>): {
+  returnTo?: string;
+  error?: string;
+} {
+  return {
+    ...returnToSearch(search),
+    ...(typeof search.error === "string" && { error: search.error }),
+  };
+}
+
 /**
  * Where to go after signing in. Only a path of the dashboard itself: a link to the sign-in page
  * must not send anyone on to another site.

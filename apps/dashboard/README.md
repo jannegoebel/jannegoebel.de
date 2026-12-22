@@ -45,12 +45,13 @@ TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie n
 
 ## Anmeldung
 
-Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`) haben keine Shell und nutzen `AuthPage` aus `src/components/auth/`. Alle anderen liegen unter `src/routes/_app/`: Dessen `beforeLoad` verlangt einen angemeldeten Nutzer und führt sonst zum Setup oder zur Anmeldung, mit `returnTo` zurück zur gewünschten Seite. `safeReturnTo` lässt dabei nur Pfade des Dashboards zu.
+Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, `/request-link`, `/magic-link`, `/verify-email`, `/reset-password`, `/link-expired`) haben keine Shell und nutzen `AuthPage` aus `src/components/auth/`. Alle anderen liegen unter `src/routes/_app/`: Dessen `beforeLoad` verlangt einen angemeldeten Nutzer und führt sonst zum Setup oder zur Anmeldung, mit `returnTo` zurück zur gewünschten Seite. `safeReturnTo` lässt dabei nur Pfade des Dashboards zu.
 
 - Wer angemeldet ist, sagt `/me` über den generierten Client. Ob überhaupt eine Session besteht, fragt das Dashboard vorher bei better-auth (`get-session`), das ohne Session `200` antwortet; so erscheint kein fehlgeschlagener Aufruf in der Konsole.
 - Anmelden, Codes, Links und Passwörter laufen über den Client von better-auth (`src/lib/auth/auth-client.ts`). `authRequest(...)` macht aus seinen Fehlern `ApiError`s mit eigenen Codes in `snake_case`, die `errors.json` übersetzt; die Typprüfung findet fehlende Texte.
 - Antwortet irgendeine Abfrage mit `unauthorized`, etwa weil die Session auf einem anderen Gerät beendet wurde, leert das Dashboard den Cache und führt zur Anmeldung.
 - Angemeldet gilt die Sprache des Kontos statt der des Browsers; die Wahl in „Darstellung" ändert sie im Konto.
+- Links aus Mails tragen das Token im Fragment. `useLinkToken` nimmt es beim Öffnen aus der Adresszeile; fehlt es, geht es zu „Link abgelaufen".
 
 ## Formulare
 
