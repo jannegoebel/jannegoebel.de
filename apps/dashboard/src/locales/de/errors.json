@@ -48,5 +48,14 @@
   "collection_incomplete": "Es fehlen noch Angaben in einer Sprache.",
   "list_settings_invalid": "Die Liste nutzt eine Eigenschaft, die es nicht gibt oder die nicht passt.",
   "navigation_entry_unknown": "Die Navigation enthält einen Eintrag, den es nicht gibt.",
-  "navigation_outdated": "Die Navigation hat sich inzwischen geändert. Lade neu und sortiere noch einmal."
+  "navigation_outdated": "Die Navigation hat sich inzwischen geändert. Lade neu und sortiere noch einmal.",
+  "page_not_found": "Diese Seite gibt es nicht (mehr).",
+  "version_not_found": "Diese Version gibt es nicht mehr.",
+  "template_not_found": "Diese Vorlage gibt es nicht (mehr).",
+  "page_conflict": "Diese Seite wurde woanders gespeichert. Dein Stand ist nicht gespeichert.",
+  "page_not_published": "Diese Seite ist nicht veröffentlicht.",
+  "page_is_singleton": "Die Seite eines Singletons gehört zu ihrer Collection.",
+  "pages_outdated": "Die Unterseiten haben sich inzwischen geändert. Lade neu und sortiere noch einmal.",
+  "page_incomplete": "Zum Veröffentlichen fehlt noch etwas.",
+  "property_not_found": "Ein Block nutzt eine Eigenschaft, die es nicht gibt."
 }

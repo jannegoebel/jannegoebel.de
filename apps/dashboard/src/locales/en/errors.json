@@ -48,5 +48,14 @@
   "collection_incomplete": "Something is still missing in one language.",
   "list_settings_invalid": "The list uses a property that does not exist or does not fit.",
   "navigation_entry_unknown": "The navigation contains an entry that does not exist.",
-  "navigation_outdated": "The navigation has changed meanwhile. Reload and sort again."
+  "navigation_outdated": "The navigation has changed meanwhile. Reload and sort again.",
+  "page_not_found": "This page does not exist (any more).",
+  "version_not_found": "This version no longer exists.",
+  "template_not_found": "This template does not exist (any more).",
+  "page_conflict": "This page was saved elsewhere. Your changes are not saved.",
+  "page_not_published": "This page is not published.",
+  "page_is_singleton": "A singleton's page belongs to its collection.",
+  "pages_outdated": "The subpages have changed meanwhile. Reload and sort again.",
+  "page_incomplete": "Something is still missing before publishing.",
+  "property_not_found": "A block uses a property that does not exist."
 }

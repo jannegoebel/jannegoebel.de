@@ -235,6 +235,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `uploads.sync` für Titelbild, OG-Bild, `image`-Eigenschaften, Bild- und Galerie-Blocks und Markdown, für Entwurf, veröffentlichten Stand und jede Version
 - Slug-Historie beim Veröffentlichen; alte Slugs auflisten und entfernen
 - Tests: `page_conflict`, `page_incomplete` mit Pfaden, ein Bild nur in einer alten Version bleibt `attached`, bis die Version wegfällt; Wiederherstellen holt ein `released` Bild zurück; Löschen gibt alles frei; Zurücknehmen lässt Entwurf, Versionen und deren Bilder stehen; ein Slug nur im Entwurf schreibt keine Historie, ein Slug, den eine andere Seite nimmt, verschwindet aus ihr
+- Umgesetzt:
+  - Routen unter `/internal/v1`: Unterseiten einer Collection (`GET`, anlegen, `PUT …/pages/order`), eine Page (`GET`, `PUT …/draft`, `publish`, `discard`, `unpublish`, `DELETE`), Versionen (Liste, ansehen, `restore`), alte Adressen einer Page und Vorlagen (`/collections/{id}/templates`, `/templates/{id}`)
+  - Eine neue Unterseite bekommt ihren Slug aus dem Titel; ist er in der Collection vergeben (Entwurf oder veröffentlicht), `-2`, `-3`; ohne Buchstaben `seite`. Aus einer Vorlage kommen die Blocks mit neuen Ids, auch in Spalten
+  - Der Entwurf wird als Ganzes mit `revision` gespeichert; ist sie veraltet, `page_conflict`. Er muss zur Art passen (Meta von Singleton oder Unterseite, Werte nur bekannter Eigenschaften, Eigenschaft-Blocks nur in Multitons) und Slugs frei haben, die keine andere Unterseite im Entwurf oder veröffentlicht hat
+  - Jede Antwort mit einer Page nennt `state` (`draft`, `published`, `changed`) und `missing`: dieselbe Liste, mit der `publish` sonst `page_incomplete` meldet (Pfad, Sprache, Grund). So sieht das Dashboard fehlende Felder, bevor es veröffentlicht
+  - Veröffentlichen ohne Änderung legt keine Version an und meldet `page_unchanged`. Sonst kopiert es den Entwurf, setzt beim ersten Mal `firstPublishedAt` (der Tag ohne `publishedAt`), legt eine Version an und löscht die 21., alles in einer Transaktion mit `uploads.sync` für Entwurf, veröffentlichten Stand und Version
+  - Wiederherstellen macht eine Version zum Entwurf, ohne Werte von Eigenschaften, die es nicht mehr gibt; seine Bilder werden wieder gehalten
+  - Pages und Collections teilen `pages/cleanup.ts`: Eine gelöschte Page gibt die Bilder von Entwurf, veröffentlichtem Stand und allen Versionen frei; eine gelöschte Collection nimmt ihre Pages und Vorlagen mit
+  - Audit: `page.published`, `page.unpublished`, `page.deleted`, `page.restored`. Verwerfen, Speichern und Vorlagen stehen nicht im Audit-Log
 
 **A5 – Aufgelöste Page und Draft-Modus**
 - `resolve`, `sitemap` (`navigation` kam mit A3); Sortierung und Filter der Übersicht; Preview-Token

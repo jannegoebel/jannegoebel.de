@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses } from './types.gen';
+import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -195,6 +195,126 @@ export const getNavigation = <ThrowOnError extends boolean = false>(options?: Op
  */
 export const setNavigation = <ThrowOnError extends boolean = false>(options: Options<SetNavigationData, ThrowOnError>): RequestResult<SetNavigationResponses, SetNavigationErrors, ThrowOnError> => (options.client ?? client).put<SetNavigationResponses, SetNavigationErrors, ThrowOnError>({
     url: '/internal/v1/navigation',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * The subpages of a multiton, in their order
+ */
+export const listSubpages = <ThrowOnError extends boolean = false>(options: Options<ListSubpagesData, ThrowOnError>): RequestResult<ListSubpagesResponses, ListSubpagesErrors, ThrowOnError> => (options.client ?? client).get<ListSubpagesResponses, ListSubpagesErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}/pages', ...options });
+
+/**
+ * Create a subpage at the end, empty or from a template
+ */
+export const createSubpage = <ThrowOnError extends boolean = false>(options: Options<CreateSubpageData, ThrowOnError>): RequestResult<CreateSubpageResponses, CreateSubpageErrors, ThrowOnError> => (options.client ?? client).post<CreateSubpageResponses, CreateSubpageErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}/pages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sort the subpages by hand, for the sort order manual
+ */
+export const setSubpageOrder = <ThrowOnError extends boolean = false>(options: Options<SetSubpageOrderData, ThrowOnError>): RequestResult<SetSubpageOrderResponses, SetSubpageOrderErrors, ThrowOnError> => (options.client ?? client).put<SetSubpageOrderResponses, SetSubpageOrderErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}/pages/order',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a subpage with its versions; its images are kept for 7 days
+ */
+export const deletePage = <ThrowOnError extends boolean = false>(options: Options<DeletePageData, ThrowOnError>): RequestResult<DeletePageResponses, DeletePageErrors, ThrowOnError> => (options.client ?? client).delete<DeletePageResponses, DeletePageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}', ...options });
+
+/**
+ * A page with its draft, its published state and what keeps it from publishing
+ */
+export const getPage = <ThrowOnError extends boolean = false>(options: Options<GetPageData, ThrowOnError>): RequestResult<GetPageResponses, GetPageErrors, ThrowOnError> => (options.client ?? client).get<GetPageResponses, GetPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}', ...options });
+
+/**
+ * Save the draft; refused if it was saved elsewhere since its revision
+ */
+export const saveDraft = <ThrowOnError extends boolean = false>(options: Options<SaveDraftData, ThrowOnError>): RequestResult<SaveDraftResponses, SaveDraftErrors, ThrowOnError> => (options.client ?? client).put<SaveDraftResponses, SaveDraftErrors, ThrowOnError>({
+    url: '/internal/v1/pages/{id}/draft',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish the draft and keep it as a version; needs both languages
+ */
+export const publishPage = <ThrowOnError extends boolean = false>(options: Options<PublishPageData, ThrowOnError>): RequestResult<PublishPageResponses, PublishPageErrors, ThrowOnError> => (options.client ?? client).post<PublishPageResponses, PublishPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/publish', ...options });
+
+/**
+ * Set the draft back to what the website shows
+ */
+export const discardDraft = <ThrowOnError extends boolean = false>(options: Options<DiscardDraftData, ThrowOnError>): RequestResult<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError> => (options.client ?? client).post<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/discard', ...options });
+
+/**
+ * Take a subpage off the website; draft and versions stay
+ */
+export const unpublishPage = <ThrowOnError extends boolean = false>(options: Options<UnpublishPageData, ThrowOnError>): RequestResult<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError> => (options.client ?? client).post<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/unpublish', ...options });
+
+/**
+ * The page's last 20 publications, newest first
+ */
+export const listVersions = <ThrowOnError extends boolean = false>(options: Options<ListVersionsData, ThrowOnError>): RequestResult<ListVersionsResponses, ListVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListVersionsResponses, ListVersionsErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions', ...options });
+
+/**
+ * A version with its content, to look at
+ */
+export const getVersion = <ThrowOnError extends boolean = false>(options: Options<GetVersionData, ThrowOnError>): RequestResult<GetVersionResponses, GetVersionErrors, ThrowOnError> => (options.client ?? client).get<GetVersionResponses, GetVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}', ...options });
+
+/**
+ * Make a version the draft; the website changes with the next publication
+ */
+export const restoreVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreVersionData, ThrowOnError>): RequestResult<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}/restore', ...options });
+
+/**
+ * Stop an old address of a subpage from answering
+ */
+export const removePagePreviousSlug = <ThrowOnError extends boolean = false>(options: Options<RemovePagePreviousSlugData, ThrowOnError>): RequestResult<RemovePagePreviousSlugResponses, RemovePagePreviousSlugErrors, ThrowOnError> => (options.client ?? client).delete<RemovePagePreviousSlugResponses, RemovePagePreviousSlugErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/previous-slugs/{entryId}', ...options });
+
+/**
+ * The templates of a multiton, by name
+ */
+export const listTemplates = <ThrowOnError extends boolean = false>(options: Options<ListTemplatesData, ThrowOnError>): RequestResult<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError> => (options.client ?? client).get<ListTemplatesResponses, ListTemplatesErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}/templates', ...options });
+
+/**
+ * Create a template from a name and blocks
+ */
+export const createTemplate = <ThrowOnError extends boolean = false>(options: Options<CreateTemplateData, ThrowOnError>): RequestResult<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError> => (options.client ?? client).post<CreateTemplateResponses, CreateTemplateErrors, ThrowOnError>({
+    url: '/internal/v1/collections/{id}/templates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a template
+ */
+export const deleteTemplate = <ThrowOnError extends boolean = false>(options: Options<DeleteTemplateData, ThrowOnError>): RequestResult<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTemplateResponses, DeleteTemplateErrors, ThrowOnError>({ url: '/internal/v1/templates/{id}', ...options });
+
+/**
+ * Change a template; subpages made from it stay as they are
+ */
+export const updateTemplate = <ThrowOnError extends boolean = false>(options: Options<UpdateTemplateData, ThrowOnError>): RequestResult<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError> => (options.client ?? client).put<UpdateTemplateResponses, UpdateTemplateErrors, ThrowOnError>({
+    url: '/internal/v1/templates/{id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

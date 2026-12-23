@@ -130,6 +130,362 @@ export type CollectionListSettingsInput = {
     listSettings: ListSettingsInput;
 };
 
+export type PageMetaInput = {
+    title: {
+        de: string;
+        en: string;
+    };
+    seoTitle: {
+        de: string;
+        en: string;
+    };
+    seoDescription: {
+        de: string;
+        en: string;
+    };
+    ogImage: string | null;
+    slug: {
+        de: '' | string;
+        en: '' | string;
+    };
+    teaser: {
+        de: string;
+        en: string;
+    };
+    cover: string | null;
+    publishedAt: string | null;
+} | {
+    title: {
+        de: string;
+        en: string;
+    };
+    seoTitle: {
+        de: string;
+        en: string;
+    };
+    seoDescription: {
+        de: string;
+        en: string;
+    };
+    ogImage: string | null;
+};
+
+export type PageContentInput = {
+    meta: PageMetaInput;
+    blocks: Array<{
+        id: string;
+        type: 'markdown';
+        source: {
+            de: string;
+            en: string;
+        };
+    } | {
+        id: string;
+        type: 'heading';
+        text: {
+            de: string;
+            en: string;
+        };
+        level: 2 | 3 | 4;
+    } | {
+        id: string;
+        type: 'image';
+        image: string | null;
+        alt: {
+            de: string;
+            en: string;
+        };
+        caption: {
+            de: string;
+            en: string;
+        };
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: string;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        rows: Array<Array<{
+            de: string;
+            en: string;
+        }>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: {
+            de: string;
+            en: string;
+        };
+        url: '' | string | string | string;
+        style: 'plain' | 'accent';
+    } | {
+        id: string;
+        type: 'property';
+        property: string;
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    } | {
+        id: string;
+        type: 'columns';
+        columns: Array<Array<{
+            id: string;
+            type: 'markdown';
+            source: {
+                de: string;
+                en: string;
+            };
+        } | {
+            id: string;
+            type: 'heading';
+            text: {
+                de: string;
+                en: string;
+            };
+            level: 2 | 3 | 4;
+        } | {
+            id: string;
+            type: 'image';
+            image: string | null;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+            width: 'text' | 'wide' | 'full';
+        } | {
+            id: string;
+            type: 'gallery';
+            layout: 'grid' | 'carousel';
+            items: Array<{
+                image: string;
+                alt: {
+                    de: string;
+                    en: string;
+                };
+                caption: {
+                    de: string;
+                    en: string;
+                };
+            }>;
+        } | {
+            id: string;
+            type: 'table';
+            rows: Array<Array<{
+                de: string;
+                en: string;
+            }>>;
+        } | {
+            id: string;
+            type: 'link-button';
+            label: {
+                de: string;
+                en: string;
+            };
+            url: '' | string | string | string;
+            style: 'plain' | 'accent';
+        } | {
+            id: string;
+            type: 'property';
+            property: string;
+        } | {
+            id: string;
+            type: 'divider';
+            kind: 'line' | 'space';
+            size: 's' | 'm' | 'l';
+        }>>;
+    }>;
+    properties: {
+        [key: string]: unknown;
+    };
+};
+
+export type PageDraftInput = {
+    revision: number;
+    content: PageContentInput;
+};
+
+export type NewSubpageInput = {
+    title: {
+        de: string;
+        en: string;
+    };
+    /**
+     * A template of the collection
+     */
+    template?: string;
+};
+
+export type PageOrderInput = {
+    /**
+     * Every subpage, in order
+     */
+    pages: Array<string>;
+};
+
+export type TemplateFieldsInput = {
+    name: string;
+    blocks: Array<{
+        id: string;
+        type: 'markdown';
+        source: {
+            de: string;
+            en: string;
+        };
+    } | {
+        id: string;
+        type: 'heading';
+        text: {
+            de: string;
+            en: string;
+        };
+        level: 2 | 3 | 4;
+    } | {
+        id: string;
+        type: 'image';
+        image: string | null;
+        alt: {
+            de: string;
+            en: string;
+        };
+        caption: {
+            de: string;
+            en: string;
+        };
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: string;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        rows: Array<Array<{
+            de: string;
+            en: string;
+        }>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: {
+            de: string;
+            en: string;
+        };
+        url: '' | string | string | string;
+        style: 'plain' | 'accent';
+    } | {
+        id: string;
+        type: 'property';
+        property: string;
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    } | {
+        id: string;
+        type: 'columns';
+        columns: Array<Array<{
+            id: string;
+            type: 'markdown';
+            source: {
+                de: string;
+                en: string;
+            };
+        } | {
+            id: string;
+            type: 'heading';
+            text: {
+                de: string;
+                en: string;
+            };
+            level: 2 | 3 | 4;
+        } | {
+            id: string;
+            type: 'image';
+            image: string | null;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+            width: 'text' | 'wide' | 'full';
+        } | {
+            id: string;
+            type: 'gallery';
+            layout: 'grid' | 'carousel';
+            items: Array<{
+                image: string;
+                alt: {
+                    de: string;
+                    en: string;
+                };
+                caption: {
+                    de: string;
+                    en: string;
+                };
+            }>;
+        } | {
+            id: string;
+            type: 'table';
+            rows: Array<Array<{
+                de: string;
+                en: string;
+            }>>;
+        } | {
+            id: string;
+            type: 'link-button';
+            label: {
+                de: string;
+                en: string;
+            };
+            url: '' | string | string | string;
+            style: 'plain' | 'accent';
+        } | {
+            id: string;
+            type: 'property';
+            property: string;
+        } | {
+            id: string;
+            type: 'divider';
+            kind: 'line' | 'space';
+            size: 's' | 'm' | 'l';
+        }>>;
+    }>;
+};
+
 export type DevImageFieldsInput = {
     /**
      * A ready upload, or null for none
@@ -140,7 +496,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -338,6 +694,578 @@ export type Collection = {
     updatedAt: string;
 };
 
+export type PageMeta = {
+    title: {
+        de: string;
+        en: string;
+    };
+    seoTitle: {
+        de: string;
+        en: string;
+    };
+    seoDescription: {
+        de: string;
+        en: string;
+    };
+    ogImage: string | null;
+    slug: {
+        de: '' | string;
+        en: '' | string;
+    };
+    teaser: {
+        de: string;
+        en: string;
+    };
+    cover: string | null;
+    publishedAt: string | null;
+} | {
+    title: {
+        de: string;
+        en: string;
+    };
+    seoTitle: {
+        de: string;
+        en: string;
+    };
+    seoDescription: {
+        de: string;
+        en: string;
+    };
+    ogImage: string | null;
+};
+
+export type PageContent = {
+    meta: PageMeta;
+    blocks: Array<{
+        id: string;
+        type: 'markdown';
+        source: {
+            de: string;
+            en: string;
+        };
+    } | {
+        id: string;
+        type: 'heading';
+        text: {
+            de: string;
+            en: string;
+        };
+        level: 2 | 3 | 4;
+    } | {
+        id: string;
+        type: 'image';
+        image: string | null;
+        alt: {
+            de: string;
+            en: string;
+        };
+        caption: {
+            de: string;
+            en: string;
+        };
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: string;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        rows: Array<Array<{
+            de: string;
+            en: string;
+        }>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: {
+            de: string;
+            en: string;
+        };
+        url: '' | string | string | string;
+        style: 'plain' | 'accent';
+    } | {
+        id: string;
+        type: 'property';
+        property: string;
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    } | {
+        id: string;
+        type: 'columns';
+        columns: Array<Array<{
+            id: string;
+            type: 'markdown';
+            source: {
+                de: string;
+                en: string;
+            };
+        } | {
+            id: string;
+            type: 'heading';
+            text: {
+                de: string;
+                en: string;
+            };
+            level: 2 | 3 | 4;
+        } | {
+            id: string;
+            type: 'image';
+            image: string | null;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+            width: 'text' | 'wide' | 'full';
+        } | {
+            id: string;
+            type: 'gallery';
+            layout: 'grid' | 'carousel';
+            items: Array<{
+                image: string;
+                alt: {
+                    de: string;
+                    en: string;
+                };
+                caption: {
+                    de: string;
+                    en: string;
+                };
+            }>;
+        } | {
+            id: string;
+            type: 'table';
+            rows: Array<Array<{
+                de: string;
+                en: string;
+            }>>;
+        } | {
+            id: string;
+            type: 'link-button';
+            label: {
+                de: string;
+                en: string;
+            };
+            url: '' | string | string | string;
+            style: 'plain' | 'accent';
+        } | {
+            id: string;
+            type: 'property';
+            property: string;
+        } | {
+            id: string;
+            type: 'divider';
+            kind: 'line' | 'space';
+            size: 's' | 'm' | 'l';
+        }>>;
+    }>;
+    properties: {
+        [key: string]: unknown;
+    };
+};
+
+export type PublishedContent = {
+    meta: PageMeta;
+    blocks: Array<{
+        id: string;
+        type: 'markdown';
+        source: {
+            de: string;
+            en: string;
+        };
+    } | {
+        id: string;
+        type: 'heading';
+        text: {
+            de: string;
+            en: string;
+        };
+        level: 2 | 3 | 4;
+    } | {
+        id: string;
+        type: 'image';
+        image: string | null;
+        alt: {
+            de: string;
+            en: string;
+        };
+        caption: {
+            de: string;
+            en: string;
+        };
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: string;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        rows: Array<Array<{
+            de: string;
+            en: string;
+        }>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: {
+            de: string;
+            en: string;
+        };
+        url: '' | string | string | string;
+        style: 'plain' | 'accent';
+    } | {
+        id: string;
+        type: 'property';
+        property: string;
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    } | {
+        id: string;
+        type: 'columns';
+        columns: Array<Array<{
+            id: string;
+            type: 'markdown';
+            source: {
+                de: string;
+                en: string;
+            };
+        } | {
+            id: string;
+            type: 'heading';
+            text: {
+                de: string;
+                en: string;
+            };
+            level: 2 | 3 | 4;
+        } | {
+            id: string;
+            type: 'image';
+            image: string | null;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+            width: 'text' | 'wide' | 'full';
+        } | {
+            id: string;
+            type: 'gallery';
+            layout: 'grid' | 'carousel';
+            items: Array<{
+                image: string;
+                alt: {
+                    de: string;
+                    en: string;
+                };
+                caption: {
+                    de: string;
+                    en: string;
+                };
+            }>;
+        } | {
+            id: string;
+            type: 'table';
+            rows: Array<Array<{
+                de: string;
+                en: string;
+            }>>;
+        } | {
+            id: string;
+            type: 'link-button';
+            label: {
+                de: string;
+                en: string;
+            };
+            url: '' | string | string | string;
+            style: 'plain' | 'accent';
+        } | {
+            id: string;
+            type: 'property';
+            property: string;
+        } | {
+            id: string;
+            type: 'divider';
+            kind: 'line' | 'space';
+            size: 's' | 'm' | 'l';
+        }>>;
+    }>;
+    properties: {
+        [key: string]: unknown;
+    };
+    at: string;
+};
+
+/**
+ * What keeps the draft from being published
+ */
+export type MissingField = {
+    /**
+     * E.g. `blocks.3.alt`
+     */
+    path: string;
+    language: 'de' | 'en' | null;
+    reason: 'translation' | 'required' | 'image_alt';
+};
+
+export type PagePreviousSlug = {
+    id: string;
+    language: 'de' | 'en';
+    slug: string;
+    createdAt: string;
+};
+
+export type Page = {
+    id: string;
+    collectionId: string;
+    kind: 'singleton' | 'subpage';
+    /**
+     * draft: never published; changed: the draft differs from what is published
+     */
+    state: 'draft' | 'published' | 'changed';
+    /**
+     * Send it with the next draft
+     */
+    revision: number;
+    draft: PageContent;
+    published: PublishedContent | null;
+    firstPublishedAt: string | null;
+    missing: Array<MissingField>;
+    previousSlugs: Array<PagePreviousSlug>;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type PageSummary = {
+    id: string;
+    title: {
+        de: string;
+        en: string;
+    };
+    slug: {
+        de: string;
+        en: string;
+    };
+    state: 'draft' | 'published' | 'changed';
+    /**
+     * The draft's values
+     */
+    properties: {
+        [key: string]: unknown;
+    };
+    /**
+     * The day the website shows
+     */
+    publishedAt: string | null;
+    order: number;
+    updatedAt: string;
+};
+
+export type VersionSummary = {
+    id: string;
+    number: number;
+    at: string;
+    title: {
+        de: string;
+        en: string;
+    };
+};
+
+export type Version = {
+    id: string;
+    number: number;
+    at: string;
+    title: {
+        de: string;
+        en: string;
+    };
+    content: PageContent;
+};
+
+export type Template = {
+    id: string;
+    collectionId: string;
+    name: string;
+    blocks: Array<{
+        id: string;
+        type: 'markdown';
+        source: {
+            de: string;
+            en: string;
+        };
+    } | {
+        id: string;
+        type: 'heading';
+        text: {
+            de: string;
+            en: string;
+        };
+        level: 2 | 3 | 4;
+    } | {
+        id: string;
+        type: 'image';
+        image: string | null;
+        alt: {
+            de: string;
+            en: string;
+        };
+        caption: {
+            de: string;
+            en: string;
+        };
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: string;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        rows: Array<Array<{
+            de: string;
+            en: string;
+        }>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: {
+            de: string;
+            en: string;
+        };
+        url: '' | string | string | string;
+        style: 'plain' | 'accent';
+    } | {
+        id: string;
+        type: 'property';
+        property: string;
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    } | {
+        id: string;
+        type: 'columns';
+        columns: Array<Array<{
+            id: string;
+            type: 'markdown';
+            source: {
+                de: string;
+                en: string;
+            };
+        } | {
+            id: string;
+            type: 'heading';
+            text: {
+                de: string;
+                en: string;
+            };
+            level: 2 | 3 | 4;
+        } | {
+            id: string;
+            type: 'image';
+            image: string | null;
+            alt: {
+                de: string;
+                en: string;
+            };
+            caption: {
+                de: string;
+                en: string;
+            };
+            width: 'text' | 'wide' | 'full';
+        } | {
+            id: string;
+            type: 'gallery';
+            layout: 'grid' | 'carousel';
+            items: Array<{
+                image: string;
+                alt: {
+                    de: string;
+                    en: string;
+                };
+                caption: {
+                    de: string;
+                    en: string;
+                };
+            }>;
+        } | {
+            id: string;
+            type: 'table';
+            rows: Array<Array<{
+                de: string;
+                en: string;
+            }>>;
+        } | {
+            id: string;
+            type: 'link-button';
+            label: {
+                de: string;
+                en: string;
+            };
+            url: '' | string | string | string;
+            style: 'plain' | 'accent';
+        } | {
+            id: string;
+            type: 'property';
+            property: string;
+        } | {
+            id: string;
+            type: 'divider';
+            kind: 'line' | 'space';
+            size: 's' | 'm' | 'l';
+        }>>;
+    }>;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export type ErrorIssue = {
     /**
      * Dot-separated path of the invalid field
@@ -387,7 +1315,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -2149,6 +3077,1332 @@ export type SetNavigationResponses = {
 };
 
 export type SetNavigationResponse = SetNavigationResponses[keyof SetNavigationResponses];
+
+export type ListSubpagesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/pages';
+};
+
+export type ListSubpagesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListSubpagesError = ListSubpagesErrors[keyof ListSubpagesErrors];
+
+export type ListSubpagesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<PageSummary>;
+    };
+};
+
+export type ListSubpagesResponse = ListSubpagesResponses[keyof ListSubpagesResponses];
+
+export type CreateSubpageData = {
+    body: NewSubpageInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/pages';
+};
+
+export type CreateSubpageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found' | 'template_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton' | 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateSubpageError = CreateSubpageErrors[keyof CreateSubpageErrors];
+
+export type CreateSubpageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type CreateSubpageResponse = CreateSubpageResponses[keyof CreateSubpageResponses];
+
+export type SetSubpageOrderData = {
+    body: PageOrderInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/pages/order';
+};
+
+export type SetSubpageOrderErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton' | 'pages_outdated';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetSubpageOrderError = SetSubpageOrderErrors[keyof SetSubpageOrderErrors];
+
+export type SetSubpageOrderResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<PageSummary>;
+    };
+};
+
+export type SetSubpageOrderResponse = SetSubpageOrderResponses[keyof SetSubpageOrderResponses];
+
+export type DeletePageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}';
+};
+
+export type DeletePageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'page_is_singleton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeletePageError = DeletePageErrors[keyof DeletePageErrors];
+
+export type DeletePageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeletePageResponse = DeletePageResponses[keyof DeletePageResponses];
+
+export type GetPageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}';
+};
+
+export type GetPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetPageError = GetPageErrors[keyof GetPageErrors];
+
+export type GetPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type GetPageResponse = GetPageResponses[keyof GetPageResponses];
+
+export type SaveDraftData = {
+    body: PageDraftInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/draft';
+};
+
+export type SaveDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'page_conflict' | 'slug_taken' | 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'property_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SaveDraftError = SaveDraftErrors[keyof SaveDraftErrors];
+
+export type SaveDraftResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type SaveDraftResponse = SaveDraftResponses[keyof SaveDraftResponses];
+
+export type PublishPageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/publish';
+};
+
+export type PublishPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'slug_taken';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'page_incomplete';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type PublishPageError = PublishPageErrors[keyof PublishPageErrors];
+
+export type PublishPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type PublishPageResponse = PublishPageResponses[keyof PublishPageResponses];
+
+export type DiscardDraftData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/discard';
+};
+
+export type DiscardDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'page_not_published';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DiscardDraftError = DiscardDraftErrors[keyof DiscardDraftErrors];
+
+export type DiscardDraftResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type DiscardDraftResponse = DiscardDraftResponses[keyof DiscardDraftResponses];
+
+export type UnpublishPageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/unpublish';
+};
+
+export type UnpublishPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'page_not_published' | 'page_is_singleton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UnpublishPageError = UnpublishPageErrors[keyof UnpublishPageErrors];
+
+export type UnpublishPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type UnpublishPageResponse = UnpublishPageResponses[keyof UnpublishPageResponses];
+
+export type ListVersionsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/versions';
+};
+
+export type ListVersionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListVersionsError = ListVersionsErrors[keyof ListVersionsErrors];
+
+export type ListVersionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<VersionSummary>;
+    };
+};
+
+export type ListVersionsResponse = ListVersionsResponses[keyof ListVersionsResponses];
+
+export type GetVersionData = {
+    body?: never;
+    path: {
+        id: string;
+        versionId: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/versions/{versionId}';
+};
+
+export type GetVersionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found' | 'version_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetVersionError = GetVersionErrors[keyof GetVersionErrors];
+
+export type GetVersionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Version;
+    };
+};
+
+export type GetVersionResponse = GetVersionResponses[keyof GetVersionResponses];
+
+export type RestoreVersionData = {
+    body?: never;
+    path: {
+        id: string;
+        versionId: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/versions/{versionId}/restore';
+};
+
+export type RestoreVersionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found' | 'version_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RestoreVersionError = RestoreVersionErrors[keyof RestoreVersionErrors];
+
+export type RestoreVersionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type RestoreVersionResponse = RestoreVersionResponses[keyof RestoreVersionResponses];
+
+export type RemovePagePreviousSlugData = {
+    body?: never;
+    path: {
+        id: string;
+        entryId: string;
+    };
+    query?: never;
+    url: '/internal/v1/pages/{id}/previous-slugs/{entryId}';
+};
+
+export type RemovePagePreviousSlugErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'page_not_found' | 'previous_slug_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RemovePagePreviousSlugError = RemovePagePreviousSlugErrors[keyof RemovePagePreviousSlugErrors];
+
+export type RemovePagePreviousSlugResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Page;
+    };
+};
+
+export type RemovePagePreviousSlugResponse = RemovePagePreviousSlugResponses[keyof RemovePagePreviousSlugResponses];
+
+export type ListTemplatesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/templates';
+};
+
+export type ListTemplatesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListTemplatesError = ListTemplatesErrors[keyof ListTemplatesErrors];
+
+export type ListTemplatesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Template>;
+    };
+};
+
+export type ListTemplatesResponse = ListTemplatesResponses[keyof ListTemplatesResponses];
+
+export type CreateTemplateData = {
+    body: TemplateFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/collections/{id}/templates';
+};
+
+export type CreateTemplateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'collection_not_multiton' | 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'property_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateTemplateError = CreateTemplateErrors[keyof CreateTemplateErrors];
+
+export type CreateTemplateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Template;
+    };
+};
+
+export type CreateTemplateResponse = CreateTemplateResponses[keyof CreateTemplateResponses];
+
+export type DeleteTemplateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/templates/{id}';
+};
+
+export type DeleteTemplateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'template_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteTemplateError = DeleteTemplateErrors[keyof DeleteTemplateErrors];
+
+export type DeleteTemplateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteTemplateResponse = DeleteTemplateResponses[keyof DeleteTemplateResponses];
+
+export type UpdateTemplateData = {
+    body: TemplateFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/templates/{id}';
+};
+
+export type UpdateTemplateErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'template_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'property_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateTemplateError = UpdateTemplateErrors[keyof UpdateTemplateErrors];
+
+export type UpdateTemplateResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Template;
+    };
+};
+
+export type UpdateTemplateResponse = UpdateTemplateResponses[keyof UpdateTemplateResponses];
 
 export type GetSetupStateData = {
     body?: never;

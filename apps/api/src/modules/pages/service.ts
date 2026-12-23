@@ -1,0 +1,608 @@
+import { type Block, BlocksSchema, blocksProperties, blocksUploads } from "@jg/blocks/schema";
+import {
+  formatPath,
+  LANGUAGES,
+  type Language,
+  metaUploads,
+  type MissingField,
+  missingFields,
+  type PropertyDefinition,
+  propertyUploads,
+  propertyValuesSchema,
+  pruneValues,
+  SingletonMetaSchema,
+  slugify,
+  type SubpageMeta,
+  SubpageMetaSchema,
+} from "@jg/content";
+import { type ClientSession, type MongoClient, ObjectId } from "mongodb";
+import { randomBytes } from "node:crypto";
+import { z } from "zod";
+import type { ErrorIssue } from "../../errors/app-error.ts";
+import { CoreError } from "../../errors/core-errors.ts";
+import type { CollectionsRepository } from "../collections/repository.ts";
+import type { CollectionDocument } from "../collections/schemas.ts";
+import type { SlugHistoryRepository } from "../slug-history/repository.ts";
+import type { UploadsService } from "../uploads/service.ts";
+import { type CleanupDependencies, removePage } from "./cleanup.ts";
+import { PageError } from "./errors.ts";
+import {
+  type DraftInput,
+  MAX_VERSIONS,
+  type NewSubpage,
+  type Page,
+  type PageContent,
+  type PageDocument,
+  type PageState,
+  type PageSummary,
+  pageRefs,
+  type Template,
+  type TemplateDocument,
+  type TemplateInput,
+  templateRef,
+  type VersionDocument,
+  versionRef,
+} from "./schemas.ts";
+
+export type PagesDependencies = CleanupDependencies & {
+  client: MongoClient;
+  collections: CollectionsRepository;
+  slugHistory: SlugHistoryRepository;
+  uploads: Pick<UploadsService, "sync" | "dropRef">;
+};
+
+const EMPTY = { de: "", en: "" };
+
+function parseId(id: string, error: Parameters<typeof PageError>[0]): ObjectId {
+  if (!ObjectId.isValid(id)) throw PageError(error);
+  return new ObjectId(id);
+}
+
+/** The same JSON whatever the order of keys, to tell a changed draft from a published one. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, item) =>
+    item && typeof item === "object" && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
+      : item,
+  );
+}
+
+const contentOf = ({ meta, blocks, properties }: PageContent): PageContent => ({
+  meta,
+  blocks,
+  properties,
+});
+
+function stateOf(page: PageDocument): PageState {
+  if (!page.published) return "draft";
+  return canonical(page.draft) === canonical(contentOf(page.published)) ? "published" : "changed";
+}
+
+/** The schema a page's content has to fit: its kind's meta, the blocks, its collection's values. */
+function contentSchema(page: Pick<PageDocument, "kind">, definitions: PropertyDefinition[]) {
+  return z.object({
+    meta: page.kind === "singleton" ? SingletonMetaSchema : SubpageMetaSchema,
+    blocks: BlocksSchema,
+    properties: page.kind === "singleton" ? z.strictObject({}) : propertyValuesSchema(definitions),
+  });
+}
+
+/** Fresh ids for the blocks of a template, so a page never shares them with another. */
+function withNewIds(blocks: Block[]): Block[] {
+  const id = () => randomBytes(9).toString("base64url");
+  return blocks.map((block) =>
+    block.type === "columns"
+      ? {
+          ...block,
+          id: id(),
+          columns: block.columns.map((column) => column.map((inner) => ({ ...inner, id: id() }))),
+        }
+      : { ...block, id: id() },
+  );
+}
+
+function issueOf(field: MissingField): ErrorIssue {
+  return { path: formatPath(field), code: field.reason };
+}
+
+export function createPagesService(dependencies: PagesDependencies) {
+  const { client, pages, versions, templates, collections, slugHistory, uploads } = dependencies;
+
+  async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
+    const session = client.startSession();
+    try {
+      return await session.withTransaction(() => work(session));
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async function findPage(id: string, session?: ClientSession): Promise<PageDocument> {
+    const page = await pages.findById(parseId(id, "page_not_found"), session);
+    if (!page) throw PageError("page_not_found");
+    return page;
+  }
+
+  /** A page's collection: deleting a collection deletes its pages, so it is always there. */
+  async function collectionOf(collectionId: ObjectId): Promise<CollectionDocument> {
+    return (await collections.findById(collectionId))!;
+  }
+
+  async function findMultiton(id: string): Promise<CollectionDocument> {
+    const collection = ObjectId.isValid(id) ? await collections.findById(new ObjectId(id)) : null;
+    if (!collection) throw CoreError("not_found");
+    if (collection.type !== "multiton") throw PageError("collection_not_multiton");
+    return collection;
+  }
+
+  function uploadsOf(content: PageContent, definitions: PropertyDefinition[]): string[] {
+    return [
+      ...new Set([
+        ...metaUploads(content.meta),
+        ...blocksUploads(content.blocks),
+        ...propertyUploads(content.properties, definitions),
+      ]),
+    ];
+  }
+
+  /** Every field of the draft that keeps it from being published. */
+  function missingOf(page: PageDocument, definitions: PropertyDefinition[]): MissingField[] {
+    return missingFields(contentSchema(page, definitions), page.draft);
+  }
+
+  /**
+   * A draft as the page's kind and collection allow it: the right meta, values of known properties
+   * only, and property blocks only on subpages, for properties that exist.
+   */
+  function validDraft(page: PageDocument, content: PageContent, definitions: PropertyDefinition[]) {
+    const parsed = contentSchema(page, definitions).safeParse(content);
+    if (!parsed.success) {
+      throw CoreError("validation_failed", {
+        issues: parsed.error.issues.map((issue) => ({
+          path: ["content", ...issue.path].join("."),
+          code: issue.code,
+        })),
+      });
+    }
+    const known = new Set(page.kind === "subpage" ? definitions.map(({ id }) => id) : []);
+    const unknown = blocksProperties(parsed.data.blocks).filter((id) => !known.has(id));
+    if (unknown.length > 0) {
+      throw PageError("property_not_found", {
+        issues: unknown.map(() => ({ path: "content.blocks", code: "property_not_found" })),
+      });
+    }
+    return parsed.data as PageContent;
+  }
+
+  /** Slugs of the other subpages of the collection, in their drafts and published states. */
+  async function takenSlugs(
+    page: PageDocument,
+    which: "draft" | "published",
+    session?: ClientSession,
+  ) {
+    const others = (await pages.listSubpages(page.collectionId, session)).filter(
+      (other) => !other._id.equals(page._id),
+    );
+    const slugs = (content: PageContent | null) => (content?.meta as SubpageMeta | undefined)?.slug;
+    return Object.fromEntries(
+      LANGUAGES.map((language) => [
+        language,
+        new Set(
+          others.flatMap((other) => {
+            const list = [slugs(other.published)?.[language]];
+            if (which === "draft") list.push(slugs(other.draft)?.[language]);
+            return list.filter((slug): slug is string => Boolean(slug));
+          }),
+        ),
+      ]),
+    ) as Record<Language, Set<string>>;
+  }
+
+  async function checkSlugs(
+    page: PageDocument,
+    content: PageContent,
+    which: "draft" | "published",
+  ) {
+    if (page.kind !== "subpage") return;
+    const slug = (content.meta as SubpageMeta).slug;
+    const taken = await takenSlugs(page, which);
+    const clashes = LANGUAGES.filter(
+      (language) => slug[language] && taken[language].has(slug[language]),
+    );
+    if (clashes.length > 0) {
+      throw PageError("slug_taken", {
+        issues: clashes.map((language) => ({
+          path: `content.meta.slug.${language}`,
+          code: "slug_taken",
+        })),
+      });
+    }
+  }
+
+  async function toPage(page: PageDocument, collection?: CollectionDocument): Promise<Page> {
+    const definitions = (collection ?? (await collectionOf(page.collectionId))).properties;
+    const history = await slugHistory.listFor(page._id);
+    return {
+      id: page._id.toHexString(),
+      collectionId: page.collectionId.toHexString(),
+      kind: page.kind,
+      state: stateOf(page),
+      revision: page.revision,
+      draft: page.draft,
+      published: page.published && {
+        ...contentOf(page.published),
+        at: page.published.at.toISOString(),
+      },
+      firstPublishedAt: page.firstPublishedAt?.toISOString() ?? null,
+      missing: missingOf(page, definitions).map((field) => ({
+        ...field,
+        path: field.path.join("."),
+      })),
+      previousSlugs: history.map((entry) => ({
+        id: entry._id.toHexString(),
+        language: entry.language,
+        slug: entry.slug,
+        createdAt: entry.createdAt.toISOString(),
+      })),
+      createdAt: page.createdAt.toISOString(),
+      updatedAt: page.updatedAt.toISOString(),
+    };
+  }
+
+  function toSummary(page: PageDocument): PageSummary {
+    const meta = page.draft.meta as SubpageMeta;
+    const published = page.published?.meta as SubpageMeta | undefined;
+    const day = published?.publishedAt ?? page.firstPublishedAt?.toISOString().slice(0, 10) ?? null;
+    return {
+      id: page._id.toHexString(),
+      title: meta.title,
+      slug: meta.slug,
+      state: stateOf(page),
+      properties: page.draft.properties,
+      publishedAt: page.published ? day : null,
+      order: page.order,
+      updatedAt: page.updatedAt.toISOString(),
+    };
+  }
+
+  function toTemplate(template: TemplateDocument): Template {
+    return {
+      id: template._id.toHexString(),
+      collectionId: template.collectionId.toHexString(),
+      name: template.name,
+      blocks: template.blocks,
+      createdAt: template.createdAt.toISOString(),
+      updatedAt: template.updatedAt.toISOString(),
+    };
+  }
+
+  /** A slug from the title that no other subpage of the collection has: `-2`, `-3` otherwise. */
+  async function freeSlug(collectionId: ObjectId, title: SubpageMeta["title"]) {
+    const subpages = await pages.listSubpages(collectionId);
+    const used = (language: Language) =>
+      new Set(
+        subpages.flatMap((page) => [
+          (page.draft.meta as SubpageMeta).slug[language],
+          (page.published?.meta as SubpageMeta | undefined)?.slug[language],
+        ]),
+      );
+    return Object.fromEntries(
+      LANGUAGES.map((language) => {
+        const base = slugify(title[language]) || "seite";
+        const taken = used(language);
+        let slug = base;
+        for (let count = 2; taken.has(slug); count++) slug = `${base}-${count}`;
+        return [language, slug];
+      }),
+    ) as SubpageMeta["slug"];
+  }
+
+  /** Old addresses of a published subpage whose slug changes: only while the website shows it. */
+  async function recordSlugs(page: PageDocument, next: SubpageMeta, session: ClientSession) {
+    const collection = await collections.findById(page.collectionId, session);
+    const before = page.published?.meta as SubpageMeta | undefined;
+    for (const language of LANGUAGES) {
+      if (before && collection?.visible && before.slug[language] !== next.slug[language]) {
+        await slugHistory.record(
+          {
+            kind: "page",
+            scope: page.collectionId,
+            language,
+            slug: before.slug[language],
+            target: page._id,
+          },
+          session,
+        );
+      }
+      await slugHistory.release(
+        { kind: "page", scope: page.collectionId, language, slug: next.slug[language] },
+        session,
+      );
+    }
+  }
+
+  return {
+    async get(id: string): Promise<Page> {
+      return toPage(await findPage(id));
+    },
+
+    async listSubpages(collectionId: string): Promise<PageSummary[]> {
+      const collection = await findMultiton(collectionId);
+      return (await pages.listSubpages(collection._id)).map(toSummary);
+    },
+
+    /** A new subpage at the end, with a free slug from its title, empty or from a template. */
+    async createSubpage(collectionId: string, input: NewSubpage): Promise<Page> {
+      const collection = await findMultiton(collectionId);
+      let blocks: Block[] = [];
+      if (input.template) {
+        const template = ObjectId.isValid(input.template)
+          ? await templates.find(new ObjectId(input.template))
+          : null;
+        if (!template?.collectionId.equals(collection._id)) throw PageError("template_not_found");
+        blocks = withNewIds(template.blocks);
+      }
+      const subpages = await pages.listSubpages(collection._id);
+      const now = new Date();
+      const page: PageDocument = {
+        _id: new ObjectId(),
+        collectionId: collection._id,
+        kind: "subpage",
+        draft: {
+          meta: {
+            title: input.title,
+            slug: await freeSlug(collection._id, input.title),
+            teaser: EMPTY,
+            seoTitle: EMPTY,
+            seoDescription: EMPTY,
+            cover: null,
+            ogImage: null,
+            publishedAt: null,
+          },
+          blocks,
+          properties: {},
+        },
+        published: null,
+        firstPublishedAt: null,
+        revision: 0,
+        order: Math.max(-1, ...subpages.map((each) => each.order)) + 1,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await transaction(async (session) => {
+        await pages.insert(page, session);
+        await uploads.sync(pageRefs(page._id).draft, blocksUploads(blocks), { session });
+      });
+      return toPage(page, collection);
+    },
+
+    /**
+     * Saves the draft if `revision` is still the latest; otherwise someone saved meanwhile and
+     * `page_conflict` keeps this one from overwriting it. The uploads it uses are held.
+     */
+    async saveDraft(id: string, input: DraftInput): Promise<Page> {
+      const page = await findPage(id);
+      const collection = await collectionOf(page.collectionId);
+      const draft = validDraft(page, input.content, collection.properties);
+      await checkSlugs(page, draft, "draft");
+      await transaction(async (session) => {
+        if (!(await pages.saveDraft(page._id, input.revision, draft, session))) {
+          throw PageError("page_conflict");
+        }
+        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+          session,
+        });
+      });
+      return toPage(await findPage(id), collection);
+    },
+
+    /**
+     * Copies the draft to what the website shows and keeps it as a version; the 21st version goes,
+     * with its hold on uploads. A draft that equals the published state makes no new version.
+     */
+    async publish(id: string): Promise<{ page: Page; changed: boolean }> {
+      const page = await findPage(id);
+      const collection = await collectionOf(page.collectionId);
+      const missing = missingOf(page, collection.properties);
+      if (missing.length > 0) throw PageError("page_incomplete", { issues: missing.map(issueOf) });
+      if (stateOf(page) === "published")
+        return { page: await toPage(page, collection), changed: false };
+      await checkSlugs(page, page.draft, "published");
+
+      const used = uploadsOf(page.draft, collection.properties);
+      await transaction(async (session) => {
+        const now = new Date();
+        if (page.kind === "subpage")
+          await recordSlugs(page, page.draft.meta as SubpageMeta, session);
+        await pages.update(
+          page._id,
+          { published: { ...page.draft, at: now }, firstPublishedAt: page.firstPublishedAt ?? now },
+          session,
+        );
+        await uploads.sync(pageRefs(page._id).published, used, { session });
+
+        const latest = await versions.latest(page._id, session);
+        const version: VersionDocument = {
+          _id: new ObjectId(),
+          pageId: page._id,
+          number: (latest?.number ?? 0) + 1,
+          content: page.draft,
+          at: now,
+        };
+        await versions.insert(version, session);
+        await uploads.sync(versionRef(version._id), used, { session });
+        for (const old of await versions.beyond(page._id, MAX_VERSIONS, session)) {
+          await uploads.dropRef(versionRef(old._id), { session });
+          await versions.delete(old._id, session);
+        }
+      });
+      return { page: await toPage(await findPage(id), collection), changed: true };
+    },
+
+    /** The draft back to what the website shows. */
+    async discard(id: string): Promise<Page> {
+      const page = await findPage(id);
+      if (!page.published) throw PageError("page_not_published");
+      const collection = await collectionOf(page.collectionId);
+      const draft = contentOf(page.published);
+      await transaction(async (session) => {
+        await pages.update(page._id, { draft }, session);
+        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+          session,
+        });
+      });
+      return toPage(await findPage(id), collection);
+    },
+
+    /** The website stops showing a subpage; draft and versions stay. */
+    async unpublish(id: string): Promise<Page> {
+      const page = await findPage(id);
+      if (page.kind === "singleton") throw PageError("page_is_singleton");
+      if (!page.published) throw PageError("page_not_published");
+      await transaction(async (session) => {
+        await pages.update(page._id, { published: null }, session);
+        await uploads.dropRef(pageRefs(page._id).published, { session });
+      });
+      return toPage(await findPage(id));
+    },
+
+    async delete(id: string): Promise<void> {
+      const page = await findPage(id);
+      if (page.kind === "singleton") throw PageError("page_is_singleton");
+      await transaction((session) => removePage(dependencies, page, session));
+    },
+
+    async setOrder(collectionId: string, ids: string[]): Promise<PageSummary[]> {
+      const collection = await findMultiton(collectionId);
+      const subpages = await pages.listSubpages(collection._id);
+      const known = new Set(subpages.map((page) => page._id.toHexString()));
+      if (
+        new Set(ids).size !== ids.length ||
+        ids.length !== known.size ||
+        !ids.every((id) => known.has(id))
+      ) {
+        throw PageError("pages_outdated");
+      }
+      await transaction(async (session) => {
+        for (const [order, id] of ids.entries())
+          await pages.setOrder(new ObjectId(id), order, session);
+      });
+      return (await pages.listSubpages(collection._id)).map(toSummary);
+    },
+
+    async listVersions(id: string) {
+      const page = await findPage(id);
+      return (await versions.list(page._id)).map((version) => ({
+        id: version._id.toHexString(),
+        number: version.number,
+        at: version.at.toISOString(),
+        title: version.content.meta.title,
+      }));
+    },
+
+    async getVersion(id: string, versionId: string) {
+      const page = await findPage(id);
+      const version = await versions.find(parseId(versionId, "version_not_found"), page._id);
+      if (!version) throw PageError("version_not_found");
+      return {
+        id: version._id.toHexString(),
+        number: version.number,
+        at: version.at.toISOString(),
+        title: version.content.meta.title,
+        content: version.content,
+      };
+    },
+
+    /**
+     * A version as the new draft; the website changes only with the next publication. Values of
+     * properties that are gone since are left out. An image the version uses is held again, if
+     * it was released less than 7 days ago.
+     */
+    async restore(id: string, versionId: string): Promise<Page> {
+      const page = await findPage(id);
+      const version = await versions.find(parseId(versionId, "version_not_found"), page._id);
+      if (!version) throw PageError("version_not_found");
+      const collection = await collectionOf(page.collectionId);
+      const draft: PageContent = {
+        ...version.content,
+        properties: pruneValues(version.content.properties, collection.properties),
+      };
+      await transaction(async (session) => {
+        await pages.update(page._id, { draft }, session);
+        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+          session,
+        });
+      });
+      return toPage(await findPage(id), collection);
+    },
+
+    async removePreviousSlug(id: string, entryId: string): Promise<Page> {
+      const page = await findPage(id);
+      const removed = ObjectId.isValid(entryId)
+        ? await slugHistory.remove(new ObjectId(entryId), page._id)
+        : null;
+      if (!removed) throw PageError("previous_slug_not_found");
+      return toPage(page);
+    },
+
+    async listTemplates(collectionId: string): Promise<Template[]> {
+      const collection = await findMultiton(collectionId);
+      return (await templates.list(collection._id)).map(toTemplate);
+    },
+
+    async createTemplate(collectionId: string, input: TemplateInput): Promise<Template> {
+      const collection = await findMultiton(collectionId);
+      checkTemplateProperties(input.blocks, collection);
+      const now = new Date();
+      const template: TemplateDocument = {
+        _id: new ObjectId(),
+        collectionId: collection._id,
+        name: input.name,
+        blocks: input.blocks,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await transaction(async (session) => {
+        await templates.insert(template, session);
+        await uploads.sync(templateRef(template._id), blocksUploads(input.blocks), { session });
+      });
+      return toTemplate(template);
+    },
+
+    async updateTemplate(id: string, input: TemplateInput): Promise<Template> {
+      const template = await findTemplate(id);
+      checkTemplateProperties(input.blocks, (await collections.findById(template.collectionId))!);
+      const updated = await transaction(async (session) => {
+        await uploads.sync(templateRef(template._id), blocksUploads(input.blocks), { session });
+        return templates.update(template._id, input, session);
+      });
+      return toTemplate(updated!);
+    },
+
+    async deleteTemplate(id: string): Promise<void> {
+      const template = await findTemplate(id);
+      await transaction(async (session) => {
+        await uploads.dropRef(templateRef(template._id), { session });
+        await templates.delete(template._id, session);
+      });
+    },
+  };
+
+  async function findTemplate(id: string): Promise<TemplateDocument> {
+    const template = await templates.find(parseId(id, "template_not_found"));
+    if (!template) throw PageError("template_not_found");
+    return template;
+  }
+
+  function checkTemplateProperties(blocks: Block[], collection: CollectionDocument) {
+    const known = new Set(collection.properties.map(({ id }) => id));
+    const unknown = blocksProperties(blocks).filter((id) => !known.has(id));
+    if (unknown.length > 0) {
+      throw PageError("property_not_found", {
+        issues: unknown.map(() => ({ path: "blocks", code: "property_not_found" })),
+      });
+    }
+  }
+}
+
+export type PagesService = ReturnType<typeof createPagesService>;

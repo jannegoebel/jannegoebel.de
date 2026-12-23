@@ -18,8 +18,13 @@ import {
 import { type ClientSession, type MongoClient, MongoServerError, ObjectId } from "mongodb";
 import type { ErrorIssue } from "../../errors/app-error.ts";
 import { CoreError } from "../../errors/core-errors.ts";
-import type { PagesRepository } from "../pages/repository.ts";
-import { type PageDocument, pageRefs } from "../pages/schemas.ts";
+import { removeCollectionContent } from "../pages/cleanup.ts";
+import type {
+  PagesRepository,
+  TemplatesRepository,
+  VersionsRepository,
+} from "../pages/repository.ts";
+import type { PageDocument } from "../pages/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
 import type { UploadsService } from "../uploads/service.ts";
 import { CollectionError } from "./errors.ts";
@@ -40,6 +45,8 @@ export type CollectionsDependencies = {
   client: MongoClient;
   collections: CollectionsRepository;
   pages: PagesRepository;
+  versions: VersionsRepository;
+  templates: TemplatesRepository;
   slugHistory: SlugHistoryRepository;
   uploads: Pick<UploadsService, "dropRef">;
 };
@@ -82,13 +89,8 @@ function slugTaken(languages: Language[], cause?: unknown) {
   });
 }
 
-export function createCollectionsService({
-  client,
-  collections,
-  pages,
-  slugHistory,
-  uploads,
-}: CollectionsDependencies) {
+export function createCollectionsService(dependencies: CollectionsDependencies) {
+  const { client, collections, pages, slugHistory } = dependencies;
   async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
     const session = client.startSession();
     try {
@@ -348,14 +350,7 @@ export function createCollectionsService({
         ) {
           throw CollectionError("collection_not_empty");
         }
-        const singleton = await pages.findSingleton(document._id, session);
-        if (singleton) {
-          const refs = pageRefs(singleton._id);
-          await uploads.dropRef(refs.draft, { session });
-          await uploads.dropRef(refs.published, { session });
-          await slugHistory.removeFor(singleton._id, session);
-        }
-        await pages.deleteByCollection(document._id, session);
+        await removeCollectionContent(dependencies, document._id, session);
         await slugHistory.removeFor(document._id, session);
         await collections.delete(document._id, session);
       });
@@ -387,6 +382,7 @@ function singletonPage(collection: CollectionDocument, now: Date): PageDocument 
     kind: "singleton",
     draft: { meta, blocks: [], properties: {} },
     published: null,
+    firstPublishedAt: null,
     revision: 0,
     order: 0,
     createdAt: now,

@@ -1,5 +1,9 @@
 import fastifyPlugin from "fastify-plugin";
-import { createPagesRepository } from "../pages/repository.ts";
+import {
+  createPagesRepository,
+  createTemplatesRepository,
+  createVersionsRepository,
+} from "../pages/repository.ts";
 import { createSlugHistoryRepository } from "../slug-history/repository.ts";
 import { createCollectionsRepository } from "./repository.ts";
 import { type CollectionsService, createCollectionsService } from "./service.ts";
@@ -16,11 +20,15 @@ export const collectionsPlugin = fastifyPlugin(
     const database = app.mongo.database;
     const collections = createCollectionsRepository(database);
     const pages = createPagesRepository(database);
+    const versions = createVersionsRepository(database);
+    const templates = createTemplatesRepository(database);
     const slugHistory = createSlugHistoryRepository(database);
     if (connect) {
       app.addHook("onReady", async () => {
         await collections.prepare();
         await pages.prepare();
+        await versions.prepare();
+        await templates.prepare();
         await slugHistory.prepare();
       });
     }
@@ -30,6 +38,8 @@ export const collectionsPlugin = fastifyPlugin(
         client: app.mongo.client,
         collections,
         pages,
+        versions,
+        templates,
         slugHistory,
         uploads: app.uploads,
       }),

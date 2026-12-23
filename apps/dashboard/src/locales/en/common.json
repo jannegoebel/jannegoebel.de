@@ -352,6 +352,22 @@
       "navigation_updated": {
         "succeeded": "Navigation changed",
         "failed": "Navigation not changed"
+      },
+      "page_published": {
+        "succeeded": "Page published",
+        "failed": "Page not published"
+      },
+      "page_unpublished": {
+        "succeeded": "Publication withdrawn",
+        "failed": "Publication not withdrawn"
+      },
+      "page_deleted": {
+        "succeeded": "Page deleted",
+        "failed": "Page not deleted"
+      },
+      "page_restored": {
+        "succeeded": "Version restored",
+        "failed": "Version not restored"
       }
     }
   },

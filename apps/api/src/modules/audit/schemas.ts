@@ -25,6 +25,10 @@ export const AUDIT_EVENT_TYPES = [
   "collection.updated",
   "collection.deleted",
   "navigation.updated",
+  "page.published",
+  "page.unpublished",
+  "page.deleted",
+  "page.restored",
 ] as const;
 
 /** How someone signed in, or tried to. */
