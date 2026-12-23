@@ -1,19 +1,13 @@
 {
   "navigation": {
     "label": "Main navigation",
-    "jannegram": "Jannegram",
-    "projects": "Projects",
-    "resume": "Resume",
-    "contact": "Contact",
     "home": "Home"
   },
   "footer": {
     "language": "English",
     "switchLanguage": "Switch to German",
     "light": "Light",
-    "dark": "Dark",
-    "imprint": "Imprint",
-    "privacy": "Privacy"
+    "dark": "Dark"
   },
   "home": {
     "name": "Janne Göbel.",

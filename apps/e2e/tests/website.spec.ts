@@ -9,7 +9,7 @@ test("switches between German and English on the same page", async ({ page }) =>
   await page.getByRole("link", { name: "Zu Englisch wechseln" }).click();
   await expect(page).toHaveURL(`${WEBSITE_URL}/en`);
   await expect(html).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Projects" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Resume" })).toBeVisible();
 
   await page.getByRole("link", { name: "Switch to German" }).click();
   await expect(page).toHaveURL(`${WEBSITE_URL}/`);

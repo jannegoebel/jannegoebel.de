@@ -258,6 +258,12 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **W2 – Navigation und Footer**
 - Aus dem API statt aus `PATHS`; Sprachumschalter über die Alternativen
 - E2E: ausgeblendeter Eintrag erscheint nicht; Reihenfolge aus dem Dashboard
+- Umgesetzt:
+  - Die Navigation holt `GET /public/v1/navigation` bei jeder Seite (bis W1 den Cache bringt). Ist das API nicht erreichbar, bleibt nur Home, und die Seite wird trotzdem gezeigt
+  - `PATHS` ist weg: Seiten geben ihre Pfade in beiden Sprachen als `alternates` an das Layout, Modul-Tabs über `moduleAlternates(key)` aus dem Register in `packages/content`. Ohne `alternates` (404) gibt es weder Canonical noch Gegenstück, und der Sprachumschalter führt nach Home
+  - Ein Eintrag ist aktuell auf seiner Seite und auf allen darunter (`isCurrent`), Home nur auf seiner eigenen
+  - Labels der Modul-Tabs und der Rechtstexte kommen aus dem Register; die eigenen Texte der Website behalten nur „Hauptnavigation“ und „Home“
+  - E2E `tests/user/navigation.spec.ts`: Reihenfolge und Sichtbarkeit über das API setzen, auf der Website in beiden Sprachen prüfen, in vier Geräten und beiden Themes, danach den alten Stand zurück. Der Sprachtest in `website.spec.ts` prüft jetzt einen Modul-Tab statt des fest eingebauten Links „Projects“
 
 **W3 – Routen und Blocks**
 - Catch-all für Singleton, Übersicht (Kacheln, Streifen, Filter) und Unterseite; Galerie-Lightbox und Blättern der Streifen als kleine Skripte

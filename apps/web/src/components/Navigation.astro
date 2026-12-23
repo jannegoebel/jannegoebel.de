@@ -1,37 +1,61 @@
 ---
 import { House } from "lucide-react";
-import { PATHS, type Locale, type Page } from "../i18n/routes.ts";
+import {
+  dataOf,
+  getNavigation,
+  type PublicNavigation,
+} from "../lib/api/client.ts";
+import { isCurrent, moduleAlternates, type Locale } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import { BUTTON, LABEL, LABEL_SM } from "../lib/button.ts";
 
 interface Props {
   locale: Locale;
-  page?: Page;
 }
 
-const { locale, page } = Astro.props;
+const { locale } = Astro.props;
 const t = textsFor(locale).navigation;
+const home = moduleAlternates("home")[locale];
 
-// Static until the navigation comes from the dashboard (phase 2). Home is fixed, at the edge.
-const entries = ["jannegram", "projects", "resume", "contact"] as const;
-const current = (entry: Page) => (page === entry ? "page" : undefined);
+// The entries come from the dashboard. Without the API there are none, and Home is left: a page
+// that can still be shown keeps its way back.
+let entries: PublicNavigation["entries"] = [];
+try {
+  entries = (await dataOf(getNavigation({ throwOnError: true }))).entries;
+} catch (error) {
+  console.error(
+    "navigation_unavailable",
+    error instanceof Error ? error.message : error,
+  );
+}
+const current = (path: string) =>
+  isCurrent(path, Astro.url.pathname) ? "page" : undefined;
+// Every page is below Home, so only its own address makes it current.
+const atHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === home;
 ---
 
 <header
   data-scroll-x
-  class="flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:justify-end md:gap-8 md:px-8 md:py-4"
+  class="flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:justify-end md:gap-8 md:px-8 md:py-4"
 >
   <nav aria-label={t.label} class="contents">
     {entries.map((entry) => (
       <a
-        href={PATHS[entry][locale]}
+        href={entry.path[locale]}
         class:list={[BUTTON, "snap-start"]}
-        aria-current={current(entry)}
+        aria-current={current(entry.path[locale])}
+        data-entry={entry.key}
       >
-        <span class:list={[LABEL_SM, "md:text-base/6"]}>{t[entry]}</span>
+        <span class:list={[LABEL_SM, "md:text-base/6"]}>
+          {entry.label[locale]}
+        </span>
       </a>
     ))}
-    <a href={PATHS.home[locale]} class:list={[BUTTON, "snap-start"]} aria-current={current("home")}>
+    <a
+      href={home}
+      class:list={[BUTTON, "snap-start"]}
+      aria-current={atHome ? "page" : undefined}
+    >
       <House aria-hidden className="size-5 md:hidden" />
       <span class:list={["sr-only md:not-sr-only", LABEL]}>{t.home}</span>
     </a>

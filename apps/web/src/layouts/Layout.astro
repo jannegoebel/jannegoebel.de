@@ -3,17 +3,17 @@ import { WEBSITE_URL } from "astro:env/server";
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.astro";
-import { seoLinks, toLocale, type Page } from "../i18n/routes.ts";
+import { type Alternates, seoLinks, toLocale } from "../i18n/routes.ts";
 
 interface Props {
   title?: string;
-  /** Which page this is; without it (404) there is no canonical and no counterpart. */
-  page?: Page;
+  /** The page in both languages; without them (404) there is no canonical and no counterpart. */
+  alternates?: Alternates;
 }
 
-const { title, page } = Astro.props;
+const { title, alternates } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
-const links = page && seoLinks(page, locale, WEBSITE_URL);
+const links = alternates && seoLinks(alternates, locale, WEBSITE_URL);
 ---
 
 <!doctype html>
@@ -48,11 +48,11 @@ const links = page && seoLinks(page, locale, WEBSITE_URL);
   <body>
     <!-- App shell: exactly as high as the viewport; only the content scrolls. -->
     <div class="grid h-dvh w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
-      <Navigation locale={locale} page={page} />
+      <Navigation locale={locale} />
       <main class="size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
         <slot />
       </main>
-      <Footer locale={locale} page={page} />
+      <Footer locale={locale} alternates={alternates} />
     </div>
   </body>
 </html>

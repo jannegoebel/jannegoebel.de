@@ -6,3 +6,4 @@ configurePublicApi(API_URL, API_KEY);
 
 export { dataOf, PublicApiError } from "./public-api.ts";
 export * from "./public/sdk.gen.ts";
+export type * from "./public/types.gen.ts";

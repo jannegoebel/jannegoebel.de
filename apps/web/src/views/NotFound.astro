@@ -1,5 +1,5 @@
 ---
-import { PATHS, toLocale } from "../i18n/routes.ts";
+import { moduleAlternates, toLocale } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import Layout from "../layouts/Layout.astro";
 import { BUTTON, LABEL } from "../lib/button.ts";
@@ -13,7 +13,7 @@ const t = textsFor(locale).notFound;
     <div class="flex flex-col items-center gap-4 text-center">
       <h1 class="text-3xl text-destructive">{t.title}</h1>
       <p>{t.description}</p>
-      <a href={PATHS.home[locale]} class={BUTTON}>
+      <a href={moduleAlternates("home")[locale]} class={BUTTON}>
         <span class={LABEL}>{t.home}</span>
       </a>
     </div>
