@@ -176,9 +176,12 @@ t.test("a subpage from its collection to the website and out again", async (t) =
     kind: "redirect",
     location: "/en/projects/website",
   });
-  t.match((await data("GET", `/pages/${page.id}`)).previousSlugs, [
-    { language: "de", slug: "personal-v2" },
-    { language: "en", slug: "personal-v2" },
+  // Newest first, and both languages are written within the same moment: compared by language.
+  const previous: { language: string; slug: string }[] = (await data("GET", `/pages/${page.id}`))
+    .previousSlugs;
+  t.same(previous.map(({ language, slug }) => `${language}:${slug}`).toSorted(), [
+    "de:personal-v2",
+    "en:personal-v2",
   ]);
   t.same(
     (await data("GET", `/pages/${page.id}/versions`)).map(
