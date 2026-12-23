@@ -318,6 +318,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D1 – API-Keys**
 - Seite unter Einstellungen wie im Design; Key einmal mit Kopieren
 - E2E: anlegen, Key funktioniert gegen `/public/v1/status`, widerrufen, Key wird abgelehnt
+- Umgesetzt:
+  - Seite `/api-keys` wie `PageApiKeys`: Card „Zugriff auf das Public-API“ mit einer Zeile pro Key (Name, Anfang, angelegt, zuletzt benutzt, „Widerrufen“), ohne Keys ein Hinweis mit derselben Hauptaktion. „Zuletzt benutzt“ steht wie bei den Sitzungen als „Heute, 14:32“ statt „vor 3 Minuten“; der Wert ist ohnehin nur auf 5 Minuten genau
+  - Anlegen fragt nach dem Namen; `api_key_name_taken` steht am Feld. Danach zeigt ein eigener Dialog den Key einmal mit „Kopieren“ (2 s ein Häkchen); er schließt nur über „Fertig“ oder Escape, nicht über einen Klick daneben. Widerrufen fragt mit Name und Folge nach
+  - Sidebar: „API-Keys“ ersetzt „Medien“ unter Einstellungen. Unter 1150 px führt „Einstellungen“ in der unteren Leiste vorerst direkt auf die API-Keys; mit der Navigation (D2) bekommt der Bereich eine eigene Seite
+  - E2E `tests/api-keys.spec.ts` auf allen vier Geräten: erreichbar über Sidebar bzw. untere Leiste; Pflichtfeld, Key einmal sichtbar, Kopieren in die Zwischenablage, Klick daneben schließt nicht, Key gilt gegen `/public/v1/status` und füllt „zuletzt benutzt“, derselbe Name in anderer Schreibung wird am Feld abgelehnt, widerrufen ergibt 401. Die Seite steht in `visual.spec.ts`, die Dialoge als Screenshots im Test
 
 **D2 – Collections und Navigation**
 - Sidebar, anlegen, Einstellungen mit Eigenschaften und Liste, löschen; Navigation mit dnd-kit

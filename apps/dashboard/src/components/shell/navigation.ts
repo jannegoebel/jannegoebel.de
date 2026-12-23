@@ -1,8 +1,8 @@
 import {
   Earth,
   FileText,
-  Folder,
   House,
+  KeyRound,
   ListOrdered,
   Lock,
   type LucideIcon,
@@ -28,10 +28,10 @@ export type NavigationEntry = {
     | "quiz"
     | "legal"
     | "navigation"
-    | "media"
+    | "apiKeys"
     | "auditLog";
   icon: LucideIcon;
-  to?: "/" | "/account" | "/audit-log";
+  to?: "/" | "/account" | "/audit-log" | "/api-keys";
   /** Further pages the entry stands for, e.g. pages reached only from its own. */
   also?: "/audit-log"[];
 };
@@ -59,7 +59,8 @@ export const SIDEBAR: NavigationGroup[] = [
     label: "settings",
     entries: [
       { label: "navigation", icon: PanelLeft },
-      { label: "media", icon: Folder },
+      // "Media" of the design is gone: there is no media library (phase 2).
+      { label: "apiKeys", icon: KeyRound, to: "/api-keys" },
       { label: "account", icon: Lock, to: "/account" },
       { label: "auditLog", icon: ScrollText, to: "/audit-log" },
     ],
@@ -71,7 +72,8 @@ export const BOTTOM_BAR: NavigationEntry[] = [
   { label: "overview", icon: House, to: "/" },
   { label: "content", icon: FileText },
   { label: "modules", icon: ListOrdered },
-  { label: "settings", icon: PanelLeft },
+  // Until the navigation settings come (D2), the area has one page.
+  { label: "settings", icon: PanelLeft, to: "/api-keys" },
   // Below md the audit log is reached from the account page.
   { label: "account", icon: User, to: "/account", also: ["/audit-log"] },
 ];

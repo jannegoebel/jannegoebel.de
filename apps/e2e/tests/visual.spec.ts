@@ -18,6 +18,11 @@ const PAGES = [
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
   { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
+  {
+    name: "dashboard-api-keys-de",
+    url: `${DASHBOARD_URL}/api-keys`,
+    ready: "Zugriff auf das Public-API",
+  },
   // A developer's page in English; the field itself speaks the User's language.
   {
     name: "dashboard-dev-image-field",

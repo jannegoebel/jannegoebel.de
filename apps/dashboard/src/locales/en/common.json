@@ -34,7 +34,7 @@
     "quiz": "Quiz",
     "legal": "Legal",
     "navigation": "Navigation",
-    "media": "Media",
+    "apiKeys": "API keys",
     "auditLog": "Audit log"
   },
   "overview": {
@@ -370,6 +370,31 @@
         "failed": "Version not restored"
       }
     }
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "create": "Create API key",
+    "cardTitle": "Access to the public API",
+    "cardDescription": "For services that read published content, such as the website. A key lives only on the service's server, never in a browser.",
+    "empty": "No API key yet. The website needs one to read content.",
+    "created": "created {{date}}",
+    "lastUsed": "last used {{time}}",
+    "neverUsed": "never used",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke “{{name}}”",
+    "revokeTitle": "Revoke “{{name}}”?",
+    "revokeText": "Services using this key get 401 at once. This cannot be undone.",
+    "revoked": "API key revoked",
+    "createTitle": "Create API key",
+    "createText": "The name tells you later who uses the key.",
+    "name": "Name",
+    "createAction": "Create",
+    "shownTitle": "API key created",
+    "shownText": "Copy it now. Afterwards only its beginning is shown.",
+    "shownHint": "In the website's environment as API_KEY.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done"
   },
   "secondFactorHint": {
     "title": "Second factor is off",

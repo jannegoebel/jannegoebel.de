@@ -34,7 +34,7 @@
     "quiz": "Quiz",
     "legal": "Rechtstexte",
     "navigation": "Navigation",
-    "media": "Medien",
+    "apiKeys": "API-Keys",
     "auditLog": "Audit-Log"
   },
   "overview": {
@@ -370,6 +370,31 @@
         "failed": "Version nicht wiederhergestellt"
       }
     }
+  },
+  "apiKeys": {
+    "title": "API-Keys",
+    "create": "API-Key anlegen",
+    "cardTitle": "Zugriff auf das Public-API",
+    "cardDescription": "Für Dienste, die veröffentlichte Inhalte lesen, etwa die Website. Ein Key steht nur auf dem Server des Dienstes, nie im Browser.",
+    "empty": "Noch kein API-Key. Die Website braucht einen, um Inhalte zu lesen.",
+    "created": "angelegt {{date}}",
+    "lastUsed": "zuletzt benutzt {{time}}",
+    "neverUsed": "noch nie benutzt",
+    "revoke": "Widerrufen",
+    "revokeLabel": "„{{name}}“ widerrufen",
+    "revokeTitle": "„{{name}}“ widerrufen?",
+    "revokeText": "Dienste mit diesem Key bekommen sofort 401. Das lässt sich nicht rückgängig machen.",
+    "revoked": "API-Key widerrufen",
+    "createTitle": "API-Key anlegen",
+    "createText": "Der Name sagt später, wer den Key benutzt.",
+    "name": "Name",
+    "createAction": "Anlegen",
+    "shownTitle": "API-Key angelegt",
+    "shownText": "Kopiere ihn jetzt. Danach ist nur noch der Anfang sichtbar.",
+    "shownHint": "In der Umgebung der Website als API_KEY.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig"
   },
   "secondFactorHint": {
     "title": "Zweiter Faktor ist aus",
