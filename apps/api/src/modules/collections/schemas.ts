@@ -112,5 +112,8 @@ export type CollectionDocument = {
   updatedAt: Date;
 };
 
+/** The reference of the images in a multiton's description, as `uploads.sync` takes it. */
+export const collectionRef = (id: ObjectId) => `collection:${id.toHexString()}`;
+
 export const SLUG_INDEX: Record<Language, string> = { de: "slug_de_unique", en: "slug_en_unique" };
 export const KEY_INDEX = "key_unique";

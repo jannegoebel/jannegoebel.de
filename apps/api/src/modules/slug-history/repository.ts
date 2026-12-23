@@ -41,6 +41,9 @@ export function createSlugHistoryRepository(database: Db) {
     release: async (entry: PreviousSlug, session: ClientSession) => {
       await collection.deleteOne(entry, { session });
     },
+    /** Where an old address leads now, if anywhere. */
+    find: ({ kind, scope, language, slug }: PreviousSlug) =>
+      collection.findOne({ kind, scope, language, slug }),
     listFor: (target: ObjectId) => collection.find({ target }).sort({ createdAt: -1 }).toArray(),
     remove: (id: ObjectId, target: ObjectId) => collection.findOneAndDelete({ _id: id, target }),
     removeFor: (target: ObjectId, session: ClientSession) =>

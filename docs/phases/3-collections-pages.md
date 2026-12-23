@@ -248,6 +248,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A5 – Aufgelöste Page und Draft-Modus**
 - `resolve`, `sitemap` (`navigation` kam mit A3); Sortierung und Filter der Übersicht; Preview-Token
 - Tests: jede Art von Pfad in beiden Sprachen; alter Slug ergibt `redirect` direkt auf den heutigen Pfad, auch über zwei Umbenennungen und für Unterseiten einer umbenannten Collection; ausgeblendete Collection ist `not_found` außer mit Token; zurückgenommene Unterseite fehlt in Übersicht und Sitemap, ihr alter Slug ergibt `not_found`
+- Umgesetzt:
+  - `GET /public/v1/resolve?path=…&filter=…` antwortet immer 200 mit `kind`. `singleton`, `overview`, `subpage` und `not_found` bringen Sprache, Navigation und `preview` mit, die ersten drei auch `alternates`; `redirect` nur `location`. Pfade von Home, Modul-Tabs und Rechtstexten sind `not_found`, weil die Website sie selbst routet
+  - Die Page kommt in einer Sprache: Blocks über `resolveBlocks` aus `@jg/blocks`, Bilder ohne Upload-Id, die Karten-Eigenschaften mit Namen, `date` (Tag der Veröffentlichung) und `modifiedAt` für JSON-LD, `seo` mit den Rückfällen SEO-Titel → Titel, SEO-Beschreibung → Teaser, OG-Bild → Titelbild
+  - Karten zeigen das Kartenbild, sonst das Titelbild. Das Logo im Kopf einer Unterseite ist nur der Wert der Kartenbild-Eigenschaft, ohne Rückfall aufs Titelbild, das die Unterseite ohnehin zeigt
+  - Sortierung: fehlende Werte stehen in beiden Richtungen am Ende, Gleichstand sortiert nach Datum (neueste zuerst), dann von Hand. Der Wert einer inzwischen gelöschten Option, den ein veröffentlichter Stand noch trägt, zählt als kein Wert
+  - Filter: `filter` ist die Id einer Option. Die Antwort nennt nur Optionen mit Unterseiten und `active`, auch für eine Option ohne Unterseiten (dann ist die Liste leer); ohne Filter-Eigenschaft wird der Parameter ignoriert. Die Reihe bei höchstens einer Option weglassen ist Sache der Website
+  - `GET /public/v1/sitemap` listet nur, was zu Collections gehört: Übersichten, Singletons und Unterseiten mit `lastModifiedAt`. Home und Modul-Tabs ergänzt die Website (W4)
+  - Draft-Modus: `POST /internal/v1/preview-tokens` nimmt einen Pfad und liefert den Link `/preview?token=…&path=…` der Website. Das Token sind 32 Zufallsbytes; Redis hält nur den Hash mit dem Ablauf, eine Stunde lang. `resolve` mit `x-preview-token` zeigt die Entwürfe aller Pages, ausgeblendete Collections und nie veröffentlichte Unterseiten (ohne Datum: heute); eine Unterseite ohne Slug in der Sprache fehlt. Die Navigation bleibt die veröffentlichte. Ein abgelaufenes Token ergibt 401 `preview_token_invalid`, `preview.expiresAt` füllt den Hinweis-Streifen
+  - Nachgezogen aus A2: Bilder in der Beschreibung einer Collection werden mit `collection:<id>` gehalten und beim Löschen freigegeben; vorher hätte die Bereinigung sie nach einem Tag gelöscht
+  - Öffentliche Schemas heißen `Public…`, wie der Contract-Test verlangt
 
 **A6 – OG-Variante und Purge**
 - Variante `og` im Worker, Bucket-Policy für `.jpg` in `infrastructure/s3-init.sh`, `uploads:reprocess` erzeugt sie für alte Uploads

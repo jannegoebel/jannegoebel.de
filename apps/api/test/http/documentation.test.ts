@@ -41,6 +41,8 @@ t.test("each document has only its own routes, without docs and health", async (
   t.same(Object.keys(publicDocument.paths).sort(), [
     "/public/v1/dev/image",
     "/public/v1/navigation",
+    "/public/v1/resolve",
+    "/public/v1/sitemap",
     "/public/v1/status",
   ]);
   t.equal(internal.info.title, "jannegoebel.de Internal API");
@@ -55,9 +57,18 @@ t.test("documents carry the contract version, not the platform version", async (
 t.test("the public document has no internal schemas", async (t) => {
   t.same(Object.keys(publicDocument.components.schemas).sort(), [
     "ErrorIssue",
+    "PublicAlternates",
+    "PublicBlock",
+    "PublicCard",
+    "PublicCollection",
     "PublicDevImage",
+    "PublicFilter",
     "PublicImage",
     "PublicNavigation",
+    "PublicPage",
+    "PublicProperty",
+    "PublicResolved",
+    "PublicSitemap",
     "PublicStatus",
   ]);
   t.ok("InternalStatus" in internal.components.schemas, "the internal ones are where they belong");

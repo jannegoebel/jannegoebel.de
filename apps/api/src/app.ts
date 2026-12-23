@@ -28,8 +28,10 @@ import { auditPlugin } from "./modules/audit/plugin.ts";
 import { collectionsPlugin } from "./modules/collections/plugin.ts";
 import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { pagesPlugin } from "./modules/pages/plugin.ts";
+import { previewPlugin } from "./modules/preview/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
+import { websitePlugin } from "./modules/website/plugin.ts";
 import type { ImageLimits } from "./modules/uploads/variants.ts";
 import { storageFromEnvironment } from "./storage/from-environment.ts";
 import type { ObjectStore } from "./storage/object-store.ts";
@@ -122,6 +124,8 @@ export async function createApplication({
     await app.register(collectionsPlugin, { connect: connectInfrastructure });
     await app.register(navigationPlugin);
     await app.register(pagesPlugin);
+    await app.register(previewPlugin, { websiteUrl: environment.WEBSITE_URL });
+    await app.register(websitePlugin, { siteUrl: environment.WEBSITE_URL });
     await app.register(accessEnforcementPlugin, {
       authenticate: authenticateBySession(app),
       dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,

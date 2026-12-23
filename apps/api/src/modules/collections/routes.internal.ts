@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CoreError } from "../../errors/core-errors.ts";
 import { errorResponses, ResultSchemaOf, success } from "../../schemas/result.ts";
 import { clientOf } from "../audit/client.ts";
+import { UploadError } from "../uploads/errors.ts";
 import { CollectionError } from "./errors.ts";
 import {
   CollectionChangesSchema,
@@ -86,6 +87,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
             write,
             notFound,
             CollectionError.only("slug_taken", "collection_not_multiton", "collection_incomplete"),
+            UploadError.only("upload_not_found", "upload_not_ready"),
           ),
         },
       },

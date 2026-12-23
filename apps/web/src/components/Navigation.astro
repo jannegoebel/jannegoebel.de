@@ -1,10 +1,6 @@
 ---
 import { House } from "lucide-react";
-import {
-  dataOf,
-  getNavigation,
-  type PublicNavigation,
-} from "../lib/api/client.ts";
+import { dataOf, getNavigation, type PublicNavigation } from "../lib/api/client.ts";
 import { isCurrent, moduleAlternates, type Locale } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import { BUTTON, LABEL, LABEL_SM } from "../lib/button.ts";
@@ -23,13 +19,9 @@ let entries: PublicNavigation["entries"] = [];
 try {
   entries = (await dataOf(getNavigation({ throwOnError: true }))).entries;
 } catch (error) {
-  console.error(
-    "navigation_unavailable",
-    error instanceof Error ? error.message : error,
-  );
+  console.error("navigation_unavailable", error instanceof Error ? error.message : error);
 }
-const current = (path: string) =>
-  isCurrent(path, Astro.url.pathname) ? "page" : undefined;
+const current = (path: string) => (isCurrent(path, Astro.url.pathname) ? "page" : undefined);
 // Every page is below Home, so only its own address makes it current.
 const atHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === home;
 ---
@@ -46,16 +38,10 @@ const atHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === home;
         aria-current={current(entry.path[locale])}
         data-entry={entry.key}
       >
-        <span class:list={[LABEL_SM, "md:text-base/6"]}>
-          {entry.label[locale]}
-        </span>
+        <span class:list={[LABEL_SM, "md:text-base/6"]}>{entry.label[locale]}</span>
       </a>
     ))}
-    <a
-      href={home}
-      class:list={[BUTTON, "snap-start"]}
-      aria-current={atHome ? "page" : undefined}
-    >
+    <a href={home} class:list={[BUTTON, "snap-start"]} aria-current={atHome ? "page" : undefined}>
       <House aria-hidden className="size-5 md:hidden" />
       <span class:list={["sr-only md:not-sr-only", LABEL]}>{t.home}</span>
     </a>

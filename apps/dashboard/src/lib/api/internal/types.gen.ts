@@ -543,6 +543,13 @@ export type NavigationOrderInput = {
     }>;
 };
 
+export type PreviewTokenFieldsInput = {
+    /**
+     * Where the website opens; `/` if left out
+     */
+    path?: string;
+};
+
 export type SetupCodeCheckInput = {
     /**
      * The code from the API's log, e.g. 7K4F-Q9X2
@@ -1492,6 +1499,14 @@ export type Navigation = {
      * Module tabs and collections in their order; Home stays at the edge, outside
      */
     entries: Array<NavigationEntry>;
+};
+
+export type PreviewToken = {
+    /**
+     * Opens the path on the website in draft mode
+     */
+    url: string;
+    expiresAt: string;
 };
 
 export type SetupState = {
@@ -2646,7 +2661,7 @@ export type UpdateCollectionErrors = {
      */
     404: {
         ok: false;
-        message: 'collection_not_found';
+        message: 'collection_not_found' | 'upload_not_found';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -2655,7 +2670,7 @@ export type UpdateCollectionErrors = {
      */
     409: {
         ok: false;
-        message: 'slug_taken' | 'collection_not_multiton';
+        message: 'slug_taken' | 'collection_not_multiton' | 'upload_not_ready';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -4403,6 +4418,67 @@ export type UpdateTemplateResponses = {
 };
 
 export type UpdateTemplateResponse = UpdateTemplateResponses[keyof UpdateTemplateResponses];
+
+export type CreatePreviewTokenData = {
+    body: PreviewTokenFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/preview-tokens';
+};
+
+export type CreatePreviewTokenErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreatePreviewTokenError = CreatePreviewTokenErrors[keyof CreatePreviewTokenErrors];
+
+export type CreatePreviewTokenResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PreviewToken;
+    };
+};
+
+export type CreatePreviewTokenResponse = CreatePreviewTokenResponses[keyof CreatePreviewTokenResponses];
 
 export type GetSetupStateData = {
     body?: never;

@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetStatusData, GetStatusErrors, GetStatusResponses } from './types.gen.ts';
+import type { GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -42,5 +42,23 @@ export const getNavigation = <ThrowOnError extends boolean = false>(options?: Op
 export const getStatus = <ThrowOnError extends boolean = false>(options?: Options<GetStatusData, ThrowOnError>): RequestResult<GetStatusResponses, GetStatusErrors, ThrowOnError> => (options?.client ?? client).get<GetStatusResponses, GetStatusErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/status',
+    ...options
+});
+
+/**
+ * What the website shows at a path: a page in one language, a redirect or nothing
+ */
+export const resolvePath = <ThrowOnError extends boolean = false>(options: Options<ResolvePathData, ThrowOnError>): RequestResult<ResolvePathResponses, ResolvePathErrors, ThrowOnError> => (options.client ?? client).get<ResolvePathResponses, ResolvePathErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/resolve',
+    ...options
+});
+
+/**
+ * Every published path of the collections in both languages
+ */
+export const getSitemap = <ThrowOnError extends boolean = false>(options?: Options<GetSitemapData, ThrowOnError>): RequestResult<GetSitemapResponses, GetSitemapErrors, ThrowOnError> => (options?.client ?? client).get<GetSitemapResponses, GetSitemapErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/sitemap',
     ...options
 });

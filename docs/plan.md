@@ -112,6 +112,7 @@ Details und Slices: [phases/3-collections-pages.md](./phases/3-collections-pages
 - Uptime-Monitor; DNS: DKIM, DMARC, SPF; Entra-App für Graph
 - Versand über das echte Postfach prüfen (Absendername, Logo, Header); „Gesendete Elemente" über eine Aufbewahrungsregel leeren
 - `migrate-from-v2` mit Dry-Run, Lauf gegen eine Kopie auf `next.`, Prüfung
+  - Jahreszahlen aus v2 werden Eigenschaften vom Typ `text` oder `date`, nicht `number`: Zahlen zeigt die Website mit Tausendertrennzeichen („2.026“)
 - Cutover:
   - finale Migration
   - derselbe Stack bekommt in Traefik die echten Hostnamen (umrouten, kein neuer Deploy)

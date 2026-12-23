@@ -6,6 +6,7 @@ import {
   type ListSettings,
   listSettingsProblems,
   localizedMarkdown,
+  markdownUploads,
   missingFields,
   type MissingField,
   type PropertyDefinition,
@@ -33,6 +34,7 @@ import {
   type Collection,
   type CollectionChanges,
   type CollectionDocument,
+  collectionRef,
   KEY_INDEX,
   type NewCollection,
   SLUG_INDEX,
@@ -48,7 +50,7 @@ export type CollectionsDependencies = {
   versions: VersionsRepository;
   templates: TemplatesRepository;
   slugHistory: SlugHistoryRepository;
-  uploads: Pick<UploadsService, "dropRef">;
+  uploads: Pick<UploadsService, "sync" | "dropRef">;
 };
 
 function parseId(id: string): ObjectId {
@@ -90,7 +92,7 @@ function slugTaken(languages: Language[], cause?: unknown) {
 }
 
 export function createCollectionsService(dependencies: CollectionsDependencies) {
-  const { client, collections, pages, slugHistory } = dependencies;
+  const { client, collections, pages, slugHistory, uploads } = dependencies;
   async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
     const session = client.startSession();
     try {
@@ -278,6 +280,14 @@ export function createCollectionsService(dependencies: CollectionsDependencies) 
             }
             await claimSlugs(changes.slug, session);
           }
+          if (changes.description) {
+            const { de, en } = changes.description;
+            await uploads.sync(
+              collectionRef(before._id),
+              [...markdownUploads(de), ...markdownUploads(en)],
+              { session },
+            );
+          }
           // Only what was sent; an absent field stays as it is.
           const set = Object.fromEntries(
             Object.entries(changes).filter(([, value]) => value !== undefined),
@@ -351,6 +361,7 @@ export function createCollectionsService(dependencies: CollectionsDependencies) 
           throw CollectionError("collection_not_empty");
         }
         await removeCollectionContent(dependencies, document._id, session);
+        await uploads.dropRef(collectionRef(document._id), { session });
         await slugHistory.removeFor(document._id, session);
         await collections.delete(document._id, session);
       });

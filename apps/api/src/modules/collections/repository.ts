@@ -1,3 +1,4 @@
+import type { Language } from "@jg/content";
 import type { ClientSession, Db, ObjectId } from "mongodb";
 import { type CollectionDocument, KEY_INDEX, SLUG_INDEX } from "./schemas.ts";
 
@@ -14,6 +15,8 @@ export function createCollectionsRepository(database: Db) {
     list: () => collection.find().sort({ createdAt: 1 }).toArray(),
     findById: (id: ObjectId, session?: ClientSession) =>
       collection.findOne({ _id: id }, { session }),
+    findBySlug: (language: Language, slug: string) =>
+      collection.findOne({ [`slug.${language}`]: slug }),
     insert: async (document: CollectionDocument, session: ClientSession) => {
       await collection.insertOne(document, { session });
     },
