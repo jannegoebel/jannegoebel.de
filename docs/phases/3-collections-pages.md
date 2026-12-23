@@ -284,6 +284,12 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **W1 – Cache und Purge**
 - `API_KEY` in der Umgebung und ihrer Prüfung (kam mit A1); Cache mit 60 s und Rückfall auf alte Antworten; `POST /purge` mit HMAC
 - Tests: Cache, Rückfall, falsches HMAC wird abgelehnt
+- Umgesetzt:
+  - `src/lib/api/cache.ts`: Antworten bleiben 60 Sekunden frisch. Ist das API nicht erreichbar (keine Antwort, 5xx oder 429), springt eine bis zu 24 Stunden alte Antwort ein und das Log meldet `api_stale_answer`; eine Ablehnung (4xx) wird nie durch eine alte Antwort verdeckt. Wer gleichzeitig fragt, wartet auf dieselbe Anfrage. Höchstens 1000 Antworten, die älteste geht zuerst, damit unbekannte Pfade den Speicher nicht füllen
+  - `POST /purge` macht jede Antwort alt, behält sie aber als Ersatz: Fällt das API direkt nach einer Änderung aus, zeigt die Website den letzten Stand statt einer Fehlerseite. Eine Anfrage, die vor dem Purge begann, zählt nicht als frisch, und wer danach fragt, wartet nicht auf sie
+  - Die Navigation geht durch den Cache; `resolve` und `sitemap` folgen mit W3 und W4, Entwürfe (W5) nie
+  - E2E: Der Navigationstest lädt neu, bis der Purge des Workers angekommen ist, und prüft so den ganzen Weg API → Queue → Worker → Website. Ein Purge ohne oder mit falscher Signatur bekommt 401
+  - Das README nennt beim ersten Start jetzt auch `WEBSITE_PURGE_SECRET` und den API-Key der Website
 
 **W2 – Navigation und Footer**
 - Aus dem API statt aus `PATHS`; Sprachumschalter über die Alternativen

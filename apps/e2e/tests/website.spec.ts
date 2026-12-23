@@ -48,3 +48,13 @@ test("does not serve the development pages", async ({ request }) => {
   for (const path of ["/dev/status", "/dev/tokens"])
     expect((await request.get(WEBSITE_URL + path)).status()).toBe(404);
 });
+
+test("empties its cache only for the API's worker", async ({ request }) => {
+  const unsigned = await request.post(`${WEBSITE_URL}/purge`);
+  expect(unsigned.status()).toBe(401);
+  const forged = await request.post(`${WEBSITE_URL}/purge`, {
+    headers: { "x-purge-timestamp": String(Date.now()), "x-purge-signature": "0".repeat(64) },
+  });
+  expect(forged.status()).toBe(401);
+  expect(forged.headers()["cache-control"]).toBe("no-store");
+});

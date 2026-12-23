@@ -1,6 +1,6 @@
 ---
 import { House } from "lucide-react";
-import { dataOf, getNavigation, type PublicNavigation } from "../lib/api/client.ts";
+import { apiCache, dataOf, getNavigation, type PublicNavigation } from "../lib/api/client.ts";
 import { isCurrent, moduleAlternates, type Locale } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import { BUTTON, LABEL, LABEL_SM } from "../lib/button.ts";
@@ -13,11 +13,13 @@ const { locale } = Astro.props;
 const t = textsFor(locale).navigation;
 const home = moduleAlternates("home")[locale];
 
-// The entries come from the dashboard. Without the API there are none, and Home is left: a page
-// that can still be shown keeps its way back.
+// The entries come from the dashboard, through the cache. Without the API and without an answer
+// from the last 24 hours there are none, and Home is left: a page that can still be shown keeps
+// its way back.
 let entries: PublicNavigation["entries"] = [];
 try {
-  entries = (await dataOf(getNavigation({ throwOnError: true }))).entries;
+  entries = (await apiCache.get("navigation", () => dataOf(getNavigation({ throwOnError: true }))))
+    .entries;
 } catch (error) {
   console.error("navigation_unavailable", error instanceof Error ? error.message : error);
 }
