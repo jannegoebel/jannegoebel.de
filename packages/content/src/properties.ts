@@ -1,30 +1,15 @@
 import { z } from "zod";
+import { PROPERTY_LIMITS, SIGNAL_COLORS } from "./constants.ts";
 import { DaySchema, LocalIdSchema, UploadIdSchema } from "./ids.ts";
 import { both, type Language, type Localized, localizedText } from "./localized.ts";
 
-export const PROPERTY_TYPES = [
-  "text",
-  "select",
-  "date",
-  "url",
-  "number",
-  "boolean",
-  "image",
-] as const;
-export type PropertyType = (typeof PROPERTY_TYPES)[number];
-
-/** The dot of a select option, as `signal-*` in both design systems. */
-export const SIGNAL_COLORS = [
-  "red",
-  "red-soft",
-  "green",
-  "green-soft",
-  "neutral",
-  "muted",
-] as const;
-export type SignalColor = (typeof SIGNAL_COLORS)[number];
-
-export const PROPERTY_LIMITS = { name: 60, optionLabel: 60, text: 200, options: 30 } as const;
+export {
+  PROPERTY_LIMITS,
+  PROPERTY_TYPES,
+  type PropertyType,
+  SIGNAL_COLORS,
+  type SignalColor,
+} from "./constants.ts";
 
 /**
  * An option of a select property. Its label is localized; without `translatable` the dashboard

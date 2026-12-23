@@ -1,0 +1,19 @@
+/* Generated from src/website.tokens.json by scripts/build.ts. Do not edit. */
+
+:root {
+  --signal-neutral: #737373;
+  --signal-muted: #d4d4d4;
+  --signal-green-soft: #05df72;
+  --signal-green: #00c950;
+  --signal-red-soft: #ff6467;
+  --signal-red: #fb2c36;
+}
+
+@theme inline {
+  --color-signal-neutral: var(--signal-neutral);
+  --color-signal-muted: var(--signal-muted);
+  --color-signal-green-soft: var(--signal-green-soft);
+  --color-signal-green: var(--signal-green);
+  --color-signal-red-soft: var(--signal-red-soft);
+  --color-signal-red: var(--signal-red);
+}

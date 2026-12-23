@@ -35,7 +35,8 @@
     "legal": "Rechtstexte",
     "navigation": "Navigation",
     "apiKeys": "API-Keys",
-    "auditLog": "Audit-Log"
+    "auditLog": "Audit-Log",
+    "home": "Home"
   },
   "overview": {
     "title": "Übersicht"
@@ -153,7 +154,8 @@
       "too_big": "Das ist zu lang.",
       "invalid_format": "Das Format stimmt nicht.",
       "invalid_value": "Diese Auswahl gibt es nicht.",
-      "other": "Bitte prüfe diese Eingabe."
+      "other": "Bitte prüfe diese Eingabe.",
+      "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen."
     }
   },
   "account": {
@@ -394,7 +396,8 @@
     "shownHint": "In der Umgebung der Website als API_KEY.",
     "copy": "Kopieren",
     "copied": "Kopiert",
-    "done": "Fertig"
+    "done": "Fertig",
+    "summary": "Zugriff auf das Public-API"
   },
   "secondFactorHint": {
     "title": "Zweiter Faktor ist aus",
@@ -431,5 +434,176 @@
       "image_too_large": "Das Bild hat zu viele Pixel. Erlaubt sind 100 Megapixel und 16383 Pixel pro Seite.",
       "processing_failed": "Die Varianten ließen sich nicht erstellen. Versuch es später noch einmal."
     }
+  },
+  "collections": {
+    "create": "Collection anlegen",
+    "createTitle": "Collection anlegen",
+    "createText": "Sie erscheint ausgeblendet am Ende der Navigation.",
+    "createAction": "Anlegen",
+    "type": "Typ",
+    "types": {
+      "singleton": "Singleton",
+      "multiton": "Multiton"
+    },
+    "typeText": {
+      "singleton": "Eine Seite, die der Tab direkt öffnet. Etwa „Über mich“.",
+      "multiton": "Übersicht mit Unterseiten, Eigenschaften und Vorlagen. Etwa „Projekte“."
+    },
+    "label": "Label",
+    "labelText": "Text in der Navigation.",
+    "slug": "Slug",
+    "slugFromLabel": "Aus dem Label erzeugt. Schlüssel: {{key}}, lässt sich später nicht ändern.",
+    "slugFromLabelNoKey": "Aus dem Label erzeugt. Der Schlüssel entsteht aus dem deutschen Label.",
+    "created": "„{{label}}“ angelegt",
+    "createdHidden": "Sie ist noch ausgeblendet.",
+    "show": "Einblenden",
+    "subpages_one": "{{count}} Unterseite",
+    "subpages_other": "{{count}} Unterseiten",
+    "hidden": "ausgeblendet",
+    "emptyTitle": "Noch keine Collection",
+    "emptyText": "Eine Collection ist ein Eintrag der Navigation mit eigenen Seiten, etwa „Projekte“ oder „Über mich“.",
+    "settingsTitle": "{{label}}: Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "properties": "Eigenschaften",
+      "list": "Liste"
+    },
+    "description": "Beschreibung",
+    "descriptionText": "Intro der Übersicht, Markdown.",
+    "key": "Schlüssel",
+    "fixed": "Lässt sich nicht ändern.",
+    "visible": "In der Navigation sichtbar",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "deleteTitle": "Collection löschen",
+    "notEmptyTitle_one": "Noch {{count}} Unterseite",
+    "notEmptyTitle_other": "Noch {{count}} Unterseiten",
+    "notEmptyText": "Eine Collection lässt sich erst löschen, wenn sie keine Unterseiten mehr hat.",
+    "deleteText": {
+      "singleton": "Die Collection wird samt ihrer Seite gelöscht. Ihre Bilder bleiben noch 7 Tage.",
+      "multiton": "Die Collection und ihre Einstellungen werden gelöscht."
+    },
+    "delete": "Collection löschen",
+    "deleteQuestion": "„{{label}}“ löschen?",
+    "deleted": "„{{label}}“ gelöscht"
+  },
+  "localized": {
+    "missing": {
+      "de": "Deutsche Fassung fehlt",
+      "en": "Englische Fassung fehlt"
+    },
+    "languages": "{{field}}: Sprache",
+    "missingMark": "fehlt"
+  },
+  "sortable": {
+    "move": "{{name}} verschieben",
+    "instructions": "Leertaste nimmt den Eintrag auf, die Pfeiltasten verschieben ihn, Leertaste legt ihn ab, Escape bricht ab.",
+    "picked": "{{name}} aufgenommen.",
+    "over": "{{name}} auf Position {{position}} von {{count}}.",
+    "dropped": "{{name}} abgelegt auf Position {{position}} von {{count}}.",
+    "cancelled": "Verschieben von {{name}} abgebrochen."
+  },
+  "navigation": {
+    "summary": "Reihenfolge und Sichtbarkeit der Einträge",
+    "fixedTitle": "Home steht immer am Rand, Rechtstexte immer im Footer.",
+    "fixedText": "Ausgeblendete Modul-Tabs liefern 404. Neue Collections erscheinen ausgeblendet am Ende.",
+    "fixed": "Modul · fest",
+    "module": "Modul",
+    "collection": "Collection",
+    "visible": "sichtbar",
+    "hidden": "ausgeblendet",
+    "visibleLabel": "{{name}} sichtbar"
+  },
+  "previousSlugs": {
+    "title": "Leitet weiter von",
+    "text": "Alte Adressen führen mit 301 auf die neue. Nimmt eine andere Seite einen alten Slug, verschwindet er hier.",
+    "since": "seit {{date}}",
+    "remove": "Entfernen",
+    "removeLabel": "{{path}} entfernen",
+    "removed": "{{path}} leitet nicht mehr weiter",
+    "undo": "Rückgängig"
+  },
+  "listSettings": {
+    "sort": "Sortierung",
+    "sortManual": "Manuell",
+    "sortDate": "Veröffentlichungsdatum",
+    "sortProperty": "Eigenschaft: {{name}}",
+    "sortText": "Manuell, Veröffentlichungsdatum oder eine Eigenschaft (Auswahl, Datum, Zahl).",
+    "direction": "Richtung",
+    "asc": "Aufsteigend",
+    "desc": "Absteigend",
+    "directionText": "Auswahl folgt der Reihenfolge der Optionen.",
+    "cardImage": "Kartenbild",
+    "cardImageText": "Bild-Eigenschaft für Kacheln, Streifen und den Kopf der Unterseite. Ohne Wert: Titelbild.",
+    "noImageProperty": "Es gibt noch keine Bild-Eigenschaft.",
+    "filter": "Filter",
+    "filterText": "Eine Auswahl-Eigenschaft; die Übersicht zeigt ihre Optionen als Filter.",
+    "noSelectProperty": "Es gibt noch keine Auswahl-Eigenschaft.",
+    "onCards": "Auf Karten",
+    "onCardsText": "Höchstens drei, in der Reihenfolge der Eigenschaften. Bilder stehen nicht zur Wahl.",
+    "noProperties": "Es gibt noch keine Eigenschaft, die auf Karten stehen kann.",
+    "none": "Keins"
+  },
+  "properties": {
+    "text": "Zusatzfelder für jede Unterseite. Werte pflegst du in den Seiteneinstellungen.",
+    "empty": "Noch keine Eigenschaft.",
+    "add": "Eigenschaft",
+    "addTitle": "Eigenschaft anlegen",
+    "addText": "Der Typ lässt sich danach nicht mehr ändern.",
+    "addAction": "Weiter",
+    "type": "Typ",
+    "typeFixed": "Der Typ lässt sich nicht ändern.",
+    "types": {
+      "text": "Text",
+      "select": "Auswahl",
+      "date": "Datum",
+      "url": "URL",
+      "number": "Zahl",
+      "boolean": "Ja/Nein",
+      "image": "Bild"
+    },
+    "optionCount_one": "{{count}} Option",
+    "optionCount_other": "{{count}} Optionen",
+    "translatable": "übersetzbar",
+    "usage": {
+      "cards": "auf Karten",
+      "filter": "Filter",
+      "cardImage": "Kartenbild",
+      "sort": "Sortierung"
+    },
+    "unnamed": "Ohne Namen",
+    "unsaved": "Noch nicht gespeichert",
+    "newTitle": "Neue Eigenschaft",
+    "selectSummary_one": "Auswahl mit {{count}} Option",
+    "selectSummary_other": "Auswahl mit {{count}} Optionen",
+    "name": "Name",
+    "textTranslatable": "Übersetzbar",
+    "labelsTranslatable": "Labels übersetzbar",
+    "options": "Optionen",
+    "optionsText": "Die Farbe bestimmt den Punkt auf der Website. Rot und Rot hell pulsieren.",
+    "addOption": "Option",
+    "unnamedOption": "Option ohne Label",
+    "optionLabel": "Label der Option {{position}}",
+    "colorOf": "Farbe von {{name}}",
+    "colors": {
+      "red": "Rot",
+      "red-soft": "Rot hell",
+      "green": "Grün",
+      "green-soft": "Grün hell",
+      "neutral": "Neutral",
+      "muted": "Gedämpft"
+    },
+    "deleteOptionLabel": "Option {{name}} löschen",
+    "deleteOptionQuestion": "Option „{{name}}“ löschen?",
+    "deleteOption": "Option löschen",
+    "deleteLabel": "{{name}} löschen",
+    "deleteQuestion": "Eigenschaft „{{name}}“ löschen?",
+    "deleteText": "Die Werte verschwinden aus allen Entwürfen. Veröffentlichte Seiten zeigen sie nicht mehr.",
+    "delete": "Eigenschaft löschen",
+    "discard": "Verwerfen",
+    "deleted": "„{{name}}“ gelöscht",
+    "saved": "„{{name}}“ gespeichert",
+    "discardQuestion": "Änderungen an „{{name}}“ verwerfen?",
+    "discardText": "Was du an dieser Eigenschaft geändert hast, ist noch nicht gespeichert."
   }
 }

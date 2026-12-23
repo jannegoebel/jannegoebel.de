@@ -19,6 +19,13 @@ const PAGES = [
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },
   { name: "dashboard-audit-log-de", url: `${DASHBOARD_URL}/audit-log`, ready: "Erfolg" },
   {
+    name: "dashboard-contents-de",
+    url: `${DASHBOARD_URL}/contents`,
+    ready: "Noch keine Collection",
+  },
+  { name: "dashboard-settings-de", url: `${DASHBOARD_URL}/settings`, ready: "Navigation" },
+  { name: "dashboard-navigation-de", url: `${DASHBOARD_URL}/navigation`, ready: "Modul · fest" },
+  {
     name: "dashboard-api-keys-de",
     url: `${DASHBOARD_URL}/api-keys`,
     ready: "Zugriff auf das Public-API",

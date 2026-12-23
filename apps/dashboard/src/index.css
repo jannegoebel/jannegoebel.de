@@ -7,6 +7,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght-italic.css";
+/* The dots of select options, the same values as on the website. */
+@import "@jg/tokens/signals.css";
 
 @custom-variant dark (&:is(.dark *));
 

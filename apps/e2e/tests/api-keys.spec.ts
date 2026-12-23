@@ -31,6 +31,11 @@ test("is reached from the settings: in the sidebar from 1150px, the bottom bar b
   } else {
     const bar = page.getByRole("navigation", { name: "Navigation" });
     await bar.getByRole("link", { name: "Einstellungen" }).click();
+    await expect(page).toHaveURL(`${DASHBOARD_URL}/settings`);
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: /API-Keys/ })
+      .click();
     await expect(bar.getByRole("link", { name: "Einstellungen" })).toHaveAttribute(
       "aria-current",
       "page",

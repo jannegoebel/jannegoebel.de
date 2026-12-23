@@ -35,7 +35,8 @@
     "legal": "Legal",
     "navigation": "Navigation",
     "apiKeys": "API keys",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "home": "Home"
   },
   "overview": {
     "title": "Overview"
@@ -153,7 +154,8 @@
       "too_big": "That is too long.",
       "invalid_format": "The format is not right.",
       "invalid_value": "That choice does not exist.",
-      "other": "Please check this entry."
+      "other": "Please check this entry.",
+      "key_invalid": "The German label makes no key. It has to start with a letter."
     }
   },
   "account": {
@@ -394,7 +396,8 @@
     "shownHint": "In the website's environment as API_KEY.",
     "copy": "Copy",
     "copied": "Copied",
-    "done": "Done"
+    "done": "Done",
+    "summary": "Access to the public API"
   },
   "secondFactorHint": {
     "title": "Second factor is off",
@@ -431,5 +434,176 @@
       "image_too_large": "The image has too many pixels. Up to 100 megapixels and 16383 pixels per side are allowed.",
       "processing_failed": "The sizes could not be created. Try again later."
     }
+  },
+  "collections": {
+    "create": "Create collection",
+    "createTitle": "Create collection",
+    "createText": "It appears hidden at the end of the navigation.",
+    "createAction": "Create",
+    "type": "Type",
+    "types": {
+      "singleton": "Singleton",
+      "multiton": "Multiton"
+    },
+    "typeText": {
+      "singleton": "One page the tab opens directly. Such as “About me”.",
+      "multiton": "An overview with subpages, properties and templates. Such as “Projects”."
+    },
+    "label": "Label",
+    "labelText": "Text in the navigation.",
+    "slug": "Slug",
+    "slugFromLabel": "Made from the label. Key: {{key}}, cannot be changed later.",
+    "slugFromLabelNoKey": "Made from the label. The key comes from the German label.",
+    "created": "“{{label}}” created",
+    "createdHidden": "It is still hidden.",
+    "show": "Show",
+    "subpages_one": "{{count}} subpage",
+    "subpages_other": "{{count}} subpages",
+    "hidden": "hidden",
+    "emptyTitle": "No collection yet",
+    "emptyText": "A collection is an entry of the navigation with pages of its own, such as “Projects” or “About me”.",
+    "settingsTitle": "{{label}}: Settings",
+    "tabs": {
+      "general": "General",
+      "properties": "Properties",
+      "list": "List"
+    },
+    "description": "Description",
+    "descriptionText": "Intro of the overview, Markdown.",
+    "key": "Key",
+    "fixed": "Cannot be changed.",
+    "visible": "Visible in the navigation",
+    "save": "Save",
+    "saved": "Saved",
+    "deleteTitle": "Delete collection",
+    "notEmptyTitle_one": "{{count}} subpage left",
+    "notEmptyTitle_other": "{{count}} subpages left",
+    "notEmptyText": "A collection can only be deleted once it has no subpages.",
+    "deleteText": {
+      "singleton": "The collection is deleted with its page. Its images stay for another 7 days.",
+      "multiton": "The collection and its settings are deleted."
+    },
+    "delete": "Delete collection",
+    "deleteQuestion": "Delete “{{label}}”?",
+    "deleted": "“{{label}}” deleted"
+  },
+  "localized": {
+    "missing": {
+      "de": "German version missing",
+      "en": "English version missing"
+    },
+    "languages": "{{field}}: language",
+    "missingMark": "missing"
+  },
+  "sortable": {
+    "move": "Move {{name}}",
+    "instructions": "Space picks the entry up, the arrow keys move it, space drops it, escape cancels.",
+    "picked": "Picked up {{name}}.",
+    "over": "{{name}} at position {{position}} of {{count}}.",
+    "dropped": "Dropped {{name}} at position {{position}} of {{count}}.",
+    "cancelled": "Moving {{name}} cancelled."
+  },
+  "navigation": {
+    "summary": "Order and visibility of the entries",
+    "fixedTitle": "Home always stays at the edge, legal texts always in the footer.",
+    "fixedText": "Hidden module tabs answer 404. New collections appear hidden at the end.",
+    "fixed": "Module · fixed",
+    "module": "Module",
+    "collection": "Collection",
+    "visible": "visible",
+    "hidden": "hidden",
+    "visibleLabel": "{{name}} visible"
+  },
+  "previousSlugs": {
+    "title": "Redirects from",
+    "text": "Old addresses lead to the new one with 301. If another page takes an old slug, it disappears here.",
+    "since": "since {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{path}}",
+    "removed": "{{path}} no longer redirects",
+    "undo": "Undo"
+  },
+  "listSettings": {
+    "sort": "Sort",
+    "sortManual": "Manual",
+    "sortDate": "Publication date",
+    "sortProperty": "Property: {{name}}",
+    "sortText": "Manual, publication date or a property (select, date, number).",
+    "direction": "Direction",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "directionText": "A select follows the order of its options.",
+    "cardImage": "Card image",
+    "cardImageText": "Image property for tiles, strips and the head of a subpage. Without a value: the cover.",
+    "noImageProperty": "There is no image property yet.",
+    "filter": "Filter",
+    "filterText": "A select property; the overview shows its options as a filter.",
+    "noSelectProperty": "There is no select property yet.",
+    "onCards": "On cards",
+    "onCardsText": "At most three, in the order of the properties. Images cannot be chosen.",
+    "noProperties": "There is no property yet that can go on cards.",
+    "none": "None"
+  },
+  "properties": {
+    "text": "Extra fields for every subpage. Their values are set in the page settings.",
+    "empty": "No property yet.",
+    "add": "Property",
+    "addTitle": "Create property",
+    "addText": "The type cannot be changed afterwards.",
+    "addAction": "Continue",
+    "type": "Type",
+    "typeFixed": "The type cannot be changed.",
+    "types": {
+      "text": "Text",
+      "select": "Select",
+      "date": "Date",
+      "url": "URL",
+      "number": "Number",
+      "boolean": "Yes/No",
+      "image": "Image"
+    },
+    "optionCount_one": "{{count}} option",
+    "optionCount_other": "{{count}} options",
+    "translatable": "translatable",
+    "usage": {
+      "cards": "on cards",
+      "filter": "filter",
+      "cardImage": "card image",
+      "sort": "sort"
+    },
+    "unnamed": "Unnamed",
+    "unsaved": "Not saved yet",
+    "newTitle": "New property",
+    "selectSummary_one": "Select with {{count}} option",
+    "selectSummary_other": "Select with {{count}} options",
+    "name": "Name",
+    "textTranslatable": "Translatable",
+    "labelsTranslatable": "Labels translatable",
+    "options": "Options",
+    "optionsText": "The colour sets the dot on the website. Red and light red pulse.",
+    "addOption": "Option",
+    "unnamedOption": "Option without label",
+    "optionLabel": "Label of option {{position}}",
+    "colorOf": "Colour of {{name}}",
+    "colors": {
+      "red": "Red",
+      "red-soft": "Light red",
+      "green": "Green",
+      "green-soft": "Light green",
+      "neutral": "Neutral",
+      "muted": "Muted"
+    },
+    "deleteOptionLabel": "Delete option {{name}}",
+    "deleteOptionQuestion": "Delete option “{{name}}”?",
+    "deleteOption": "Delete option",
+    "deleteLabel": "Delete {{name}}",
+    "deleteQuestion": "Delete property “{{name}}”?",
+    "deleteText": "The values disappear from all drafts. Published pages stop showing them.",
+    "delete": "Delete property",
+    "discard": "Discard",
+    "deleted": "“{{name}}” deleted",
+    "saved": "“{{name}}” saved",
+    "discardQuestion": "Discard changes to “{{name}}”?",
+    "discardText": "What you changed on this property is not saved yet."
   }
 }

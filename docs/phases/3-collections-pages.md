@@ -327,6 +327,20 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D2 – Collections und Navigation**
 - Sidebar, anlegen, Einstellungen mit Eigenschaften und Liste, löschen; Navigation mit dnd-kit
 - E2E: Multiton und Singleton anlegen, Eigenschaft `select` mit Optionen, Reihenfolge ändern per Tastatur
+- Umgesetzt:
+  - Sidebar: „Inhalte“ mit jeder Collection in der Reihenfolge der Navigation (Multitons mit Anzahl der Unterseiten) und (+); „Navigation“ unter Einstellungen. Unter 1150 px öffnen „Inhalte“ und „Einstellungen“ der unteren Leiste je eine Liste (`/contents`, `/settings`); der Eintrag bleibt auf den Seiten darunter markiert. Ohne Collections zeigen Inhalte und Übersicht den leeren Zustand
+  - Bis D3 die Seite der Collection und die Page bringt, führen Sidebar, Inhalte und „Anlegen“ auf die Einstellungen (`/collections/<id>/settings`, Tab in der Adresse)
+  - „Collection anlegen“: Typ als zwei Karten, Label und Slug in beiden Sprachen; der Slug folgt dem Label, bis man ihn selbst ändert, der Schlüssel steht in der Beschreibung. Probleme des Schlüssels (`key_invalid`, `collection_key_taken`) stehen am deutschen Label. Danach ein Toast mit „Einblenden“. Der Dialog wird erst beim ersten Öffnen geladen
+  - `LocalizedField`: eine Sprache für alle Felder der Seite; fehlt eine Fassung, trägt ihr Tab den Punkt und unter dem Feld steht „Englische Fassung fehlt“, auch wenn gerade Deutsch zu sehen ist
+  - Allgemein: Label, Slug (darunter beide Adressen), Beschreibung (Markdown, ohne Bilder bis D3), Schlüssel und Typ fest, alte Adressen, Sichtbarkeit, Löschen. „Entfernen“ einer alten Adresse fragt nicht; der Toast bietet „Rückgängig“, und gelöscht wird erst, wenn er verschwindet, weil das API eine Adresse nicht zurückholen kann
+  - Eigenschaften: sortierbare Liste (Verschieben speichert sofort) mit Typ und Verwendung („auf Karten“, „Filter“, „Kartenbild“, „Sortierung“), darunter der Editor; „Eigenschaft“ fragt zuerst nach dem Typ. Ids entstehen beim ersten Speichern aus dem deutschen Namen bzw. Label (`status`, `live`), weil Options-Ids in `?filter=` der Website stehen. Ohne „Labels übersetzbar“ gilt ein Label für beide Sprachen. Wer mit ungespeicherten Änderungen zu einer anderen Eigenschaft wechselt oder eine neue anlegt, wird gefragt, ob sie verworfen werden
+  - Liste: Sortierung, Richtung (nicht bei manuell), Kartenbild und Filter nur mit passenden Eigenschaften, höchstens drei auf Karten
+  - Navigation: eine Liste mit dnd-kit (Maus, Finger, Tastatur mit Ansagen auf Deutsch und Englisch), Switch pro Eintrag, Home gesperrt; jede Änderung speichert sofort
+  - Die Signalfarben kommen aus `@jg/tokens/signals.css`, das der Build der Tokens jetzt aus derselben JSON wie die Website erzeugt
+  - `@jg/content/plain`: Sprachen, Konstanten der Eigenschaften und Listen, `slugify` und das Register ohne zod. Das Paket ist `sideEffects: false`; ohne beides landeten zod und die Markdown-Pipeline im Bundle des Dashboards (+215 kB)
+  - Switch, Textarea und Radio-Group kamen über die shadcn-CLI (`base-lyra`)
+  - Selects sind auf dem Telefon jetzt so hoch wie Eingabefelder (`SELECT_CONTROL`; die eigene Höhe des Triggers von shadcn gewann vorher, auch bei Sprache im Profil und den Filtern des Audit-Logs). Label-Zeilen haben die Höhe der Sprach-Tabs (`FIELD_HEAD`), damit Felder nebeneinander auf einer Linie stehen
+  - E2E `tests/user/collections.spec.ts` (im User-Projekt, weil Collections die Navigation der Website ändern; am Ende gelöscht): Multiton und Singleton über die Oberfläche, fehlende englische Fassung, Auswahl mit zwei Optionen und Farbe, Filter, Verschieben per Tastatur (wartet auf die Ansagen), Sichtbarkeit, Löschen beider. Seiten in `visual.spec.ts` und als Screenshots in allen Geräten
 
 **D3 – Pages**
 - Liste der Unterseiten, anlegen (leer oder aus einer Vorlage, falls es eine gibt), Einstellungen, Block-Formulare, Markdown-Feld, Speichern mit Konflikt, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen, „Im Web ansehen“

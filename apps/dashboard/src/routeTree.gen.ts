@@ -21,10 +21,14 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppApiKeysRouteImport } from './routes/_app/api-keys'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
+import { Route as AppContentsRouteImport } from './routes/_app/contents'
+import { Route as AppNavigationRouteImport } from './routes/_app/navigation'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
+import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -85,6 +89,21 @@ const AppAuditLogRoute = AppAuditLogRouteImport.update({
   path: '/audit-log',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContentsRoute = AppContentsRouteImport.update({
+  id: '/contents',
+  path: '/contents',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNavigationRoute = AppNavigationRouteImport.update({
+  id: '/navigation',
+  path: '/navigation',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const SignInIndexRoute = SignInIndexRouteImport.update({
   id: '/sign-in/',
   path: '/sign-in/',
@@ -105,6 +124,12 @@ const AppDevTokensRoute = AppDevTokensRouteImport.update({
   path: '/dev/tokens',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCollectionsIdSettingsRoute =
+  AppCollectionsIdSettingsRouteImport.update({
+    id: '/collections/$id/settings',
+    path: '/collections/$id/settings',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -118,10 +143,14 @@ export interface FileRoutesByFullPath {
   '/account': typeof AppAccountRoute
   '/api-keys': typeof AppApiKeysRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/contents': typeof AppContentsRoute
+  '/navigation': typeof AppNavigationRoute
+  '/settings': typeof AppSettingsRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
 }
 export interface FileRoutesByTo {
   '/check-mail': typeof CheckMailRoute
@@ -134,11 +163,15 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/api-keys': typeof AppApiKeysRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/contents': typeof AppContentsRoute
+  '/navigation': typeof AppNavigationRoute
+  '/settings': typeof AppSettingsRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,11 +186,15 @@ export interface FileRoutesById {
   '/_app/account': typeof AppAccountRoute
   '/_app/api-keys': typeof AppApiKeysRoute
   '/_app/audit-log': typeof AppAuditLogRoute
+  '/_app/contents': typeof AppContentsRoute
+  '/_app/navigation': typeof AppNavigationRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/_app/': typeof AppIndexRoute
   '/sign-in/': typeof SignInIndexRoute
   '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
+  '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,10 +210,14 @@ export interface FileRouteTypes {
     | '/account'
     | '/api-keys'
     | '/audit-log'
+    | '/contents'
+    | '/navigation'
+    | '/settings'
     | '/sign-in/code'
     | '/sign-in/'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/collections/$id/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/check-mail'
@@ -189,11 +230,15 @@ export interface FileRouteTypes {
     | '/account'
     | '/api-keys'
     | '/audit-log'
+    | '/contents'
+    | '/navigation'
+    | '/settings'
     | '/sign-in/code'
     | '/'
     | '/sign-in'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/collections/$id/settings'
   id:
     | '__root__'
     | '/_app'
@@ -207,11 +252,15 @@ export interface FileRouteTypes {
     | '/_app/account'
     | '/_app/api-keys'
     | '/_app/audit-log'
+    | '/_app/contents'
+    | '/_app/navigation'
+    | '/_app/settings'
     | '/sign-in/code'
     | '/_app/'
     | '/sign-in/'
     | '/_app/dev/image-field'
     | '/_app/dev/tokens'
+    | '/_app/collections/$id/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -313,6 +362,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuditLogRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contents': {
+      id: '/_app/contents'
+      path: '/contents'
+      fullPath: '/contents'
+      preLoaderRoute: typeof AppContentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/navigation': {
+      id: '/_app/navigation'
+      path: '/navigation'
+      fullPath: '/navigation'
+      preLoaderRoute: typeof AppNavigationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/sign-in/': {
       id: '/sign-in/'
       path: '/sign-in'
@@ -341,6 +411,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevTokensRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$id/settings': {
+      id: '/_app/collections/$id/settings'
+      path: '/collections/$id/settings'
+      fullPath: '/collections/$id/settings'
+      preLoaderRoute: typeof AppCollectionsIdSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -348,18 +425,26 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppApiKeysRoute: typeof AppApiKeysRoute
   AppAuditLogRoute: typeof AppAuditLogRoute
+  AppContentsRoute: typeof AppContentsRoute
+  AppNavigationRoute: typeof AppNavigationRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
+  AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppApiKeysRoute: AppApiKeysRoute,
   AppAuditLogRoute: AppAuditLogRoute,
+  AppContentsRoute: AppContentsRoute,
+  AppNavigationRoute: AppNavigationRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
+  AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

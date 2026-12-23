@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/_shadcn/ui/select.tsx";
-import { CONTROL } from "@/components/auth/auth-page.tsx";
+import { SELECT_CONTROL } from "@/components/auth/auth-page.tsx";
 import type { AuditEventType, AuditOutcome } from "@/lib/api/internal/types.gen.ts";
 import { AUDIT_EVENT_TYPES, AUDIT_OUTCOMES, useEventText } from "./event-text.ts";
 
@@ -76,7 +76,7 @@ function FilterSelect<Value extends string>({
         onValueChange={(next) => onChange(next && next !== ALL ? (next as Value) : undefined)}
         items={labels}
       >
-        <SelectTrigger id={id} className={`w-full min-w-0 ${CONTROL}`}>
+        <SelectTrigger id={id} className={`w-full min-w-0 ${SELECT_CONTROL}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

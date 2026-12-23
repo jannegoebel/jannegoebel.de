@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/_shadcn/ui/select.tsx";
-import { CONTROL } from "@/components/auth/auth-page.tsx";
+import { SELECT_CONTROL } from "@/components/auth/auth-page.tsx";
 import { clearServerError, fieldErrors } from "@/lib/form/server-errors.ts";
 
 /** A choice from a short, fixed list (design system: Select), as a field of a form. */
@@ -35,7 +35,7 @@ export function SelectField<Value extends string>({
         }}
         items={labels}
       >
-        <SelectTrigger id={field.name} className={`w-full ${CONTROL}`}>
+        <SelectTrigger id={field.name} className={`w-full ${SELECT_CONTROL}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

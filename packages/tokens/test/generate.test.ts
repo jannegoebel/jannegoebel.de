@@ -4,6 +4,7 @@ import { describe, test } from "node:test";
 import {
   fontsCss,
   generate,
+  subsetCss,
   themeCss,
   toRem,
   tokensCss,
@@ -188,4 +189,32 @@ test("the Fontsource files exist for every weight", () => {
     assert.ok(specifier);
     assert.doesNotThrow(() => import.meta.resolve(specifier), specifier);
   }
+});
+
+describe("signals.css", () => {
+  test("holds the signal colours alone, with their Tailwind theme", () => {
+    const css = subsetCss(tokens, "signal-");
+    const root = declarations(css, ":root");
+    assert.deepEqual(
+      [...root.keys()],
+      tokens.color.tokens
+        .filter(({ name }) => name.startsWith("signal-"))
+        .map(({ name }) => `--${name}`),
+    );
+    assert.equal(root.get("--signal-red"), "#fb2c36");
+    assert.equal(declarations(css, "@theme inline").get("--color-signal-red"), "var(--signal-red)");
+    assert.ok(!css.includes("--background"), "nothing of the website's own theme");
+  });
+
+  test("declares what differs in another theme, and refuses an empty subset", () => {
+    const css = subsetCss(minimal, "ink");
+    assert.equal(declarations(css, ":root").get("--ink"), "#000000");
+    assert.equal(declarations(css, ".dark").get("--ink"), "#ffffff");
+    assert.ok(!subsetCss(minimal, "same").includes(".dark"), "equal in both themes");
+    assert.throws(() => subsetCss(minimal, "nothing-"), /no colours starting with "nothing-"/);
+    assert.throws(
+      () => subsetCss({ ...minimal, color: { ...minimal.color, themes: [] } }, "ink"),
+      /at least one colour theme/,
+    );
+  });
 });

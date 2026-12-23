@@ -59,5 +59,12 @@ export function BackToSignIn() {
 
 /** Height and text of controls: touch size below md, so iOS does not zoom into a field. */
 export const CONTROL = "h-control-touch type-input-mobile md:h-control md:type-ui md:font-normal";
+/**
+ * The same for a select trigger, whose own height (`data-[size=default]:h-8`) would otherwise win
+ * and leave it shorter than the inputs beside it on the phone.
+ */
+export const SELECT_CONTROL = `${CONTROL} data-[size=default]:h-control-touch md:data-[size=default]:h-control`;
+/** The row of a field's label, as tall as the language tabs, so fields side by side line up. */
+export const FIELD_HEAD = "flex min-h-8 items-center justify-between gap-2";
 /** The one main action of a page, full width. */
 export const MAIN_ACTION = "h-control-lg w-full";

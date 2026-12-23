@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { MAX_CARD_PROPERTIES } from "./constants.ts";
 import { LocalIdSchema } from "./ids.ts";
 import type { PropertyDefinition, PropertyType } from "./properties.ts";
 
-export const MAX_CARD_PROPERTIES = 3;
+export { MAX_CARD_PROPERTIES } from "./constants.ts";
 
 const DirectionSchema = z.enum(["asc", "desc"]);
 

@@ -2,11 +2,12 @@
 
 Die Design-Tokens der Website als CSS. Quelle ist `src/website.tokens.json`, eine unveränderte Kopie der `tokens.json` aus dem Design-System [jannegoebel.de website](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX) (Stand 20.12.2026).
 
-| Datei            | Inhalt                                                                                                                                                                | Verwendet von                       |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `css/tokens.css` | CSS-Variablen: Farben für Hell (`:root`) und Dunkel (`.dark`), Abstände, Radien, Breakpoints, Geräte, Dauern, Schrift-Stacks; ab `bp-4xl` die Root-Schriftgröße 125 % | Website, Blocks, Dashboard-Vorschau |
-| `css/theme.css`  | Tailwind-4-Theme: `--color-*` auf die Variablen, Schrift, Breakpoints `sm` bis `4xl`, `rounded-code`; jeder Schriftstil als Utility `type-<name>`                     | Website, Blocks                     |
-| `css/fonts.css`  | Fontsource-Imports von IBM Plex Mono (300, 400, 400 kursiv, 500, 700), selbst gehostet                                                                                | Website                             |
+| Datei             | Inhalt                                                                                                                                                                | Verwendet von                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `css/tokens.css`  | CSS-Variablen: Farben für Hell (`:root`) und Dunkel (`.dark`), Abstände, Radien, Breakpoints, Geräte, Dauern, Schrift-Stacks; ab `bp-4xl` die Root-Schriftgröße 125 % | Website, Blocks, Dashboard-Vorschau |
+| `css/theme.css`   | Tailwind-4-Theme: `--color-*` auf die Variablen, Schrift, Breakpoints `sm` bis `4xl`, `rounded-code`; jeder Schriftstil als Utility `type-<name>`                     | Website, Blocks                     |
+| `css/fonts.css`   | Fontsource-Imports von IBM Plex Mono (300, 400, 400 kursiv, 500, 700), selbst gehostet                                                                                | Website                             |
+| `css/signals.css` | Nur die sechs Signalfarben (`--signal-*`) mit ihrem Tailwind-Theme, ohne das übrige Theme der Website                                                                 | Dashboard                           |
 
 ```css
 @import "tailwindcss";

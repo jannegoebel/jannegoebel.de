@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/_shadcn/utils.ts";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import {
   Dialog,
@@ -25,6 +26,7 @@ export function ActionDialog({
   busy = false,
   onAction,
   children,
+  className,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,11 +38,16 @@ export function ActionDialog({
   /** Runs on the main action, also when a field inside is sent with Enter. */
   onAction: () => void;
   children?: ReactNode;
+  /** E.g. a wider dialog for choices side by side. */
+  className?: string;
 }) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-w-[min(24rem,calc(100%-2rem))]">
+      <DialogContent
+        showCloseButton={false}
+        className={cn("max-w-[min(24rem,calc(100%-2rem))]", className)}
+      >
         <form
           noValidate
           className="flex flex-col gap-4"

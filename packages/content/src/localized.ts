@@ -1,12 +1,6 @@
 import { z } from "zod";
 
-/** German is the default and has no URL prefix; English lives under /en. */
-export const LANGUAGES = ["de", "en"] as const;
-export type Language = (typeof LANGUAGES)[number];
-export const DEFAULT_LANGUAGE: Language = "de";
-
-/** A value in every language: `{ de: T, en: T }`. */
-export type Localized<T> = Record<Language, T>;
+export { both, DEFAULT_LANGUAGE, LANGUAGES, type Language, type Localized } from "./languages.ts";
 
 /**
  * What the completeness check needs to know about a field. Kept in its own registry, so that
@@ -48,9 +42,4 @@ export function localizedText(max: number, options: { required?: boolean } = {})
 export function required<T extends z.ZodType>(schema: T): T {
   contentRegistry.add(schema, { kind: "required" });
   return schema;
-}
-
-/** The same value in both languages, for fields that are not translated. */
-export function both<T>(value: T): Localized<T> {
-  return { de: value, en: value };
 }

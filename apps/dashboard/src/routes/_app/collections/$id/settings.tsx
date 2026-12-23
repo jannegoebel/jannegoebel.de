@@ -1,0 +1,83 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/_shadcn/ui/tabs.tsx";
+import { CollectionGeneral } from "@/components/collections/collection-general.tsx";
+import { CollectionListSettings } from "@/components/collections/collection-list-settings.tsx";
+import { CollectionProperties } from "@/components/collections/collection-properties.tsx";
+import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
+import { FormError } from "@/components/form/form-error.tsx";
+import { Page } from "@/components/page.tsx";
+import { errorCode } from "@/lib/api/api-error.ts";
+import { getCollectionOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
+import { useLocalized } from "@/lib/i18n/localized.ts";
+import { useTranslateError } from "@/lib/i18n/translate-error.ts";
+
+const TABS = ["general", "properties", "list"] as const;
+type Tab = (typeof TABS)[number];
+
+export const Route = createFileRoute("/_app/collections/$id/settings")({
+  // The tab lives in the address, so a reload or a link keeps it.
+  validateSearch: (search): { tab?: Tab } =>
+    TABS.includes(search.tab as Tab) && search.tab !== "general" ? { tab: search.tab as Tab } : {},
+  component: CollectionSettingsPage,
+});
+
+/** A collection's settings in tabs; they apply at once, without a draft. Singletons have one. */
+function CollectionSettingsPage() {
+  const { t } = useTranslation();
+  const translateError = useTranslateError();
+  const localized = useLocalized();
+  const { id } = Route.useParams();
+  const { tab = "general" } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const collection = useQuery({
+    ...getCollectionOptions({ path: { id } }),
+    select: (result) => result.data,
+  });
+  const data = collection.data;
+
+  return (
+    <EditLanguageProvider>
+      <Page title={data ? t("collections.settingsTitle", { label: localized(data.label) }) : ""}>
+        <FormError
+          message={collection.isError ? translateError(errorCode(collection.error)) : null}
+        />
+        {collection.isPending && <Skeleton className="h-96 w-full" />}
+        {data &&
+          (data.type === "singleton" ? (
+            <CollectionGeneral key={data.id} collection={data} />
+          ) : (
+            <Tabs
+              value={tab}
+              onValueChange={(next) =>
+                void navigate({
+                  search: next === "general" ? {} : { tab: next as Tab },
+                  replace: true,
+                })
+              }
+              className="flex flex-col gap-4"
+            >
+              <TabsList variant="line" className="w-full justify-start">
+                {TABS.map((each) => (
+                  <TabsTrigger key={each} value={each} className="flex-none px-3">
+                    {t(`collections.tabs.${each}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+              <TabsContent value="general" className="flex flex-col gap-4">
+                <CollectionGeneral key={data.id} collection={data} />
+              </TabsContent>
+              <TabsContent value="properties" className="flex flex-col gap-4">
+                <CollectionProperties key={data.id} collection={data} />
+              </TabsContent>
+              <TabsContent value="list" className="flex flex-col gap-4">
+                <CollectionListSettings key={`${data.id}-${data.updatedAt}`} collection={data} />
+              </TabsContent>
+            </Tabs>
+          ))}
+      </Page>
+    </EditLanguageProvider>
+  );
+}

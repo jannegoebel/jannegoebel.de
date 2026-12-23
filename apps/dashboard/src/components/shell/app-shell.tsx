@@ -1,8 +1,16 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Badge } from "@/components/_shadcn/ui/badge.tsx";
+import { Button } from "@/components/_shadcn/ui/button.tsx";
+import { CollectionIcon } from "@/components/collections/collection-icon.tsx";
+import { CreateCollectionProvider } from "@/components/collections/create-collection.tsx";
+import { useCreateCollection } from "@/components/collections/create-collection-context.ts";
 import { cn } from "@/lib/_shadcn/utils.ts";
-import { BOTTOM_BAR, SIDEBAR, type NavigationEntry } from "./navigation.ts";
+import { useCollections } from "@/lib/content/use-collections.ts";
+import { useLocalized } from "@/lib/i18n/localized.ts";
+import { BOTTOM_BAR, type NavigationEntry, OVERVIEW, SIDEBAR } from "./navigation.ts";
 
 const FOCUS =
   "outline-none focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:ring-inset";
@@ -13,13 +21,19 @@ const FOCUS =
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="grid h-dvh w-full grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-1">
-      <Sidebar />
-      <main className="min-h-0 min-w-0 overflow-y-auto">{children}</main>
-      <BottomBar />
-    </div>
+    <CreateCollectionProvider>
+      <div className="grid h-dvh w-full grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-1">
+        <Sidebar />
+        <main className="min-h-0 min-w-0 overflow-y-auto">{children}</main>
+        <BottomBar />
+      </div>
+    </CreateCollectionProvider>
   );
 }
+
+/** Whether `pathname` is `path` or lies below it. */
+const within = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
 
 function Sidebar() {
   const { t } = useTranslation();
@@ -36,6 +50,10 @@ function Sidebar() {
         <img src="/avatar-mark-mono.png" alt="" className="size-10" />
         <span className="truncate type-app-title text-secondary-foreground">Janne Göbel</span>
       </Link>
+      <div className="flex flex-col gap-0.5">
+        <SidebarItem entry={OVERVIEW} />
+      </div>
+      <ContentGroup />
       {SIDEBAR.map((group, index) => (
         <div key={group.label ?? index} className="flex flex-col gap-0.5">
           {group.label && (
@@ -55,6 +73,56 @@ function Sidebar() {
 const SIDEBAR_ITEM =
   "flex h-8 items-center gap-2 overflow-hidden px-2 text-xs whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0";
 
+const SIDEBAR_LINK = cn(
+  SIDEBAR_ITEM,
+  FOCUS,
+  "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground",
+);
+
+/** "Content": every collection in the order of the navigation, and (+) to create one. */
+function ContentGroup() {
+  const { t } = useTranslation();
+  const create = useCreateCollection();
+  const collections = useCollections();
+  const localized = useLocalized();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="flex h-8 items-center justify-between pl-2 text-xs text-sidebar-foreground/70">
+        <p>{t("nav.content")}</p>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t("collections.create")}
+          onClick={create}
+        >
+          <Plus aria-hidden />
+        </Button>
+      </div>
+      {collections.data?.map((collection) => (
+        <Link
+          key={collection.id}
+          to="/collections/$id/settings"
+          params={{ id: collection.id }}
+          aria-current={within(pathname, `/collections/${collection.id}`) ? "page" : undefined}
+          className={SIDEBAR_LINK}
+        >
+          <CollectionIcon type={collection.type} />
+          <span className="truncate">{localized(collection.label)}</span>
+          {collection.type === "multiton" && (
+            <Badge
+              className="ml-auto"
+              aria-label={t("collections.subpages", { count: collection.subpageCount })}
+            >
+              {collection.subpageCount}
+            </Badge>
+          )}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function SidebarItem({ entry }: { entry: NavigationEntry }) {
   const { t } = useTranslation();
   const content = (
@@ -65,15 +133,7 @@ function SidebarItem({ entry }: { entry: NavigationEntry }) {
   );
   if (!entry.to) return <Placeholder className={SIDEBAR_ITEM}>{content}</Placeholder>;
   return (
-    <Link
-      to={entry.to}
-      activeOptions={{ exact: true }}
-      className={cn(
-        SIDEBAR_ITEM,
-        FOCUS,
-        "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground",
-      )}
-    >
+    <Link to={entry.to} activeOptions={{ exact: true }} className={SIDEBAR_LINK}>
       {content}
     </Link>
   );
@@ -100,7 +160,7 @@ const BOTTOM_BAR_ITEM =
 function BottomBarItem({ entry }: { entry: NavigationEntry }) {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const standsFor = entry.also?.some((path) => path === pathname) ?? false;
+  const standsFor = entry.also?.some((path) => within(pathname, path)) ?? false;
   const label = t(`nav.${entry.label}`);
   const content = (
     <>
