@@ -275,6 +275,9 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A7 – Flow-Test und Export**
 - Flow-Test: Multiton anlegen, Eigenschaft, Unterseite mit Bild, unvollständig abgelehnt, veröffentlichen, `resolve` zeigt sie, Slug ändern, alter Pfad leitet um, zurücknehmen, löschen, 7 Tage später ist das Bild weg
 - `openapi:export` und beide Clients aktuell
+- Umgesetzt:
+  - `test/collections-flow.test.ts` läuft mit API und Worker wie in Produktion: Der Worker rendert das Bild wirklich, und eine nachgestellte Website nimmt die Purges entgegen. Über den Plan hinaus prüft er die Navigation, das Vorschaubild, die Sitemap, die Versionen, dass ein zurückgenommener Stand sein Bild weiter hält und dass jeder Purge signiert ist
+  - Dokumente und Clients waren nach A6 schon aktuell; `pnpm api:generate` ändert nichts. Das sichern der Contract-Test (die Dokumente) und in CI der Schritt „Generated API clients are up to date“ (die Clients)
 
 ### Website (`apps/web`, `W`)
 
