@@ -6,7 +6,7 @@ type StoredObject = { body: Uint8Array; contentType: string; cacheControl: strin
 const UPLOAD_HOST = "https://s3.example.test";
 
 /** What the bucket's policy makes public; see infrastructure/s3-init.sh. */
-export const isPublicKey = (key: string) => key.endsWith(".webp");
+export const isPublicKey = (key: string) => key.endsWith(".webp") || key.endsWith(".jpg");
 
 /**
  * Object storage in memory. `upload` plays the browser: it only accepts a `PUT` to a presigned URL

@@ -16,6 +16,9 @@ export const S3_URL = "http://127.0.0.1:9119";
 /** The website's key for the public API; the e2e API sets it up at every start. */
 export const E2E_API_KEY = "jg_e2e-website-key-only-for-the-tests-00000000";
 
+/** Signs the worker's purge calls; API, worker and website share it. */
+export const E2E_PURGE_SECRET = "e2e-purge-secret-that-is-long-enough";
+
 /** The API's log, copied to a file: the setup code is only there. */
 export const API_LOG = join(tmpdir(), "jannegoebel-e2e-api.log");
 /** The session of the one User, made by the setup project and used by the others. */

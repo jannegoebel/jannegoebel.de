@@ -37,6 +37,10 @@ export type PublicImage = {
         height: number;
         url: string;
     }>;
+    /**
+     * A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed
+     */
+    og: string | null;
 };
 
 /**

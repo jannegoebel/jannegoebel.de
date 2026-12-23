@@ -74,7 +74,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.patch(
     "/collections/:id",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "updateCollection",
         tags: ["Collections"],
@@ -102,7 +102,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/collections/:id/properties",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "setCollectionProperties",
         tags: ["Collections"],
@@ -136,7 +136,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/collections/:id/list-settings",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "setCollectionListSettings",
         tags: ["Collections"],
@@ -166,7 +166,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/collections/:id",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "deleteCollection",
         tags: ["Collections"],
@@ -188,7 +188,7 @@ export const collectionsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/collections/:id/previous-slugs/:entryId",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "removeCollectionPreviousSlug",
         tags: ["Collections"],

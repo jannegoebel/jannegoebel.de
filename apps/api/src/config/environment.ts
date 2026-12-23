@@ -61,6 +61,8 @@ const baseSchema = z.object({
   REDIS_URL: z.string().regex(/^rediss?:\/\//, { error: "must start with redis:// or rediss://" }),
   /** Signs sessions and links; changing it signs everyone out and voids every link. */
   BETTER_AUTH_SECRET: z.string().min(32, rule("must be at least 32 characters")),
+  /** Signs the worker's calls of the website's `POST /purge`; the website has the same. */
+  WEBSITE_PURGE_SECRET: z.string().min(32, rule("must be at least 32 characters")),
   /** An OAuth client of type "Web application"; without both, Google appears nowhere. */
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),

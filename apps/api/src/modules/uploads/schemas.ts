@@ -64,6 +64,11 @@ export type UploadDocument = {
   failure: UploadFailure | null;
   /** Smallest first; known before they are written, usable once `ready`. */
   variants: StoredVariant[];
+  /**
+   * Whether the link preview (`og`) was written; uploads made before it existed get it from
+   * `uploads:reprocess`.
+   */
+  og?: boolean;
   /** The dominant color, `#rrggbb`; known once `ready`. */
   color: string | null;
   /**

@@ -17,6 +17,9 @@ export const ImageSchema = z
     variants: z
       .array(z.object({ width: z.int(), height: z.int(), url: z.string() }))
       .meta({ description: "Every size, smallest first; for `srcset`" }),
+    og: z.string().nullable().meta({
+      description: "A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed",
+    }),
   })
   .meta({ id: "Image" });
 

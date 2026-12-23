@@ -90,6 +90,13 @@
               "additionalProperties": false
             },
             "description": "Every size, smallest first; for `srcset`"
+          },
+          "og": {
+            "description": "A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -97,7 +104,8 @@
           "width",
           "height",
           "color",
-          "variants"
+          "variants",
+          "og"
         ],
         "additionalProperties": false
       },

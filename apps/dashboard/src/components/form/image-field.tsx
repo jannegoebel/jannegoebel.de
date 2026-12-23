@@ -180,7 +180,7 @@ export function ImageField({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(state.share * 100)}
-                className="absolute inset-x-0 bottom-0 h-[3px] bg-muted"
+                className="absolute inset-x-0 bottom-0 h-0.75 bg-muted"
               >
                 <span
                   className="block h-full bg-primary"

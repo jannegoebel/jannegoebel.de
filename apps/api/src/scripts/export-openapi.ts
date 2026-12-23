@@ -14,6 +14,7 @@ const environment = loadEnvironment({
   MONGO_DATABASE: "openapi-export",
   REDIS_URL: "redis://127.0.0.1:1",
   BETTER_AUTH_SECRET: "openapi-export-placeholder-secret-32chars",
+  WEBSITE_PURGE_SECRET: "openapi-export-placeholder-secret-32chars",
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: "1",
   MAIL_FROM: "openapi-export@example.com",

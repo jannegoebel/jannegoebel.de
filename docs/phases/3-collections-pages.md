@@ -263,6 +263,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Variante `og` im Worker, Bucket-Policy für `.jpg` in `infrastructure/s3-init.sh`, `uploads:reprocess` erzeugt sie für alte Uploads
 - Queue `website` mit Debounce und HMAC
 - Tests: `og` ist 1200 × 630 und ohne Metadaten; das Original bleibt privat; Purge nach Veröffentlichen genau einmal bei drei schnellen Änderungen
+- Umgesetzt:
+  - Die Regeln eines Zwecks sagen, ob er ein Vorschaubild bekommt (`og: true` für `image`). Es ist immer 1200 × 630, auch aus kleineren Bildern, aufrecht, ohne Metadaten und auf Weiß, wo das Bild transparent ist. Es liegt als `og-<token>.jpg` neben den Varianten, hat deren Token und verschwindet mit ihnen
+  - `Image` und `PublicImage` haben `og` (URL oder `null`): `null` heißt, das Upload ist älter und braucht `uploads:reprocess`. `resolve` liefert es über `seo.image.og`
+  - `infrastructure/s3-init.sh` gibt auch `*.jpg` frei; lokal einmal `docker compose -f docker-compose.dev.yml up s3-init` laufen lassen. Produktion bekommt die Policy in Phase 6 von Hand
+  - Routen, die die Website ändern, tragen `config.purgesWebsite`; nach einer erfolgreichen Antwort, aber bevor sie rausgeht, stellt ein Hook den Purge in die Queue `website`. Das sind Veröffentlichen, Zurücknehmen, Löschen, Sortieren und alte Adressen entfernen bei Pages; Ändern, Eigenschaften, Liste, Löschen und alte Adressen bei Collections; die Navigation. Eine neue Collection ist ausgeblendet und löst keinen aus; Veröffentlichen ohne Änderung löst einen aus, der dank Debounce nichts kostet
+  - Debounce über BullMQ (`deduplication` mit `extend` und `replace`): jede Änderung schiebt den Job um 2 Sekunden. Lässt er sich nicht einstellen (Redis weg), wird das geloggt und die Änderung gilt trotzdem; die Website zeigt sie dann nach ihren 60 Sekunden Cache
+  - Der Worker ruft `POST {WEBSITE_URL}/purge` mit `x-purge-timestamp` (Millisekunden) und `x-purge-signature` (HMAC-SHA256 des Zeitstempels in Hex). Die Website nimmt nur Aufrufe an, die höchstens 5 Minuten alt sind. Ein 4xx außer 429 ist endgültig, sonst sechs Versuche in etwa zweieinhalb Minuten
+  - Wie bei A1 kam der Teil von W1 mit, ohne den die Jobs scheitern würden: `WEBSITE_PURGE_SECRET` in Umgebung und Prüfung der Website und die Route `POST /purge`, die die Signatur prüft. Den Cache, den sie leert, bringt W1. API und Worker verlangen die Variable ebenfalls (mindestens 32 Zeichen)
 
 **A7 – Flow-Test und Export**
 - Flow-Test: Multiton anlegen, Eigenschaft, Unterseite mit Bild, unvollständig abgelehnt, veröffentlichen, `resolve` zeigt sie, Slug ändern, alter Pfad leitet um, zurücknehmen, löschen, 7 Tage später ist das Bild weg

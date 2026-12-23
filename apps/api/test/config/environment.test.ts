@@ -9,6 +9,7 @@ const valid = {
   MONGO_DATABASE: "jannegoebel",
   REDIS_URL: "redis://127.0.0.1:6480/0",
   BETTER_AUTH_SECRET: "a-secret-of-at-least-thirty-two-characters",
+  WEBSITE_PURGE_SECRET: "another-secret-of-thirty-two-characters",
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: "1126",
   MAIL_FROM: "info@example.test",
@@ -37,6 +38,7 @@ t.test("parses a valid environment with defaults", async (t) => {
     MONGO_DATABASE: "jannegoebel",
     REDIS_URL: valid.REDIS_URL,
     BETTER_AUTH_SECRET: valid.BETTER_AUTH_SECRET,
+    WEBSITE_PURGE_SECRET: valid.WEBSITE_PURGE_SECRET,
     MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "127.0.0.1",
     MAIL_PORT: 1126,
@@ -96,6 +98,11 @@ t.test("reports each invalid variable", async (t) => {
     ],
     ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
     ["BETTER_AUTH_SECRET", "x".repeat(31), "BETTER_AUTH_SECRET: must be at least 32 characters"],
+    [
+      "WEBSITE_PURGE_SECRET",
+      "x".repeat(31),
+      "WEBSITE_PURGE_SECRET: must be at least 32 characters",
+    ],
     ["GOOGLE_CLIENT_ID", "id", "GOOGLE_CLIENT_ID: must be set together with GOOGLE_CLIENT_SECRET"],
     [
       "GOOGLE_CLIENT_SECRET",

@@ -6,6 +6,8 @@ export type UploadPurposeRules = {
   maxBytes: number;
   /** Variant widths, smallest first. */
   widths: readonly [number, ...number[]];
+  /** Also a 1200 × 630 JPEG for link previews, which not every crawler reads as WebP. */
+  og: boolean;
 };
 
 const MEGABYTE = 1024 * 1024;
@@ -20,6 +22,7 @@ export const UPLOAD_PURPOSES = {
     types: IMAGE_TYPES,
     maxBytes: 30 * MEGABYTE,
     widths: [480, 960, 1440, 1920, 2560, 3840],
+    og: true,
   },
 } as const satisfies Record<string, UploadPurposeRules>;
 

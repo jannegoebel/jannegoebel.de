@@ -81,7 +81,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/collections/:id/pages/order",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "setSubpageOrder",
         tags: ["Pages"],
@@ -140,7 +140,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/pages/:id/publish",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "publishPage",
         tags: ["Pages"],
@@ -180,7 +180,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     "/pages/:id/unpublish",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "unpublishPage",
         tags: ["Pages"],
@@ -206,7 +206,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/pages/:id",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "deletePage",
         tags: ["Pages"],
@@ -287,7 +287,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     "/pages/:id/previous-slugs/:entryId",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "removePagePreviousSlug",
         tags: ["Pages"],

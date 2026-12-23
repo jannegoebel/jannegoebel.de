@@ -26,7 +26,7 @@ export const navigationInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   app.put(
     "/navigation",
     {
-      config: { access: "user" },
+      config: { access: "user", purgesWebsite: true },
       schema: {
         operationId: "setNavigation",
         tags: ["Navigation"],

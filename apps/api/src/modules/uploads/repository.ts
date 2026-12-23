@@ -2,7 +2,7 @@ import type { ClientSession, Db, Filter, ObjectId } from "mongodb";
 import type { UploadPurpose } from "./purposes.ts";
 import type { StoredVariant, UploadDocument, UploadState } from "./schemas.ts";
 
-type Changes = Partial<Pick<UploadDocument, "state" | "failure" | "variants" | "color">>;
+type Changes = Partial<Pick<UploadDocument, "state" | "failure" | "variants" | "color" | "og">>;
 
 /** Not yet claimed by the cleanup job. */
 const notDisposing = { disposing: { $exists: false } } as const;
@@ -113,7 +113,12 @@ export function createUploadsRepository(database: Db) {
     /** Switches to newly written variants, unless they changed meanwhile; false then. */
     replaceVariants: async (
       upload: UploadDocument,
-      next: { variantToken: string; variants: StoredVariant[]; color: string | null },
+      next: {
+        variantToken: string;
+        variants: StoredVariant[];
+        color: string | null;
+        og: boolean;
+      },
     ) => {
       const { matchedCount } = await collection.updateOne(
         { _id: upload._id, variantToken: upload.variantToken, state: "ready", ...notDisposing },

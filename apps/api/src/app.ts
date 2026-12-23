@@ -32,6 +32,7 @@ import { previewPlugin } from "./modules/preview/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
 import { websitePlugin } from "./modules/website/plugin.ts";
+import { websitePurgePlugin } from "./modules/website/purge.ts";
 import type { ImageLimits } from "./modules/uploads/variants.ts";
 import { storageFromEnvironment } from "./storage/from-environment.ts";
 import type { ObjectStore } from "./storage/object-store.ts";
@@ -126,6 +127,7 @@ export async function createApplication({
     await app.register(pagesPlugin);
     await app.register(previewPlugin, { websiteUrl: environment.WEBSITE_URL });
     await app.register(websitePlugin, { siteUrl: environment.WEBSITE_URL });
+    await app.register(websitePurgePlugin);
     await app.register(accessEnforcementPlugin, {
       authenticate: authenticateBySession(app),
       dashboardOrigin: new URL(environment.DASHBOARD_URL).origin,

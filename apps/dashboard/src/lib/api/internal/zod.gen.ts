@@ -1583,7 +1583,8 @@ export const zImage = z.object({
         width: z.int().gte(-9007199254740991).lte(9007199254740991),
         height: z.int().gte(-9007199254740991).lte(9007199254740991),
         url: z.string()
-    }))
+    })),
+    og: z.string().nullable()
 });
 
 /**
