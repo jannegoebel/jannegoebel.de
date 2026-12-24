@@ -8,6 +8,7 @@ import {
   listVersionsOptions,
   unpublishPageMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
+import type { Page } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 type PageRef = { id: string; title: string };
@@ -16,11 +17,14 @@ type DialogProps = {
   /** The page asked about; the dialog is open while there is one. */
   page: PageRef | null;
   onClose: () => void;
-  onDone: () => void;
 };
 
 /** "Unpublish": the page leaves the website; draft and versions stay. */
-export function UnpublishPageDialog({ page, onClose, onDone }: DialogProps) {
+export function UnpublishPageDialog({
+  page,
+  onClose,
+  onDone,
+}: DialogProps & { onDone: (page: Page) => void }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const unpublish = useMutation(unpublishPageMutation());
@@ -38,9 +42,9 @@ export function UnpublishPageDialog({ page, onClose, onDone }: DialogProps) {
         unpublish.mutate(
           { path: { id: page.id } },
           {
-            onSuccess: () => {
+            onSuccess: ({ data }) => {
               toast.success(t("pages.unpublished"));
-              onDone();
+              onDone(data);
             },
             onError: (failure) => {
               onClose();
@@ -54,7 +58,7 @@ export function UnpublishPageDialog({ page, onClose, onDone }: DialogProps) {
 }
 
 /** "Delete": names what goes, with the number of versions. */
-export function DeletePageDialog({ page, onClose, onDone }: DialogProps) {
+export function DeletePageDialog({ page, onClose, onDone }: DialogProps & { onDone: () => void }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const remove = useMutation(deletePageMutation());

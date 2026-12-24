@@ -1,6 +1,7 @@
 import { pathOf } from "@jg/content/plain";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { EllipsisVertical, ExternalLink, EyeOff, Trash2 } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { EllipsisVertical, ExternalLink, EyeOff, PencilLine, Trash2 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -171,6 +172,7 @@ function SubpageRow({
   const localized = useLocalized();
   const { date } = useDateFormat();
   const openOnWebsite = useOpenOnWebsite();
+  const navigate = useNavigate();
   const { setNodeRef, style, isDragging, grip } = useSortableItem(item, disabled || !manual);
   const { row } = item;
   const path = pathOf("de", collection.slug.de, row.slug.de);
@@ -186,7 +188,16 @@ function SubpageRow({
       className={cn("border-t first:border-t-0 bg-card", isDragging && "relative z-10 shadow-menu")}
     >
       {manual && <td className="py-1 pl-1">{grip}</td>}
-      {cell(<span className="type-ui">{item.name}</span>, "max-w-64 truncate")}
+      {cell(
+        <Link
+          to="/collections/$id/pages/$pageId"
+          params={{ id: collection.id, pageId: row.id }}
+          className="type-ui underline-offset-4 outline-none hover:underline focus-visible:underline"
+        >
+          {item.name}
+        </Link>,
+        "max-w-64 truncate",
+      )}
       {cell(path, "max-w-64 truncate text-muted-foreground")}
       {status &&
         cell(
@@ -216,6 +227,17 @@ function SubpageRow({
             <EllipsisVertical aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              onClick={() =>
+                void navigate({
+                  to: "/collections/$id/pages/$pageId",
+                  params: { id: collection.id, pageId: row.id },
+                })
+              }
+            >
+              <PencilLine aria-hidden />
+              {t("pages.open")}
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() =>
                 openOnWebsite(path, { live: row.state === "published" && collection.visible })

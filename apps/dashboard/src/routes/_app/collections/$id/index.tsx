@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { FilePlus, Plus, Settings } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,6 +28,7 @@ function CollectionPage() {
   const translateError = useTranslateError();
   const localized = useLocalized();
   const { id } = Route.useParams();
+  const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const collection = useQuery({
     ...getCollectionOptions({ path: { id } }),
@@ -40,8 +41,12 @@ function CollectionPage() {
     select: (result) => result.data,
   });
   const data = collection.data;
-  // A singleton is its page; until the page editor exists, its settings stand for it.
-  if (data && !multiton) return <Navigate to="/collections/$id/settings" params={{ id }} replace />;
+  // A singleton is its page.
+  if (data && !multiton && data.pageId) {
+    return (
+      <Navigate to="/collections/$id/pages/$pageId" params={{ id, pageId: data.pageId }} replace />
+    );
+  }
   const create = (
     <Button className="h-control-touch md:h-control" onClick={() => setCreating(true)}>
       <Plus aria-hidden />
@@ -99,7 +104,12 @@ function CollectionPage() {
           collectionId={id}
           open={creating}
           onClose={() => setCreating(false)}
-          onCreated={() => setCreating(false)}
+          onCreated={(page) =>
+            void navigate({
+              to: "/collections/$id/pages/$pageId",
+              params: { id, pageId: page.id },
+            })
+          }
         />
       )}
     </Page>

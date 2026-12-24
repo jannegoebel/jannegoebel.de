@@ -30,6 +30,7 @@ import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-fi
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 import { Route as AppCollectionsIdIndexRouteImport } from './routes/_app/collections/$id/index'
 import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
+import { Route as AppCollectionsIdPagesPageIdRouteImport } from './routes/_app/collections/$id/pages/$pageId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -136,6 +137,12 @@ const AppCollectionsIdSettingsRoute =
     path: '/collections/$id/settings',
     getParentRoute: () => AppRoute,
   } as any)
+const AppCollectionsIdPagesPageIdRoute =
+  AppCollectionsIdPagesPageIdRouteImport.update({
+    id: '/collections/$id/pages/$pageId',
+    path: '/collections/$id/pages/$pageId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/dev/tokens': typeof AppDevTokensRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
+  '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
 }
 export interface FileRoutesByTo {
   '/check-mail': typeof CheckMailRoute
@@ -180,6 +188,7 @@ export interface FileRoutesByTo {
   '/dev/tokens': typeof AppDevTokensRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
+  '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -204,6 +213,7 @@ export interface FileRoutesById {
   '/_app/dev/tokens': typeof AppDevTokensRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
+  '/_app/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/dev/tokens'
     | '/collections/$id/settings'
     | '/collections/$id/'
+    | '/collections/$id/pages/$pageId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/check-mail'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/dev/tokens'
     | '/collections/$id/settings'
     | '/collections/$id'
+    | '/collections/$id/pages/$pageId'
   id:
     | '__root__'
     | '/_app'
@@ -273,6 +285,7 @@ export interface FileRouteTypes {
     | '/_app/dev/tokens'
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
+    | '/_app/collections/$id/pages/$pageId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -437,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCollectionsIdSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$id/pages/$pageId': {
+      id: '/_app/collections/$id/pages/$pageId'
+      path: '/collections/$id/pages/$pageId'
+      fullPath: '/collections/$id/pages/$pageId'
+      preLoaderRoute: typeof AppCollectionsIdPagesPageIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -452,6 +472,7 @@ interface AppRouteChildren {
   AppDevTokensRoute: typeof AppDevTokensRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
+  AppCollectionsIdPagesPageIdRoute: typeof AppCollectionsIdPagesPageIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -466,6 +487,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDevTokensRoute: AppDevTokensRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,
+  AppCollectionsIdPagesPageIdRoute: AppCollectionsIdPagesPageIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -11,7 +11,7 @@ export function EmptyState({
   icon: ReactNode;
   title: string;
   text: string;
-  action: ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <Card>

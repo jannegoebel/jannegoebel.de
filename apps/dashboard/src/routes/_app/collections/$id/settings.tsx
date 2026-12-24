@@ -46,7 +46,8 @@ function CollectionSettingsPage() {
       <Page
         title={data ? t("collections.settingsTitle", { label: localized(data.label) }) : ""}
         back={
-          data?.type === "multiton" && (
+          data && (
+            // A multiton's list; a singleton's address leads on to its page.
             <Link
               to="/collections/$id"
               params={{ id }}

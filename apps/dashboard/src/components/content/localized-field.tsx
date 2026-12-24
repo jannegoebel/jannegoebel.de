@@ -28,6 +28,7 @@ export function LocalizedField({
   maxLength,
   disabled,
   action,
+  placeholder,
 }: {
   id: string;
   label: string;
@@ -43,6 +44,8 @@ export function LocalizedField({
   disabled?: boolean;
   /** Something beside the tabs, e.g. a toggle that belongs to the field. */
   action?: ReactNode;
+  /** Per language, e.g. what an empty field falls back to. */
+  placeholder?: Partial<Localized<string>>;
 }) {
   const { t } = useTranslation();
   const { language, setLanguage } = useEditLanguage();
@@ -69,6 +72,7 @@ export function LocalizedField({
     lang: language,
     maxLength,
     disabled,
+    placeholder: placeholder?.[language],
   };
 
   return (

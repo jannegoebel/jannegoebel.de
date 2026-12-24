@@ -2,6 +2,12 @@
  * The blocks as data, without React: what the API stores and checks, and what it hands the
  * website after resolving. Renderers are in `@jg/blocks/render`.
  */
+import {
+  type PropertyDefinition,
+  propertyValuesSchema,
+  SingletonMetaSchema,
+  SubpageMetaSchema,
+} from "@jg/content";
 import { z } from "zod";
 import {
   ColumnsBlockSchema,
@@ -45,6 +51,21 @@ export const BlocksSchema = z
   .refine((blocks) => duplicateBlockIds(blocks).length === 0, {
     error: "Block ids must be unique",
   });
+
+/**
+ * A page's content as its kind and its collection's properties allow: what the API stores, and
+ * what the API and the dashboard find missing fields in.
+ */
+export function pageContentSchema(
+  kind: "singleton" | "subpage",
+  definitions: PropertyDefinition[],
+) {
+  return z.object({
+    meta: kind === "singleton" ? SingletonMetaSchema : SubpageMetaSchema,
+    blocks: BlocksSchema,
+    properties: kind === "singleton" ? z.strictObject({}) : propertyValuesSchema(definitions),
+  });
+}
 
 export const ResolvedBlockSchema = z.discriminatedUnion("type", [
   ...RESOLVED_INNER_BLOCK_SCHEMAS,

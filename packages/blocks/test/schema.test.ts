@@ -1,4 +1,4 @@
-import { formatPath, missingFields } from "@jg/content";
+import { formatPath, missingFields, type PropertyDefinition } from "@jg/content";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BLOCK_TYPE_ORDER, BLOCK_TYPES, emptyBlock } from "../src/registry.ts";
@@ -10,6 +10,7 @@ import {
   blocksUploads,
   duplicateBlockIds,
   isExternal,
+  pageContentSchema,
   ResolvedBlockSchema,
   resolveBlocks,
 } from "../src/schema.ts";
@@ -317,4 +318,35 @@ test("every type has its entry, and a new block of it is a valid draft", () => {
     assert.equal(BLOCK_TYPES[type].inColumns, type !== "columns");
   }
   assert.equal(BLOCK_TYPES.property.multitonOnly, true);
+});
+
+test("a page's content follows its kind and its collection's properties", () => {
+  const meta = {
+    title: t("Projekt", "Project"),
+    seoTitle: empty,
+    seoDescription: empty,
+    ogImage: null,
+  };
+  const subpageMeta = {
+    ...meta,
+    slug: t("projekt", "project"),
+    teaser: { de: "Kurz", en: "" },
+    cover: null,
+    publishedAt: null,
+  };
+  const status: PropertyDefinition = {
+    id: "status",
+    type: "select",
+    name: t("Status"),
+    translatable: false,
+    options: [{ id: "live", label: t("live"), color: "green" }],
+  };
+  const singleton = pageContentSchema("singleton", []);
+  assert.ok(singleton.safeParse({ meta, blocks: [], properties: {} }).success);
+  assert.ok(!singleton.safeParse({ meta, blocks: [], properties: { status: "live" } }).success);
+  const subpage = pageContentSchema("subpage", [status]);
+  const content = { meta: subpageMeta, blocks: PAGE, properties: { status: "live" } };
+  assert.ok(subpage.safeParse(content).success);
+  assert.ok(!subpage.safeParse({ ...content, properties: { status: "gone" } }).success);
+  assert.deepEqual(missingFields(subpage, content).map(formatPath).slice(0, 1), ["meta.teaser.en"]);
 });

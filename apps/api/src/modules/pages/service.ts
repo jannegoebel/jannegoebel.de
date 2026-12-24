@@ -1,4 +1,4 @@
-import { type Block, BlocksSchema, blocksProperties, blocksUploads } from "@jg/blocks/schema";
+import { type Block, blocksProperties, blocksUploads, pageContentSchema } from "@jg/blocks/schema";
 import {
   formatPath,
   LANGUAGES,
@@ -8,16 +8,12 @@ import {
   missingFields,
   type PropertyDefinition,
   propertyUploads,
-  propertyValuesSchema,
   pruneValues,
-  SingletonMetaSchema,
   slugify,
   type SubpageMeta,
-  SubpageMetaSchema,
 } from "@jg/content";
 import { type ClientSession, type MongoClient, ObjectId } from "mongodb";
 import { randomBytes } from "node:crypto";
-import { z } from "zod";
 import type { ErrorIssue } from "../../errors/app-error.ts";
 import { CoreError } from "../../errors/core-errors.ts";
 import type { CollectionsRepository } from "../collections/repository.ts";
@@ -79,14 +75,6 @@ function stateOf(page: PageDocument): PageState {
 }
 
 /** The schema a page's content has to fit: its kind's meta, the blocks, its collection's values. */
-function contentSchema(page: Pick<PageDocument, "kind">, definitions: PropertyDefinition[]) {
-  return z.object({
-    meta: page.kind === "singleton" ? SingletonMetaSchema : SubpageMetaSchema,
-    blocks: BlocksSchema,
-    properties: page.kind === "singleton" ? z.strictObject({}) : propertyValuesSchema(definitions),
-  });
-}
-
 /** Fresh ids for the blocks of a template, so a page never shares them with another. */
 function withNewIds(blocks: Block[]): Block[] {
   const id = () => randomBytes(9).toString("base64url");
@@ -147,7 +135,7 @@ export function createPagesService(dependencies: PagesDependencies) {
 
   /** Every field of the draft that keeps it from being published. */
   function missingOf(page: PageDocument, definitions: PropertyDefinition[]): MissingField[] {
-    return missingFields(contentSchema(page, definitions), page.draft);
+    return missingFields(pageContentSchema(page.kind, definitions), page.draft);
   }
 
   /**
@@ -155,7 +143,7 @@ export function createPagesService(dependencies: PagesDependencies) {
    * only, and property blocks only on subpages, for properties that exist.
    */
   function validDraft(page: PageDocument, content: PageContent, definitions: PropertyDefinition[]) {
-    const parsed = contentSchema(page, definitions).safeParse(content);
+    const parsed = pageContentSchema(page.kind, definitions).safeParse(content);
     if (!parsed.success) {
       throw CoreError("validation_failed", {
         issues: parsed.error.issues.map((issue) => ({

@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/ale
 import { Badge } from "@/components/_shadcn/ui/badge.tsx";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
+import { FIELD_HEAD } from "@/components/auth/auth-page.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import type { Image, Upload } from "@/lib/api/internal/types.gen.ts";
@@ -272,9 +273,12 @@ export function ImageField({
 
   return (
     <Field data-invalid={invalid || undefined}>
-      <FieldLabel htmlFor={id} className="font-medium">
-        {label}
-      </FieldLabel>
+      {/* As high as the language tabs of the fields beside it. */}
+      <div className={FIELD_HEAD}>
+        <FieldLabel htmlFor={id} className="font-medium">
+          {label}
+        </FieldLabel>
+      </div>
       <input
         ref={input}
         id={id}

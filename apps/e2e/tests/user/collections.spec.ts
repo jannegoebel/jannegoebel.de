@@ -33,8 +33,8 @@ async function createCollection(
     .click();
   await dialog.getByRole("textbox", { name: "Label", exact: true }).fill(label.en);
   await dialog.getByRole("button", { name: "Anlegen" }).click();
-  // A multiton opens its subpages, a singleton for now its settings.
-  await expect(page).toHaveURL(/\/collections\/[0-9a-f]{24}(\/settings)?$/);
+  // A multiton opens its subpages, a singleton its page.
+  await expect(page).toHaveURL(/\/collections\/[0-9a-f]{24}(\/pages\/[0-9a-f]{24})?$/);
   await expect(page.getByText(`„${label.de}“ angelegt`)).toBeVisible();
   return /collections\/([0-9a-f]{24})/.exec(page.url())![1]!;
 }
@@ -66,6 +66,10 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
     await create.getByRole("textbox", { name: "Titel", exact: true }).fill("Personal v2");
     await create.getByRole("button", { name: "Anlegen" }).click();
     await expect(page.getByText("„Personal v2“ angelegt")).toBeVisible();
+    // The new subpage opens in the editor; back leads to the list.
+    await expect(page).toHaveURL(new RegExp(`/collections/${projects}/pages/[0-9a-f]{24}$`));
+    await expect(page.getByRole("heading", { name: "Personal v2" })).toBeVisible();
+    await page.getByRole("link", { name: `Zurück zu Projekte ${stamp}` }).click();
     const row = page.getByRole("row", { name: /Personal v2/ });
     await expect(row).toContainText(`/projekte-${stamp}/personal-v2`);
     await expect(row).toContainText("Entwurf");
@@ -154,6 +158,11 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
       en: `About ${stamp}`,
     });
     ids.push(about);
+    // A singleton is its page; its settings are in the menu and have no properties.
+    await expect(page.getByRole("heading", { name: `Über mich ${stamp}` })).toBeVisible();
+    await page.getByRole("button", { name: "Weitere Aktionen" }).click();
+    await page.getByRole("menuitem", { name: "Einstellungen der Collection" }).click();
+    await expect(page).toHaveURL(`${DASHBOARD_URL}/collections/${about}/settings`);
     await expect(page.getByRole("tab", { name: "Eigenschaften" })).toHaveCount(0);
 
     // The newest collection comes last; the keyboard moves it up by one.

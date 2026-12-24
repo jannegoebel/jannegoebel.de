@@ -1,34 +1,30 @@
 import { pathOf } from "@jg/content/plain";
-import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { Field, FieldDescription, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
-import { removeCollectionPreviousSlugMutation } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import type { PreviousSlug } from "@/lib/api/internal/types.gen.ts";
-import { useCollectionSaved } from "@/lib/content/collection-cache.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 /**
  * "Redirects from": every old address with its date and "Remove". Removing asks nothing; the toast
  * offers "Undo", and the address goes only once the toast does, since nothing can bring it back.
+ * Collections and pages both have them; `onRemove` asks the API.
  */
 export function PreviousSlugs({
   previousSlugs,
-  remove,
+  onRemove,
 }: {
   previousSlugs: PreviousSlug[];
-  remove: { collection: string };
+  onRemove: (entryId: string) => Promise<unknown>;
 }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const { date } = useDateFormat();
-  const saved = useCollectionSaved();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const removal = useMutation(removeCollectionPreviousSlugMutation());
   const shown = previousSlugs.filter(({ id }) => !hidden.has(id));
   const toggle = (id: string, hide: boolean) =>
     setHidden((current) => {
@@ -43,16 +39,10 @@ export function PreviousSlugs({
     let undone = false;
     const commit = () => {
       if (undone) return;
-      removal.mutate(
-        { path: { id: remove.collection, entryId: entry.id } },
-        {
-          onSuccess: ({ data }) => saved(data),
-          onError: (failure) => {
-            toggle(entry.id, false);
-            toast.error(translateError(errorCode(failure)));
-          },
-        },
-      );
+      onRemove(entry.id).catch((failure: unknown) => {
+        toggle(entry.id, false);
+        toast.error(translateError(errorCode(failure)));
+      });
     };
     toast(t("previousSlugs.removed", { path: pathOf(entry.language, entry.slug) }), {
       action: {

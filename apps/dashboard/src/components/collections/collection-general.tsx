@@ -28,6 +28,7 @@ import {
   deleteCollectionMutation,
   getNavigationQueryKey,
   listCollectionsQueryKey,
+  removeCollectionPreviousSlugMutation,
   updateCollectionMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import type { Collection } from "@/lib/api/internal/types.gen.ts";
@@ -56,6 +57,7 @@ export function CollectionGeneral({ collection }: { collection: Collection }) {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const update = useMutation(updateCollectionMutation());
+  const removePreviousSlug = useMutation(removeCollectionPreviousSlugMutation());
   const host = new URL(config.websiteUrl).host;
 
   const submit = async () => {
@@ -163,7 +165,12 @@ export function CollectionGeneral({ collection }: { collection: Collection }) {
               <div className="md:col-span-2">
                 <PreviousSlugs
                   previousSlugs={collection.previousSlugs}
-                  remove={{ collection: collection.id }}
+                  onRemove={async (entryId) => {
+                    const { data } = await removePreviousSlug.mutateAsync({
+                      path: { id: collection.id, entryId },
+                    });
+                    saved(data);
+                  }}
                 />
               </div>
             )}
