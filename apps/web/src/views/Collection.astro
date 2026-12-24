@@ -1,0 +1,27 @@
+---
+import type { Resolved } from "../lib/api/resolve.ts";
+import NotFound from "./NotFound.astro";
+import Overview from "./Overview.astro";
+import Singleton from "./Singleton.astro";
+import Subpage from "./Subpage.astro";
+import Unavailable from "./Unavailable.astro";
+
+// What `resolve` found at a path of the collections; the page set status and redirect before.
+interface Props {
+  resolved: Exclude<Resolved, { kind: "redirect" }>;
+}
+
+const { resolved } = Astro.props;
+---
+
+{resolved.kind === "singleton" ? (
+  <Singleton resolved={resolved} />
+) : resolved.kind === "subpage" ? (
+  <Subpage resolved={resolved} />
+) : resolved.kind === "overview" ? (
+  <Overview resolved={resolved} />
+) : resolved.kind === "unavailable" ? (
+  <Unavailable />
+) : (
+  <NotFound navigation={resolved.kind === "not_found" ? resolved.navigation : undefined} />
+)}

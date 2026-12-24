@@ -2,13 +2,19 @@
 import { moduleAlternates, toLocale } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import Layout from "../layouts/Layout.astro";
+import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
 import { BUTTON, LABEL } from "../lib/button.ts";
+
+interface Props {
+  /** From `resolve`, when it answered `not_found`. */
+  navigation?: PublicNavigation;
+}
 
 const locale = toLocale(Astro.currentLocale);
 const t = textsFor(locale).notFound;
 ---
 
-<Layout title={t.title}>
+<Layout title={t.title} navigation={Astro.props.navigation}>
   <div class="grid min-h-full place-items-center">
     <div class="flex flex-col items-center gap-4 text-center">
       <h1 class="text-3xl text-destructive">{t.title}</h1>

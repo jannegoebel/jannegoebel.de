@@ -220,14 +220,16 @@ export function createWebsiteService({
     const cardImage = settings.cardImage;
     const subpages: Card[] = list.map(({ page, content, day }) => {
       const meta = content.meta as SubpageMeta;
+      const cover = imageOf(images, meta.cover);
+      const logo = cardImage ? imageOf(images, content.properties[cardImage]) : null;
       return {
         id: page._id.toHexString(),
         title: meta.title[language],
         teaser: meta.teaser[language] || null,
         path: pathOf(language, collection.slug[language], meta.slug[language]),
-        image:
-          (cardImage && imageOf(images, content.properties[cardImage])) ||
-          imageOf(images, meta.cover),
+        image: logo ?? cover,
+        cover,
+        logo,
         date: day,
         properties: cardProperties(collection, content, language),
       };

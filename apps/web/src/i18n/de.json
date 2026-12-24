@@ -19,5 +19,26 @@
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr).",
     "home": "Zur Startseite"
+  },
+  "overview": {
+    "filter": "Nach {name} filtern",
+    "all": "Alle",
+    "empty": "Hier ist noch nichts.",
+    "emptyFiltered": "Keine {collection} mit diesem Filter.",
+    "showAll": "Alle zeigen",
+    "previous": "Vorherige {collection}",
+    "next": "Weitere {collection}",
+    "page": "Seite {page} von {count}"
+  },
+  "lightbox": {
+    "label": "Bild {number} von {count}",
+    "close": "Schließen",
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild"
+  },
+  "unavailable": {
+    "title": "Gerade nicht erreichbar",
+    "description": "Die Seite ist gleich wieder da. Versuch es in ein paar Minuten noch einmal.",
+    "reload": "Neu laden"
   }
 }

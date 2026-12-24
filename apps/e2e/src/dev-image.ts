@@ -7,10 +7,10 @@ export const PHOTO = await readFile(new URL("../fixtures/photo.jpg", import.meta
 export const PHOTO_WIDTHS = [480, 960, 1440, 1600];
 
 /**
- * Makes the photo the dev image the way the dashboard does: announce, PUT to the bucket,
- * complete, wait until ready, set. Needs the signed-in User's request context.
+ * Uploads the photo the way the dashboard does: announce, PUT to the bucket, complete, wait until
+ * ready. Needs the signed-in User's request context; returns the upload's id.
  */
-export async function setDevImage(request: APIRequestContext): Promise<string> {
+export async function uploadPhoto(request: APIRequestContext): Promise<string> {
   const headers = { origin: DASHBOARD_URL };
   const announced = await request.post(`${API_URL}/internal/v1/uploads`, {
     headers,
@@ -32,10 +32,16 @@ export async function setDevImage(request: APIRequestContext): Promise<string> {
       },
     )
     .toBe("ready");
+  return upload.id;
+}
+
+/** Makes a newly uploaded photo the dev image, as the dashboard does. */
+export async function setDevImage(request: APIRequestContext): Promise<string> {
+  const id = await uploadPhoto(request);
   const set = await request.put(`${API_URL}/internal/v1/dev/image`, {
-    headers,
-    data: { uploadId: upload.id },
+    headers: { origin: DASHBOARD_URL },
+    data: { uploadId: id },
   });
   expect(set.status()).toBe(200);
-  return upload.id;
+  return id;
 }

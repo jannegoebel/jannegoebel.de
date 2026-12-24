@@ -19,5 +19,26 @@
     "title": "Page not found",
     "description": "This address does not exist (any more).",
     "home": "Go to the home page"
+  },
+  "overview": {
+    "filter": "Filter by {name}",
+    "all": "All",
+    "empty": "Nothing here yet.",
+    "emptyFiltered": "No {collection} with this filter.",
+    "showAll": "Show all",
+    "previous": "Previous {collection}",
+    "next": "More {collection}",
+    "page": "Page {page} of {count}"
+  },
+  "lightbox": {
+    "label": "Image {number} of {count}",
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image"
+  },
+  "unavailable": {
+    "title": "Unavailable right now",
+    "description": "The page will be back shortly. Try again in a few minutes.",
+    "reload": "Reload"
   }
 }

@@ -1,0 +1,44 @@
+---
+import { Image } from "@jg/blocks/image";
+import type { Locale } from "../../i18n/routes.ts";
+import type { PublicCard } from "../../lib/api/public/types.gen.ts";
+import CardProperties from "./CardProperties.astro";
+
+// The subpages below lg (design system: OverviewTiles): 15rem squares, centred, with the card
+// image whole (`contain`), the title and the card properties. The first image loads at once.
+// Without its colour while it loads: beside a contained image it would fill the rest of the box.
+interface Props {
+  cards: PublicCard[];
+  locale: Locale;
+}
+
+const { cards, locale } = Astro.props;
+const SIZES = "(min-width: 2560px) 19rem, 15rem";
+---
+
+<ul class="grid w-full grid-cols-[repeat(auto-fit,15rem)] justify-center gap-4 [grid-auto-rows:15rem] lg:hidden">
+  {cards.map((card, index) => (
+    <li class="contents">
+      <a
+        href={card.path}
+        class="grid grid-rows-[minmax(0,1fr)_auto] gap-2 bg-tile p-2 hover:bg-accent hover:text-on-accent"
+      >
+        <div class="relative overflow-hidden">
+          {card.image && (
+            <Image
+              image={{ ...card.image, color: null }}
+              alt=""
+              sizes={SIZES}
+              priority={index === 0}
+              className="absolute inset-0 size-full object-contain"
+            />
+          )}
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <p class="truncate text-base/6 font-bold">{card.title}</p>
+          <CardProperties properties={card.properties} locale={locale} />
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>

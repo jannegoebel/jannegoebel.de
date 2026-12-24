@@ -1410,7 +1410,29 @@
                 "type": "null"
               }
             ],
-            "description": "The card image property's value, else the cover"
+            "description": "The card image property's value, else the cover: what a tile shows"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicImage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cover alone: what a strip shows, beside the logo"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicImage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The card image property's value alone"
           },
           "date": {
             "type": "string",
@@ -1430,6 +1452,8 @@
           "teaser",
           "path",
           "image",
+          "cover",
+          "logo",
           "date",
           "properties"
         ],

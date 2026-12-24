@@ -7,30 +7,37 @@ import { BUTTON, LABEL, LABEL_SM } from "../lib/button.ts";
 
 interface Props {
   locale: Locale;
+  /** Already at hand when the page came from `resolve`. */
+  navigation?: PublicNavigation;
 }
 
-const { locale } = Astro.props;
+const { locale, navigation } = Astro.props;
 const t = textsFor(locale).navigation;
 const home = moduleAlternates("home")[locale];
 
 // The entries come from the dashboard, through the cache. Without the API and without an answer
 // from the last 24 hours there are none, and Home is left: a page that can still be shown keeps
 // its way back.
-let entries: PublicNavigation["entries"] = [];
-try {
-  entries = (await apiCache.get("navigation", () => dataOf(getNavigation({ throwOnError: true }))))
-    .entries;
-} catch (error) {
-  console.error("navigation_unavailable", error instanceof Error ? error.message : error);
+let entries: PublicNavigation["entries"] = navigation?.entries ?? [];
+if (!navigation) {
+  try {
+    entries = (
+      await apiCache.get("navigation", () => dataOf(getNavigation({ throwOnError: true })))
+    ).entries;
+  } catch (error) {
+    console.error("navigation_unavailable", error instanceof Error ? error.message : error);
+  }
 }
 const current = (path: string) => (isCurrent(path, Astro.url.pathname) ? "page" : undefined);
 // Every page is below Home, so only its own address makes it current.
 const atHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === home;
 ---
 
+<!-- Relative, so the hidden label of Home stays inside the box when the entries scroll: else,
+  placed against the viewport, it widens the page on a phone. -->
 <header
   data-scroll-x
-  class="flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:justify-end md:gap-8 md:px-8 md:py-4"
+  class="relative flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:justify-end md:gap-8 md:px-8 md:py-4"
 >
   <nav aria-label={t.label} class="contents">
     {entries.map((entry) => (

@@ -76,7 +76,13 @@ const CardSchema = z
     teaser: z.string().nullable(),
     path: z.string(),
     image: PublicImageSchema.nullable().meta({
-      description: "The card image property's value, else the cover",
+      description: "The card image property's value, else the cover: what a tile shows",
+    }),
+    cover: PublicImageSchema.nullable().meta({
+      description: "The cover alone: what a strip shows, beside the logo",
+    }),
+    logo: PublicImageSchema.nullable().meta({
+      description: "The card image property's value alone",
     }),
     date: z.iso.date(),
     properties: z.array(ResolvedPropertySchema),

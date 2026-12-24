@@ -1,0 +1,68 @@
+---
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import type { Locale } from "../../i18n/routes.ts";
+import { textsFor } from "../../i18n/texts.ts";
+import { BUTTON_ICON } from "../../lib/button.ts";
+
+// The lightbox of the galleries (design system: GalleryLightbox), once per page with blocks:
+// counter and close above, the image with previous and next, the caption below. The script opens
+// it from a gallery's link and turns the carousels (`src/scripts/gallery.ts`); without it every
+// image links to its largest variant and a carousel only scrolls.
+interface Props {
+  locale: Locale;
+}
+
+const t = textsFor(Astro.props.locale).lightbox;
+const DISABLED = "aria-disabled:cursor-default aria-disabled:opacity-40";
+---
+
+<dialog
+  data-lightbox-dialog
+  data-label={t.label}
+  class="fixed inset-0 m-0 size-full max-h-none max-w-none bg-tile p-4 text-foreground backdrop-blur-sm backdrop:bg-transparent open:grid open:place-items-center md:p-8"
+>
+  <div class="grid size-full max-w-[120ch] grid-rows-[auto_minmax(0,1fr)_auto] gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <p data-lightbox-count class="text-xs"></p>
+      <button type="button" data-lightbox-close aria-label={t.close} class={BUTTON_ICON}>
+        <X aria-hidden />
+      </button>
+    </div>
+    <div class="grid min-h-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+      <button
+        type="button"
+        data-lightbox-previous
+        aria-label={t.previous}
+        class:list={[BUTTON_ICON, DISABLED]}
+      >
+        <ChevronLeft aria-hidden />
+      </button>
+      <div class="relative h-full min-h-0 touch-pan-y">
+        <img
+          data-lightbox-image
+          alt=""
+          sizes="100vw"
+          class="absolute inset-0 size-full object-contain"
+        />
+      </div>
+      <button
+        type="button"
+        data-lightbox-next
+        aria-label={t.next}
+        class:list={[BUTTON_ICON, DISABLED]}
+      >
+        <ChevronRight aria-hidden />
+      </button>
+    </div>
+    <p
+      data-lightbox-caption
+      class="min-h-4 text-center text-xs normal-case text-muted-foreground"
+    ></p>
+  </div>
+</dialog>
+
+<script>
+  import { setUpGalleries } from "../../scripts/gallery.ts";
+
+  setUpGalleries(document);
+</script>

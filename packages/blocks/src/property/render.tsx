@@ -3,7 +3,8 @@ import { isExternal } from "../common.ts";
 import { LinkButton } from "../link-button/render.tsx";
 import type { ResolvedPropertyBlock } from "./schema.ts";
 
-const DOT: Record<SignalColor, string> = {
+/** The dot of a status in its signal colour; red ones pulse. */
+export const SIGNAL_DOT: Record<SignalColor, string> = {
   red: "bg-signal-red animate-pulse",
   "red-soft": "bg-signal-red-soft animate-pulse",
   green: "bg-signal-green",
@@ -33,7 +34,7 @@ export function PropertyValue({
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className={`size-3 shrink-0 rounded-full ${DOT[display.color]}`}
+            className={`size-3 shrink-0 rounded-full ${SIGNAL_DOT[display.color]}`}
           />
           <span className="text-xs">{display.label}</span>
         </span>

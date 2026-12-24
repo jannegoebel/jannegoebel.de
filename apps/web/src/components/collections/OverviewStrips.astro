@@ -1,0 +1,131 @@
+---
+import { Image } from "@jg/blocks/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Locale } from "../../i18n/routes.ts";
+import { fill, textsFor } from "../../i18n/texts.ts";
+import type { PublicCard } from "../../lib/api/public/types.gen.ts";
+import { BUTTON_ICON } from "../../lib/button.ts";
+import { stripFillers } from "../../lib/pages.ts";
+import CardProperties from "./CardProperties.astro";
+
+// The subpages from lg (design system: OverviewStrips): narrow strips that open on hover or focus
+// and show the cover in colour; closed, the whole face is grey, its loading colour too. A page has
+// 5 strips, 10 from 2xl; empty strips fill the last one. The box is as wide as a page with one
+// strip open, and grows with it, so the row stays centred. Without JavaScript it scrolls; the
+// script shows the chevrons and turns the pages (`src/scripts/strips.ts`).
+interface Props {
+  cards: PublicCard[];
+  locale: Locale;
+  /** The collection's label, for the buttons: "Weitere Projekte". */
+  label: string;
+}
+
+const { cards, locale, label } = Astro.props;
+const t = textsFor(locale).overview;
+const fillers = stripFillers(cards.length);
+
+// Strip 4rem, open 40rem; from xl 5rem and 50rem. The face and the bar keep the open width, so
+// opening only uncovers them.
+const STRIP =
+  "group relative grid w-16 shrink-0 grid-rows-[minmax(0,1fr)_4rem] overflow-hidden xl:w-20 xl:grid-rows-[minmax(0,1fr)_5rem]";
+const REVEAL =
+  "transition-[width] delay-(--duration-reveal-delay) duration-(--duration-reveal) ease-out hover:w-160 focus-visible:w-160 xl:hover:w-200 xl:focus-visible:w-200";
+const WIDE = "w-160 xl:w-200";
+const MEDIA_SIZES = "(min-width: 2560px) 63rem, (min-width: 1280px) 50rem, 40rem";
+const LOGO_SIZES = "(min-width: 1280px) 4.5rem, 3.5rem";
+---
+
+<div
+  data-strips={cards.length}
+  class="hidden h-[min(35rem,70dvh)] w-full items-center justify-center gap-2 lg:flex xl:h-[min(40rem,70dvh)] 4xl:h-[min(45rem,70dvh)]"
+>
+  <button
+    type="button"
+    data-strips-previous
+    hidden
+    aria-disabled="true"
+    aria-label={fill(t.previous, { collection: label })}
+    class:list={[BUTTON_ICON, "aria-disabled:cursor-default aria-disabled:opacity-40"]}
+  >
+    <ChevronLeft aria-hidden />
+  </button>
+  <ul
+    data-strips-box
+    data-scroll-x
+    class="flex h-full max-w-[min(100%,22rem)] min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none] transition-[max-width] delay-(--duration-reveal-delay) duration-(--duration-reveal) ease-out has-[>li>a:hover,>li>a:focus-visible]:max-w-[min(100%,58rem)] xl:max-w-[min(100%,27rem)] xl:has-[>li>a:hover,>li>a:focus-visible]:max-w-[min(100%,72rem)] 2xl:max-w-[min(100%,54.5rem)] 2xl:has-[>li>a:hover,>li>a:focus-visible]:max-w-[min(100%,99.5rem)] motion-reduce:transition-none"
+  >
+    {cards.map((card, index) => (
+      <li class:list={["flex shrink-0", index % 5 === 0 && "snap-start"]} data-strip>
+        <a
+          href={card.path}
+          class:list={[
+            STRIP,
+            REVEAL,
+            "hover:bg-accent hover:text-on-accent focus-visible:bg-accent focus-visible:text-on-accent motion-reduce:transition-none",
+          ]}
+        >
+          <div
+            class:list={[
+              WIDE,
+              "relative bg-tile grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0",
+            ]}
+          >
+            {card.cover && (
+              <Image
+                image={card.cover}
+                alt=""
+                sizes={MEDIA_SIZES}
+                priority={index === 0}
+                className="absolute inset-0 size-full object-cover"
+              />
+            )}
+          </div>
+          <div
+            class:list={[
+              WIDE,
+              "grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-1 bg-tile p-1 xl:grid-cols-[4.5rem_minmax(0,1fr)_auto]",
+            ]}
+          >
+            {card.logo ? (
+              <Image
+                image={{ ...card.logo, color: null }}
+                alt=""
+                sizes={LOGO_SIZES}
+                className="size-14 object-contain xl:size-18"
+              />
+            ) : (
+              <span />
+            )}
+            <p class="truncate text-2xl/8 font-bold">{card.title}</p>
+            <CardProperties properties={card.properties} locale={locale} class="pr-2" />
+          </div>
+        </a>
+      </li>
+    ))}
+    {Array.from({ length: fillers.always + fillers.wide }, (_, index) => (
+      <li
+        aria-hidden="true"
+        class:list={[
+          "w-16 shrink-0 bg-tile xl:w-20",
+          index >= fillers.always && "hidden 2xl:block",
+        ]}
+      />
+    ))}
+  </ul>
+  <button
+    type="button"
+    data-strips-next
+    hidden
+    aria-label={fill(t.next, { collection: label })}
+    class:list={[BUTTON_ICON, "aria-disabled:cursor-default aria-disabled:opacity-40"]}
+  >
+    <ChevronRight aria-hidden />
+  </button>
+  <p data-strips-status data-text={t.page} aria-live="polite" class="sr-only"></p>
+</div>
+
+<script>
+  import { setUpStrips } from "../../scripts/strips.ts";
+
+  for (const row of document.querySelectorAll<HTMLElement>("[data-strips]")) setUpStrips(row);
+</script>

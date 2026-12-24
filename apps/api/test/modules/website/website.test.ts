@@ -171,6 +171,8 @@ t.test("an overview, a subpage and a singleton resolve in both languages", async
       teaser: "The website.",
       path: "/en/projects/personal-v2-en",
       image: overview.subpages[0].image,
+      cover: overview.subpages[0].cover,
+      logo: overview.subpages[0].image,
       date: "2026-03-01",
       properties: [
         {
@@ -188,6 +190,8 @@ t.test("an overview, a subpage and a singleton resolve in both languages", async
     "the logo before the cover",
   );
   t.notOk("id" in overview.subpages[0].image, "images have no upload id");
+  t.not(overview.subpages[0].cover, null, "a strip has the cover beside the logo");
+  t.not(overview.subpages[0].cover.url, overview.subpages[0].logo.url);
 
   const german = await resolve("/projekte/personal-v2/");
   t.match(german, {

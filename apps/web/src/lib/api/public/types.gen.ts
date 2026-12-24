@@ -325,9 +325,17 @@ export type PublicCard = {
     teaser: string | null;
     path: string;
     /**
-     * The card image property's value, else the cover
+     * The card image property's value, else the cover: what a tile shows
      */
     image: PublicImage | null;
+    /**
+     * The cover alone: what a strip shows, beside the logo
+     */
+    cover: PublicImage | null;
+    /**
+     * The card image property's value alone
+     */
+    logo: PublicImage | null;
     date: string;
     properties: Array<PublicProperty>;
 };

@@ -15,7 +15,7 @@ import type { ResolvedBlock } from "./schema.ts";
 import { TableView } from "./table/render.tsx";
 
 export { LinkButton } from "./link-button/render.tsx";
-export { PropertyValue } from "./property/render.tsx";
+export { PropertyValue, SIGNAL_DOT } from "./property/render.tsx";
 
 type Context = { language: Language; siteUrl: string };
 

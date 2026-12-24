@@ -304,6 +304,18 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **W3 – Routen und Blocks**
 - Catch-all für Singleton, Übersicht (Kacheln, Streifen, Filter) und Unterseite; Galerie-Lightbox und Blättern der Streifen als kleine Skripte
 - E2E: jede Art von Seite in vier Geräten ohne Überlauf; das erste Bild lädt sofort; Filter ohne JavaScript
+- Umgesetzt:
+  - `src/pages/[...path].astro` und `en/[...path].astro` fragen `resolve` über den Cache (Schlüssel mit Pfad und `?filter=`) und zeigen Singleton, Übersicht oder Unterseite. `redirect` antwortet 301 und behält die Query; `not_found` und eine Ablehnung des API sind 404; ist das API weg und keine Antwort im Cache, kommt die Fehlerseite mit 503, `Retry-After: 60` und `noindex`. Die Navigation kommt dabei aus der Antwort von `resolve`, ohne zweite Anfrage
+  - Singleton: Titel als H1, darunter die Blocks; das erste Bild lädt sofort. Unterseite: Titelbild in der Spaltenbreite (16:9, lädt sofort, sonst der erste Bild-Block), Kopf mit Logo, Titel, Datum (`19.12.2026`, englisch `Dec 19, 2026`) und den Karten-Eigenschaften; eine URL-Eigenschaft verlinkt den ersten Status, ohne Status bleibt sie ein Link-Button
+  - Übersicht: Beschreibung als Intro, Filter, darunter Kacheln bis lg und Streifen ab lg; ein unsichtbares H1 trägt den Titel. Der Filter erscheint ab zwei Optionen; „Alle“ ist ohne Filter aktiv. Der Seitentitel bekommt die aktive Option („Werke: live“). Ohne Unterseiten „Hier ist noch nichts.“, mit einem alten Filter-Link „Keine <Collection> mit diesem Filter.“ und „Alle zeigen“ (das Design sagt „mit diesem Status“, was für andere Namen der Eigenschaft nicht passt)
+  - Karten zeigen Status und Text, aber keine URL-Eigenschaft: Ein Link in der Kachel, die selbst ein Link ist, ist kein gültiges HTML. Kacheln und Logos zeigen beim Laden keine Farbe, weil sie bei `contain` neben dem Bild stünde
+  - Streifen: 5 pro Seite, ab 2xl 10; leere Streifen füllen die letzte Seite. Die Box ist so breit wie eine Seite eingeklappter Streifen und wächst mit dem aufgeklappten mit, damit die Reihe zentriert bleibt. `src/scripts/strips.ts` zeigt die Chevrons, blättert um eine Seite und sagt „Seite 2 von 2“; ohne JavaScript scrollt die Box
+  - Dafür liefert `PublicCard` jetzt auch `cover` und `logo` einzeln (die Streifen zeigen beide); `image` bleibt das Bild der Kachel
+  - Galerie: `src/scripts/gallery.ts` öffnet die Lightbox (`<dialog>`, nur auf Seiten mit Galerie) mit Zähler, Bildunterschrift, Pfeiltasten, Wischen und ohne Umlauf; Escape, „Schließen“ oder ein Klick neben das Bild schließt, der Fokus geht zurück aufs Bild. Karussells bekommen ihre Buttons
+  - Titel aus dem Inhalt behalten im Kopf der Unterseite und beim Singleton ihre Schreibweise; Kacheln und Streifen sind wie im Design klein
+  - `SIGNAL_DOT` kommt aus `@jg/blocks/render`, damit Filter und Status dieselben Farben haben
+  - Behoben aus W2: Das versteckte Label „Home“ (`sr-only`, also absolut positioniert) bezog sich auf den Viewport und verbreiterte auf dem Telefon die Seite, sobald die Navigation scrollte; der Header ist jetzt `relative`
+  - E2E `tests/user/website-pages.spec.ts`: Multiton mit sechs Unterseiten, Filter, Logo und URL; Singleton. Übersicht mit Streifen und Blättern, Filter ohne JavaScript (auch ein alter Link), Unterseite mit Kopf, Blocks und Lightbox, Sprachwechsel, 404; Übersicht, Unterseite und Singleton auf allen Geräten ohne Überlauf. `uploadPhoto` in `src/dev-image.ts` lädt das Foto wie das Dashboard hoch
 
 **W4 – SEO**
 - Meta, OG, JSON-LD, `sitemap.xml`, `robots.txt`, `hreflang`, Canonical, 301 für alte Slugs, 404 und 503

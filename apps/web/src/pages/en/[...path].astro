@@ -1,0 +1,16 @@
+---
+import { resolveUrl } from "../../lib/api/resolve.ts";
+import { responseFor } from "../../lib/pages.ts";
+import Collection from "../../views/Collection.astro";
+
+// Every English path no fixed route has: a collection's overview or singleton, a subpage, an old
+// address that redirects, or nothing. Which one only the API decides.
+const resolved = await resolveUrl(Astro.url);
+if (resolved.kind === "redirect")
+  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301);
+const { status, headers } = responseFor(resolved.kind);
+Astro.response.status = status;
+for (const [name, value] of Object.entries(headers)) Astro.response.headers.set(name, value);
+---
+
+<Collection resolved={resolved} />
