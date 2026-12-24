@@ -72,9 +72,18 @@ export function hasGallery(blocks: PublicBlock[]): boolean {
   );
 }
 
-/** The status of a path's answer: 404 for nothing, 503 with a retry for an outage. */
-export function responseFor(kind: string): { status: number; headers: Record<string, string> } {
-  if (kind === "unavailable") return { status: 503, headers: { "Retry-After": "60" } };
-  if (kind === "not_found" || kind === "refused") return { status: 404, headers: {} };
-  return { status: 200, headers: {} };
+/**
+ * The status and headers of a path's answer: 404 for nothing, 503 with a retry for an outage. A
+ * draft goes neither into a search engine nor into a cache.
+ */
+export function responseFor(
+  kind: string,
+  preview = false,
+): { status: number; headers: Record<string, string> } {
+  const headers: Record<string, string> = preview
+    ? { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" }
+    : {};
+  if (kind === "unavailable") return { status: 503, headers: { ...headers, "Retry-After": "60" } };
+  if (kind === "not_found" || kind === "refused") return { status: 404, headers };
+  return { status: 200, headers };
 }

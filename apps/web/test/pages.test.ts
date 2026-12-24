@@ -89,3 +89,13 @@ test("nothing is a 404, an outage a 503 that says when to try again", () => {
   assert.deepEqual(responseFor("refused"), { status: 404, headers: {} });
   assert.deepEqual(responseFor("unavailable"), { status: 503, headers: { "Retry-After": "60" } });
 });
+
+test("a draft stays out of search engines and caches, whatever the answer", () => {
+  const draft = { "X-Robots-Tag": "noindex", "Cache-Control": "private, no-store" };
+  assert.deepEqual(responseFor("subpage", true), { status: 200, headers: draft });
+  assert.deepEqual(responseFor("not_found", true), { status: 404, headers: draft });
+  assert.deepEqual(responseFor("unavailable", true), {
+    status: 503,
+    headers: { ...draft, "Retry-After": "60" },
+  });
+});

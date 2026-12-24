@@ -42,5 +42,10 @@
     "title": "Gerade nicht erreichbar",
     "description": "Die Seite ist gleich wieder da. Versuch es in ein paar Minuten noch einmal.",
     "reload": "Neu laden"
+  },
+  "preview": {
+    "draft": "Entwurf",
+    "until": "sichtbar bis {time}",
+    "end": "Beenden"
   }
 }

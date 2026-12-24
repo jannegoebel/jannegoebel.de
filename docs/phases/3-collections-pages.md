@@ -333,6 +333,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **W5 – Draft-Modus**
 - `/preview`, Cookie, Hinweis-Streifen, „Beenden“, Header gegen Index und Cache
 - E2E: Entwurf sichtbar nur mit Cookie; nach Ablauf zeigt die Seite wieder den veröffentlichten Stand
+- Umgesetzt:
+  - `/preview?token=…&path=…` (der Link aus „Im Web ansehen“) legt das Token in das Cookie `jg_preview` (`HttpOnly`, `SameSite=Lax`, eine Stunde, `Secure` unter https) und leitet mit 303 ohne Token auf den Pfad weiter, damit es in keiner Adresszeile und keinem Verlauf steht. Nur Pfade dieser Website sind Ziel (`//host`, Backslash und Fremdes führen auf Home). Ob das Token gilt, sagt erst `resolve`
+  - Mit dem Cookie fragen die Seiten der Collections `resolve` mit `x-preview-token` und nie über den Cache; sie antworten mit `X-Robots-Tag: noindex`, `Cache-Control: private, no-store` und `<meta name="robots" content="noindex">`. Ein abgelaufenes oder unbekanntes Token (`preview_token_invalid`) zeigt den veröffentlichten Stand und löscht das Cookie
+  - Hinweis-Streifen wie `DraftBanner` über der Navigation: „**Entwurf** · sichtbar bis 14:32“ (Ablauf in Berlin) und „Beenden“; die Shell bekommt dafür eine Zeile mehr. „Beenden“ ist `/preview/end?path=…`: Das Cookie geht, dieselbe Seite zeigt den veröffentlichten Stand oder die 404. Auch eine 404 im Draft-Modus trägt den Streifen
+  - Fällt das API im Draft-Modus aus, kommt die 503 ohne Rückfall: Entwürfe liegen nie im Cache. Ein falsches Token führt still auf den veröffentlichten Stand; die Uhrzeit steht wie das Datum englisch im US-Format
+  - Home und die übrigen eigenen Seiten der Website kennen keine Entwürfe und zeigen den Streifen nicht; `robots.txt` sperrt `/preview` ohnehin
+  - E2E `tests/user/draft-mode.spec.ts`: Link aus dem API, Adresse ohne Token, Streifen, Entwurf statt veröffentlichtem Text, Cookie-Attribute, Header, eine nie veröffentlichte Unterseite in Übersicht und eigener Seite, ein zweiter Browser sieht nur Veröffentlichtes (der Cache hält keinen Entwurf), ein unbekanntes Token zeigt Veröffentlichtes und verschwindet, `/preview` leitet nicht nach außen, „Beenden“; Streifen auf allen Geräten
 
 ### Dashboard (`apps/dashboard`, `D`)
 

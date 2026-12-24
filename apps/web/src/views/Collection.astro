@@ -23,5 +23,8 @@ const { resolved } = Astro.props;
 ) : resolved.kind === "unavailable" ? (
   <Unavailable />
 ) : (
-  <NotFound navigation={resolved.kind === "not_found" ? resolved.navigation : undefined} />
+  <NotFound
+    navigation={resolved.kind === "not_found" ? resolved.navigation : undefined}
+    preview={resolved.kind === "not_found" ? resolved.preview : null}
+  />
 )}

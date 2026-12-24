@@ -42,5 +42,10 @@
     "title": "Unavailable right now",
     "description": "The page will be back shortly. Try again in a few minutes.",
     "reload": "Reload"
+  },
+  "preview": {
+    "draft": "Draft",
+    "until": "visible until {time}",
+    "end": "End"
   }
 }

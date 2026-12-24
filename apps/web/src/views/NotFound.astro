@@ -8,13 +8,15 @@ import { BUTTON, LABEL } from "../lib/button.ts";
 interface Props {
   /** From `resolve`, when it answered `not_found`. */
   navigation?: PublicNavigation;
+  /** In draft mode the strip stays, e.g. on a page that is not there yet. */
+  preview?: { expiresAt: string } | null;
 }
 
 const locale = toLocale(Astro.currentLocale);
 const t = textsFor(locale).notFound;
 ---
 
-<Layout title={t.title} navigation={Astro.props.navigation} noindex>
+<Layout title={t.title} navigation={Astro.props.navigation} preview={Astro.props.preview} noindex>
   <div class="grid min-h-full place-items-center">
     <div class="flex flex-col items-center gap-4 text-center">
       <h1 class="text-3xl text-destructive">{t.title}</h1>
