@@ -33,7 +33,8 @@ async function createCollection(
     .click();
   await dialog.getByRole("textbox", { name: "Label", exact: true }).fill(label.en);
   await dialog.getByRole("button", { name: "Anlegen" }).click();
-  await expect(page).toHaveURL(/\/collections\/[0-9a-f]{24}\/settings$/);
+  // A multiton opens its subpages, a singleton for now its settings.
+  await expect(page).toHaveURL(/\/collections\/[0-9a-f]{24}(\/settings)?$/);
   await expect(page.getByText(`„${label.de}“ angelegt`)).toBeVisible();
   return /collections\/([0-9a-f]{24})/.exec(page.url())![1]!;
 }
@@ -50,6 +51,27 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
       en: `Projects ${stamp}`,
     });
     ids.push(projects);
+
+    // A first subpage: a draft at the end of the list, its slug from the title.
+    await expect(page.getByText("Noch keine Unterseite")).toBeVisible();
+    await page.getByRole("button", { name: "Unterseite anlegen" }).first().click();
+    const create = page.getByRole("dialog", { name: "Unterseite anlegen" });
+    await create.getByRole("textbox", { name: "Titel", exact: true }).fill("Personal v2");
+    await create.getByRole("button", { name: "Anlegen" }).click();
+    await expect(create.getByText("Englische Fassung fehlt")).toBeVisible();
+    await create
+      .getByRole("tablist", { name: "Titel: Sprache" })
+      .getByRole("tab", { name: /EN/ })
+      .click();
+    await create.getByRole("textbox", { name: "Titel", exact: true }).fill("Personal v2");
+    await create.getByRole("button", { name: "Anlegen" }).click();
+    await expect(page.getByText("„Personal v2“ angelegt")).toBeVisible();
+    const row = page.getByRole("row", { name: /Personal v2/ });
+    await expect(row).toContainText(`/projekte-${stamp}/personal-v2`);
+    await expect(row).toContainText("Entwurf");
+
+    await page.getByRole("link", { name: "Einstellungen" }).click();
+    await expect(page).toHaveURL(`${DASHBOARD_URL}/collections/${projects}/settings`);
     await expect(page.getByRole("textbox", { name: "Slug", exact: true })).toHaveValue(
       `projekte-${stamp}`,
     );
@@ -174,6 +196,18 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
     await visible.click();
     await expect(visible).not.toBeChecked();
 
+    // The list shows the status the overview filters by; deleting a subpage names its versions.
+    await page.goto(`${DASHBOARD_URL}/collections/${projects}`);
+    await expect(page.getByRole("columnheader", { name: "Status" })).toBeVisible();
+    await onEveryDevice(page, "dashboard-collection-subpages", "Personal v2");
+    await page.getByRole("button", { name: "Aktionen für Personal v2" }).click();
+    await page.getByRole("menuitem", { name: "Löschen" }).click();
+    const deletePage = page.getByRole("dialog", { name: "„Personal v2“ löschen?" });
+    await expect(deletePage).toContainText("0 Versionen");
+    await deletePage.getByRole("button", { name: "Löschen" }).click();
+    await expect(page.getByText("„Personal v2“ gelöscht")).toBeVisible();
+    await expect(page.getByText("Noch keine Unterseite")).toBeVisible();
+
     // Deleting: the singleton with its page, then the empty multiton.
     for (const [id, label] of [
       [about, `Über mich ${stamp}`],
@@ -189,8 +223,13 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
     expect(await navigationOrder(page)).toEqual(before.slice(0, -2));
   } finally {
     // Left over after a failure, the collections would change the next tests' navigation.
+    const headers = { origin: DASHBOARD_URL };
     for (const id of ids) {
-      await page.request.delete(`${COLLECTIONS}/${id}`, { headers: { origin: DASHBOARD_URL } });
+      const pages = await page.request.get(`${COLLECTIONS}/${id}/pages`);
+      for (const { id: pageId } of pages.ok() ? (await pages.json()).data : []) {
+        await page.request.delete(`${API_URL}/internal/v1/pages/${pageId}`, { headers });
+      }
+      await page.request.delete(`${COLLECTIONS}/${id}`, { headers });
     }
   }
 });

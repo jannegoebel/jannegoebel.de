@@ -485,7 +485,9 @@
     },
     "delete": "Delete collection",
     "deleteQuestion": "Delete “{{label}}”?",
-    "deleted": "“{{label}}” deleted"
+    "deleted": "“{{label}}” deleted",
+    "settings": "Settings",
+    "backTo": "Back to {{label}}"
   },
   "localized": {
     "missing": {
@@ -605,5 +607,43 @@
     "saved": "“{{name}}” saved",
     "discardQuestion": "Discard changes to “{{name}}”?",
     "discardText": "What you changed on this property is not saved yet."
+  },
+  "pages": {
+    "create": "Create subpage",
+    "createTitle": "Create subpage",
+    "createText": "It starts as a draft at the end of the list; the slug comes from the title.",
+    "createAction": "Create",
+    "created": "“{{title}}” created",
+    "title": "Title",
+    "template": "Template",
+    "emptyTemplate": "Empty",
+    "emptyTitle": "No subpage yet",
+    "emptyText": "Subpages appear in the overview once they are published.",
+    "states": {
+      "draft": "Draft",
+      "published": "Published",
+      "changed": "Changed"
+    },
+    "columns": {
+      "move": "Move",
+      "title": "Title",
+      "slug": "Slug",
+      "state": "State",
+      "published": "Published",
+      "actions": "Actions"
+    },
+    "actionsFor": "Actions for {{title}}",
+    "viewOnWebsite": "View on website",
+    "previewReady": "The preview is ready.",
+    "openPreview": "Open",
+    "unpublish": "Unpublish",
+    "unpublishQuestion": "Unpublish “{{title}}”?",
+    "unpublishText": "The page disappears from the website. Draft and versions stay.",
+    "unpublished": "No longer on the website",
+    "delete": "Delete",
+    "deleteQuestion": "Delete “{{title}}”?",
+    "deleteText_one": "Draft, published state and {{count}} version are deleted.",
+    "deleteText_other": "Draft, published state and {{count}} versions are deleted.",
+    "deleted": "“{{title}}” deleted"
   }
 }

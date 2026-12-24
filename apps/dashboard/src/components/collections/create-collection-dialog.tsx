@@ -86,7 +86,7 @@ export function CreateCollectionDialog({ onClose }: { onClose: () => void }) {
         queryClient.invalidateQueries({ queryKey: getNavigationQueryKey() }),
       ]);
       onClose();
-      void navigate({ to: "/collections/$id/settings", params: { id: data.id } });
+      void navigate({ to: "/collections/$id", params: { id: data.id } });
       toast.success(t("collections.created", { label: localized(data.label) }), {
         description: t("collections.createdHidden"),
         action: {

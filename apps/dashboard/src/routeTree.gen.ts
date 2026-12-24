@@ -28,6 +28,7 @@ import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
+import { Route as AppCollectionsIdIndexRouteImport } from './routes/_app/collections/$id/index'
 import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
 
 const AppRoute = AppRouteImport.update({
@@ -124,6 +125,11 @@ const AppDevTokensRoute = AppDevTokensRouteImport.update({
   path: '/dev/tokens',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCollectionsIdIndexRoute = AppCollectionsIdIndexRouteImport.update({
+  id: '/collections/$id/',
+  path: '/collections/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCollectionsIdSettingsRoute =
   AppCollectionsIdSettingsRouteImport.update({
     id: '/collections/$id/settings',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
+  '/collections/$id/': typeof AppCollectionsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/check-mail': typeof CheckMailRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
+  '/collections/$id': typeof AppCollectionsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
+  '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/dev/image-field'
     | '/dev/tokens'
     | '/collections/$id/settings'
+    | '/collections/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/check-mail'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/dev/image-field'
     | '/dev/tokens'
     | '/collections/$id/settings'
+    | '/collections/$id'
   id:
     | '__root__'
     | '/_app'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_app/dev/image-field'
     | '/_app/dev/tokens'
     | '/_app/collections/$id/settings'
+    | '/_app/collections/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -411,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevTokensRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$id/': {
+      id: '/_app/collections/$id/'
+      path: '/collections/$id'
+      fullPath: '/collections/$id/'
+      preLoaderRoute: typeof AppCollectionsIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/collections/$id/settings': {
       id: '/_app/collections/$id/settings'
       path: '/collections/$id/settings'
@@ -432,6 +451,7 @@ interface AppRouteChildren {
   AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
+  AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -445,6 +465,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
+  AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

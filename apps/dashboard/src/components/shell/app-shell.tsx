@@ -102,7 +102,7 @@ function ContentGroup() {
       {collections.data?.map((collection) => (
         <Link
           key={collection.id}
-          to="/collections/$id/settings"
+          to="/collections/$id"
           params={{ id: collection.id }}
           aria-current={within(pathname, `/collections/${collection.id}`) ? "page" : undefined}
           className={SIDEBAR_LINK}

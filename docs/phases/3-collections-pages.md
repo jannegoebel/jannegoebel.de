@@ -345,6 +345,18 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D3 – Pages**
 - Liste der Unterseiten, anlegen (leer oder aus einer Vorlage, falls es eine gibt), Einstellungen, Block-Formulare, Markdown-Feld, Speichern mit Konflikt, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen, „Im Web ansehen“
 - E2E: fehlende Übersetzung blockiert und markiert das Feld; Konflikt aus zwei Tabs
+- In drei Slices geteilt, weil D3 etwa dreimal so groß ist wie D2:
+  - **D3a:** Seite der Collection mit der Liste der Unterseiten, anlegen (mit Vorlage), Menü einer Zeile
+  - **D3b:** Page-Editor mit Leiste, Speichern mit Konflikt, lokaler Sicherung, Veröffentlichen, Verwerfen, Zurücknehmen, Löschen und dem Tab Einstellungen (Metadaten, Eigenschaften, SEO); ein Singleton öffnet seine Page
+  - **D3c:** die neun Block-Formulare, das Markdown-Feld mit Bild-Upload (auch für die Beschreibung der Collection), E2E für fehlende Übersetzung und Konflikt
+- Umgesetzt in D3a:
+  - `/collections/<id>`: Titel mit Typ und „ausgeblendet“, „Einstellungen“ und „Unterseite anlegen“; Tabelle mit Titel, Slug, Status (die Filter-Eigenschaft, sonst die erste Auswahl; ohne Auswahl keine Spalte), Zustand, Datum und Menü. Ohne Unterseiten der leere Zustand. Sidebar, Inhalte und „Collection anlegen“ führen jetzt hierher; ein Singleton leitet bis D3b auf seine Einstellungen weiter, die Einstellungen eines Multitons haben „Zurück“
+  - Bei Sortierung „Manuell“ tragen die Zeilen einen Griff (dnd-kit wie die Navigation), jede Verschiebung speichert sofort. Sonst stehen sie in der gespeicherten Reihenfolge, nicht in der der Website
+  - „Unterseite anlegen“: Titel in beiden Sprachen, die Vorlage nur, wenn die Collection welche hat. Bis D3b bleibt man danach auf der Liste
+  - Menü einer Zeile: „Im Web ansehen“ (veröffentlicht und unverändert in einer sichtbaren Collection direkt, sonst über einen Preview-Link, den die Website mit W5 annimmt), „Veröffentlichung zurücknehmen“ (nicht bei Entwürfen) und „Löschen“ mit der Anzahl der Versionen. „Öffnen“ kommt mit dem Editor in D3b
+  - Die Tabelle scrollt auf dem Telefon in ihrer Box; die Box ist `relative`, sonst schoben die versteckten Spaltennamen (`sr-only`) die ganze Seite breiter
+  - `SortableList` ist aufgeteilt in `SortableArea` (Sensoren, Ansagen) und `useSortableItem` (Griff pro Zeile), damit auch Tabellenzeilen sortierbar sind; `Page` hat `back` und `badge`; passen die Badges nicht mehr neben den Titel, rücken sie gemeinsam in eine zweite Zeile
+  - E2E im Collections-Ablauf: Unterseite anlegen (fehlende englische Fassung), in der Tabelle als Entwurf mit Slug, Spalte Status, Löschen über das Menü mit „0 Versionen“; das Aufräumen löscht übrig gebliebene Unterseiten zuerst
 
 ### E2E (`apps/e2e`, `E`)
 

@@ -41,7 +41,7 @@ function ContentsPage() {
         <LinkList
           items={collections.data.map((collection) => ({
             key: collection.id,
-            link: { to: "/collections/$id/settings", params: { id: collection.id } },
+            link: { to: "/collections/$id", params: { id: collection.id } },
             icon: <CollectionIcon type={collection.type} />,
             title: localized(collection.label),
             text: [

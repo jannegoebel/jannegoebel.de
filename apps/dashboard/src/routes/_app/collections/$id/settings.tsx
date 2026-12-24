@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/_shadcn/ui/tabs.tsx";
 import { CollectionGeneral } from "@/components/collections/collection-general.tsx";
@@ -9,6 +11,7 @@ import { CollectionProperties } from "@/components/collections/collection-proper
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
 import { Page } from "@/components/page.tsx";
+import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import { getCollectionOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
@@ -40,7 +43,24 @@ function CollectionSettingsPage() {
 
   return (
     <EditLanguageProvider>
-      <Page title={data ? t("collections.settingsTitle", { label: localized(data.label) }) : ""}>
+      <Page
+        title={data ? t("collections.settingsTitle", { label: localized(data.label) }) : ""}
+        back={
+          data?.type === "multiton" && (
+            <Link
+              to="/collections/$id"
+              params={{ id }}
+              aria-label={t("collections.backTo", { label: localized(data.label) })}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                "size-control-touch md:size-control-sm",
+              )}
+            >
+              <ChevronLeft aria-hidden />
+            </Link>
+          )
+        }
+      >
         <FormError
           message={collection.isError ? translateError(errorCode(collection.error)) : null}
         />

@@ -485,7 +485,9 @@
     },
     "delete": "Collection löschen",
     "deleteQuestion": "„{{label}}“ löschen?",
-    "deleted": "„{{label}}“ gelöscht"
+    "deleted": "„{{label}}“ gelöscht",
+    "settings": "Einstellungen",
+    "backTo": "Zurück zu {{label}}"
   },
   "localized": {
     "missing": {
@@ -605,5 +607,43 @@
     "saved": "„{{name}}“ gespeichert",
     "discardQuestion": "Änderungen an „{{name}}“ verwerfen?",
     "discardText": "Was du an dieser Eigenschaft geändert hast, ist noch nicht gespeichert."
+  },
+  "pages": {
+    "create": "Unterseite anlegen",
+    "createTitle": "Unterseite anlegen",
+    "createText": "Sie beginnt als Entwurf am Ende der Liste; der Slug entsteht aus dem Titel.",
+    "createAction": "Anlegen",
+    "created": "„{{title}}“ angelegt",
+    "title": "Titel",
+    "template": "Vorlage",
+    "emptyTemplate": "Leer",
+    "emptyTitle": "Noch keine Unterseite",
+    "emptyText": "Unterseiten erscheinen in der Übersicht, sobald sie veröffentlicht sind.",
+    "states": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "changed": "Geändert"
+    },
+    "columns": {
+      "move": "Verschieben",
+      "title": "Titel",
+      "slug": "Slug",
+      "state": "Zustand",
+      "published": "Veröffentlicht",
+      "actions": "Aktionen"
+    },
+    "actionsFor": "Aktionen für {{title}}",
+    "viewOnWebsite": "Im Web ansehen",
+    "previewReady": "Die Vorschau ist bereit.",
+    "openPreview": "Öffnen",
+    "unpublish": "Veröffentlichung zurücknehmen",
+    "unpublishQuestion": "„{{title}}“ zurücknehmen?",
+    "unpublishText": "Die Seite verschwindet von der Website. Entwurf und Versionen bleiben.",
+    "unpublished": "Nicht mehr auf der Website",
+    "delete": "Löschen",
+    "deleteQuestion": "„{{title}}“ löschen?",
+    "deleteText_one": "Entwurf, veröffentlichter Stand und {{count}} Version werden gelöscht.",
+    "deleteText_other": "Entwurf, veröffentlichter Stand und {{count}} Versionen werden gelöscht.",
+    "deleted": "„{{title}}“ gelöscht"
   }
 }
