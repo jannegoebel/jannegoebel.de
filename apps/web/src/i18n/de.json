@@ -13,7 +13,9 @@
     "name": "Janne Göbel.",
     "age": "26 Jahre.",
     "role": "Softwareentwickler.",
-    "place": "Schwarzwald, Deutschland."
+    "place": "Schwarzwald, Deutschland.",
+    "description": "Janne Göbel, Softwareentwickler aus dem Schwarzwald.",
+    "jobTitle": "Softwareentwickler"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

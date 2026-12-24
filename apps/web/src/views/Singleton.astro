@@ -17,7 +17,13 @@ const { resolved } = Astro.props;
 const { page, language } = resolved;
 ---
 
-<Layout title={page.seo.title} alternates={resolved.alternates} navigation={resolved.navigation}>
+<Layout
+  title={page.seo.title}
+  alternates={resolved.alternates}
+  navigation={resolved.navigation}
+  description={page.seo.description}
+  image={page.seo.image?.og ?? null}
+>
   <article class="flex w-full flex-col items-center gap-8">
     <!-- 80ch of the body's font, as the blocks below; the title's own would be wider. -->
     <div class="w-full max-w-[80ch]">

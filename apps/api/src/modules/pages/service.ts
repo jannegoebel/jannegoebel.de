@@ -1,4 +1,5 @@
 import { type Block, blocksProperties, blocksUploads, pageContentSchema } from "@jg/blocks/schema";
+import { dayOf } from "./day.ts";
 import {
   formatPath,
   LANGUAGES,
@@ -240,7 +241,8 @@ export function createPagesService(dependencies: PagesDependencies) {
   function toSummary(page: PageDocument): PageSummary {
     const meta = page.draft.meta as SubpageMeta;
     const published = page.published?.meta as SubpageMeta | undefined;
-    const day = published?.publishedAt ?? page.firstPublishedAt?.toISOString().slice(0, 10) ?? null;
+    const day =
+      published?.publishedAt ?? (page.firstPublishedAt ? dayOf(page.firstPublishedAt) : null);
     return {
       id: page._id.toHexString(),
       title: meta.title,

@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.astro";
 import { type Alternates, seoLinks, toLocale } from "../i18n/routes.ts";
 import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
+import { jsonLdScript, metaTags, SITE_NAME } from "../lib/seo.ts";
 
 interface Props {
   title?: string;
@@ -14,11 +15,32 @@ interface Props {
   navigation?: PublicNavigation;
   /** Kept out of search engines, e.g. an error page. */
   noindex?: boolean;
+  /** For search results and link previews. */
+  description?: string | null;
+  /** A 1200 × 630 JPEG for link previews (the `og` variant), absolute. */
+  image?: string | null;
+  /** `article` for subpages, `website` for everything else. */
+  type?: "website" | "article";
+  /** Structured data, one `<script>` each. */
+  jsonLd?: unknown[];
 }
 
-const { title, alternates, navigation, noindex = false } = Astro.props;
+const {
+  title,
+  alternates,
+  navigation,
+  noindex = false,
+  description = null,
+  image = null,
+  type = "website",
+  jsonLd = [],
+} = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const links = alternates && seoLinks(alternates, locale, WEBSITE_URL);
+// Previews only for pages with an address of their own; a 404 has none.
+const meta = links
+  ? metaTags({ title: title ?? SITE_NAME, description, url: links.canonical, locale, image, type })
+  : [];
 ---
 
 <!doctype html>
@@ -26,11 +48,17 @@ const links = alternates && seoLinks(alternates, locale, WEBSITE_URL);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · janne göbel` : "janne göbel"}</title>
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
     {noindex && <meta name="robots" content="noindex" />}
     {links && <link rel="canonical" href={links.canonical} />}
     {links?.alternates.map((link) => (
       <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+    ))}
+    {meta.map((tag) => (
+      <meta {...tag} />
+    ))}
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" set:html={jsonLdScript(data)} />
     ))}
     <link rel="icon" type="image/png" href="/avatar-mark.png" />
     <script is:inline>

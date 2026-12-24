@@ -8,6 +8,8 @@ import PageHead from "../components/collections/PageHead.astro";
 import Layout from "../layouts/Layout.astro";
 import type { PublicResolved } from "../lib/api/public/types.gen.ts";
 import { hasGallery } from "../lib/pages.ts";
+import { absolute, subpageJsonLd } from "../lib/seo.ts";
+import { moduleAlternates } from "../i18n/routes.ts";
 
 // A subpage of a multiton (design system: PageSubpage): the cover in the column's width (16:9),
 // the head with logo, title, date and properties, the blocks below. The cover is the first image
@@ -17,10 +19,34 @@ interface Props {
 }
 
 const { resolved } = Astro.props;
-const { page, language } = resolved;
+const { page, language, collection } = resolved;
+const image = page.seo.image?.og ?? null;
+const description = page.seo.description;
+const jsonLd = subpageJsonLd({
+  seo: {
+    title: page.seo.title,
+    description,
+    url: absolute(resolved.alternates[language], WEBSITE_URL),
+    locale: language,
+    image,
+    type: "article",
+  },
+  home: absolute(moduleAlternates("home")[language], WEBSITE_URL),
+  collection: { name: collection.label, url: absolute(collection.path, WEBSITE_URL) },
+  datePublished: page.date,
+  dateModified: page.modifiedAt,
+});
 ---
 
-<Layout title={page.seo.title} alternates={resolved.alternates} navigation={resolved.navigation}>
+<Layout
+  title={page.seo.title}
+  alternates={resolved.alternates}
+  navigation={resolved.navigation}
+  description={description}
+  image={image}
+  type="article"
+  jsonLd={jsonLd}
+>
   <article class="flex w-full flex-col items-center gap-8">
     <div class="flex w-full max-w-[80ch] flex-col gap-4">
       {page.cover && (

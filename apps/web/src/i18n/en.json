@@ -13,7 +13,9 @@
     "name": "Janne Göbel.",
     "age": "26 years.",
     "role": "Software developer.",
-    "place": "Black Forest, Germany."
+    "place": "Black Forest, Germany.",
+    "description": "Janne Göbel, software developer from the Black Forest, Germany.",
+    "jobTitle": "Software developer"
   },
   "notFound": {
     "title": "Page not found",

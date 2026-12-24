@@ -14,7 +14,7 @@ const locale = toLocale(Astro.currentLocale);
 const t = textsFor(locale).notFound;
 ---
 
-<Layout title={t.title} navigation={Astro.props.navigation}>
+<Layout title={t.title} navigation={Astro.props.navigation} noindex>
   <div class="grid min-h-full place-items-center">
     <div class="flex flex-col items-center gap-4 text-center">
       <h1 class="text-3xl text-destructive">{t.title}</h1>

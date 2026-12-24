@@ -15,6 +15,7 @@ import {
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
 import type { NavigationService } from "../navigation/service.ts";
+import { dayOf } from "../pages/day.ts";
 import type { PagesRepository } from "../pages/repository.ts";
 import type { PageContent, PageDocument } from "../pages/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
@@ -49,7 +50,6 @@ type Shown = { page: PageDocument; content: PageContent; day: string };
 
 type Images = Map<string, PublicImage>;
 
-const dayOf = (date: Date) => date.toISOString().slice(0, 10);
 const latest = (dates: Date[]) => new Date(Math.max(...dates.map((date) => date.getTime())));
 
 /** `/en/projects/personal-v2` → English, `["projects", "personal-v2"]`. */

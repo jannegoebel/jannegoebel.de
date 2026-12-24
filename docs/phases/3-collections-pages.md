@@ -320,6 +320,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **W4 – SEO**
 - Meta, OG, JSON-LD, `sitemap.xml`, `robots.txt`, `hreflang`, Canonical, 301 für alte Slugs, 404 und 503
 - Tests: JSON-LD ist gültiges JSON und entspricht der Page; die Sitemap enthält genau die veröffentlichten Pfade beider Sprachen
+- Umgesetzt:
+  - `Layout.astro` nimmt Beschreibung, Vorschaubild, Typ und JSON-LD; `src/lib/seo.ts` baut daraus Meta-, Open-Graph- und Twitter-Tags (`og:locale` mit Alternative, Bild 1200 × 630 als `summary_large_image`, ohne Bild `summary`). Vorschau-Tags gibt es nur für Seiten mit Canonical; 404 und 503 tragen `noindex`
+  - Unterseite und Singleton: SEO-Titel, SEO-Beschreibung und die `og`-Variante aus `seo` von `resolve`. Übersicht: die Beschreibung der Collection als Text (ohne Tags und Fußnoten, an einem Wort vor 160 Zeichen gekürzt), kein Bild; mit Filter bleibt die Übersicht Canonical. Home: ein eigener Satz pro Sprache
+  - JSON-LD: `Person` (mit `@id`, Avatar und Beruf) und `WebSite` auf Home; `CreativeWork` mit Autor, `datePublished` und `dateModified` und `BreadcrumbList` (Home, Collection, Unterseite) auf Unterseiten. Im `<script>` sind `<`, `>` und `&` maskiert, damit kein Inhalt das Skript beenden kann
+  - `/sitemap.xml`: Home und die Einträge von `GET /public/v1/sitemap` über den Cache, jede Seite einmal pro Sprache mit beiden Sprachen und `x-default` als `xhtml:link`. Modul-Tabs kommen mit ihren Modulen dazu, solange sie 404 antworten, fehlen sie. Ohne API und Cache 503. `/robots.txt` sperrt `/preview` und `/dev/` und nennt die Sitemap
+  - Bewusst nicht: ein Vorschaubild für Home und Übersichten (es gibt keins in 1200 × 630), JSON-LD für Singletons, `sameAs` vor dem Kontakt-Modul (Phase 5). `og:title` ist der Seitentitel ohne „· janne göbel“, der steht in `og:site_name`
+  - 301 für alte Slugs, 404 und 503 kamen mit W3; der E2E prüft sie hier mit
+  - Behoben aus A5: Der Tag einer Unterseite (Datum im Kopf, Sortierung, `datePublished`) und das Datum der Liste im Dashboard sind jetzt der Tag in Berlin (`dayOf` in `apps/api/src/modules/pages/day.ts`). Vorher war es der Tag in UTC: Was um 00:30 Uhr veröffentlicht wurde, trug den Vortag
+  - E2E in `tests/user/website-pages.spec.ts`: Canonical, `hreflang`, Beschreibung, OG und Twitter einer Unterseite, JSON-LD als JSON gelesen und mit der Page verglichen, Canonical einer gefilterten Übersicht, `Person` auf Home, 301 nach einem neuen Slug (mit Query), 404 mit `noindex`, die Sitemap mit genau den veröffentlichten Pfaden beider Collections in beiden Sprachen, `robots.txt`
 
 **W5 – Draft-Modus**
 - `/preview`, Cookie, Hinweis-Streifen, „Beenden“, Header gegen Index und Cache

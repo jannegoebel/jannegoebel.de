@@ -7,6 +7,7 @@ import Layout from "../layouts/Layout.astro";
 import type { PublicResolved } from "../lib/api/public/types.gen.ts";
 import { BUTTON, LABEL_SM } from "../lib/button.ts";
 import { filterHref } from "../lib/pages.ts";
+import { plainText } from "../lib/seo.ts";
 
 // The overview of a multiton (design system: PageOverview): the description as intro, the filter,
 // the subpages as tiles below lg and as strips from there, all centred. Without subpages, or with
@@ -24,7 +25,12 @@ const option = filter?.options.find(({ id }) => id === filter.active);
 const title = option ? `${collection.label}: ${option.label}` : collection.label;
 ---
 
-<Layout title={title} alternates={resolved.alternates} navigation={resolved.navigation}>
+<Layout
+  title={title}
+  alternates={resolved.alternates}
+  navigation={resolved.navigation}
+  description={collection.description ? plainText(collection.description) : null}
+>
   <div class="flex min-h-full w-full flex-col items-center justify-center gap-8">
     <h1 class="sr-only">{title}</h1>
     {collection.description && (

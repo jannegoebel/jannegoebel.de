@@ -71,10 +71,12 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
     });
 
     // Six subpages: more than the five strips of a page.
+    const subpages: { id: string }[] = [];
     for (let number = 1; number <= 6; number++) {
       const subpage = await api(page, "post", `/collections/${works.id}/pages`, {
         title: both(`Projekt ${number}`, `Project ${number}`),
       });
+      subpages.push(subpage);
       const first = number === 1;
       await publish(page, subpage.id, subpage.revision, {
         meta: {
@@ -265,6 +267,111 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
     const missing = await page.goto(`${overview}/gibt-es-nicht`);
     expect(missing?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Seite nicht gefunden" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+
+    // SEO: a subpage's meta, preview and structured data.
+    const subpageUrl = `${overview}/projekt-1`;
+    await page.goto(subpageUrl);
+    const head = page.locator("head");
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute("href", subpageUrl);
+    await expect(head.locator('link[hreflang="en"]')).toHaveAttribute(
+      "href",
+      `${WEBSITE_URL}/en/works-${stamp}/project-1`,
+    );
+    await expect(head.locator('link[hreflang="x-default"]')).toHaveAttribute("href", subpageUrl);
+    await expect(head.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      "Ein Projekt.",
+    );
+    await expect(head.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    await expect(head.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /\/og-[0-9a-f]+\.jpg$/,
+    );
+    await expect(head.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+    const structured = await head
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "")));
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(
+      new Date(),
+    );
+    expect(structured).toEqual([
+      expect.objectContaining({
+        "@type": "CreativeWork",
+        headline: "Projekt 1",
+        url: subpageUrl,
+        inLanguage: "de",
+        description: "Ein Projekt.",
+        datePublished: today,
+        author: { "@type": "Person", name: "Janne Göbel", url: `${WEBSITE_URL}/` },
+      }),
+      expect.objectContaining({ "@type": "BreadcrumbList" }),
+    ]);
+    expect(structured[1].itemListElement.map((item: { item: string }) => item.item)).toEqual([
+      `${WEBSITE_URL}/`,
+      overview,
+      subpageUrl,
+    ]);
+
+    // A filtered overview keeps the overview as its canonical; home is the person.
+    await page.goto(`${overview}?filter=live`);
+    await expect(head.locator('link[rel="canonical"]')).toHaveAttribute("href", overview);
+    await expect(head.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      "Woran ich arbeite.",
+    );
+    await page.goto(`${WEBSITE_URL}/en`);
+    const home = await head
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "")));
+    expect(home.map((data) => data["@type"])).toEqual(["Person", "WebSite"]);
+    expect(home[0]).toMatchObject({ name: "Janne Göbel", jobTitle: "Software developer" });
+
+    // A new slug: the old address redirects for good.
+    const renamed = subpages[1]!;
+    const draft = (await (await page.request.get(`${API}/pages/${renamed.id}`)).json()).data;
+    await publish(page, renamed.id, draft.revision, {
+      ...draft.draft,
+      meta: { ...draft.draft.meta, slug: both("projekt-zwei", "project-two") },
+    });
+    await expect(async () => {
+      const old = await page.request.get(`${overview}/projekt-2?x=1`, { maxRedirects: 0 });
+      expect(old.status()).toBe(301);
+      expect(old.headers().location).toBe(`/werke-${stamp}/projekt-zwei?x=1`);
+    }).toPass({ timeout: 20_000 });
+
+    // The sitemap has exactly the published pages of both collections, in both languages.
+    const ours = (xml: string) =>
+      [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+        .map(([, loc]) => loc!.replace(WEBSITE_URL, ""))
+        .filter((path) => path.includes(stamp))
+        .sort();
+    const expected = [
+      `/werke-${stamp}`,
+      ...[1, 3, 4, 5, 6].map((number) => `/werke-${stamp}/projekt-${number}`),
+      `/werke-${stamp}/projekt-zwei`,
+      `/ueber-${stamp}`,
+      `/en/works-${stamp}`,
+      ...[1, 3, 4, 5, 6].map((number) => `/en/works-${stamp}/project-${number}`),
+      `/en/works-${stamp}/project-two`,
+      `/en/about-${stamp}`,
+    ].sort();
+    await expect(async () => {
+      const sitemap = await page.request.get(`${WEBSITE_URL}/sitemap.xml`);
+      expect(sitemap.headers()["content-type"]).toContain("application/xml");
+      const xml = await sitemap.text();
+      expect(ours(xml)).toEqual(expected);
+      expect(xml).toContain(`<loc>${WEBSITE_URL}/</loc>`);
+      expect(xml).toContain(
+        `<xhtml:link rel="alternate" hreflang="en" href="${WEBSITE_URL}/en/works-${stamp}/project-1"/>`,
+      );
+    }).toPass({ timeout: 20_000 });
+    const robots = await (await page.request.get(`${WEBSITE_URL}/robots.txt`)).text();
+    expect(robots).toContain(`Sitemap: ${WEBSITE_URL}/sitemap.xml`);
+    expect(robots).toContain("Disallow: /preview\nDisallow: /dev/");
   } finally {
     for (const id of created) {
       const pages = await page.request.get(`${API}/collections/${id}/pages`);

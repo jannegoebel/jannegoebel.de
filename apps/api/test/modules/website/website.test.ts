@@ -1,5 +1,6 @@
 import type { PropertyDefinition } from "@jg/content";
 import t from "tap";
+import { dayOf } from "../../../src/modules/pages/day.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { consumerHeaders } from "../../helpers/api-key.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";
@@ -462,7 +463,7 @@ t.test("draft mode shows drafts, hidden collections and new subpages", async (t)
   t.match(overview, { kind: "overview", preview: { expiresAt: String } });
   t.ok(Date.parse(overview.preview.expiresAt) > Date.now() + 59 * 60 * 1000);
   t.same(titles(overview.subpages), ["Geändert", "Neu"], "today for the new one, then by hand");
-  t.equal(overview.subpages[1].date, new Date().toISOString().slice(0, 10));
+  t.equal(overview.subpages[1].date, dayOf(new Date()), "the day in Berlin");
   t.same(titles((await resolve("/en/projects", { token: preview })).subpages).length, 3);
   t.match(await resolve("/projekte/veroeffentlicht", { token: preview }), {
     kind: "subpage",

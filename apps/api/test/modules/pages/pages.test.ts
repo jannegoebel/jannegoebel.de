@@ -1,6 +1,7 @@
 import type { PropertyDefinition } from "@jg/content";
 import { ObjectId } from "mongodb";
 import t from "tap";
+import { dayOf } from "../../../src/modules/pages/day.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";
 import { fakeObjectStore } from "../../helpers/storage.ts";
@@ -223,7 +224,7 @@ t.test("publishing copies the draft, keeps a version and holds the images", asyn
   const summary = (await data("GET", `/collections/${page.collectionId}/pages`))[0];
   t.equal(
     summary.publishedAt,
-    result.firstPublishedAt.slice(0, 10),
+    dayOf(new Date(result.firstPublishedAt)),
     "the day of the first publication",
   );
 });
