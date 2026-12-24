@@ -34,13 +34,19 @@ const ACTION = "h-control-touch md:h-control-sm";
  * `onChange` gets the image once its variants are ready, or null when it is removed.
  */
 export function ImageField({
+  id: target,
   label,
   description,
+  error,
   value,
   onChange,
 }: {
+  /** The element "Go to field" focuses. */
+  id?: string;
   label: string;
   description?: string;
+  /** From outside, e.g. a required image that is missing. */
+  error?: string;
   value: Image | null;
   onChange: (image: Image | null) => void;
 }) {
@@ -114,7 +120,7 @@ export function ImageField({
     if (file) void start(file);
   };
 
-  const invalid = state.step === "refused" || state.step === "failed";
+  const invalid = state.step === "refused" || state.step === "failed" || error !== undefined;
   const errorId = `${id}-error`;
   const megabytes = (bytes: number) =>
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024);
@@ -293,9 +299,13 @@ export function ImageField({
           if (file) void start(file);
         }}
       />
-      {content}
-      {state.step === "refused" && (
+      <div id={target} tabIndex={target ? -1 : undefined} className="outline-none">
+        {content}
+      </div>
+      {state.step === "refused" ? (
         <FieldError id={errorId}>{translateError(state.code)}</FieldError>
+      ) : (
+        error !== undefined && <FieldError id={errorId}>{error}</FieldError>
       )}
       {description && !invalid && <FieldDescription>{description}</FieldDescription>}
     </Field>
@@ -335,7 +345,7 @@ const PREVIEW_PIXELS = 192;
  * Drawn on a canvas: no address made from the file reaches the page. A file the browser cannot
  * decode leaves the square empty; the worker says why.
  */
-function LocalPreview({ file }: { file: File }) {
+export function LocalPreview({ file }: { file: File }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let cancelled = false;

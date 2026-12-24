@@ -155,7 +155,8 @@
       "invalid_format": "The format is not right.",
       "invalid_value": "That choice does not exist.",
       "other": "Please check this entry.",
-      "key_invalid": "The German label makes no key. It has to start with a letter."
+      "key_invalid": "The German label makes no key. It has to start with a letter.",
+      "image_alt_missing": "An image in the text has no alt text."
     }
   },
   "account": {
@@ -700,7 +701,7 @@
         "image_alt": "image without alt text"
       },
       "noBlocks": "No blocks yet",
-      "noBlocksText": "Blocks can soon be added and edited here.",
+      "noBlocksText": "A block is a section of the page: text, image, gallery and more.",
       "blockOf": "Block {{number}} of {{count}}"
     },
     "settings": {
@@ -729,5 +730,104 @@
       "ogImageText": "Empty: the cover image. Cropped to 1200 × 630.",
       "ogImageTextSingleton": "Cropped to 1200 × 630."
     }
+  },
+  "markdownField": {
+    "insertImage": "Insert image",
+    "hint": "Markdown · alt text goes in the square brackets",
+    "atCursor": "placeholder at the cursor"
+  },
+  "blocks": {
+    "add": "Block",
+    "addTo": "Block in {{column}}",
+    "named": "{{type}}, block {{number}}",
+    "inColumn": "{{type}}, block {{number}} in {{column}}",
+    "up": "Move up: {{name}}",
+    "down": "Move down: {{name}}",
+    "duplicate": "Duplicate: {{name}}",
+    "remove": "Delete: {{name}}",
+    "removed": "{{type}} deleted",
+    "imageAltMissing": "An image has no alt text",
+    "images_one": "{{count}} image",
+    "images_other": "{{count}} images",
+    "fields": {
+      "content": "Content",
+      "text": "Text",
+      "level": "Level",
+      "image": "Image",
+      "width": "Width",
+      "alt": "Alt text",
+      "caption": "Caption",
+      "layout": "Layout",
+      "cells": "Cells",
+      "label": "Label",
+      "url": "URL",
+      "style": "Style",
+      "property": "Property",
+      "columns": "Columns",
+      "kind": "Kind",
+      "size": "Size"
+    },
+    "anchor": "Anchor: #{{anchor}}",
+    "anchorFallback": {
+      "de": "abschnitt",
+      "en": "section"
+    },
+    "widths": {
+      "text": "Text",
+      "wide": "Wide",
+      "full": "Full"
+    },
+    "altText": "Describes the image for everyone who cannot see it.",
+    "urlText": "https://…, mailto:… or a path of the website like /projects.",
+    "styles": {
+      "plain": "Standard",
+      "accent": "Accent"
+    },
+    "styleText": "Accent at most once per page, for what it is about.",
+    "propertyText": "Shows this subpage's value. Image properties cannot be chosen.",
+    "propertyGone": "This property no longer exists; the block shows nothing.",
+    "chooseProperty": "Choose a property",
+    "kinds": {
+      "line": "Line",
+      "space": "Space"
+    },
+    "sizeText": "Only for space.",
+    "layouts": {
+      "grid": "Grid",
+      "carousel": "Carousel"
+    },
+    "gallery": {
+      "drop": "Drag images here or",
+      "images": "Images of the gallery",
+      "image": "Image {{number}}",
+      "alt": "Alt text of image {{number}}",
+      "caption": "Caption of image {{number}}",
+      "chooseText": "Choose an image to edit its alt text and caption. Dragging changes the order.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "remove": "Remove",
+      "removed": "Image removed"
+    },
+    "table": {
+      "headCell": "Head, column {{column}}",
+      "cell": "Row {{row}}, column {{column}}",
+      "row": "Row",
+      "column": "Column",
+      "removeRow": "Remove row {{row}}",
+      "removeColumn": "Remove column {{column}}",
+      "rowRemoved": "Row removed",
+      "columnRemoved": "Column removed",
+      "text": "The first row is the head. Empty rows and columns do not appear on the website.",
+      "missing": {
+        "de_one": "German version missing in {{count}} cell",
+        "de_other": "German version missing in {{count}} cells",
+        "en_one": "English version missing in {{count}} cell",
+        "en_other": "English version missing in {{count}} cells"
+      },
+      "removeHead": "Remove head row"
+    },
+    "column": "Column {{number}}",
+    "emptyColumn": "Empty so far.",
+    "columnsText": "A block of a column opens its form below it. There are no columns in columns."
   }
 }

@@ -155,7 +155,8 @@
       "invalid_format": "Das Format stimmt nicht.",
       "invalid_value": "Diese Auswahl gibt es nicht.",
       "other": "Bitte prüfe diese Eingabe.",
-      "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen."
+      "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen.",
+      "image_alt_missing": "Ein Bild im Text hat keinen Alt-Text."
     }
   },
   "account": {
@@ -700,7 +701,7 @@
         "image_alt": "Bild ohne Alt-Text"
       },
       "noBlocks": "Noch keine Blocks",
-      "noBlocksText": "Blocks lassen sich hier bald anlegen und bearbeiten.",
+      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr.",
       "blockOf": "Block {{number}} von {{count}}"
     },
     "settings": {
@@ -729,5 +730,104 @@
       "ogImageText": "Leer: Titelbild. Wird auf 1200 × 630 zugeschnitten.",
       "ogImageTextSingleton": "Wird auf 1200 × 630 zugeschnitten."
     }
+  },
+  "markdownField": {
+    "insertImage": "Bild einfügen",
+    "hint": "Markdown · Alt-Text in die eckigen Klammern",
+    "atCursor": "Platzhalter an der Cursor-Position"
+  },
+  "blocks": {
+    "add": "Block",
+    "addTo": "Block in {{column}}",
+    "named": "{{type}}, Block {{number}}",
+    "inColumn": "{{type}}, Block {{number}} in {{column}}",
+    "up": "Nach oben: {{name}}",
+    "down": "Nach unten: {{name}}",
+    "duplicate": "Duplizieren: {{name}}",
+    "remove": "Löschen: {{name}}",
+    "removed": "{{type}} gelöscht",
+    "imageAltMissing": "Ein Bild hat keinen Alt-Text",
+    "images_one": "{{count}} Bild",
+    "images_other": "{{count}} Bilder",
+    "fields": {
+      "content": "Inhalt",
+      "text": "Text",
+      "level": "Ebene",
+      "image": "Bild",
+      "width": "Breite",
+      "alt": "Alt-Text",
+      "caption": "Bildunterschrift",
+      "layout": "Darstellung",
+      "cells": "Zellen",
+      "label": "Label",
+      "url": "URL",
+      "style": "Stil",
+      "property": "Eigenschaft",
+      "columns": "Spalten",
+      "kind": "Art",
+      "size": "Größe"
+    },
+    "anchor": "Anker: #{{anchor}}",
+    "anchorFallback": {
+      "de": "abschnitt",
+      "en": "section"
+    },
+    "widths": {
+      "text": "Text",
+      "wide": "Breit",
+      "full": "Voll"
+    },
+    "altText": "Beschreibt das Bild für alle, die es nicht sehen.",
+    "urlText": "https://…, mailto:… oder ein Pfad der Website wie /projekte.",
+    "styles": {
+      "plain": "Standard",
+      "accent": "Akzent"
+    },
+    "styleText": "Akzent höchstens einmal pro Seite, für das, worum es geht.",
+    "propertyText": "Zeigt den Wert dieser Unterseite. Bild-Eigenschaften stehen nicht zur Wahl.",
+    "propertyGone": "Die Eigenschaft gibt es nicht mehr; der Block zeigt nichts.",
+    "chooseProperty": "Eigenschaft wählen",
+    "kinds": {
+      "line": "Linie",
+      "space": "Abstand"
+    },
+    "sizeText": "Nur für Abstand.",
+    "layouts": {
+      "grid": "Raster",
+      "carousel": "Karussell"
+    },
+    "gallery": {
+      "drop": "Bilder hierher ziehen oder",
+      "images": "Bilder der Galerie",
+      "image": "Bild {{number}}",
+      "alt": "Alt-Text von Bild {{number}}",
+      "caption": "Bildunterschrift von Bild {{number}}",
+      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge.",
+      "earlier": "Nach vorn",
+      "later": "Nach hinten",
+      "remove": "Entfernen",
+      "removed": "Bild entfernt"
+    },
+    "table": {
+      "headCell": "Kopf, Spalte {{column}}",
+      "cell": "Zeile {{row}}, Spalte {{column}}",
+      "row": "Zeile",
+      "column": "Spalte",
+      "removeRow": "Zeile {{row}} entfernen",
+      "removeColumn": "Spalte {{column}} entfernen",
+      "rowRemoved": "Zeile entfernt",
+      "columnRemoved": "Spalte entfernt",
+      "text": "Die erste Zeile ist der Kopf. Leere Zeilen und Spalten erscheinen nicht auf der Website.",
+      "missing": {
+        "de_one": "Deutsche Fassung fehlt in {{count}} Zelle",
+        "de_other": "Deutsche Fassung fehlt in {{count}} Zellen",
+        "en_one": "Englische Fassung fehlt in {{count}} Zelle",
+        "en_other": "Englische Fassung fehlt in {{count}} Zellen"
+      },
+      "removeHead": "Kopfzeile entfernen"
+    },
+    "column": "Spalte {{number}}",
+    "emptyColumn": "Noch leer.",
+    "columnsText": "Ein Block einer Spalte öffnet sein Formular darunter. Spalten in Spalten gibt es nicht."
   }
 }

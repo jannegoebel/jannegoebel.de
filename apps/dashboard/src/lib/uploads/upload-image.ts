@@ -63,7 +63,16 @@ export type UploadProgress = { step: "uploading"; share: number } | { step: "pro
  */
 export async function uploadImage(
   file: File,
-  { onProgress, signal }: { onProgress: (progress: UploadProgress) => void; signal: AbortSignal },
+  {
+    onProgress,
+    onCreated,
+    signal,
+  }: {
+    onProgress: (progress: UploadProgress) => void;
+    /** The id as soon as the API knows it, e.g. to put it into a text before the file is sent. */
+    onCreated?: (id: string) => void;
+    signal: AbortSignal;
+  },
 ): Promise<Upload> {
   const { data: announced } = await createUpload({
     body: { purpose: "image", contentType: file.type, size: file.size },
@@ -71,6 +80,7 @@ export async function uploadImage(
     throwOnError: true,
   });
   const { upload, url, contentType } = announced.data;
+  onCreated?.(upload.id);
 
   onProgress({ step: "uploading", share: 0 });
   await put(url, file, contentType, (share) => onProgress({ step: "uploading", share }), signal);

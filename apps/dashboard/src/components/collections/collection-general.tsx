@@ -20,6 +20,7 @@ import { Switch } from "@/components/_shadcn/ui/switch.tsx";
 import { ActionDialog } from "@/components/account/action-dialog.tsx";
 import { CONTROL, FIELD_HEAD } from "@/components/auth/auth-page.tsx";
 import { LocalizedField } from "@/components/content/localized-field.tsx";
+import { MarkdownField } from "@/components/form/markdown-field.tsx";
 import { missingLanguages } from "@/lib/content/localized.ts";
 import { FormError } from "@/components/form/form-error.tsx";
 import { config } from "@/config.ts";
@@ -140,16 +141,16 @@ export function CollectionGeneral({ collection }: { collection: Collection }) {
             />
             {multiton && (
               <div className="md:col-span-2">
-                <LocalizedField
+                <MarkdownField
                   id="general-description"
                   label={t("collections.description")}
                   value={description}
-                  onChange={(next) => {
-                    setDescription(next);
+                  onChange={(update) => {
+                    setDescription(update);
                     setErrors(({ description: _, ...rest }) => rest);
                   }}
                   checked={checked}
-                  rows={4}
+                  rows={6}
                   errors={errors.description}
                   description={t("collections.descriptionText")}
                 />

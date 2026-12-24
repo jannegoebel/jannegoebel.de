@@ -28,11 +28,23 @@ export function usePlaces(definitions: PropertyDefinition[], content: PageConten
   const localized = useLocalized();
 
   const parts = (path: string) => {
-    const [first, second] = path.split(".");
+    const [first, second, ...rest] = path.split(".");
     if (first === "blocks") {
       const number = Number(second) + 1;
-      const type = content.blocks[Number(second)]?.type;
-      return { block: { number, type: type ? localized(BLOCK_TYPES[type].label) : "" } };
+      const block = content.blocks[Number(second)];
+      const words: string[] = block ? [localized(BLOCK_TYPES[block.type].label)] : [];
+      // Inside: a column's block (`columns.1.0`), a gallery's image (`items.2`).
+      if (block?.type === "columns" && rest[0] === "columns") {
+        const inner = block.columns[Number(rest[1])]?.[Number(rest[2])];
+        words.push(t("blocks.column", { number: Number(rest[1]) + 1 }));
+        if (inner) words.push(localized(BLOCK_TYPES[inner.type].label));
+        if (inner?.type === "gallery" && rest[4] === "items") {
+          words.push(t("blocks.gallery.image", { number: Number(rest[5]) + 1 }));
+        }
+      } else if (block?.type === "gallery" && rest[0] === "items") {
+        words.push(t("blocks.gallery.image", { number: Number(rest[1]) + 1 }));
+      }
+      return { block: { number, type: words.join(" · ") } };
     }
     if (first === "properties") {
       const definition = definitions.find(({ id }) => id === second);

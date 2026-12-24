@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/_shadcn/ui/card.tsx";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
 import { Input } from "@/components/_shadcn/ui/input.tsx";
 import {
   Select,
@@ -18,12 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/_shadcn/ui/select.tsx";
-import { ToggleGroup, ToggleGroupItem } from "@/components/_shadcn/ui/toggle-group.tsx";
-import { CONTROL, FIELD_HEAD, SELECT_CONTROL } from "@/components/auth/auth-page.tsx";
+import { CONTROL, SELECT_CONTROL } from "@/components/auth/auth-page.tsx";
 import { PreviousSlugs } from "@/components/collections/previous-slugs.tsx";
 import { useEditLanguage } from "@/components/content/edit-language-context.ts";
 import { LocalizedField } from "@/components/content/localized-field.tsx";
 import { SignalDot } from "@/components/content/signal-dot.tsx";
+import { PlainField } from "@/components/form/plain-field.tsx";
+import { SegmentedControl } from "@/components/form/segmented-control.tsx";
 import { UploadImageField } from "@/components/form/upload-image-field.tsx";
 import { config } from "@/config.ts";
 import type {
@@ -234,34 +234,6 @@ export function PageSettings({
   );
 }
 
-/** A field with one value for both languages: label, the control, its text or its error. */
-function PlainField({
-  id,
-  label,
-  description,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  description?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Field data-invalid={error !== undefined || undefined}>
-      <div className={FIELD_HEAD}>
-        <FieldLabel id={`${id}-label`} htmlFor={id} className="font-medium">
-          {label}
-        </FieldLabel>
-      </div>
-      {children}
-      {description && error === undefined && <FieldDescription>{description}</FieldDescription>}
-      <FieldError>{error}</FieldError>
-    </Field>
-  );
-}
-
 /** One property of the collection, by its type; an empty value is left out of the draft. */
 function PropertyField({
   definition,
@@ -388,38 +360,21 @@ function PropertyField({
       );
     case "boolean": {
       // Three choices, because "no" shows on the website and "no value" does not.
-      const choices = [
-        [NONE, t("pages.settings.noValue")],
-        ["yes", t("pages.settings.yes")],
-        ["no", t("pages.settings.no")],
-      ] as const;
+      const current = value === true ? "yes" : value === false ? "no" : NONE;
       return (
         <PlainField id={id} label={label} error={error}>
-          <ToggleGroup
+          <SegmentedControl
             id={id}
-            tabIndex={-1}
-            aria-labelledby={`${id}-label`}
-            aria-invalid={error !== undefined || undefined}
-            spacing={0}
-            // Like the language tabs: a muted track, the chosen value raised.
-            className="h-control-touch w-full bg-muted p-[3px] outline-none md:h-control"
-            value={[value === true ? "yes" : value === false ? "no" : NONE]}
-            onValueChange={([next]) => {
-              // Pressing the chosen one again changes nothing; "Keine Angabe" clears.
-              if (next !== undefined)
-                onChange(next === "yes" ? true : next === "no" ? false : undefined);
-            }}
-          >
-            {choices.map(([key, text]) => (
-              <ToggleGroupItem
-                key={key}
-                value={key}
-                className="h-full flex-auto border border-transparent px-3 text-foreground/60 hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground dark:text-muted-foreground dark:aria-pressed:border-input dark:aria-pressed:bg-input/30"
-              >
-                {text}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            labelledBy={`${id}-label`}
+            invalid={error !== undefined}
+            value={current}
+            options={[
+              { value: NONE, label: t("pages.settings.noValue") },
+              { value: "yes", label: t("pages.settings.yes") },
+              { value: "no", label: t("pages.settings.no") },
+            ]}
+            onChange={(next) => onChange(next === "yes" ? true : next === "no" ? false : undefined)}
+          />
         </PlainField>
       );
     }

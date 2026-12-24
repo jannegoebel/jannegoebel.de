@@ -64,12 +64,14 @@ import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
-import { BlockHeads } from "./block-heads.tsx";
 import { IncompleteDialog } from "./editor-dialogs.tsx";
 import { fieldId, tabOf } from "./fields.ts";
 import { findMissing } from "./missing.ts";
 import { type FieldErrors, PageSettings, type SubpageMeta } from "./page-settings.tsx";
 import { usePlaces } from "./places.ts";
+import type { Block } from "@jg/blocks/schema";
+import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
+import { BlockList } from "@/components/blocks/block-list.tsx";
 
 export type EditorTab = "content" | "settings";
 
@@ -135,6 +137,8 @@ export function PageEditor({
   const [incomplete, setIncomplete] = useState<MissingField[]>([]);
   const [asking, setAsking] = useState<"discard" | "unpublish" | "delete" | null>(null);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
+  // What "Go to field" leads to, so forms open what hides it.
+  const [reveal, setReveal] = useState<{ path: string } | null>(null);
   const [offer, setOffer] = useState<DraftBackup | null>(() => {
     const backup = draftBackup.read(page.id);
     return backup && !sameContent(backup.content, page.draft) ? backup : null;
@@ -197,23 +201,41 @@ export function PageEditor({
     withResolver: true,
   });
 
-  // "Go to field": once the tab shows it, the field gets the focus.
+  // "Go to field": once the tab shows it (and a form opened what hid it), the field gets the
+  // focus; a field that never shows, e.g. a list, leaves it to the nearest thing around it.
   useEffect(() => {
     if (!focusTarget) return;
-    const frame = requestAnimationFrame(() => {
-      const element = document.getElementById(focusTarget);
+    let frame = 0;
+    let tries = 0;
+    const attempt = () => {
+      const segments = focusTarget.split(".");
+      let element = document.getElementById(fieldId(focusTarget));
+      if (!element && tries++ < 10) {
+        frame = requestAnimationFrame(attempt);
+        return;
+      }
+      while (!element && segments.length > 1) {
+        segments.pop();
+        element = document.getElementById(fieldId(segments.join(".")));
+      }
       element?.scrollIntoView({ block: "center" });
       element?.focus({ preventScroll: true });
       setFocusTarget(null);
-    });
+    };
+    frame = requestAnimationFrame(attempt);
     return () => cancelAnimationFrame(frame);
   }, [focusTarget, tab]);
+
+  const focusField = (path: string) => {
+    setReveal({ path });
+    setFocusTarget(path);
+  };
 
   const goTo = (field: Pick<MissingField, "path" | "language">) => {
     setIncomplete([]);
     if (field.language) setLanguage(field.language);
     onTab(tabOf(field.path));
-    setFocusTarget(fieldId(field.path));
+    focusField(field.path);
   };
 
   const answered = (next: Page) => {
@@ -365,6 +387,24 @@ export function PageEditor({
         Object.entries(current).filter(([path]) => !path.startsWith(`properties.${id}`)),
       ),
     );
+  };
+
+  /** Blocks changed: the API's problems at the touched path are stale (all of them on a move). */
+  const onBlocks = (update: (blocks: Block[]) => Block[], touched: string) => {
+    setDraft((current) => ({ ...current, blocks: update(current.blocks as Block[]) }));
+    setErrors((current) =>
+      Object.fromEntries(Object.entries(current).filter(([path]) => !path.startsWith(touched))),
+    );
+  };
+
+  const blockContext: BlockFormContext = {
+    errors,
+    shown,
+    checked,
+    definitions: subpage ? collection.properties : [],
+    multiton: subpage,
+    reveal,
+    focus: focusField,
   };
 
   const restore = (backup: DraftBackup) => {
@@ -589,17 +629,9 @@ export function PageEditor({
             </ActionAlert>
           )}
           <TabsContent value="content" className="flex flex-col gap-4">
-            <BlockHeads
-              key={resets}
-              blocks={draft.blocks}
-              marked={
-                new Set(
-                  shown.flatMap(({ path }) =>
-                    path.startsWith("blocks.") ? [Number(path.split(".")[1])] : [],
-                  ),
-                )
-              }
-            />
+            <BlockContext value={blockContext}>
+              <BlockList key={resets} blocks={draft.blocks as Block[]} onBlocks={onBlocks} />
+            </BlockContext>
           </TabsContent>
           <TabsContent value="settings" className="flex flex-col gap-4">
             <PageSettings
