@@ -108,12 +108,29 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Version ansehen und wiederherstellen; Vorlagen: Liste, leer, Editor, „Als Vorlage speichern“
   - „Nicht gespeichert“ mit Grund: ohne Netz, ungültiges Feld, Konflikt
 - Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor D2 beginnt**
+- Umgesetzt, Freigabe offen: alle genannten Karten, dazu neu `PageVersions`, `PageVersionPreview`, `PageTemplates`, `PageTemplateEditor` und `TemplateDialogs`. Dabei entschieden:
+  - Spalten zeigen ihre Blocks immer, auch geschlossen; sonst gäbe es beim Ziehen kein Ziel
+  - „Im Web ansehen“ sitzt in der Leiste der Vorschau; bei einer alten Version und bei Vorlagen fehlt es
+  - Auf dem iPhone hat die Leiste zwei Zeilen: oben Titel und Zustand, unten Status, Menü und „Veröffentlichen“
+  - „Nicht gespeichert“ ist ein Button; ein Popover nennt Grund und Aktion
+  - Die Liste der Versionen beginnt mit „Entwurf“. „Veröffentlichen“ ist deaktiviert, solange eine Version zu sehen ist; wiederhergestellt wird nur über den Streifen
+  - Formulare werden ab 30rem Breite ihrer Spalte zweispaltig
+  - Die Vorschau beginnt mit MacBook, unter `md` mit iPhone
+  - Vorlagen stehen nach Namen sortiert, ohne Griff
+  - Ein Bild landet unter der Zeile des Cursors, auf einer leeren Zeile an ihrer Stelle
 
 **S1 – Spike Markdown-Editor**
 - CodeMirror als Prototyp unter `/dev/markdown-editor` im Dashboard: Hervorhebung, Bild per Drop und Paste mit Platzhalter, DE und EN, beide Themes
 - Fällt durch, wenn eins davon nicht geht: Tippen, Autokorrektur, Auswählen und Diktieren in Safari auf dem iPhone; Paste eines Fotos dort; Label, Fehlertext und Tab zum Verlassen mit Tastatur und VoiceOver; Playwright kann das Feld füllen
 - Nur dann kommt Milkdown an die Reihe, sonst bleibt das `Textarea` mit Drop und Paste der Rückfall
 - Ergebnis hier und in [app.md](../app.md#seiteneditor-und-vorschau) festhalten; **du probierst ihn auf deinem iPhone**
+- Umgesetzt, Probe auf dem iPhone offen:
+  - `src/components/markdown-editor/` mit `@lezer/markdown` direkt; eigener Chunk, 107 kB gzip. `/dev/markdown-editor` liegt außerhalb von `_app` und braucht weder Anmeldung noch API; Uploads sind vorgetäuscht
+  - Jede Sprache hat ihren eigenen Editor mit eigenem Undo und eigenen Uploads. Tab verlässt das Feld. Die Auswahl zeichnet der Browser; Autokorrektur und Rechtschreibprüfung, die CodeMirror ausschaltet, sind wieder an
+  - Steht neben dem Bild auch Text in der Zwischenablage (Word), gewinnt der Text
+  - `@codemirror/view` verliert seit 6.44.0 beim Tippen den Zeilenumbruch, wenn hinter dem Zeilenende ein Block-Widget steht. Der Platzhalter hängt deshalb am Anfang der nächsten Zeile; ein E2E-Test hält das fest
+  - CodeMirror fügt seine Styles als `<style>` ein; die CSP in Phase 6 muss das erlauben (Nonce über `EditorView.cspNonce`)
+  - E2E `tests/markdown-editor.spec.ts`: Füllen, Tippen, Listen, Kürzel, Label, Fehler, Tab, Paste, Drop, Abbrechen, Fehler, beide Sprachen; einmalig auch in WebKit gelaufen. Tippen, Autokorrektur, Diktieren und VoiceOver auf iOS prüft nur das Gerät
 
 ### Pakete (`P`)
 

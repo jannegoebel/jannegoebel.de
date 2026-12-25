@@ -734,7 +734,9 @@
   "markdownField": {
     "insertImage": "Insert image",
     "hint": "Markdown · alt text goes in the square brackets",
-    "atCursor": "placeholder at the cursor"
+    "atCursor": "placeholder at the cursor",
+    "cancelUpload": "Cancel the upload of {{name}}",
+    "dismiss": "Dismiss the note on {{name}}"
   },
   "blocks": {
     "add": "Block",

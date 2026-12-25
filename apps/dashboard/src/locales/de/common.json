@@ -734,7 +734,9 @@
   "markdownField": {
     "insertImage": "Bild einfügen",
     "hint": "Markdown · Alt-Text in die eckigen Klammern",
-    "atCursor": "Platzhalter an der Cursor-Position"
+    "atCursor": "Platzhalter an der Cursor-Position",
+    "cancelUpload": "Upload von {{name}} abbrechen",
+    "dismiss": "Hinweis zu {{name}} schließen"
   },
   "blocks": {
     "add": "Block",
