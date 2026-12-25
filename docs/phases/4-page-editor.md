@@ -177,6 +177,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D1 – Markdown-Feld**
 - CodeMirror statt `Textarea` in `MarkdownField`, mit Drop, Paste und Platzhalter
 - E2E: Bild ziehen, einfügen und auswählen; Abbrechen und Fehler lassen keinen Text zurück; während des Uploads weitertippen setzt das Bild an die richtige Stelle
+- Umgesetzt:
+  - `MarkdownField` lädt den Editor erst, wenn ein solches Feld erscheint. Beide Sprachen bleiben beim Umschalten erhalten, mit Undo und laufenden Uploads
+  - „Bild einfügen“ setzt an die Schreibmarke, Drop an die Stelle unter dem Zeiger; eine Linie zeigt sie. Bilder ohne Alt-Text meldet das Feld unter dem Text
+  - Ändert sich der Wert von außen, etwa nach „Neu laden“, ersetzt der Editor nur den geänderten Teil, ohne Eintrag im Undo
+  - E2E `tests/user/markdown-field.spec.ts` mit echten Uploads
 
 **D2 – Editor mit Block-Liste**
 - Zwei Spalten, Zeilen mit Formular darunter, Ziehen zwischen Page und Spalten, Menü der Zeile, Container Queries. Die rechte Spalte bleibt bis D4 leer und deshalb ausgeblendet

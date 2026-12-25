@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
 import { API_URL, DASHBOARD_URL } from "../../src/environment.ts";
+import { markdownIn } from "../../src/markdown.ts";
 
 // The block forms of a page: each of the nine types, moving, duplicating, deleting with undo,
 // images in Markdown, and missing translations inside blocks, down to a column's block and a
@@ -70,13 +71,10 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await expect(markdown).toBeFocused();
     await textbox(markdown, "Inhalt").fill("Personal v2 ist die zweite Version meiner Website.");
     await markdown.locator('input[type="file"]').setInputFiles(photo("architektur.jpg"));
-    await expect(textbox(markdown, "Inhalt")).toHaveValue(UPLOAD_IN_TEXT);
-    await expect(textbox(markdown, "Inhalt")).toHaveValue(
+    await expect(textbox(markdown, "Inhalt")).toHaveText(UPLOAD_IN_TEXT, { timeout: 20_000 });
+    expect(await markdownIn(textbox(markdown, "Inhalt"))).toMatch(
       /^Personal v2 ist die zweite Version meiner Website\.\n\n!\[\]\(upload:/,
     );
-    await expect(markdown.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
     const warning = page.getByRole("alert").filter({ hasText: "Englische Fassung unvollständig" });
     await expect(warning).toContainText("1 Feld fehlt: Block 1.");
 
@@ -234,7 +232,7 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     const markdownNow = block(page, "Markdown, Block 2");
     await languageTab(page, "Inhalt", "DE").click();
     await expect(markdownNow).toContainText("Ein Bild hat keinen Alt-Text");
-    const source = await textbox(markdownNow, "Inhalt").inputValue();
+    const source = await markdownIn(textbox(markdownNow, "Inhalt"));
     await textbox(markdownNow, "Inhalt").fill(source.replace("![]", "![Architektur]"));
     await expect(markdownNow).not.toContainText("Ein Bild hat keinen Alt-Text");
     await languageTab(page, "Inhalt", "EN").click();
@@ -265,16 +263,13 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     const description = textbox(page, "Beschreibung");
     await description.fill("Was ich baue.");
     await page.locator('input[type="file"]').last().setInputFiles(photo("cover.jpg"));
-    await expect(description).toHaveValue(UPLOAD_IN_TEXT);
-    await expect(page.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
+    await expect(description).toHaveText(UPLOAD_IN_TEXT, { timeout: 20_000 });
     await languageTab(page, "Beschreibung", "EN").click();
     await description.fill("What I build.");
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Ein Bild im Text hat keinen Alt-Text.")).toBeVisible();
     await languageTab(page, "Beschreibung", "DE").click();
-    await description.fill((await description.inputValue()).replace("![]", "![Werkstatt]"));
+    await description.fill((await markdownIn(description)).replace("![]", "![Werkstatt]"));
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Gespeichert").first()).toBeVisible();
   } finally {

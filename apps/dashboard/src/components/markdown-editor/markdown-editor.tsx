@@ -1,15 +1,17 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { Compartment, EditorState } from "@codemirror/state";
-import { dropCursor, EditorView, keymap } from "@codemirror/view";
+import { Compartment, EditorState, Transaction } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { continueMarkup, insertLink, toggleMark } from "./commands.ts";
 import {
   addPlaceholder,
+  dropLine,
   imagePlaceholders,
   removePlaceholder,
   resolvePlaceholder,
+  showDropLine,
 } from "./image-placeholders.ts";
 import { markdownLanguage } from "./language.ts";
 import { type ImageUpload, UploadPlaceholder } from "./upload-placeholder.tsx";
@@ -53,7 +55,15 @@ const theme = EditorView.theme({
     fontWeight: "400",
   },
   ".cm-line": { padding: "0" },
-  ".cm-dropCursor": { borderLeft: "2px solid var(--primary)" },
+  ".cm-dropLine": { position: "relative" },
+  ".cm-dropLine::after": {
+    content: '""',
+    position: "absolute",
+    insetInline: "0",
+    borderTop: "2px solid var(--primary)",
+  },
+  ".cm-dropLine-above::after": { top: "-1px" },
+  ".cm-dropLine-below::after": { bottom: "-1px" },
 });
 
 /**
@@ -65,12 +75,27 @@ function imagesIn(data: DataTransfer | null): File[] {
   return [...data.files].filter((file) => file.type.startsWith("image/"));
 }
 
+/** The one change that makes `before` into `after`. */
+function difference(before: string, after: string) {
+  const shorter = Math.min(before.length, after.length);
+  let start = 0;
+  while (start < shorter && before[start] === after[start]) start++;
+  let end = 0;
+  while (end < shorter - start && before.at(-1 - end) === after.at(-1 - end)) end++;
+  return {
+    from: start,
+    to: before.length - end,
+    insert: after.slice(start, after.length - end),
+  };
+}
+
 /**
  * A text editor for Markdown (design system: MarkdownField): CodeMirror with highlighting, lists
  * that continue, and images by drop and paste. What it shows is what is saved. Labels and errors
  * belong to the field around it. Each language gets an editor of its own, for its own undo.
  */
 export function MarkdownEditor({
+  id,
   value,
   onChange,
   upload,
@@ -81,6 +106,8 @@ export function MarkdownEditor({
   className,
   ref,
 }: {
+  /** The id of the text itself, to focus it. */
+  id?: string;
   value: string;
   onChange: (text: string) => void;
   upload: StartUpload;
@@ -160,9 +187,9 @@ export function MarkdownEditor({
           markdownLanguage,
           theme,
           // The browser draws cursor and selection itself: iOS needs its own handles and magnifier.
-          dropCursor(),
           EditorView.lineWrapping,
           imagePlaceholders,
+          dropLine,
           attributes.current.of([]),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return;
@@ -178,8 +205,14 @@ export function MarkdownEditor({
               startLatest.current(images, target.state.selection.main.head);
               return true;
             },
+            dragover: (event, target) => {
+              if (!event.dataTransfer?.types.includes("Files")) return;
+              const at = target.posAtCoords({ x: event.clientX, y: event.clientY });
+              showDropLine(target, at ?? target.state.doc.length);
+            },
             drop: (event, target) => {
               setDragging(false);
+              showDropLine(target, null);
               const images = imagesIn(event.dataTransfer);
               if (images.length === 0) return false;
               event.preventDefault();
@@ -213,8 +246,13 @@ export function MarkdownEditor({
       return;
     }
     reported.current = [];
-    if (editor.state.doc.toString() === value) return;
-    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+    const text = editor.state.doc.toString();
+    if (text === value) return;
+    editor.dispatch({
+      // Only what differs, so the cursor stays, e.g. when the API trimmed the end.
+      changes: difference(text, value),
+      annotations: Transaction.addToHistory.of(false),
+    });
     // Not typed here, so nothing to wait for.
     reported.current = [];
   }, [value]);
@@ -223,6 +261,7 @@ export function MarkdownEditor({
     view.current?.dispatch({
       effects: attributes.current.reconfigure(
         EditorView.contentAttributes.of({
+          ...(id ? { id } : {}),
           "aria-labelledby": labelledBy,
           ...(describedBy ? { "aria-describedby": describedBy } : {}),
           ...(invalid ? { "aria-invalid": "true" } : {}),
@@ -235,7 +274,7 @@ export function MarkdownEditor({
         }),
       ),
     });
-  }, [labelledBy, describedBy, invalid, lang]);
+  }, [id, labelledBy, describedBy, invalid, lang]);
 
   useImperativeHandle(ref, () => ({
     focus: () => view.current?.focus(),
@@ -254,7 +293,9 @@ export function MarkdownEditor({
           if (event.dataTransfer.types.includes("Files")) setDragging(true);
         }}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+          setDragging(false);
+          if (view.current) showDropLine(view.current, null);
         }}
         className={cn(
           "w-full min-w-0 border border-input bg-transparent transition-colors dark:bg-input/30",

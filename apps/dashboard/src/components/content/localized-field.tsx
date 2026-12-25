@@ -1,5 +1,5 @@
 import { LANGUAGES, type Language, type Localized } from "@jg/content/plain";
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
 import { Input } from "@/components/_shadcn/ui/input.tsx";
@@ -10,50 +10,43 @@ import { cn } from "@/lib/_shadcn/utils.ts";
 import { missingLanguages } from "@/lib/content/localized.ts";
 import { useEditLanguage } from "./edit-language-context.ts";
 
-/**
- * A `Localized` text (design system: LocalizedField): label, DE/EN tabs, the input of the language
- * chosen for the whole page. A language that still lacks its text carries the `warning` dot.
- * `checked` shows what is missing once the form was sent; `errors` are the API's, per language;
- * `warnings` are other reasons a language is not ready, e.g. an image without alt text.
- */
-export function LocalizedField({
-  id,
-  label,
-  value,
-  onChange,
-  description,
-  errors = {},
-  warnings = {},
-  required = false,
-  checked = false,
-  rows,
-  maxLength,
-  disabled,
-  action,
-  placeholder,
-  inputRef,
-  below,
-}: {
+type FrameProps = {
   id: string;
   label: string;
   value: Localized<string>;
-  onChange: (next: Localized<string>) => void;
   description?: ReactNode;
   errors?: Partial<Record<Language, string>>;
   warnings?: Partial<Record<Language, string>>;
   required?: boolean;
   checked?: boolean;
-  /** A text area with that many rows instead of one line. */
-  rows?: number;
-  maxLength?: number;
-  disabled?: boolean;
   /** Something beside the tabs, e.g. a toggle that belongs to the field. */
   action?: ReactNode;
-  /** Per language, e.g. what an empty field falls back to. */
-  placeholder?: Partial<Localized<string>>;
-  /** The text area, e.g. to insert at the cursor. */
-  inputRef?: Ref<HTMLTextAreaElement>;
-  /** Right under the input, e.g. actions that belong to it. */
+};
+
+/**
+ * What every `Localized` field has around its input: label, DE/EN tabs, and below it the text or
+ * the problem. A language that still lacks its text carries the `warning` dot. `checked` shows what
+ * is missing once the form was sent; `errors` are the API's, per language; `warnings` are other
+ * reasons a language is not ready, e.g. an image without alt text.
+ */
+export function LocalizedFrame({
+  id,
+  label,
+  value,
+  description,
+  errors = {},
+  warnings = {},
+  required = false,
+  checked = false,
+  action,
+  onLabelClick,
+  children,
+  below,
+}: FrameProps & {
+  /** For an input a `<label>` cannot focus; it is named by `<id>-label` then. */
+  onLabelClick?: () => void;
+  children: (input: { language: Language; invalid: boolean; describedBy?: string }) => ReactNode;
+  /** Actions that belong to the input. */
   below?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -67,29 +60,21 @@ export function LocalizedField({
   const problem = (each: Language) =>
     errors[each] ?? (missing.includes(each) ? missingText(each) : warnings[each]);
   const own = problem(language);
-  const elsewhere = problem(otherLanguage);
-  const error = own ?? elsewhere;
+  const error = own ?? problem(otherLanguage);
   const invalid = own !== undefined;
-  const control = {
-    id,
-    value: value[language],
-    onChange: (event: { target: { value: string } }) =>
-      onChange({ ...value, [language]: event.target.value }),
-    "aria-invalid": invalid || undefined,
-    "aria-describedby":
-      error !== undefined ? `${id}-error` : description ? `${id}-description` : undefined,
-    lang: language,
-    maxLength,
-    disabled,
-    placeholder: placeholder?.[language],
-  };
 
   return (
     <Field data-invalid={invalid || undefined}>
       <div className={FIELD_HEAD}>
-        <FieldLabel htmlFor={id} className="font-medium">
-          {label}
-        </FieldLabel>
+        {onLabelClick ? (
+          <span id={`${id}-label`} className="font-medium" onClick={onLabelClick}>
+            {label}
+          </span>
+        ) : (
+          <FieldLabel htmlFor={id} className="font-medium">
+            {label}
+          </FieldLabel>
+        )}
         <div className="flex items-center gap-2">
           {action}
           <LanguageTabs
@@ -98,19 +83,12 @@ export function LocalizedField({
           />
         </div>
       </div>
-      {rows ? (
-        <Textarea
-          ref={inputRef}
-          rows={rows}
-          // The text area grows with its text, from the height of its rows.
-          style={{ minHeight: `calc(${rows}lh + 1rem + 2px)` }}
-          className="font-mono type-input-mobile md:type-ui"
-          {...control}
-        />
-      ) : (
-        <Input className={cn(CONTROL)} {...control} />
-      )}
-      {below}
+      {children({
+        language,
+        invalid,
+        describedBy:
+          error !== undefined ? `${id}-error` : description ? `${id}-description` : undefined,
+      })}
       {description && error === undefined && (
         <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
       )}
@@ -120,7 +98,60 @@ export function LocalizedField({
       >
         {error}
       </FieldError>
+      {below}
     </Field>
+  );
+}
+
+/**
+ * A `Localized` text (design system: LocalizedField): the input of the language chosen for the
+ * whole page, one line or a text area.
+ */
+export function LocalizedField({
+  onChange,
+  rows,
+  maxLength,
+  disabled,
+  placeholder,
+  ...frame
+}: FrameProps & {
+  onChange: (next: Localized<string>) => void;
+  /** A text area with that many rows instead of one line. */
+  rows?: number;
+  maxLength?: number;
+  disabled?: boolean;
+  /** Per language, e.g. what an empty field falls back to. */
+  placeholder?: Partial<Localized<string>>;
+}) {
+  const { id, value } = frame;
+  return (
+    <LocalizedFrame {...frame}>
+      {({ language, invalid, describedBy }) => {
+        const control = {
+          id,
+          value: value[language],
+          onChange: (event: { target: { value: string } }) =>
+            onChange({ ...value, [language]: event.target.value }),
+          "aria-invalid": invalid || undefined,
+          "aria-describedby": describedBy,
+          lang: language,
+          maxLength,
+          disabled,
+          placeholder: placeholder?.[language],
+        };
+        return rows ? (
+          <Textarea
+            rows={rows}
+            // The text area grows with its text, from the height of its rows.
+            style={{ minHeight: `calc(${rows}lh + 1rem + 2px)` }}
+            className="font-mono type-input-mobile md:type-ui"
+            {...control}
+          />
+        ) : (
+          <Input className={cn(CONTROL)} {...control} />
+        );
+      }}
+    </LocalizedFrame>
   );
 }
 

@@ -126,3 +126,30 @@ export function resolvePlaceholder(view: EditorView, key: string, snippet: strin
     userEvent: "input.image",
   });
 }
+
+const setDropLine = StateEffect.define<number | null>();
+
+/** The line an image dropped now goes to: below it, or above it when it is empty. */
+export const dropLine = StateField.define<number | null>({
+  create: () => null,
+  update(current, transaction) {
+    for (const effect of transaction.effects) if (effect.is(setDropLine)) return effect.value;
+    return current === null ? null : transaction.changes.mapPos(current);
+  },
+  provide: (field) =>
+    EditorView.decorations.compute([field, "doc"], (state) => {
+      const at = state.field(field);
+      if (at === null) return Decoration.none;
+      const line = state.doc.lineAt(at);
+      const side = line.text.trim() === "" ? "above" : "below";
+      return Decoration.set(
+        Decoration.line({ class: `cm-dropLine cm-dropLine-${side}` }).range(line.from),
+      );
+    }),
+});
+
+/** Shows where an image dropped at `at` will be; `null` hides it. */
+export function showDropLine(view: EditorView, at: number | null) {
+  const line = at === null ? null : view.state.doc.lineAt(at).from;
+  if (view.state.field(dropLine) !== line) view.dispatch({ effects: setDropLine.of(line) });
+}

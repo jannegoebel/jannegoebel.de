@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
 import { API_URL, DASHBOARD_URL, WEBSITE_URL } from "../../src/environment.ts";
+import { markdownIn } from "../../src/markdown.ts";
 
 // The whole way through the surfaces only, as the User goes it: a multiton in the dashboard, a
 // subpage with images, published, seen on the website in both languages; a draft only in draft
@@ -97,10 +98,8 @@ test("from the collection to the website, through the surfaces only", async ({ p
     await language(page, "Inhalt", "DE").click();
     await textbox(markdown, "Inhalt").fill("Ein Backend, ein Dashboard und eine Website.");
     await markdown.locator('input[type="file"]').setInputFiles(photo("architektur.jpg"));
-    await expect(markdown.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
-    const source = await textbox(markdown, "Inhalt").inputValue();
+    await expect(textbox(markdown, "Inhalt")).toHaveText(/upload:/, { timeout: 20_000 });
+    const source = await markdownIn(textbox(markdown, "Inhalt"));
     await textbox(markdown, "Inhalt").fill(source.replace("![]", "![Architektur]"));
     await language(page, "Inhalt", "EN").click();
     await textbox(markdown, "Inhalt").fill("A backend, a dashboard and a website.");

@@ -210,7 +210,9 @@ export function PageEditor({
     const attempt = () => {
       const segments = focusTarget.split(".");
       let element = document.getElementById(fieldId(focusTarget));
-      if (!element && tries++ < 10) {
+      // Not there yet, or on a tab that is about to show; an editor may still load its code.
+      const loading = document.querySelector('[data-slot="field-loading"]') !== null;
+      if (!element?.checkVisibility() && (loading || tries++ < 10)) {
         frame = requestAnimationFrame(attempt);
         return;
       }

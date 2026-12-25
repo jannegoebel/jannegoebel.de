@@ -733,8 +733,7 @@
   },
   "markdownField": {
     "insertImage": "Bild einfügen",
-    "hint": "Markdown · Alt-Text in die eckigen Klammern",
-    "atCursor": "Platzhalter an der Cursor-Position",
+    "hint": "Auch per Drag-and-drop oder Einfügen",
     "cancelUpload": "Upload von {{name}} abbrechen",
     "dismiss": "Hinweis zu {{name}} schließen"
   },
@@ -748,7 +747,7 @@
     "duplicate": "Duplizieren: {{name}}",
     "remove": "Löschen: {{name}}",
     "removed": "{{type}} gelöscht",
-    "imageAltMissing": "Ein Bild hat keinen Alt-Text",
+    "imageAltMissing": "Ein Bild hat keinen Alt-Text. Schreib ihn in die eckigen Klammern.",
     "images_one": "{{count}} Bild",
     "images_other": "{{count}} Bilder",
     "fields": {

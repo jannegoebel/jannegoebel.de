@@ -150,7 +150,6 @@ export function CollectionGeneral({ collection }: { collection: Collection }) {
                     setErrors(({ description: _, ...rest }) => rest);
                   }}
                   checked={checked}
-                  rows={6}
                   errors={errors.description}
                   description={t("collections.descriptionText")}
                 />

@@ -733,8 +733,7 @@
   },
   "markdownField": {
     "insertImage": "Insert image",
-    "hint": "Markdown · alt text goes in the square brackets",
-    "atCursor": "placeholder at the cursor",
+    "hint": "Drag-and-drop and paste work, too",
     "cancelUpload": "Cancel the upload of {{name}}",
     "dismiss": "Dismiss the note on {{name}}"
   },
@@ -748,7 +747,7 @@
     "duplicate": "Duplicate: {{name}}",
     "remove": "Delete: {{name}}",
     "removed": "{{type}} deleted",
-    "imageAltMissing": "An image has no alt text",
+    "imageAltMissing": "An image has no alt text. Write it in the square brackets.",
     "images_one": "{{count}} image",
     "images_other": "{{count}} images",
     "fields": {

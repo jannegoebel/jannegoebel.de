@@ -67,6 +67,10 @@ Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, 
 
 TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler eines Felds erscheinen, sobald es verlassen oder das Formular gesendet wurde. Fehler des API kommen mit `applyIssues(form, error, useIssueText())` an ihr Feld und verschwinden, wenn sich der Wert ändert; alle anderen zeigt `FormError` über der Hauptaktion. Auf `rate_limited` zählt der Button mit `useCountdown` herunter, statt erneut zu scheitern.
 
+## Markdown-Feld
+
+`MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
+
 ## Sprachen
 
 Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Vor der Anmeldung kommt die Sprache aus dem Browser, Fallback ist Deutsch; danach die des Kontos. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.

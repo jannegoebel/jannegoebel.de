@@ -71,7 +71,7 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
                   items: [...gallery.items, { image: image.id, alt: EMPTY, caption: EMPTY }],
                 },
           ),
-        onEnd: (message) => message && setFailure(`${file.name}: ${message}`),
+        onFailed: (message) => setFailure(`${file.name}: ${message}`),
       });
     }
   }

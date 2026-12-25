@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { collectBrowserErrors } from "../src/browser-errors.ts";
 import { PHOTO } from "../src/dev-image.ts";
 import { DASHBOARD_URL } from "../src/environment.ts";
+import { give as giveFiles } from "../src/markdown.ts";
 import { expectNoHorizontalOverflow } from "../src/overflow.ts";
 import { saveScreenshot } from "../src/screenshot.ts";
 import { forEachTheme } from "../src/themes.ts";
@@ -17,33 +18,14 @@ async function open(page: Page) {
   await expect(editor(page)).toBeVisible();
 }
 
-/** Pastes or drops files the way a browser does; Playwright has no call for it. */
-async function give(target: Locator, type: "paste" | "drop", names: string[], text = "") {
-  await target.evaluate(
-    (element, { type, names, text, bytes }) => {
-      const data = new DataTransfer();
-      for (const name of names)
-        data.items.add(new File([new Uint8Array(bytes)], name, { type: "image/jpeg" }));
-      if (text) {
-        data.setData("text/plain", text);
-        data.setData("text/html", `<p>${text}</p>`);
-      }
-      const box = element.getBoundingClientRect();
-      element.dispatchEvent(
-        type === "paste"
-          ? new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })
-          : new DragEvent("drop", {
-              dataTransfer: data,
-              bubbles: true,
-              cancelable: true,
-              clientX: box.x + 40,
-              clientY: box.y + 20,
-            }),
-      );
-    },
-    { type, names, text, bytes: [...PHOTO.subarray(0, 40_000)] },
+/** Uploads are pretended here, so a piece of the photo is enough. */
+const give = (target: Locator, type: "paste" | "drop" | "dragover", names: string[], text = "") =>
+  giveFiles(
+    target,
+    type,
+    names.map((name) => ({ name, bytes: PHOTO.subarray(0, 40_000) })),
+    text,
   );
-}
 
 test("filling, typing, lists and shortcuts write plain Markdown", async ({ page }) => {
   const errors = collectBrowserErrors(page);
@@ -168,7 +150,10 @@ test("an image in an empty text leaves the cursor below it", async ({ page }) =>
 test("several dropped images keep their order; text beside a picture wins", async ({ page }) => {
   await open(page);
   await editor(page).fill("Text");
+  await give(editor(page), "dragover", ["eins.jpg", "zwei.jpg"]);
+  await expect(page.locator(".cm-dropLine-below")).toHaveText("Text");
   await give(editor(page), "drop", ["eins.jpg", "zwei.jpg"]);
+  await expect(page.locator(".cm-dropLine")).toHaveCount(0);
   await expect(page.getByText(/^(eins|zwei)\.jpg$/)).toHaveText(["eins.jpg", "zwei.jpg"]);
   await expect
     .poll(async () => (await saved(page).textContent())?.match(/upload:/g)?.length)
