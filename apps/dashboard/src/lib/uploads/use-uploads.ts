@@ -1,14 +1,12 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StartUpload } from "@/components/markdown-editor/markdown-editor.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
-import {
-  getUploadOptions,
-  getUploadQueryKey,
-} from "@/lib/api/internal/@tanstack/react-query.gen.ts";
-import type { GetUploadResponse, Image } from "@/lib/api/internal/types.gen.ts";
+import { listUploads } from "@/lib/api/internal/sdk.gen.ts";
+import type { Image } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
+import { batched } from "./batched.ts";
 import { checkImage, uploadImage, type UploadProgress } from "./upload-image.ts";
 
 export type RunningUpload = {
@@ -18,25 +16,47 @@ export type RunningUpload = {
   share: number;
 };
 
-/** The image of an upload id, as pages keep their images: asked once, then remembered. */
-export function useUploadedImage(id: string | null) {
-  return useQuery({
-    ...getUploadOptions({ path: { id: id ?? "" } }),
-    enabled: id !== null,
+/** The API answers for this many uploads at once. */
+const LIST_LIMIT = 200;
+
+const loadUpload = batched(async (ids) => {
+  const { data } = await listUploads({ query: { ids: ids.join(",") }, throwOnError: true });
+  return data.data;
+}, LIST_LIMIT);
+
+/** An upload's image, or `null` when it is gone or not ready: asked once, then remembered. */
+const imageOptions = (id: string) =>
+  queryOptions({
+    queryKey: ["uploaded-image", id],
+    queryFn: async () => (await loadUpload(id))?.image ?? null,
     staleTime: Number.POSITIVE_INFINITY,
-    select: (result) => result.data.image,
+  });
+
+/** The image of an upload id, as pages keep their images. */
+export function useUploadedImage(id: string | null) {
+  return useQuery({ ...imageOptions(id ?? ""), enabled: id !== null });
+}
+
+/** The images of many upload ids, by id. `loading` until the first answer, or that there is none. */
+export function useUploadedImages(ids: string[]) {
+  return useQueries({
+    queries: ids.map(imageOptions),
+    combine: (results) => ({
+      images: Object.fromEntries(
+        results.flatMap(({ data }) => (data ? [[data.id, data] as const] : [])),
+      ),
+      loading: results.some(
+        ({ isPending, fetchStatus, failureCount }) =>
+          isPending && fetchStatus === "fetching" && failureCount === 0,
+      ),
+    }),
   });
 }
 
 /** Remembers a new image, so whoever shows it by its id need not ask the API. */
 export function useRememberImage() {
   const queryClient = useQueryClient();
-  return (image: Image) =>
-    queryClient.setQueryData<GetUploadResponse>(getUploadQueryKey({ path: { id: image.id } }), {
-      ok: true,
-      message: "",
-      data: { id: image.id, purpose: "image", state: "ready", failure: null, image },
-    });
+  return (image: Image) => queryClient.setQueryData(imageOptions(image.id).queryKey, image);
 }
 
 /** Uploads one image and tells how it ended: the image, or why there is none; `null` if aborted. */

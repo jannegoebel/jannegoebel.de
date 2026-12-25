@@ -14,13 +14,14 @@ export const DEVICES = {
  * For pages a test can reach only once, e.g. the setup: shows the current page on every device in
  * both themes, checks for overflow and saves a screenshot of each. `ready` is a text the page shows
  * once it has its content. The page is reloaded for each; a page that would not survive that, such
- * as a step kept in memory, passes `reload: false` and follows the theme as it changes.
+ * as a step kept in memory, passes `reload: false` and follows the theme as it changes. `settled`
+ * waits for what `ready` cannot tell, such as a frame with images.
  */
 export async function onEveryDevice(
   page: Page,
   name: string,
   ready: string,
-  { reload = true } = {},
+  { reload = true, settled }: { reload?: boolean; settled?: () => Promise<void> } = {},
 ): Promise<void> {
   const before = page.viewportSize();
   // Without a reload the theme changes in place, and colours would be caught halfway.
@@ -35,6 +36,7 @@ export async function onEveryDevice(
       if (theme === "dark") await expect(html).toContainClass("dark");
       else await expect(html).not.toContainClass("dark");
       await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
+      await settled?.();
       await expectNoHorizontalOverflow(page);
       await saveScreenshot(page, `${name}-${device}-${theme}`);
     }

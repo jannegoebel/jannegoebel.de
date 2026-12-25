@@ -8,6 +8,7 @@ Die Blocks der Seiten ([ADR 0002](../../docs/adr/0002-monorepo-gemeinsame-blocks
 | `@jg/blocks/registry`   | `BLOCK_TYPES` (Label, Lucide-Icon, in Spalten erlaubt, nur in Multitons), `BLOCK_TYPE_ORDER`, `emptyBlock(type, id)`                                                        |
 | `@jg/blocks/page`       | `resolvePageContent` (Titel, Kopf, Blocks und SEO einer Page in einer Sprache), `pageUploads`, `shownProperties` (ohne React)                                               |
 | `@jg/blocks/render`     | `PageView` (Unterseite oder Singleton; mit `blockIds` trägt jeder Block seine Id als `data-block`), `Blocks` (die Blocks in der 80ch-Spalte), `PropertyValue`, `LinkButton` |
+| `@jg/blocks/carousel`   | `setUpCarousels(root)`: Buttons und Zähler der Karussells, für die Website und die Vorschau (ohne React)                                                                    |
 | `@jg/blocks/image`      | `Image`: ein Upload mit `srcset`, `sizes`, Platz und Farbe beim Laden; `IMAGE_SIZES` für die Breiten Text, breit und voll                                                   |
 | `@jg/blocks/button`     | Die Button-Klassen des Design-Systems (`BUTTON`, `BUTTON_ACCENT`, `BUTTON_ICON`, `LABEL`, `LABEL_SM`), auch für die Website                                                 |
 | `@jg/blocks/blocks.css` | `.jg-prose`: das Aussehen des HTML aus Markdown, das Tailwind-Klassen nicht erreichen                                                                                       |

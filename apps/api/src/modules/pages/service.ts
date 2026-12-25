@@ -1,7 +1,7 @@
 import { pageUploads } from "@jg/blocks/page";
 import { type Block, blocksProperties, blocksUploads, pageContentSchema } from "@jg/blocks/schema";
-import { dayOf } from "./day.ts";
 import {
+  dayOf,
   formatPath,
   LANGUAGES,
   type Language,

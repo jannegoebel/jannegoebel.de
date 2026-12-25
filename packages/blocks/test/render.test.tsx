@@ -65,13 +65,16 @@ test("a gallery links each image to its largest variant for the lightbox", () =>
   assert.match(grid, /data-lightbox="1" aria-label="Bild 2 vergrößern"/);
   assert.doesNotMatch(grid, /data-carousel/);
   const carousel = html([{ id: "c", type: "gallery", layout: "carousel", items }], "en");
+  assert.match(carousel, /<div data-scroll-x="" class="[^"]*snap-x/);
+  assert.match(carousel, /basis-full/, "one image at a time");
   assert.match(
     carousel,
-    /<button type="button" data-carousel="previous" aria-label="Previous images" hidden=""/,
+    /data-carousel-turn="previous" aria-label="Previous image" aria-disabled="true"/,
   );
-  assert.match(carousel, /data-carousel="next" aria-label="More images" hidden=""/);
-  assert.match(carousel, /<div data-scroll-x="" class="[^"]*snap-x/);
-  assert.match(carousel, /basis-\[min\(80%,28rem\)\]/);
+  assert.match(carousel, /data-carousel-turn="next" aria-label="Next image" aria-disabled="false"/);
+  assert.match(carousel, /<span data-carousel-current="">1<\/span> \/ 2<\/p>/);
+  const single = html([{ id: "s", type: "gallery", layout: "carousel", items: [items[0]!] }]);
+  assert.doesNotMatch(single, /data-carousel-turn|data-carousel-current/, "nothing to turn");
 });
 
 test("tables scroll in their own box", () => {

@@ -57,19 +57,23 @@ const SILENT = {
  * sorts within a list, the row's menu leads into the others. Duplicating and deleting ask nothing,
  * the toast takes them back.
  *
- * `onBlocks` gets an update and the path whose API problems it makes stale.
+ * `onBlocks` gets an update and the path whose API problems it makes stale. `open` is the block
+ * whose form shows; the preview outlines it.
  */
 export function BlockList({
   blocks,
   onBlocks,
+  open,
+  onOpen,
 }: {
   blocks: Block[];
   onBlocks: (update: (blocks: Block[]) => Block[], touched: string) => void;
+  open: string | null;
+  onOpen: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
   const localized = useLocalized();
   const { focus, reveal } = useBlockContext();
-  const [open, setOpen] = useState<string | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [dragged, setDragged] = useState<Block | null>(null);
   const [gap, setGap] = useState<Place | null>(null);
@@ -77,7 +81,7 @@ export function BlockList({
   const [said, setSaid] = useState("");
 
   const show = (id: string) => {
-    setOpen(id);
+    onOpen(id);
     setOpened((current) => (current.has(id) ? current : new Set(current).add(id)));
   };
 
@@ -232,7 +236,7 @@ export function BlockList({
         // Forms close while dragging: the rows are the targets.
         open: dragged ? null : open,
         opened,
-        onToggle: (id) => (open === id ? setOpen(null) : show(id)),
+        onToggle: (id) => (open === id ? onOpen(null) : show(id)),
         dragged,
         gap,
         nameOf,

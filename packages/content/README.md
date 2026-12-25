@@ -26,7 +26,7 @@ Die Schemas beschreiben einen **Entwurf**: Texte dürfen leer sein, damit man sp
 
 ## Markdown
 
-`renderMarkdown` läuft im API, wenn es eine Page auflöst; Website und Vorschau bekommen nur noch HTML.
+`renderMarkdown` läuft im API, wenn es eine Page auflöst, und in der Vorschau des Dashboards; die Website bekommt nur noch HTML.
 
 1. remark mit GFM (Tabellen, Durchgestrichen, Aufgabenlisten, Autolinks, Fußnoten). Code steht nur zwischen Zäunen (` ``` `): Vier Leerzeichen am Anfang einer Zeile, wie sie beim Einfügen leicht hineingeraten, ändern nichts. Überschriften rücken eine Ebene tiefer: `#` wird `<h2>`, weil der Seitentitel das einzige H1 ist.
 2. `rehype-sanitize` mit dem Schema von GitHub. Rohes HTML kommt gar nicht erst durch, Links nur mit `http`, `https`, `mailto` und relativen Pfaden, Bilder nur aus `upload:`.

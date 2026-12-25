@@ -1,4 +1,4 @@
-import type { SingletonMeta, SubpageMeta } from "@jg/content";
+import { dayOf, type SingletonMeta, type SubpageMeta } from "@jg/content";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,6 +9,7 @@ import {
   type ShownProperty,
   shownProperties,
   type StoredPage,
+  subpageDay,
 } from "../src/page/resolve.ts";
 import { PageView, type ShownPage } from "../src/render.tsx";
 import type { ResolvedBlock } from "../src/schema.ts";
@@ -206,4 +207,32 @@ test("blocks carry their id only when asked, also in columns", () => {
     marked.replace(/<div data-block="[^"]*" class="contents">/g, "").replaceAll("</div>", ""),
     html({ blocks }).replaceAll("</div>", ""),
   );
+});
+
+test("a subpage carries its own day, else the first publishing's, else today", () => {
+  const first = new Date("2026-12-24T23:30:00Z");
+  assert.equal(subpageDay({ publishedAt: "2026-01-02" }, first), "2026-01-02");
+  assert.equal(subpageDay({ publishedAt: null }, first), "2026-12-25");
+  assert.equal(subpageDay({ publishedAt: null }, null), dayOf(new Date()));
+});
+
+test("a draft that is not valid yet still shows", () => {
+  const meta = { ...subpageMeta, publishedAt: "20266-12-19" };
+  const blocks: StoredPage["blocks"] = [
+    { id: "b", type: "link-button", label: t("Los", "Go"), url: "https://janne", style: "plain" },
+    { id: "c", type: "link-button", label: t("Halb", "Half"), url: "https://", style: "plain" },
+    { id: "m", type: "markdown", source: t("[halb](https://", "[half](https://") },
+  ];
+  const page = resolvePageContent(subpage({ meta, blocks }), context());
+  const html = renderToStaticMarkup(
+    <PageView
+      kind="subpage"
+      page={{ ...page, date: subpageDay(meta, null) }}
+      language="de"
+      siteUrl={SITE}
+      blockIds
+    />,
+  );
+  assert.match(html, /20266-12-19/);
+  assert.match(html, /Los[\s\S]*Halb[\s\S]*halb/);
 });

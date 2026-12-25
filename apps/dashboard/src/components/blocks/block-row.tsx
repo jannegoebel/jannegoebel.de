@@ -78,7 +78,7 @@ function BlockRow({ block, place, last }: { block: Block; place: Place; last: bo
         tabIndex={-1}
         aria-label={name}
         className={cn(
-          "border border-border outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          "scroll-my-4 border border-border outline-none focus-visible:ring-1 focus-visible:ring-ring",
           open && "border-primary ring-1 ring-primary focus-visible:ring-primary",
           dragging && "opacity-40",
         )}

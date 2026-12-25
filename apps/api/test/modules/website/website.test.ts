@@ -1,6 +1,5 @@
-import type { PropertyDefinition } from "@jg/content";
+import { dayOf, type PropertyDefinition } from "@jg/content";
 import t from "tap";
-import { dayOf } from "../../../src/modules/pages/day.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { consumerHeaders } from "../../helpers/api-key.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";

@@ -15,8 +15,11 @@ const DATE_FORMATS: Record<Language, Intl.DateTimeFormat> = {
 };
 
 /** A day (`2026-12-19`) as the page's language writes it: `19.12.2026`, `Dec 19, 2026`. */
-const formatDate = (day: string, language: Language) =>
-  DATE_FORMATS[language].format(new Date(`${day}T00:00:00Z`));
+function formatDate(day: string, language: Language) {
+  const date = new Date(`${day}T00:00:00Z`);
+  // A year still being typed in the dashboard; the API stores only days that exist.
+  return Number.isNaN(date.getTime()) ? day : DATE_FORMATS[language].format(date);
+}
 
 /**
  * The card properties in a subpage's head. A URL links the first status, as a project's live

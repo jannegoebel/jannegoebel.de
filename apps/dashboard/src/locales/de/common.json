@@ -652,7 +652,8 @@
     "editor": {
       "tabs": {
         "content": "Inhalt",
-        "settings": "Einstellungen"
+        "settings": "Einstellungen",
+        "preview": "Vorschau"
       },
       "unsaved": "Nicht gespeichert",
       "reasonOffline": "Kein Netz",
@@ -738,6 +739,12 @@
       "ogImage": "OG-Bild",
       "ogImageText": "Leer: Titelbild. Wird auf 1200 × 630 zugeschnitten.",
       "ogImageTextSingleton": "Wird auf 1200 × 630 zugeschnitten."
+    },
+    "preview": {
+      "title": "Vorschau",
+      "device": "Gerät",
+      "frame": "Vorschau der Seite auf {{device}}",
+      "failed": "Dieser Stand lässt sich gerade nicht anzeigen. Der Editor funktioniert weiter."
     }
   },
   "markdownField": {

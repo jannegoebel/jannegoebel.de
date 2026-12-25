@@ -14,8 +14,8 @@ import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 export const Route = createFileRoute("/_app/collections/$id/pages/$pageId")({
   // The tab lives in the address, so a reload or a link keeps it.
-  validateSearch: (search): { tab?: "settings" } =>
-    search.tab === "settings" ? { tab: "settings" } : {},
+  validateSearch: (search): { tab?: "settings" | "preview" } =>
+    search.tab === "settings" || search.tab === "preview" ? { tab: search.tab } : {},
   component: PageRoute,
 });
 

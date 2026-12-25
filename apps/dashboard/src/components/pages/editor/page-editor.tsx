@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   CircleAlert,
   EllipsisVertical,
-  ExternalLink,
   EyeOff,
   History,
   Settings,
@@ -13,7 +12,16 @@ import {
   RefreshCw,
   TriangleAlert,
 } from "lucide-react";
-import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
@@ -53,6 +61,7 @@ import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
+import { useWide } from "@/lib/use-wide.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
 import { asStored } from "./draft-check.ts";
@@ -67,12 +76,24 @@ import { useDraftBackup } from "./use-draft-backup.ts";
 import type { Block } from "@jg/blocks/schema";
 import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
 import { BlockList } from "@/components/blocks/block-list.tsx";
+import { pathOf as blockPath, placeOf } from "@/components/blocks/block-tree.ts";
 
-export type EditorTab = "content" | "settings";
+/** Brings the website's renderers and Markdown with it, so narrow windows load it with its tab. */
+const PagePreview = lazy(() =>
+  import("@/components/preview/page-preview.tsx").then((module) => ({
+    default: module.PagePreview,
+  })),
+);
+
+/** Below md the preview is a tab; from there on it stands beside the others. */
+export type EditorTab = "content" | "settings" | "preview";
 
 /** Touch height below md, as every control of the design system. */
 const BAR_BUTTON = "h-control-touch md:h-control-sm";
 const BAR_ICON = "size-control-touch md:size-control-sm";
+
+const EDIT_TABS = ["content", "settings"] as const;
+const ALL_TABS = [...EDIT_TABS, "preview"] as const;
 
 /** Leaving waits this long for the last save, then it asks. */
 const LEAVE_TIMEOUT = 5_000;
@@ -95,14 +116,14 @@ function missingFromIssues(error: unknown): MissingField[] {
 }
 
 /**
- * A page (design system: PageSubpageContent, PageSubpageSettings, SaveStates): the bar with its
- * state and publishing, the tabs Content and Settings. It saves by itself (`useAutosave`); what
+ * A page (design system: PageEditor, PageEditorPreview, SaveStates): the bar with its state and
+ * publishing, the tabs Content and Settings, and the live preview. It saves by itself (`useAutosave`); what
  * cannot be saved stays in this browser (`useDraftBackup`), and only then leaving asks.
  */
 export function PageEditor({
   collection,
   page,
-  tab,
+  tab: wantedTab,
   onTab,
   onReload,
 }: {
@@ -122,6 +143,8 @@ export function PageEditor({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const openOnWebsite = useOpenOnWebsite();
+  const wide = useWide();
+  const tab = wide && wantedTab === "preview" ? "content" : wantedTab;
 
   const [draft, setDraft] = useState(page.draft);
   // Replacing the draft (discard, restore) mounts the forms anew, so none keeps an old text.
@@ -137,6 +160,8 @@ export function PageEditor({
   // Why it is not saved: opened by hand, or by what had to save first.
   const [explaining, setExplaining] = useState(false);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
+  // The block whose form is open; the preview outlines it.
+  const [openBlock, setOpenBlock] = useState<string | null>(null);
   // What "Go to field" leads to, so forms open what hides it.
   const [reveal, setReveal] = useState<{ path: string } | null>(null);
 
@@ -232,7 +257,9 @@ export function PageEditor({
         segments.pop();
         element = document.getElementById(fieldId(segments.join(".")));
       }
-      element?.scrollIntoView({ block: "center" });
+      // A form that is higher than its pane starts at the top.
+      const tall = (element?.offsetHeight ?? 0) > window.innerHeight / 2;
+      element?.scrollIntoView({ block: tall ? "start" : "center" });
       element?.focus({ preventScroll: true });
       setFocusTarget(null);
     };
@@ -256,6 +283,7 @@ export function PageEditor({
     setDraft(content);
     setErrors({});
     setResets((count) => count + 1);
+    setOpenBlock(null);
   };
 
   /** What else changes the page: a conflict stops the editor, anything else is told. */
@@ -375,6 +403,13 @@ export function PageEditor({
     focus: focusField,
   };
 
+  /** A click in the preview opens the block's form. */
+  const openFromPreview = (id: string) => {
+    const blocks = draft.blocks as Block[];
+    const place = placeOf(blocks, id);
+    if (place) goTo({ path: blockPath(blocks, place), language: null });
+  };
+
   const restore = ({ content }: DraftBackup) => {
     // Values of properties that are gone since would only fail to save.
     const known = new Set(collection.properties.map(({ id }) => id));
@@ -415,6 +450,20 @@ export function PageEditor({
   const dotOn = (each: EditorTab) => shown.some((field) => tabOf(field.path) === each);
   const shownState = dirty && saved.published ? "changed" : saved.state;
 
+  const preview = (
+    <Suspense fallback={<div className="h-full bg-muted" />}>
+      <PagePreview
+        collection={collection}
+        content={deferred}
+        firstPublishedAt={saved.firstPublishedAt}
+        marked={LANGUAGES.filter((each) => shown.some((field) => field.language === each))}
+        selected={openBlock}
+        onSelect={openFromPreview}
+        onView={viewOnWebsite}
+      />
+    </Suspense>
+  );
+
   return (
     <Tabs
       value={tab}
@@ -436,7 +485,7 @@ export function PageEditor({
               <ChevronLeft aria-hidden className="size-4" />
             </Link>
           )}
-          <h1 className="min-w-0 truncate type-card-title md:type-page-title">{title}</h1>
+          <h1 className="min-w-0 truncate type-card-title">{title}</h1>
           <PageStateBadge state={shownState} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -449,15 +498,6 @@ export function PageEditor({
             onGo={({ path }) => goTo(fieldOf(path))}
             onReload={reload}
           />
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn("hidden md:inline-flex", BAR_BUTTON)}
-            onClick={viewOnWebsite}
-          >
-            <ExternalLink aria-hidden />
-            {t("pages.viewOnWebsite")}
-          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -472,10 +512,6 @@ export function PageEditor({
               <EllipsisVertical aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
-              <DropdownMenuItem className="md:hidden" onClick={viewOnWebsite}>
-                <ExternalLink aria-hidden />
-                {t("pages.viewOnWebsite")}
-              </DropdownMenuItem>
               {!subpage && (
                 <DropdownMenuItem
                   onClick={() =>
@@ -503,7 +539,7 @@ export function PageEditor({
               )}
               {subpage && (
                 <>
-                  <DropdownMenuSeparator />
+                  {saved.published && <DropdownMenuSeparator />}
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={busy}
@@ -526,102 +562,129 @@ export function PageEditor({
           </Button>
         </div>
       </div>
-      <div className="border-b px-4 pt-2">
-        <TabsList variant="line" className="justify-start">
-          {(["content", "settings"] as const).map((each) => (
-            <TabsTrigger key={each} value={each} className="relative flex-none px-3">
-              {t(`pages.editor.tabs.${each}`)}
-              {dotOn(each) && <MissingDot />}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      {/* `relative` keeps hidden inputs inside, as in the shell. */}
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4 md:p-6">
-          {conflict && (
-            <ActionAlert
-              variant="destructive"
-              icon={<CircleAlert aria-hidden />}
-              title={t("pages.editor.conflictTitle")}
-              text={t("pages.editor.conflictText")}
-            >
-              <Button variant="outline" size="sm" className={BAR_BUTTON} onClick={reload}>
-                <RefreshCw aria-hidden />
-                {t("pages.editor.reload")}
-              </Button>
-            </ActionAlert>
-          )}
-          {offer && (
-            <ActionAlert
-              variant="default"
-              icon={<History aria-hidden />}
-              title={t("pages.editor.backupTitle", { time: recent(offer.at) })}
-              text={
-                backup.outdated ? t("pages.editor.backupOutdated") : t("pages.editor.backupText")
-              }
-            >
-              <Button
-                variant="outline"
-                size="sm"
-                className={BAR_BUTTON}
-                onClick={() => restore(offer)}
-              >
-                {t("pages.editor.restore")}
-              </Button>
-              <Button variant="ghost" size="sm" className={BAR_BUTTON} onClick={backup.settle}>
-                {t("pages.editor.dropBackup")}
-              </Button>
-            </ActionAlert>
-          )}
-          {translations.length > 0 && (
-            <ActionAlert
-              variant="warning"
-              title={t(`pages.editor.missingTitle.${missingTitle}`)}
-              text={t("pages.editor.missingText", {
-                count: translations.length,
-                places: [...new Set(translations.map(places.short))].join(", "),
-              })}
-            >
-              <Button
-                variant="outline"
-                size="sm"
-                className={BAR_BUTTON}
-                onClick={() => translations[0] && goTo(translations[0])}
-              >
-                {t("pages.editor.toFirst")}
-              </Button>
-            </ActionAlert>
-          )}
-          {/* Stays while the other tab shows, with its open block, its undo and its uploads. */}
-          <TabsContent value="content" keepMounted className="flex flex-col gap-4">
-            <BlockContext value={blockContext}>
-              <BlockList key={resets} blocks={draft.blocks as Block[]} onBlocks={onBlocks} />
-            </BlockContext>
-          </TabsContent>
-          <TabsContent value="settings" className="flex flex-col gap-4">
-            <PageSettings
-              key={resets}
-              collection={collection}
-              content={draft}
-              onMeta={onMeta}
-              onProperty={onProperty}
-              errors={errors}
-              checked={checked}
-              publishedSlug={
-                saved.published && "slug" in saved.published.meta ? saved.published.meta.slug : null
-              }
-              previousSlugs={saved.previousSlugs}
-              onRemovePreviousSlug={async (entryId) => {
-                const { data } = await removePreviousSlug.mutateAsync({
-                  path: { id: page.id, entryId },
-                });
-                const { saved: now } = autosave.state();
-                autosave.rebase({ ...now, previousSlugs: data.previousSlugs });
-              }}
-            />
-          </TabsContent>
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[var(--spacing-editor-pane)_minmax(0,1fr)] 4xl:grid-cols-[36rem_minmax(0,1fr)]">
+        <div className="border-b px-4 pt-2 md:border-r">
+          <TabsList variant="line" className="justify-start">
+            {(wide ? EDIT_TABS : ALL_TABS).map((each) => (
+              <TabsTrigger key={each} value={each} className="relative flex-none px-3">
+                {t(`pages.editor.tabs.${each}`)}
+                {dotOn(each) && <MissingDot />}
+              </TabsTrigger>
+            ))}
+          </TabsList>
         </div>
+        {/* `relative` keeps hidden inputs inside, as in the shell. */}
+        <div
+          className={cn(
+            "relative min-h-0 overflow-y-auto md:border-r",
+            tab === "preview" && "hidden",
+          )}
+        >
+          <div className="@container mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4">
+            {conflict && (
+              <ActionAlert
+                variant="destructive"
+                icon={<CircleAlert aria-hidden />}
+                title={t("pages.editor.conflictTitle")}
+                text={t("pages.editor.conflictText")}
+              >
+                <Button variant="outline" size="sm" className={BAR_BUTTON} onClick={reload}>
+                  <RefreshCw aria-hidden />
+                  {t("pages.editor.reload")}
+                </Button>
+              </ActionAlert>
+            )}
+            {offer && (
+              <ActionAlert
+                variant="default"
+                icon={<History aria-hidden />}
+                title={t("pages.editor.backupTitle", { time: recent(offer.at) })}
+                text={
+                  backup.outdated ? t("pages.editor.backupOutdated") : t("pages.editor.backupText")
+                }
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={BAR_BUTTON}
+                  onClick={() => restore(offer)}
+                >
+                  {t("pages.editor.restore")}
+                </Button>
+                <Button variant="ghost" size="sm" className={BAR_BUTTON} onClick={backup.settle}>
+                  {t("pages.editor.dropBackup")}
+                </Button>
+              </ActionAlert>
+            )}
+            {translations.length > 0 && (
+              <ActionAlert
+                variant="warning"
+                title={t(`pages.editor.missingTitle.${missingTitle}`)}
+                text={t("pages.editor.missingText", {
+                  count: translations.length,
+                  places: [...new Set(translations.map(places.short))].join(", "),
+                })}
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={BAR_BUTTON}
+                  onClick={() => translations[0] && goTo(translations[0])}
+                >
+                  {t("pages.editor.toFirst")}
+                </Button>
+              </ActionAlert>
+            )}
+            {/* Stays while the other tab shows, with its open block, its undo and its uploads. */}
+            <TabsContent value="content" keepMounted className="flex flex-col gap-4">
+              <BlockContext value={blockContext}>
+                <BlockList
+                  key={resets}
+                  blocks={draft.blocks as Block[]}
+                  onBlocks={onBlocks}
+                  open={openBlock}
+                  onOpen={setOpenBlock}
+                />
+              </BlockContext>
+            </TabsContent>
+            <TabsContent value="settings" className="flex flex-col gap-4">
+              <PageSettings
+                key={resets}
+                collection={collection}
+                content={draft}
+                onMeta={onMeta}
+                onProperty={onProperty}
+                errors={errors}
+                checked={checked}
+                publishedSlug={
+                  saved.published && "slug" in saved.published.meta
+                    ? saved.published.meta.slug
+                    : null
+                }
+                previousSlugs={saved.previousSlugs}
+                onRemovePreviousSlug={async (entryId) => {
+                  const { data } = await removePreviousSlug.mutateAsync({
+                    path: { id: page.id, entryId },
+                  });
+                  const { saved: now } = autosave.state();
+                  autosave.rebase({ ...now, previousSlugs: data.previousSlugs });
+                }}
+              />
+            </TabsContent>
+          </div>
+        </div>
+        {wide ? (
+          <section
+            aria-label={t("pages.preview.title")}
+            className="col-start-2 row-span-2 row-start-1 min-h-0 min-w-0"
+          >
+            {preview}
+          </section>
+        ) : (
+          <TabsContent value="preview" className="min-h-0 min-w-0">
+            {preview}
+          </TabsContent>
+        )}
       </div>
 
       <IncompleteDialog
@@ -705,7 +768,7 @@ function MissingDot() {
   );
 }
 
-/** An alert with its actions beside it from sm, below it on the phone. */
+/** An alert with its actions beside it, or below it where the pane is narrow. */
 function ActionAlert({
   variant,
   icon = <TriangleAlert aria-hidden />,
@@ -720,11 +783,11 @@ function ActionAlert({
   children: ReactNode;
 }) {
   return (
-    <Alert variant={variant} className="sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <Alert variant={variant} className="@lg:grid-cols-[auto_minmax(0,1fr)_auto]">
       {icon}
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>{text}</AlertDescription>
-      <div className="col-start-2 mt-1 flex flex-wrap gap-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center">
+      <div className="col-start-2 mt-1 flex flex-wrap gap-2 @lg:col-start-3 @lg:row-span-2 @lg:row-start-1 @lg:mt-0 @lg:self-center">
         {children}
       </div>
     </Alert>

@@ -1,8 +1,7 @@
-import type { PropertyDefinition } from "@jg/content";
+import { dayOf, type PropertyDefinition } from "@jg/content";
 import { ObjectId } from "mongodb";
 import t from "tap";
 import { createCollectionsRepository } from "../../../src/modules/collections/repository.ts";
-import { dayOf } from "../../../src/modules/pages/day.ts";
 import {
   createPagesRepository,
   createTemplatesRepository,

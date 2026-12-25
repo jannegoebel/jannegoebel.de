@@ -1,4 +1,4 @@
-import { pageUploads, resolvePageContent, shownProperties } from "@jg/blocks/page";
+import { pageUploads, resolvePageContent, shownProperties, subpageDay } from "@jg/blocks/page";
 import {
   type Language,
   type ListSettings,
@@ -12,7 +12,6 @@ import {
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
 import type { NavigationService } from "../navigation/service.ts";
-import { dayOf } from "../pages/day.ts";
 import type { PagesRepository } from "../pages/repository.ts";
 import type { PageContent, PageDocument } from "../pages/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
@@ -139,13 +138,10 @@ export function createWebsiteService({
     language: Language,
     preview: boolean,
   ): Promise<Shown[]> {
-    const today = dayOf(new Date());
     return (await pages.listSubpages(collection._id)).flatMap((page) => {
       const content = preview ? page.draft : page.published;
       if (!content || !(content.meta as SubpageMeta).slug[language]) return [];
-      const day =
-        (content.meta as SubpageMeta).publishedAt ??
-        (page.firstPublishedAt ? dayOf(page.firstPublishedAt) : today);
+      const day = subpageDay(content.meta as SubpageMeta, page.firstPublishedAt);
       const properties = pruneValues(content.properties, collection.properties);
       return [{ page, content: { ...content, properties }, day }];
     });

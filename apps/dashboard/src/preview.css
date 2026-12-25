@@ -12,3 +12,14 @@
 @import "@jg/blocks/blocks.css";
 
 @source "../../../packages/blocks/src";
+/* The padding of the website's `main` (apps/web/src/layouts/Layout.astro). */
+@source inline("overflow-x-hidden p-4 md:p-8 normal-case");
+
+/* A click on a block opens its form; whatever else would lead somewhere does nothing here. */
+a {
+  cursor: default;
+}
+[data-block],
+[data-block] a {
+  cursor: pointer;
+}

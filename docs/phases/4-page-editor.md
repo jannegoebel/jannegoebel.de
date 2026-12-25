@@ -213,6 +213,19 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D4 – Live-Vorschau**
 - iframe mit Portal, Geräte, Skalierung, Sprache, Theme, Auswahl in beide Richtungen, Tab „Vorschau“ unter `md`
 - E2E: Tippen erscheint ohne Reload und ohne Anfrage ans API; Media-Queries folgen dem Gerät; der Inhalt der Vorschau stimmt mit dem Draft-Modus der Website überein (gleicher Text, gleiche Bilder); Klick auf Block und Link
+- Umgesetzt:
+  - `src/components/preview/`: `PagePreview` löst den Entwurf mit `resolvePageContent` auf, `PreviewFrame` skaliert das Gerät, `PreviewContent` fängt Klicks ab und umrandet den offenen Block. Welcher Block offen ist, weiß jetzt der Editor statt der Block-Liste
+  - Verglichen wird im E2E-Test jedes Element: Text, Bildquelle, Position, Größe, Schriftgröße und Farbe sind in allen vier Geräten gleich wie auf der Website im Draft-Modus
+  - Einzelne Abfragen nach Bildern werden gesammelt (`batched`): Was Felder und Vorschau im selben Moment brauchen, geht als eine Anfrage an `GET /uploads?ids=`
+  - „Im Web ansehen“ steht nur noch über der Vorschau, unter `md` also in ihrem Tab. Der Titel in der Leiste ist kleiner, wie im Design
+  - Felder und Hinweise richten sich nach der Breite ihrer Spalte: Die Einstellungen sind auf dem MacBook einspaltig, auf iPad und 4K zweispaltig
+  - Die Umrandung nutzt `accent-ink` der Website: hell dasselbe Orange wie `primary`, dunkel heller, weil `primary` sich dort nur schwach von Schwarz abhebt
+  - Ein iframe schluckt den Zeiger; beim Ziehen eines Blocks oder Markieren von Text ist es deshalb für den Zeiger durchlässig. Strg/⌘ + S gilt auch, wenn der Fokus in der Vorschau liegt; eine dort fallen gelassene Datei bewirkt nichts
+  - Ein Entwurf darf ungültig sein: Ein Jahr mit fünf Ziffern erscheint, wie es getippt ist. Lässt sich ein Stand gar nicht zeigen, sagt das die Vorschau, und der Editor läuft weiter
+  - Der Tag einer Unterseite (`subpageDay`, `dayOf`) kommt aus den Paketen, damit API und Vorschau dieselbe Regel haben
+  - Karussell (Rückmeldung zu D4): ein Bild zur Zeit in voller Spaltenbreite, darunter zentriert die Buttons mit „1 / 3“ statt eines angeschnittenen zweiten Bilds. Das Blättern liegt in `@jg/blocks/carousel` und läuft auf der Website und in der Vorschau; ein Klick auf einen der Buttons öffnet dort kein Formular. Ohne JavaScript scrollt es mit Scrollleiste
+  - Im Dev-Server lädt das iframe sein Stylesheet nach, wenn sich ein Renderer ändert: Vite tauscht Stylesheets nur im Hauptdokument, neue Klassen blieben sonst bis zum Neuladen ohne Wirkung
+  - E2E `tests/user/live-preview.spec.ts`
 
 **D5 – Versionen**
 - Liste, Ansehen in der Vorschau, Wiederherstellen mit Rückfrage

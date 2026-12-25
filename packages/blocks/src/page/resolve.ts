@@ -4,6 +4,7 @@
  */
 import {
   createAnchors,
+  dayOf,
   displayProperty,
   type Language,
   type ListSettings,
@@ -63,6 +64,12 @@ export function pageUploads(
     ]),
   ];
 }
+
+/** The day a subpage carries: its own, else that of its first publishing, else today. */
+export const subpageDay = (
+  meta: Pick<SubpageMeta, "publishedAt">,
+  firstPublishedAt: Date | null,
+): string => meta.publishedAt ?? dayOf(firstPublishedAt ?? new Date());
 
 /** The properties `ids` names that have a value to show, in that order. */
 export function shownProperties(

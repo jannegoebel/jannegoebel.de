@@ -652,7 +652,8 @@
     "editor": {
       "tabs": {
         "content": "Content",
-        "settings": "Settings"
+        "settings": "Settings",
+        "preview": "Preview"
       },
       "unsaved": "Not saved",
       "reasonOffline": "No network",
@@ -738,6 +739,12 @@
       "ogImage": "OG image",
       "ogImageText": "Empty: the cover image. Cropped to 1200 × 630.",
       "ogImageTextSingleton": "Cropped to 1200 × 630."
+    },
+    "preview": {
+      "title": "Preview",
+      "device": "Device",
+      "frame": "Preview of the page on {{device}}",
+      "failed": "This state cannot be shown right now. The editor keeps working."
     }
   },
   "markdownField": {

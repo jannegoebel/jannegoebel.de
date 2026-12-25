@@ -75,6 +75,10 @@ TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler
 
 Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
 
+## Live-Vorschau
+
+`PagePreview` (`src/components/preview/`) zeigt den Entwurf im Speicher, wie ihn die Website zeigt: aufgelöst mit `resolvePageContent`, gerendert mit `PageView`, in einem iframe in der Größe eines Referenz-Geräts. Tippen braucht deshalb weder Reload noch API; nur die Bilder kommen einmal über `GET /uploads?ids=`. Ab `md` steht die Vorschau neben den Tabs, darunter ist sie der dritte. Karussells blättern wie auf der Website (`@jg/blocks/carousel`). Ein Klick auf einen Block öffnet sein Formular, der offene Block ist umrandet.
+
 ## Block-Liste
 
 `src/components/blocks/` ist der Tab „Inhalt“ einer Page. `BlockList` hält, was offen ist und gezogen wird; `block-tree.ts` ändert die Blocks (Page und Spalten) mit reinen Funktionen, `block-drag.ts` findet die Einfügestelle. Formulare ordnen ihre Felder nach der eigenen Breite an (`@container`), nicht nach dem Fenster.

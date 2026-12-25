@@ -42,7 +42,7 @@ const SAMPLE: StoredPage = {
   properties: {},
 };
 
-/** A sample page in the website's look, before the editor has its preview (phase 4, D4). */
+/** A sample page in the website's look, without API or sign-in; the editor has the real preview. */
 export function DevPreview() {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<Language>("de");
