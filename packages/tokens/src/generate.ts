@@ -1,6 +1,7 @@
 /**
- * Turns the website design system's tokens.json into the three stylesheets the apps import:
- * CSS variables (tokens.css), the Tailwind theme (theme.css) and the font faces (fonts.css).
+ * Turns the website design system's tokens.json into the stylesheets the apps import: CSS
+ * variables (tokens.css), the Tailwind theme (theme.css), the font faces (fonts.css), and the
+ * signal colours alone (signals.css) for the dashboard, which has its own theme.
  */
 
 type Themed = string | Record<string, string>;
@@ -150,6 +151,47 @@ export function themeCss(tokens: DesignTokens): string {
   return `${[HEADER, theme, ...utilities].join("\n\n")}\n`;
 }
 
+/** The colours whose name starts with `prefix`: variables for every theme and their Tailwind theme. */
+export function subsetCss(tokens: DesignTokens, prefix: string): string {
+  const [light, ...others] = tokens.color.themes.map((theme) => theme.id);
+  if (!light) throw new Error("tokens.json needs at least one colour theme");
+  const subset = tokens.color.tokens.filter((token) => token.name.startsWith(prefix));
+  if (subset.length === 0) throw new Error(`tokens.json has no colours starting with "${prefix}"`);
+  const line = (token: Token, theme: string) =>
+    `--${token.name}: ${cssValue(valueFor(token.value, theme, light))};`;
+
+  const sections = [
+    HEADER,
+    block(
+      ":root",
+      subset.map((token) => line(token, light)),
+    ),
+  ];
+  for (const theme of others) {
+    const differing = subset.filter(
+      (token) =>
+        typeof token.value !== "string" &&
+        token.value[theme] !== undefined &&
+        token.value[theme] !== token.value[light],
+    );
+    if (differing.length > 0) {
+      sections.push(
+        block(
+          `.${theme}`,
+          differing.map((token) => line(token, theme)),
+        ),
+      );
+    }
+  }
+  sections.push(
+    block(
+      "@theme inline",
+      subset.map((token) => `--color-${token.name}: var(--${token.name});`),
+    ),
+  );
+  return `${sections.join("\n\n")}\n`;
+}
+
 export function fontsCss(tokens: DesignTokens, packageName = "@fontsource/ibm-plex-mono"): string {
   const imports = tokens.type.fonts.map((font) => {
     const suffix = font.style === "italic" ? "-italic" : "";
@@ -160,10 +202,11 @@ export function fontsCss(tokens: DesignTokens, packageName = "@fontsource/ibm-pl
 
 export function generate(
   tokens: DesignTokens,
-): Record<"tokens.css" | "theme.css" | "fonts.css", string> {
+): Record<"tokens.css" | "theme.css" | "fonts.css" | "signals.css", string> {
   return {
     "tokens.css": tokensCss(tokens),
     "theme.css": themeCss(tokens),
     "fonts.css": fontsCss(tokens),
+    "signals.css": subsetCss(tokens, "signal-"),
   };
 }

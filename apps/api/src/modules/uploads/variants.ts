@@ -12,9 +12,19 @@ export type ImageLimits = {
 export const IMAGE_LIMITS: ImageLimits = { maxPixels: 100_000_000, maxSide: 16_383 };
 const QUALITY = 82;
 
+/** The size link previews expect (Open Graph, X, LinkedIn). */
+export const OG_SIZE = { width: 1200, height: 630 } as const;
+
 export type RenderedVariant = StoredVariant & { body: Uint8Array };
-/** `color` is null for an image with transparency: a fill behind it would show through. */
-export type RenderedImage = { variants: RenderedVariant[]; color: string | null };
+/**
+ * `color` is null for an image with transparency: a fill behind it would show through. `og` is the
+ * link preview, if the purpose asks for one.
+ */
+export type RenderedImage = {
+  variants: RenderedVariant[];
+  color: string | null;
+  og: Uint8Array | null;
+};
 
 /** A file that can never become variants, so processing it is not retried. */
 export class UnusableImageError extends Error {
@@ -61,11 +71,16 @@ const hex = (value: number) => value.toString(16).padStart(2, "0");
 
 /**
  * Renders an image as WebP variants, upright and without metadata, smallest first, and finds its
- * dominant color.
+ * dominant color. With `og`, also a JPEG of exactly 1200 × 630, cut where the image is most
+ * interesting and on white where it is transparent.
  */
 export async function renderVariants(
   file: Uint8Array,
-  { types, widths }: { types: readonly ImageType[]; widths: readonly number[] },
+  {
+    types,
+    widths,
+    og = false,
+  }: { types: readonly ImageType[]; widths: readonly number[]; og?: boolean },
   limits: ImageLimits = IMAGE_LIMITS,
 ): Promise<RenderedImage> {
   const type = detectImageType(file);
@@ -93,7 +108,16 @@ export async function renderVariants(
     // The smallest variant has the same colors and is quick to read.
     const { dominant, isOpaque } = await sharp(variants[0]!.body).stats();
     const color = isOpaque ? `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}` : null;
-    return { variants, color };
+    const preview = og
+      ? await image
+          .clone()
+          .autoOrient()
+          .resize({ ...OG_SIZE, fit: "cover", position: sharp.strategy.attention })
+          .flatten({ background: "#ffffff" })
+          .jpeg({ quality: QUALITY, mozjpeg: true })
+          .toBuffer()
+      : null;
+    return { variants, color, og: preview };
   } catch (error) {
     if (error instanceof UnusableImageError) throw error;
     throw new UnusableImageError("not_an_image", error);

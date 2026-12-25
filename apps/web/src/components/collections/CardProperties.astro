@@ -1,0 +1,30 @@
+---
+import { PropertyValue } from "@jg/blocks/render";
+import { WEBSITE_URL } from "astro:env/server";
+import type { Locale } from "../../i18n/routes.ts";
+import type { PublicProperty } from "../../lib/api/public/types.gen.ts";
+import { cardProperties } from "../../lib/pages.ts";
+
+// The properties a collection shows on its cards, on a tile or a strip: status and text.
+interface Props {
+  properties: PublicProperty[];
+  locale: Locale;
+  class?: string;
+}
+
+const { properties, locale, class: className } = Astro.props;
+const shown = cardProperties(properties);
+---
+
+{shown.length > 0 && (
+  <div class:list={["flex flex-wrap items-center gap-x-4 gap-y-1", className]}>
+    {shown.map((property) => (
+      <PropertyValue
+        name={property.name}
+        display={property.display}
+        language={locale}
+        siteUrl={WEBSITE_URL}
+      />
+    ))}
+  </div>
+)}

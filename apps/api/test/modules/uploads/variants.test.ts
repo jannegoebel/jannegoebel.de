@@ -3,6 +3,7 @@ import t from "tap";
 import { IMAGE_TYPES, UPLOAD_PURPOSES } from "../../../src/modules/uploads/purposes.ts";
 import {
   detectImageType,
+  OG_SIZE,
   renderVariants,
   variantWidths,
 } from "../../../src/modules/uploads/variants.ts";
@@ -129,6 +130,35 @@ t.test("turns photos upright and removes their metadata, the place included", as
     "Phone",
     "nothing of the camera is left",
   );
+});
+
+t.test("the link preview is a 1200 × 630 JPEG without metadata, on white", async (t) => {
+  t.same(OG_SIZE, { width: 1200, height: 630 });
+  t.equal(UPLOAD_PURPOSES.image.og, true, "content images get one");
+  const photo = await solid(300, 200)
+    .withExif({ IFD0: { Make: "Camera", Model: "Phone" } })
+    .withMetadata({ orientation: 6 })
+    .jpeg()
+    .toBuffer();
+  const { og } = await renderVariants(photo, { ...rules, og: true });
+  const metadata = await sharp(og!).metadata();
+  t.match(metadata, { format: "jpeg", width: 1200, height: 630 }, "small images grow to fill it");
+  t.equal(metadata.exif, undefined);
+  t.equal(metadata.icc, undefined);
+  t.equal(metadata.xmp, undefined);
+  t.notMatch(Buffer.from(og!).toString("latin1"), "Phone");
+
+  const transparent = await sharp({
+    create: { width: 80, height: 80, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .png()
+    .toBuffer();
+  const { dominant } = await sharp(
+    (await renderVariants(transparent, { ...rules, og: true })).og!,
+  ).stats();
+  t.same(dominant, { r: 248, g: 248, b: 248 }, "white where it was transparent");
+
+  t.equal((await renderVariants(photo, rules)).og, null, "only when the purpose asks");
 });
 
 t.test("rejects files that are not an accepted image", async (t) => {

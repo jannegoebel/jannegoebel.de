@@ -3,6 +3,7 @@ import t from "tap";
 import { ACTIVITY_INTERVAL_MS } from "../../src/auth/session.ts";
 import { renderOpenApiDocuments } from "../../src/http/openapi.ts";
 import { loggerOptions } from "../../src/logging/logger.ts";
+import { consumerHeaders } from "../helpers/api-key.ts";
 import { buildTestApp } from "../helpers/app.ts";
 import { DASHBOARD_ORIGIN, SESSION_COOKIE, signedIn } from "../helpers/auth.ts";
 import { captureLogs } from "../helpers/log-capture.ts";
@@ -10,9 +11,10 @@ import { captureLogs } from "../helpers/log-capture.ts";
 type Operation = { "x-access": string };
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
-t.test("every documented route answers anonymous and user as declared", async (t) => {
+t.test("every documented route answers anonymous, consumer and user as declared", async (t) => {
   const app = await buildTestApp(t);
   const { cookie } = await signedIn(app);
+  const consumer = await consumerHeaders(app);
   const documents = await renderOpenApiDocuments(app);
 
   for (const [name, content] of Object.entries(documents)) {
@@ -32,6 +34,12 @@ t.test("every documented route answers anonymous and user as declared", async (t
         const anonymous = await request({});
         if (access === "user") {
           t.same([anonymous.statusCode, anonymous.json().message], [401, "unauthorized"], route);
+        } else if (access === "consumer") {
+          t.same([anonymous.statusCode, anonymous.json().message], [401, "api_key_invalid"], route);
+          const withKey = await request(consumer);
+          t.not(withKey.statusCode, 401, `${route} with an API key`);
+          const withSession = await request({ cookie });
+          t.equal(withSession.statusCode, 401, `${route}: a session is no API key`);
         } else {
           t.not(anonymous.statusCode, 401, route);
         }

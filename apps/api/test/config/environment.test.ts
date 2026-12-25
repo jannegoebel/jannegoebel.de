@@ -9,6 +9,7 @@ const valid = {
   MONGO_DATABASE: "jannegoebel",
   REDIS_URL: "redis://127.0.0.1:6480/0",
   BETTER_AUTH_SECRET: "a-secret-of-at-least-thirty-two-characters",
+  WEBSITE_PURGE_SECRET: "another-secret-of-thirty-two-characters",
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: "1126",
   MAIL_FROM: "info@example.test",
@@ -37,6 +38,7 @@ t.test("parses a valid environment with defaults", async (t) => {
     MONGO_DATABASE: "jannegoebel",
     REDIS_URL: valid.REDIS_URL,
     BETTER_AUTH_SECRET: valid.BETTER_AUTH_SECRET,
+    WEBSITE_PURGE_SECRET: valid.WEBSITE_PURGE_SECRET,
     MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "127.0.0.1",
     MAIL_PORT: 1126,
@@ -96,6 +98,11 @@ t.test("reports each invalid variable", async (t) => {
     ],
     ["REDIS_URL", "127.0.0.1:6480", "REDIS_URL: must start with redis:// or rediss://"],
     ["BETTER_AUTH_SECRET", "x".repeat(31), "BETTER_AUTH_SECRET: must be at least 32 characters"],
+    [
+      "WEBSITE_PURGE_SECRET",
+      "x".repeat(31),
+      "WEBSITE_PURGE_SECRET: must be at least 32 characters",
+    ],
     ["GOOGLE_CLIENT_ID", "id", "GOOGLE_CLIENT_ID: must be set together with GOOGLE_CLIENT_SECRET"],
     [
       "GOOGLE_CLIENT_SECRET",
@@ -197,6 +204,30 @@ t.test("the S3 prefix is lowercase segments that cannot leave the bucket's root"
       prefix,
     );
   }
+});
+
+t.test("a known API key for the e2e tests needs the dev routes", async (t) => {
+  const E2E_API_KEY = `jg_${"a".repeat(43)}`;
+  const s3 = {
+    S3_ENDPOINT: "http://127.0.0.1:9119",
+    S3_REGION: "us-east-1",
+    S3_BUCKET: "jannegoebel",
+    S3_ACCESS_KEY_ID: "id",
+    S3_SECRET_ACCESS_KEY: "secret",
+    S3_PUBLIC_URL: "http://127.0.0.1:9119/jannegoebel",
+    S3_PREFIX: "e2e",
+  };
+  t.same(problemsFor({ ...valid, E2E_API_KEY }), [], "in development");
+  t.same(
+    problemsFor({ ...valid, ...s3, NODE_ENV: "production", DEV_ROUTES: "true", E2E_API_KEY }),
+    [],
+  );
+  t.same(problemsFor({ ...valid, ...s3, NODE_ENV: "production", E2E_API_KEY }), [
+    "E2E_API_KEY: is only allowed with the dev routes (DEV_ROUTES)",
+  ]);
+  t.same(problemsFor({ ...valid, E2E_API_KEY: "not-a-key" }), [
+    "E2E_API_KEY: must look like an API key (jg_ and 43 characters)",
+  ]);
 });
 
 t.test("never includes values in problems", async (t) => {

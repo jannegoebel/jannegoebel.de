@@ -21,15 +21,15 @@ async function setUp(test: Parameters<typeof buildTestApp>[0]) {
 
 t.test("a released upload is kept for 7 days, then its files and record go", async (t) => {
   const { app, storage, uploads, lines } = await setUp(t);
-  const { id } = await insertReady(app, storage);
+  const { id } = await insertReady(app, storage, { og: true });
   await uploads.sync("page:p1:draft", [id]);
   await uploads.dropRef("page:p1:draft");
 
   t.same(await uploads.cleanUp(later(6 * DAY)), { deleted: 0 }, "6 days later");
-  t.equal(filesOf(storage, id).length, 3);
+  t.equal(filesOf(storage, id).length, 4);
 
   t.same(await uploads.cleanUp(later(8 * DAY)), { deleted: 1 }, "8 days later");
-  t.same(filesOf(storage, id), [], "original and variants are gone");
+  t.same(filesOf(storage, id), [], "original, variants and link preview are gone");
   t.equal(await storedUpload(app, id), null);
   t.match(
     lines.filter((line) => line.msg === "upload_deleted"),

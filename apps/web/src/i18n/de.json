@@ -1,29 +1,51 @@
 {
   "navigation": {
     "label": "Hauptnavigation",
-    "jannegram": "Jannegram",
-    "projects": "Projekte",
-    "resume": "Lebenslauf",
-    "contact": "Kontakt",
     "home": "Home"
   },
   "footer": {
     "language": "Deutsch",
     "switchLanguage": "Zu Englisch wechseln",
     "light": "Hell",
-    "dark": "Dunkel",
-    "imprint": "Impressum",
-    "privacy": "Datenschutz"
+    "dark": "Dunkel"
   },
   "home": {
     "name": "Janne Göbel.",
     "age": "26 Jahre.",
     "role": "Softwareentwickler.",
-    "place": "Schwarzwald, Deutschland."
+    "place": "Schwarzwald, Deutschland.",
+    "description": "Janne Göbel, Softwareentwickler aus dem Schwarzwald.",
+    "jobTitle": "Softwareentwickler"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr).",
     "home": "Zur Startseite"
+  },
+  "overview": {
+    "filter": "Nach {name} filtern",
+    "all": "Alle",
+    "empty": "Hier ist noch nichts.",
+    "emptyFiltered": "Keine {collection} mit diesem Filter.",
+    "showAll": "Alle zeigen",
+    "previous": "Vorherige {collection}",
+    "next": "Weitere {collection}",
+    "page": "Seite {page} von {count}"
+  },
+  "lightbox": {
+    "label": "Bild {number} von {count}",
+    "close": "Schließen",
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild"
+  },
+  "unavailable": {
+    "title": "Gerade nicht erreichbar",
+    "description": "Die Seite ist gleich wieder da. Versuch es in ein paar Minuten noch einmal.",
+    "reload": "Neu laden"
+  },
+  "preview": {
+    "draft": "Entwurf",
+    "until": "sichtbar bis {time}",
+    "end": "Beenden"
   }
 }

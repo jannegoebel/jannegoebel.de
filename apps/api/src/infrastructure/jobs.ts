@@ -24,8 +24,15 @@ export function defineQueue<Data>(definition: Omit<QueueDefinition<Data>, "data"
 }
 
 export type JobProducer<Data> = {
-  /** Queues a job. With an `id`, a second one is ignored while the first is not done. */
-  add: (data: Data, options?: { id?: string }) => Promise<void>;
+  /**
+   * Queues a job. With an `id`, a second one is ignored while the first is not done. With
+   * `debounce`, it waits that long and every job with the same id in that time replaces it and
+   * waits again: three quick changes run one job.
+   */
+  add: (
+    data: Data,
+    options?: { id?: string; debounce?: { id: string; ms: number } },
+  ) => Promise<void>;
   /** Queues a job by a cron pattern, in Berlin time; the same `id` replaces the schedule. */
   schedule: (id: string, pattern: string, data: Data) => Promise<void>;
 };
@@ -130,9 +137,15 @@ function createProducer<Data>(
   });
 
   return {
-    add: async (data, { id } = {}) => {
+    add: async (data, { id, debounce } = {}) => {
       await queue.waitUntilReady();
-      await queue.add(name, data, { jobId: id });
+      await queue.add(name, data, {
+        jobId: id,
+        ...(debounce && {
+          delay: debounce.ms,
+          deduplication: { id: debounce.id, ttl: debounce.ms, extend: true, replace: true },
+        }),
+      });
     },
     schedule: async (id, pattern, data) => {
       await queue.waitUntilReady();

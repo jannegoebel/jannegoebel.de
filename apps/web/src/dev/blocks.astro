@@ -1,0 +1,170 @@
+---
+// Development only, therefore not translated: every block of @jg/blocks with sample data, resolved
+// as the API will resolve it, without the API. The sample image is the site's own avatar.
+import { createAnchors, type Language, type ResolvedImage } from "@jg/content";
+import { Blocks } from "@jg/blocks/render";
+import { type Block, resolveBlocks } from "@jg/blocks/schema";
+import { WEBSITE_URL } from "astro:env/server";
+import Layout from "../layouts/Layout.astro";
+
+const PHOTO = "6762f1a2b3c4d5e6f7a8b9c0";
+const image: ResolvedImage = {
+  url: "/avatar-mark.png",
+  width: 483,
+  height: 512,
+  color: null,
+  variants: [{ width: 483, url: "/avatar-mark.png" }],
+};
+const t = (de: string, en = de) => ({ de, en });
+const none = t("");
+
+const blocks: Block[] = [
+  {
+    id: "intro",
+    type: "markdown",
+    source: t(
+      `Personal v2 ist die zweite Version meiner Website: ein **Fastify**-Backend, ein privates Dashboard und eine [öffentliche Seite](https://github.com/jannegoebel).
+
+- Headless-API mit OpenAPI
+- Dashboard mit \`TanStack\`
+
+> Gebaut, um Neues auszuprobieren.
+
+![Das Logo](upload:${PHOTO})
+
+\`\`\`sh
+docker compose up -d
+pnpm dev
+\`\`\`
+
+| Bereich | Technik |
+| ------- | ------- |
+| API     | Fastify |
+
+Mit Fußnote[^1].
+
+[^1]: Die Notiz.`,
+      "Personal v2 is the second version of my website. [Contact](/en/contact)",
+    ),
+  },
+  { id: "stack", type: "heading", text: t("Stack"), level: 2 },
+  { id: "stack-3", type: "heading", text: t("Unterabschnitt", "Subsection"), level: 3 },
+  {
+    id: "photo",
+    type: "image",
+    image: PHOTO,
+    alt: t("Das Logo", "The logo"),
+    caption: t("Bild in der Breite Text", "Image at text width"),
+    width: "text",
+  },
+  {
+    id: "wide",
+    type: "image",
+    image: PHOTO,
+    alt: t("Das Logo", "The logo"),
+    caption: none,
+    width: "wide",
+  },
+  {
+    id: "grid",
+    type: "gallery",
+    layout: "grid",
+    items: [1, 2, 3, 4, 5].map((n) => ({
+      image: PHOTO,
+      alt: t(`Bild ${n}`, `Image ${n}`),
+      caption: none,
+    })),
+  },
+  {
+    id: "carousel",
+    type: "gallery",
+    layout: "carousel",
+    items: [1, 2, 3].map((n) => ({
+      image: PHOTO,
+      alt: t(`Bild ${n}`, `Image ${n}`),
+      caption: none,
+    })),
+  },
+  {
+    id: "table",
+    type: "table",
+    rows: [
+      [t("Bereich", "Area"), t("Technik", "Tech"), t("Seit", "Since")],
+      [t("API"), t("Fastify, MongoDB"), t("2024")],
+      [t("Website"), t("Astro"), t("2026")],
+    ],
+  },
+  {
+    id: "live",
+    type: "link-button",
+    label: t("Zur Live-Version", "Live version"),
+    url: "https://github.com/jannegoebel",
+    style: "accent",
+  },
+  {
+    id: "contact",
+    type: "link-button",
+    label: t("Kontakt", "Contact"),
+    url: "/kontakt",
+    style: "plain",
+  },
+  { id: "status", type: "property", property: "status" },
+  { id: "role", type: "property", property: "role" },
+  {
+    id: "columns",
+    type: "columns",
+    columns: [
+      [
+        {
+          id: "left",
+          type: "markdown",
+          source: t("Links: Erfahrungen aus dem Betrieb.", "Left: lessons from running it."),
+        },
+      ],
+      [
+        {
+          id: "right",
+          type: "markdown",
+          source: t("Rechts: was in v2.1 besser wird.", "Right: what v2.1 improves."),
+        },
+      ],
+    ],
+  },
+  { id: "line", type: "divider", kind: "line", size: "m" },
+  { id: "space", type: "divider", kind: "space", size: "l" },
+  { id: "end", type: "markdown", source: t("Ende der Seite.", "End of the page.") },
+];
+
+const language: Language = Astro.url.searchParams.get("lang") === "en" ? "en" : "de";
+const resolved = resolveBlocks(blocks, {
+  language,
+  images: { [PHOTO]: image },
+  anchors: createAnchors(language),
+  siteUrl: WEBSITE_URL,
+  properties: {
+    definitions: [
+      {
+        id: "status",
+        name: t("Status"),
+        type: "select",
+        translatable: false,
+        options: [{ id: "live", label: t("live"), color: "red" }],
+      },
+      { id: "role", name: t("Rolle", "Role"), type: "text", translatable: true },
+    ],
+    values: { status: "live", role: t("Entwicklung und Betrieb", "Development and operations") },
+  },
+});
+---
+
+<Layout title="Blocks">
+  <div class="flex flex-col items-center gap-8">
+    <div class="flex w-full max-w-[80ch] items-baseline justify-between gap-4">
+      <h1 class="text-3xl">Blocks</h1>
+      <a href={language === "de" ? "?lang=en" : "?"} class="normal-case underline">
+        {language === "de" ? "English" : "Deutsch"}
+      </a>
+    </div>
+    <Blocks blocks={resolved} language={language} siteUrl={WEBSITE_URL} priority />
+  </div>
+</Layout>

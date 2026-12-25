@@ -14,6 +14,7 @@ import { mailWorkerPlugin } from "./mail/worker.ts";
 import { maintenanceWorkerPlugin } from "./maintenance/worker.ts";
 import { HEALTH_PATH, healthRoutes } from "./modules/system/routes.health.ts";
 import { uploadsWorkerPlugin } from "./modules/uploads/plugin.ts";
+import { websiteWorkerPlugin } from "./modules/website/purge.ts";
 import type { ImageLimits } from "./modules/uploads/variants.ts";
 import { storageFromEnvironment } from "./storage/from-environment.ts";
 import type { ObjectStore } from "./storage/object-store.ts";
@@ -73,6 +74,10 @@ export async function createWorkerApplication({
     await app.register(alertsWorkerPlugin, { dashboardUrl: environment.DASHBOARD_URL });
     await app.register(maintenanceWorkerPlugin, { environment });
     await app.register(uploadsWorkerPlugin, { limits: imageLimits });
+    await app.register(websiteWorkerPlugin, {
+      websiteUrl: environment.WEBSITE_URL,
+      secret: environment.WEBSITE_PURGE_SECRET,
+    });
 
     await app.register(healthRoutes);
   } catch (error) {

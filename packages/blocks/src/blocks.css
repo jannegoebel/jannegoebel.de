@@ -1,0 +1,142 @@
+/*
+ * Markdown is HTML from the API, so Tailwind's classes cannot reach its elements: `.jg-prose` styles
+ * them as the website design system does. Values come from @jg/tokens only.
+ * Import after the tokens: @import "@jg/blocks/blocks.css";
+ */
+@layer components {
+  .jg-prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    text-transform: none;
+  }
+  .jg-prose :is(h1, h2, h3, h4, h5, h6, ul, ol, p, figure, table) {
+    margin: 0;
+  }
+  .jg-prose h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    scroll-margin-top: var(--space-8);
+  }
+  .jg-prose h3 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    scroll-margin-top: var(--space-8);
+  }
+  .jg-prose h4 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    scroll-margin-top: var(--space-8);
+  }
+  .jg-prose h5 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .jg-prose h6 {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+  }
+  .jg-prose :is(p, li, td, th) {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+  .jg-prose a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .jg-prose a:hover {
+    color: var(--accent-ink);
+  }
+  .jg-prose :is(ul, ol) {
+    padding-left: 1.5rem;
+    list-style: revert;
+  }
+  .jg-prose li::marker {
+    color: var(--orange-600);
+  }
+  .jg-prose li:has(> input[type="checkbox"]) {
+    list-style: none;
+  }
+  .jg-prose del {
+    opacity: 0.5;
+  }
+  .jg-prose em {
+    font-style: italic;
+  }
+  .jg-prose strong {
+    font-weight: 700;
+  }
+  .jg-prose blockquote {
+    margin: 0;
+    padding: var(--space-1) var(--space-4);
+    border-left: 3px solid var(--orange-500);
+    color: var(--muted-foreground);
+  }
+  .jg-prose hr {
+    width: 100%;
+    height: 1px;
+    margin: var(--space-2) 0;
+    border: 0;
+    background: var(--orange-600);
+  }
+  .jg-prose :not(pre) > code {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--radius-code);
+    border: 1px solid var(--card-foreground);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: 0.9em;
+  }
+  .jg-prose pre {
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-code);
+    border: 1px solid var(--card-foreground);
+    background: var(--card);
+    color: var(--card-foreground);
+    overflow-x: auto;
+  }
+  .jg-prose pre code {
+    font-size: 0.9em;
+  }
+  .jg-prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .jg-prose [data-scroll-x] {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .jg-prose table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .jg-prose thead tr {
+    border-bottom: 2px solid var(--orange-600);
+  }
+  .jg-prose tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--card) 50%, transparent);
+  }
+  .jg-prose th {
+    padding: var(--space-2);
+    text-align: start;
+    color: var(--accent-ink);
+  }
+  .jg-prose td {
+    padding: var(--space-1) var(--space-2);
+    text-align: start;
+  }
+  .jg-prose .footnotes {
+    font-size: 0.75rem;
+  }
+  .jg-prose .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

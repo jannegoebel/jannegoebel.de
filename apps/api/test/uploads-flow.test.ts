@@ -1,4 +1,5 @@
 import t from "tap";
+import { consumerHeaders } from "./helpers/api-key.ts";
 import { DASHBOARD_ORIGIN, sessionCookie, signIn } from "./helpers/auth.ts";
 import { startStack } from "./helpers/stack.ts";
 import { fakeObjectStore } from "./helpers/storage.ts";
@@ -31,7 +32,9 @@ t.test("an image from the dashboard to the website and out again", async (t) => 
         payload: { uploadId },
       })
     ).json();
-  const website = async () => (await api.inject({ url: "/public/v1/dev/image" })).json().data.image;
+  const consumer = await consumerHeaders(api);
+  const website = async () =>
+    (await api.inject({ url: "/public/v1/dev/image", headers: consumer })).json().data.image;
 
   const upload = async (color: string) => {
     const { id } = await putImage(

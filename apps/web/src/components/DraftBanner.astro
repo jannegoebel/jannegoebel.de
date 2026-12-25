@@ -1,0 +1,30 @@
+---
+import type { Locale } from "../i18n/routes.ts";
+import { fill, textsFor } from "../i18n/texts.ts";
+import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import { previewUntil } from "../lib/preview.ts";
+
+// The strip above the navigation in draft mode (design system: DraftBanner): the only inverted
+// element of the website, with until when drafts show (Berlin) and "Beenden", which drops the
+// cookie and shows the same page as published, or the 404 if it is not.
+interface Props {
+  locale: Locale;
+  expiresAt: string;
+}
+
+const { locale, expiresAt } = Astro.props;
+const t = textsFor(locale).preview;
+const end = `/preview/end?path=${encodeURIComponent(`${Astro.url.pathname}${Astro.url.search}`)}`;
+---
+
+<div
+  data-draft-banner
+  class="flex items-center justify-between gap-4 bg-foreground px-4 py-1 text-background md:justify-center md:px-8 [&_:focus-visible]:outline-background"
+>
+  <p class="text-sm/5">
+    <strong>{t.draft}</strong> · {fill(t.until, { time: previewUntil(expiresAt, locale) })}
+  </p>
+  <a href={end} class={BUTTON}>
+    <span class={LABEL_SM}>{t.end}</span>
+  </a>
+</div>

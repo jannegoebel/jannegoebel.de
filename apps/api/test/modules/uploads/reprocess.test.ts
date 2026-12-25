@@ -37,13 +37,20 @@ t.test("renders the variants again under new addresses and deletes the old ones"
   t.notMatch(JSON.stringify(after), upload.variantToken);
 
   const files = filesOf(storage, id);
-  t.equal(files.length, 4, "the original and three new variants");
+  t.equal(before.og, null, "made before link previews existed");
+  t.equal(files.length, 5, "the original, three new variants and the link preview");
   t.notOk(
     files.some((key) => key.includes(upload.variantToken)),
     "the old variants are gone",
   );
   const largest = storage.readPublic(after.url.slice(TEST_PUBLIC_URL.length + 1))!;
   t.match(await sharp(largest).metadata(), { format: "webp", width: 1200 });
+  t.match(after.og, /\/og-[0-9a-f]{32}\.jpg$/);
+  const og = storage.readPublic(after.og!.slice(TEST_PUBLIC_URL.length + 1))!;
+  t.match(await sharp(og).metadata(), { format: "jpeg", width: 1200, height: 630 });
+
+  t.equal(await uploads.reprocess(id), "reprocessed");
+  t.equal(filesOf(storage, id).length, 5, "the old link preview goes with the old variants");
 });
 
 t.test("skips what is not ready, being deleted or without its original", async (t) => {

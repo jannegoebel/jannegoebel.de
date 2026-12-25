@@ -19,6 +19,16 @@ export const AUDIT_EVENT_TYPES = [
   "google.linked",
   "google.unlinked",
   "user.recovered",
+  "api_key.created",
+  "api_key.revoked",
+  "collection.created",
+  "collection.updated",
+  "collection.deleted",
+  "navigation.updated",
+  "page.published",
+  "page.unpublished",
+  "page.deleted",
+  "page.restored",
 ] as const;
 
 /** How someone signed in, or tried to. */

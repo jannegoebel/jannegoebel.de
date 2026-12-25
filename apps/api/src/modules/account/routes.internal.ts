@@ -1,4 +1,5 @@
 import type { FastifyRequest } from "fastify";
+import { clientOf } from "../audit/client.ts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AUTH_RATE_LIMIT_PREFIX, SIGN_IN_LIMIT } from "../../auth/auth.ts";
@@ -25,10 +26,6 @@ const WRITE_ERRORS = errorResponses(CoreError.only("unauthorized", "forbidden"))
 
 /** The access check ran before, so there is an actor. */
 const actorOf = (request: FastifyRequest) => request.actor as Actor;
-const clientOf = (request: FastifyRequest) => ({
-  ip: request.ip,
-  userAgent: request.headers["user-agent"],
-});
 
 export const accountInternalRoutes: FastifyPluginAsyncZod = async (app) => {
   const account = createAccountService(app.mongo.database, app.auth, {

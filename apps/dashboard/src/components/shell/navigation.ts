@@ -1,8 +1,8 @@
 import {
   Earth,
   FileText,
-  Folder,
   House,
+  KeyRound,
   ListOrdered,
   Lock,
   type LucideIcon,
@@ -28,12 +28,12 @@ export type NavigationEntry = {
     | "quiz"
     | "legal"
     | "navigation"
-    | "media"
+    | "apiKeys"
     | "auditLog";
   icon: LucideIcon;
-  to?: "/" | "/account" | "/audit-log";
-  /** Further pages the entry stands for, e.g. pages reached only from its own. */
-  also?: "/audit-log"[];
+  to?: "/" | "/account" | "/audit-log" | "/api-keys" | "/navigation" | "/contents" | "/settings";
+  /** Further pages the entry stands for, with what lies below them, e.g. `/collections`. */
+  also?: string[];
 };
 
 export type NavigationGroup = {
@@ -41,9 +41,11 @@ export type NavigationGroup = {
   entries: NavigationEntry[];
 };
 
-/** Sidebar from md. Collections get their own group "content" once they exist (phase 2). */
+/** The first entry of the sidebar; the collections (`ContentGroup`) follow it. */
+export const OVERVIEW: NavigationEntry = { label: "overview", icon: House, to: "/" };
+
+/** Sidebar from md, below the overview and the collections. */
 export const SIDEBAR: NavigationGroup[] = [
-  { entries: [{ label: "overview", icon: House, to: "/" }] },
   {
     label: "modules",
     entries: [
@@ -58,8 +60,9 @@ export const SIDEBAR: NavigationGroup[] = [
   {
     label: "settings",
     entries: [
-      { label: "navigation", icon: PanelLeft },
-      { label: "media", icon: Folder },
+      { label: "navigation", icon: PanelLeft, to: "/navigation" },
+      // "Media" of the design is gone: there is no media library (phase 2).
+      { label: "apiKeys", icon: KeyRound, to: "/api-keys" },
       { label: "account", icon: Lock, to: "/account" },
       { label: "auditLog", icon: ScrollText, to: "/audit-log" },
     ],
@@ -69,9 +72,9 @@ export const SIDEBAR: NavigationGroup[] = [
 /** The five areas of the bottom bar below md. */
 export const BOTTOM_BAR: NavigationEntry[] = [
   { label: "overview", icon: House, to: "/" },
-  { label: "content", icon: FileText },
+  { label: "content", icon: FileText, to: "/contents", also: ["/collections"] },
   { label: "modules", icon: ListOrdered },
-  { label: "settings", icon: PanelLeft },
+  { label: "settings", icon: PanelLeft, to: "/settings", also: ["/navigation", "/api-keys"] },
   // Below md the audit log is reached from the account page.
   { label: "account", icon: User, to: "/account", also: ["/audit-log"] },
 ];

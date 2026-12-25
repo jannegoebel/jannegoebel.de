@@ -2,6 +2,608 @@
 
 import * as z from 'zod';
 
+export const zCollectionTypeInput = z.enum(['singleton', 'multiton']);
+
+/**
+ * The entry of the navigation
+ */
+export const zCollectionLabelInput = z.object({
+    de: z.string().min(1).max(60),
+    en: z.string().min(1).max(60)
+});
+
+/**
+ * The first path segment, per language
+ */
+export const zCollectionSlugInput = z.object({
+    de: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    en: z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+});
+
+export const zPropertyDefinitionInput = z.union([
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('text'),
+        translatable: z.boolean()
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('select'),
+        translatable: z.boolean(),
+        options: z.array(z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            color: z.enum([
+                'red',
+                'red-soft',
+                'green',
+                'green-soft',
+                'neutral',
+                'muted'
+            ])
+        })).max(30)
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('date')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('url')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('number')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('boolean')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('image')
+    })
+]);
+
+export const zListSettingsInput = z.object({
+    sort: z.union([
+        z.object({
+            by: z.literal('manual')
+        }),
+        z.object({
+            by: z.literal('date'),
+            direction: z.enum(['asc', 'desc'])
+        }),
+        z.object({
+            by: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            direction: z.enum(['asc', 'desc'])
+        })
+    ]),
+    cardProperties: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)).max(3),
+    cardImage: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable(),
+    filter: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable()
+});
+
+export const zNewCollectionInput = z.object({
+    type: zCollectionTypeInput,
+    label: zCollectionLabelInput,
+    slug: zCollectionSlugInput,
+    key: z.string().max(40).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/).optional()
+});
+
+export const zCollectionChangesInput = z.object({
+    label: zCollectionLabelInput.optional(),
+    slug: zCollectionSlugInput.optional(),
+    visible: z.boolean().optional(),
+    description: z.object({
+        de: z.string().max(20000),
+        en: z.string().max(20000)
+    }).optional()
+});
+
+export const zCollectionPropertiesInput = z.object({
+    properties: z.array(zPropertyDefinitionInput)
+});
+
+export const zCollectionListSettingsInput = z.object({
+    listSettings: zListSettingsInput
+});
+
+export const zPageMetaInput = z.union([
+    z.object({
+        title: z.object({
+            de: z.string().max(120),
+            en: z.string().max(120)
+        }),
+        seoTitle: z.object({
+            de: z.string().max(70),
+            en: z.string().max(70)
+        }),
+        seoDescription: z.object({
+            de: z.string().max(160),
+            en: z.string().max(160)
+        }),
+        ogImage: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+        slug: z.object({
+            de: z.union([
+                z.literal(''),
+                z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            ]),
+            en: z.union([
+                z.literal(''),
+                z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            ])
+        }),
+        teaser: z.object({
+            de: z.string().max(300),
+            en: z.string().max(300)
+        }),
+        cover: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+        publishedAt: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable()
+    }),
+    z.object({
+        title: z.object({
+            de: z.string().max(120),
+            en: z.string().max(120)
+        }),
+        seoTitle: z.object({
+            de: z.string().max(70),
+            en: z.string().max(70)
+        }),
+        seoDescription: z.object({
+            de: z.string().max(160),
+            en: z.string().max(160)
+        }),
+        ogImage: z.string().regex(/^[0-9a-f]{24}$/).nullable()
+    })
+]);
+
+export const zPageContentInput = z.object({
+    meta: zPageMetaInput,
+    blocks: z.array(z.union([
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('markdown'),
+            source: z.object({
+                de: z.string().max(20000),
+                en: z.string().max(20000)
+            })
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('heading'),
+            text: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            level: z.union([
+                z.literal(2),
+                z.literal(3),
+                z.literal(4)
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('image'),
+            image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+            alt: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            caption: z.object({
+                de: z.string().max(300),
+                en: z.string().max(300)
+            }),
+            width: z.enum([
+                'text',
+                'wide',
+                'full'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('gallery'),
+            layout: z.enum(['grid', 'carousel']),
+            items: z.array(z.object({
+                image: z.string().regex(/^[0-9a-f]{24}$/),
+                alt: z.object({
+                    de: z.string().max(200),
+                    en: z.string().max(200)
+                }),
+                caption: z.object({
+                    de: z.string().max(300),
+                    en: z.string().max(300)
+                })
+            })).max(60)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('table'),
+            rows: z.array(z.array(z.object({
+                de: z.string().max(500),
+                en: z.string().max(500)
+            })).max(12)).max(200)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('link-button'),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            url: z.union([
+                z.literal(''),
+                z.url(),
+                z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                z.string().regex(/^\/(?!\/)[^\s]*$/)
+            ]),
+            style: z.enum(['plain', 'accent'])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('divider'),
+            kind: z.enum(['line', 'space']),
+            size: z.enum([
+                's',
+                'm',
+                'l'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('columns'),
+            columns: z.array(z.array(z.union([
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('markdown'),
+                    source: z.object({
+                        de: z.string().max(20000),
+                        en: z.string().max(20000)
+                    })
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('heading'),
+                    text: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    level: z.union([
+                        z.literal(2),
+                        z.literal(3),
+                        z.literal(4)
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('image'),
+                    image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+                    alt: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    caption: z.object({
+                        de: z.string().max(300),
+                        en: z.string().max(300)
+                    }),
+                    width: z.enum([
+                        'text',
+                        'wide',
+                        'full'
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('gallery'),
+                    layout: z.enum(['grid', 'carousel']),
+                    items: z.array(z.object({
+                        image: z.string().regex(/^[0-9a-f]{24}$/),
+                        alt: z.object({
+                            de: z.string().max(200),
+                            en: z.string().max(200)
+                        }),
+                        caption: z.object({
+                            de: z.string().max(300),
+                            en: z.string().max(300)
+                        })
+                    })).max(60)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('table'),
+                    rows: z.array(z.array(z.object({
+                        de: z.string().max(500),
+                        en: z.string().max(500)
+                    })).max(12)).max(200)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('link-button'),
+                    label: z.object({
+                        de: z.string().max(60),
+                        en: z.string().max(60)
+                    }),
+                    url: z.union([
+                        z.literal(''),
+                        z.url(),
+                        z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                        z.string().regex(/^\/(?!\/)[^\s]*$/)
+                    ]),
+                    style: z.enum(['plain', 'accent'])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('property'),
+                    property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('divider'),
+                    kind: z.enum(['line', 'space']),
+                    size: z.enum([
+                        's',
+                        'm',
+                        'l'
+                    ])
+                })
+            ])).max(20)).min(2).max(3)
+        })
+    ])).max(100),
+    properties: z.record(z.string(), z.unknown())
+});
+
+export const zPageDraftInput = z.object({
+    revision: z.int().gte(0).lte(9007199254740991),
+    content: zPageContentInput
+});
+
+export const zNewSubpageInput = z.object({
+    title: z.object({
+        de: z.string().min(1).max(120),
+        en: z.string().min(1).max(120)
+    }),
+    template: z.string().optional()
+});
+
+export const zPageOrderInput = z.object({
+    pages: z.array(z.string())
+});
+
+export const zTemplateFieldsInput = z.object({
+    name: z.string().min(1).max(60),
+    blocks: z.array(z.union([
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('markdown'),
+            source: z.object({
+                de: z.string().max(20000),
+                en: z.string().max(20000)
+            })
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('heading'),
+            text: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            level: z.union([
+                z.literal(2),
+                z.literal(3),
+                z.literal(4)
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('image'),
+            image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+            alt: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            caption: z.object({
+                de: z.string().max(300),
+                en: z.string().max(300)
+            }),
+            width: z.enum([
+                'text',
+                'wide',
+                'full'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('gallery'),
+            layout: z.enum(['grid', 'carousel']),
+            items: z.array(z.object({
+                image: z.string().regex(/^[0-9a-f]{24}$/),
+                alt: z.object({
+                    de: z.string().max(200),
+                    en: z.string().max(200)
+                }),
+                caption: z.object({
+                    de: z.string().max(300),
+                    en: z.string().max(300)
+                })
+            })).max(60)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('table'),
+            rows: z.array(z.array(z.object({
+                de: z.string().max(500),
+                en: z.string().max(500)
+            })).max(12)).max(200)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('link-button'),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            url: z.union([
+                z.literal(''),
+                z.url(),
+                z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                z.string().regex(/^\/(?!\/)[^\s]*$/)
+            ]),
+            style: z.enum(['plain', 'accent'])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('divider'),
+            kind: z.enum(['line', 'space']),
+            size: z.enum([
+                's',
+                'm',
+                'l'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('columns'),
+            columns: z.array(z.array(z.union([
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('markdown'),
+                    source: z.object({
+                        de: z.string().max(20000),
+                        en: z.string().max(20000)
+                    })
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('heading'),
+                    text: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    level: z.union([
+                        z.literal(2),
+                        z.literal(3),
+                        z.literal(4)
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('image'),
+                    image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+                    alt: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    caption: z.object({
+                        de: z.string().max(300),
+                        en: z.string().max(300)
+                    }),
+                    width: z.enum([
+                        'text',
+                        'wide',
+                        'full'
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('gallery'),
+                    layout: z.enum(['grid', 'carousel']),
+                    items: z.array(z.object({
+                        image: z.string().regex(/^[0-9a-f]{24}$/),
+                        alt: z.object({
+                            de: z.string().max(200),
+                            en: z.string().max(200)
+                        }),
+                        caption: z.object({
+                            de: z.string().max(300),
+                            en: z.string().max(300)
+                        })
+                    })).max(60)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('table'),
+                    rows: z.array(z.array(z.object({
+                        de: z.string().max(500),
+                        en: z.string().max(500)
+                    })).max(12)).max(200)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('link-button'),
+                    label: z.object({
+                        de: z.string().max(60),
+                        en: z.string().max(60)
+                    }),
+                    url: z.union([
+                        z.literal(''),
+                        z.url(),
+                        z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                        z.string().regex(/^\/(?!\/)[^\s]*$/)
+                    ]),
+                    style: z.enum(['plain', 'accent'])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('property'),
+                    property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('divider'),
+                    kind: z.enum(['line', 'space']),
+                    size: z.enum([
+                        's',
+                        'm',
+                        'l'
+                    ])
+                })
+            ])).max(20)).min(2).max(3)
+        })
+    ])).max(100)
+});
+
 export const zDevImageFieldsInput = z.object({
     uploadId: z.string().nullable()
 });
@@ -24,7 +626,17 @@ export const zAuditEventTypeInput = z.enum([
     'second_factor.disabled',
     'google.linked',
     'google.unlinked',
-    'user.recovered'
+    'user.recovered',
+    'api_key.created',
+    'api_key.revoked',
+    'collection.created',
+    'collection.updated',
+    'collection.deleted',
+    'navigation.updated',
+    'page.published',
+    'page.unpublished',
+    'page.deleted',
+    'page.restored'
 ]);
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
@@ -45,6 +657,29 @@ export const zMeUpdateInput = z.object({
 export const zEmailVerificationInput = z.object({
     token: z.string().min(1).max(4096),
     password: z.string().min(1).max(128)
+});
+
+export const zApiKeyFieldsInput = z.object({
+    name: z.string().min(1).max(60)
+});
+
+/**
+ * Every entry of the navigation, in its new order
+ */
+export const zNavigationOrderInput = z.object({
+    entries: z.array(z.union([z.object({
+            kind: z.literal('module'),
+            key: z.string(),
+            visible: z.boolean()
+        }), z.object({
+            kind: z.literal('collection'),
+            id: z.string(),
+            visible: z.boolean()
+        })]))
+});
+
+export const zPreviewTokenFieldsInput = z.object({
+    path: z.string().max(500).regex(/^\/(?!\/)[^\s?#]*$/).optional()
 });
 
 export const zSetupCodeCheckInput = z.object({
@@ -68,6 +703,871 @@ export const zUploadFieldsInput = z.object({
     size: z.int().gte(1).lte(9007199254740991)
 });
 
+export const zCollectionType = z.enum(['singleton', 'multiton']);
+
+export const zPropertyDefinition = z.union([
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('text'),
+        translatable: z.boolean()
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('select'),
+        translatable: z.boolean(),
+        options: z.array(z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            color: z.enum([
+                'red',
+                'red-soft',
+                'green',
+                'green-soft',
+                'neutral',
+                'muted'
+            ])
+        })).max(30)
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('date')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('url')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('number')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('boolean')
+    }),
+    z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+        name: z.object({
+            de: z.string().max(60),
+            en: z.string().max(60)
+        }),
+        type: z.literal('image')
+    })
+]);
+
+export const zListSettings = z.object({
+    sort: z.union([
+        z.object({
+            by: z.literal('manual')
+        }),
+        z.object({
+            by: z.literal('date'),
+            direction: z.enum(['asc', 'desc'])
+        }),
+        z.object({
+            by: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            direction: z.enum(['asc', 'desc'])
+        })
+    ]),
+    cardProperties: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)).max(3),
+    cardImage: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable(),
+    filter: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/).nullable()
+});
+
+/**
+ * An old address that answers with 301
+ */
+export const zPreviousSlug = z.object({
+    id: z.string(),
+    language: z.enum(['de', 'en']),
+    slug: z.string(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zCollection = z.object({
+    id: z.string(),
+    key: z.string(),
+    type: zCollectionType,
+    label: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    slug: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    visible: z.boolean(),
+    description: z.object({
+        de: z.string(),
+        en: z.string()
+    }).nullable(),
+    properties: z.array(zPropertyDefinition),
+    listSettings: zListSettings.nullable(),
+    pageId: z.string().nullable(),
+    subpageCount: z.int().gte(-9007199254740991).lte(9007199254740991),
+    previousSlugs: z.array(zPreviousSlug),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zPageMeta = z.union([
+    z.object({
+        title: z.object({
+            de: z.string().max(120),
+            en: z.string().max(120)
+        }),
+        seoTitle: z.object({
+            de: z.string().max(70),
+            en: z.string().max(70)
+        }),
+        seoDescription: z.object({
+            de: z.string().max(160),
+            en: z.string().max(160)
+        }),
+        ogImage: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+        slug: z.object({
+            de: z.union([
+                z.literal(''),
+                z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            ]),
+            en: z.union([
+                z.literal(''),
+                z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            ])
+        }),
+        teaser: z.object({
+            de: z.string().max(300),
+            en: z.string().max(300)
+        }),
+        cover: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+        publishedAt: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable()
+    }),
+    z.object({
+        title: z.object({
+            de: z.string().max(120),
+            en: z.string().max(120)
+        }),
+        seoTitle: z.object({
+            de: z.string().max(70),
+            en: z.string().max(70)
+        }),
+        seoDescription: z.object({
+            de: z.string().max(160),
+            en: z.string().max(160)
+        }),
+        ogImage: z.string().regex(/^[0-9a-f]{24}$/).nullable()
+    })
+]);
+
+export const zPageContent = z.object({
+    meta: zPageMeta,
+    blocks: z.array(z.union([
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('markdown'),
+            source: z.object({
+                de: z.string().max(20000),
+                en: z.string().max(20000)
+            })
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('heading'),
+            text: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            level: z.union([
+                z.literal(2),
+                z.literal(3),
+                z.literal(4)
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('image'),
+            image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+            alt: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            caption: z.object({
+                de: z.string().max(300),
+                en: z.string().max(300)
+            }),
+            width: z.enum([
+                'text',
+                'wide',
+                'full'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('gallery'),
+            layout: z.enum(['grid', 'carousel']),
+            items: z.array(z.object({
+                image: z.string().regex(/^[0-9a-f]{24}$/),
+                alt: z.object({
+                    de: z.string().max(200),
+                    en: z.string().max(200)
+                }),
+                caption: z.object({
+                    de: z.string().max(300),
+                    en: z.string().max(300)
+                })
+            })).max(60)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('table'),
+            rows: z.array(z.array(z.object({
+                de: z.string().max(500),
+                en: z.string().max(500)
+            })).max(12)).max(200)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('link-button'),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            url: z.union([
+                z.literal(''),
+                z.url(),
+                z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                z.string().regex(/^\/(?!\/)[^\s]*$/)
+            ]),
+            style: z.enum(['plain', 'accent'])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('divider'),
+            kind: z.enum(['line', 'space']),
+            size: z.enum([
+                's',
+                'm',
+                'l'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('columns'),
+            columns: z.array(z.array(z.union([
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('markdown'),
+                    source: z.object({
+                        de: z.string().max(20000),
+                        en: z.string().max(20000)
+                    })
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('heading'),
+                    text: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    level: z.union([
+                        z.literal(2),
+                        z.literal(3),
+                        z.literal(4)
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('image'),
+                    image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+                    alt: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    caption: z.object({
+                        de: z.string().max(300),
+                        en: z.string().max(300)
+                    }),
+                    width: z.enum([
+                        'text',
+                        'wide',
+                        'full'
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('gallery'),
+                    layout: z.enum(['grid', 'carousel']),
+                    items: z.array(z.object({
+                        image: z.string().regex(/^[0-9a-f]{24}$/),
+                        alt: z.object({
+                            de: z.string().max(200),
+                            en: z.string().max(200)
+                        }),
+                        caption: z.object({
+                            de: z.string().max(300),
+                            en: z.string().max(300)
+                        })
+                    })).max(60)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('table'),
+                    rows: z.array(z.array(z.object({
+                        de: z.string().max(500),
+                        en: z.string().max(500)
+                    })).max(12)).max(200)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('link-button'),
+                    label: z.object({
+                        de: z.string().max(60),
+                        en: z.string().max(60)
+                    }),
+                    url: z.union([
+                        z.literal(''),
+                        z.url(),
+                        z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                        z.string().regex(/^\/(?!\/)[^\s]*$/)
+                    ]),
+                    style: z.enum(['plain', 'accent'])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('property'),
+                    property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('divider'),
+                    kind: z.enum(['line', 'space']),
+                    size: z.enum([
+                        's',
+                        'm',
+                        'l'
+                    ])
+                })
+            ])).max(20)).min(2).max(3)
+        })
+    ])).max(100),
+    properties: z.record(z.string(), z.unknown())
+});
+
+export const zPublishedContent = z.object({
+    meta: zPageMeta,
+    blocks: z.array(z.union([
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('markdown'),
+            source: z.object({
+                de: z.string().max(20000),
+                en: z.string().max(20000)
+            })
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('heading'),
+            text: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            level: z.union([
+                z.literal(2),
+                z.literal(3),
+                z.literal(4)
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('image'),
+            image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+            alt: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            caption: z.object({
+                de: z.string().max(300),
+                en: z.string().max(300)
+            }),
+            width: z.enum([
+                'text',
+                'wide',
+                'full'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('gallery'),
+            layout: z.enum(['grid', 'carousel']),
+            items: z.array(z.object({
+                image: z.string().regex(/^[0-9a-f]{24}$/),
+                alt: z.object({
+                    de: z.string().max(200),
+                    en: z.string().max(200)
+                }),
+                caption: z.object({
+                    de: z.string().max(300),
+                    en: z.string().max(300)
+                })
+            })).max(60)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('table'),
+            rows: z.array(z.array(z.object({
+                de: z.string().max(500),
+                en: z.string().max(500)
+            })).max(12)).max(200)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('link-button'),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            url: z.union([
+                z.literal(''),
+                z.url(),
+                z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                z.string().regex(/^\/(?!\/)[^\s]*$/)
+            ]),
+            style: z.enum(['plain', 'accent'])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('divider'),
+            kind: z.enum(['line', 'space']),
+            size: z.enum([
+                's',
+                'm',
+                'l'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('columns'),
+            columns: z.array(z.array(z.union([
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('markdown'),
+                    source: z.object({
+                        de: z.string().max(20000),
+                        en: z.string().max(20000)
+                    })
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('heading'),
+                    text: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    level: z.union([
+                        z.literal(2),
+                        z.literal(3),
+                        z.literal(4)
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('image'),
+                    image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+                    alt: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    caption: z.object({
+                        de: z.string().max(300),
+                        en: z.string().max(300)
+                    }),
+                    width: z.enum([
+                        'text',
+                        'wide',
+                        'full'
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('gallery'),
+                    layout: z.enum(['grid', 'carousel']),
+                    items: z.array(z.object({
+                        image: z.string().regex(/^[0-9a-f]{24}$/),
+                        alt: z.object({
+                            de: z.string().max(200),
+                            en: z.string().max(200)
+                        }),
+                        caption: z.object({
+                            de: z.string().max(300),
+                            en: z.string().max(300)
+                        })
+                    })).max(60)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('table'),
+                    rows: z.array(z.array(z.object({
+                        de: z.string().max(500),
+                        en: z.string().max(500)
+                    })).max(12)).max(200)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('link-button'),
+                    label: z.object({
+                        de: z.string().max(60),
+                        en: z.string().max(60)
+                    }),
+                    url: z.union([
+                        z.literal(''),
+                        z.url(),
+                        z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                        z.string().regex(/^\/(?!\/)[^\s]*$/)
+                    ]),
+                    style: z.enum(['plain', 'accent'])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('property'),
+                    property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('divider'),
+                    kind: z.enum(['line', 'space']),
+                    size: z.enum([
+                        's',
+                        'm',
+                        'l'
+                    ])
+                })
+            ])).max(20)).min(2).max(3)
+        })
+    ])).max(100),
+    properties: z.record(z.string(), z.unknown()),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+/**
+ * What keeps the draft from being published
+ */
+export const zMissingField = z.object({
+    path: z.string(),
+    language: z.enum(['de', 'en']).nullable(),
+    reason: z.enum([
+        'translation',
+        'required',
+        'image_alt'
+    ])
+});
+
+export const zPagePreviousSlug = z.object({
+    id: z.string(),
+    language: z.enum(['de', 'en']),
+    slug: z.string(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zPage = z.object({
+    id: z.string(),
+    collectionId: z.string(),
+    kind: z.enum(['singleton', 'subpage']),
+    state: z.enum([
+        'draft',
+        'published',
+        'changed'
+    ]),
+    revision: z.int().gte(-9007199254740991).lte(9007199254740991),
+    draft: zPageContent,
+    published: zPublishedContent.nullable(),
+    firstPublishedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable(),
+    missing: z.array(zMissingField),
+    previousSlugs: z.array(zPagePreviousSlug),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zPageSummary = z.object({
+    id: z.string(),
+    title: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    slug: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    state: z.enum([
+        'draft',
+        'published',
+        'changed'
+    ]),
+    properties: z.record(z.string(), z.unknown()),
+    publishedAt: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+    order: z.int().gte(-9007199254740991).lte(9007199254740991),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zVersionSummary = z.object({
+    id: z.string(),
+    number: z.int().gte(-9007199254740991).lte(9007199254740991),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    title: z.object({
+        de: z.string(),
+        en: z.string()
+    })
+});
+
+export const zVersion = z.object({
+    id: z.string(),
+    number: z.int().gte(-9007199254740991).lte(9007199254740991),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    title: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    content: zPageContent
+});
+
+export const zTemplate = z.object({
+    id: z.string(),
+    collectionId: z.string(),
+    name: z.string(),
+    blocks: z.array(z.union([
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('markdown'),
+            source: z.object({
+                de: z.string().max(20000),
+                en: z.string().max(20000)
+            })
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('heading'),
+            text: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            level: z.union([
+                z.literal(2),
+                z.literal(3),
+                z.literal(4)
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('image'),
+            image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+            alt: z.object({
+                de: z.string().max(200),
+                en: z.string().max(200)
+            }),
+            caption: z.object({
+                de: z.string().max(300),
+                en: z.string().max(300)
+            }),
+            width: z.enum([
+                'text',
+                'wide',
+                'full'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('gallery'),
+            layout: z.enum(['grid', 'carousel']),
+            items: z.array(z.object({
+                image: z.string().regex(/^[0-9a-f]{24}$/),
+                alt: z.object({
+                    de: z.string().max(200),
+                    en: z.string().max(200)
+                }),
+                caption: z.object({
+                    de: z.string().max(300),
+                    en: z.string().max(300)
+                })
+            })).max(60)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('table'),
+            rows: z.array(z.array(z.object({
+                de: z.string().max(500),
+                en: z.string().max(500)
+            })).max(12)).max(200)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('link-button'),
+            label: z.object({
+                de: z.string().max(60),
+                en: z.string().max(60)
+            }),
+            url: z.union([
+                z.literal(''),
+                z.url(),
+                z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                z.string().regex(/^\/(?!\/)[^\s]*$/)
+            ]),
+            style: z.enum(['plain', 'accent'])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('property'),
+            property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('divider'),
+            kind: z.enum(['line', 'space']),
+            size: z.enum([
+                's',
+                'm',
+                'l'
+            ])
+        }),
+        z.object({
+            id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+            type: z.literal('columns'),
+            columns: z.array(z.array(z.union([
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('markdown'),
+                    source: z.object({
+                        de: z.string().max(20000),
+                        en: z.string().max(20000)
+                    })
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('heading'),
+                    text: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    level: z.union([
+                        z.literal(2),
+                        z.literal(3),
+                        z.literal(4)
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('image'),
+                    image: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+                    alt: z.object({
+                        de: z.string().max(200),
+                        en: z.string().max(200)
+                    }),
+                    caption: z.object({
+                        de: z.string().max(300),
+                        en: z.string().max(300)
+                    }),
+                    width: z.enum([
+                        'text',
+                        'wide',
+                        'full'
+                    ])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('gallery'),
+                    layout: z.enum(['grid', 'carousel']),
+                    items: z.array(z.object({
+                        image: z.string().regex(/^[0-9a-f]{24}$/),
+                        alt: z.object({
+                            de: z.string().max(200),
+                            en: z.string().max(200)
+                        }),
+                        caption: z.object({
+                            de: z.string().max(300),
+                            en: z.string().max(300)
+                        })
+                    })).max(60)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('table'),
+                    rows: z.array(z.array(z.object({
+                        de: z.string().max(500),
+                        en: z.string().max(500)
+                    })).max(12)).max(200)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('link-button'),
+                    label: z.object({
+                        de: z.string().max(60),
+                        en: z.string().max(60)
+                    }),
+                    url: z.union([
+                        z.literal(''),
+                        z.url(),
+                        z.string().regex(/^mailto:[^\s@]+@[^\s@]+$/),
+                        z.string().regex(/^\/(?!\/)[^\s]*$/)
+                    ]),
+                    style: z.enum(['plain', 'accent'])
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('property'),
+                    property: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/)
+                }),
+                z.object({
+                    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+                    type: z.literal('divider'),
+                    kind: z.enum(['line', 'space']),
+                    size: z.enum([
+                        's',
+                        'm',
+                        'l'
+                    ])
+                })
+            ])).max(20)).min(2).max(3)
+        })
+    ])).max(100),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
 export const zErrorIssue = z.object({
     path: z.string(),
     code: z.string().min(1)
@@ -83,7 +1583,8 @@ export const zImage = z.object({
         width: z.int().gte(-9007199254740991).lte(9007199254740991),
         height: z.int().gte(-9007199254740991).lte(9007199254740991),
         url: z.string()
-    }))
+    })),
+    og: z.string().nullable()
 });
 
 /**
@@ -111,7 +1612,17 @@ export const zAuditEventType = z.enum([
     'second_factor.disabled',
     'google.linked',
     'google.unlinked',
-    'user.recovered'
+    'user.recovered',
+    'api_key.created',
+    'api_key.revoked',
+    'collection.created',
+    'collection.updated',
+    'collection.deleted',
+    'navigation.updated',
+    'page.published',
+    'page.unpublished',
+    'page.deleted',
+    'page.restored'
 ]);
 
 export const zAuditOutcome = z.enum(['succeeded', 'failed']);
@@ -207,6 +1718,63 @@ export const zEndedSessions = z.object({
  */
 export const zSignInMethods = z.object({
     google: z.boolean()
+});
+
+export const zApiKey = z.object({
+    id: z.string(),
+    name: z.string(),
+    prefix: z.string(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    lastUsedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/).nullable()
+});
+
+export const zNewApiKey = z.object({
+    apiKey: zApiKey,
+    key: z.string()
+});
+
+export const zNavigationEntry = z.union([
+    z.object({
+        kind: z.literal('module'),
+        key: z.enum([
+            'jannegram',
+            'resume',
+            'contact'
+        ]),
+        label: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        slug: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        visible: z.boolean()
+    }),
+    z.object({
+        kind: z.literal('collection'),
+        id: z.string(),
+        key: z.string(),
+        type: z.enum(['singleton', 'multiton']),
+        label: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        slug: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        visible: z.boolean()
+    })
+]);
+
+export const zNavigation = z.object({
+    entries: z.array(zNavigationEntry)
+});
+
+export const zPreviewToken = z.object({
+    url: z.string(),
+    expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
 export const zSetupState = z.object({
@@ -345,6 +1913,39 @@ export const zEndMySessionResponse = z.object({
     data: z.null()
 });
 
+/**
+ * Default Response
+ */
+export const zListApiKeysResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zApiKey)
+});
+
+export const zCreateApiKeyBody = zApiKeyFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateApiKeyResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNewApiKey
+});
+
+export const zRevokeApiKeyPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRevokeApiKeyResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
 export const zListAuditEventsQuery = z.object({
     type: zAuditEventTypeInput.optional(),
     outcome: zAuditOutcomeInput.optional(),
@@ -359,6 +1960,376 @@ export const zListAuditEventsResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zAuditEventPage
+});
+
+/**
+ * Default Response
+ */
+export const zListCollectionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zCollection)
+});
+
+export const zCreateCollectionBody = zNewCollectionInput;
+
+/**
+ * Default Response
+ */
+export const zCreateCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zDeleteCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zGetCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zUpdateCollectionBody = zCollectionChangesInput;
+
+export const zUpdateCollectionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateCollectionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zSetCollectionPropertiesBody = zCollectionPropertiesInput;
+
+export const zSetCollectionPropertiesPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSetCollectionPropertiesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zSetCollectionListSettingsBody = zCollectionListSettingsInput;
+
+export const zSetCollectionListSettingsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSetCollectionListSettingsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+export const zRemoveCollectionPreviousSlugPath = z.object({
+    id: z.string(),
+    entryId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRemoveCollectionPreviousSlugResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zCollection
+});
+
+/**
+ * Default Response
+ */
+export const zGetNavigationResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNavigation
+});
+
+export const zSetNavigationBody = zNavigationOrderInput;
+
+/**
+ * Default Response
+ */
+export const zSetNavigationResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zNavigation
+});
+
+export const zListSubpagesPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zListSubpagesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zPageSummary)
+});
+
+export const zCreateSubpageBody = zNewSubpageInput;
+
+export const zCreateSubpagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zCreateSubpageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zSetSubpageOrderBody = zPageOrderInput;
+
+export const zSetSubpageOrderPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSetSubpageOrderResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zPageSummary)
+});
+
+export const zDeletePagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeletePageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zGetPagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetPageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zSaveDraftBody = zPageDraftInput;
+
+export const zSaveDraftPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zSaveDraftResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zPublishPagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zPublishPageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zDiscardDraftPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDiscardDraftResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zUnpublishPagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUnpublishPageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zListVersionsPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zListVersionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zVersionSummary)
+});
+
+export const zGetVersionPath = z.object({
+    id: z.string(),
+    versionId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetVersionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zVersion
+});
+
+export const zRestoreVersionPath = z.object({
+    id: z.string(),
+    versionId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRestoreVersionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zRemovePagePreviousSlugPath = z.object({
+    id: z.string(),
+    entryId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRemovePagePreviousSlugResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPage
+});
+
+export const zListTemplatesPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zListTemplatesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zTemplate)
+});
+
+export const zCreateTemplateBody = zTemplateFieldsInput;
+
+export const zCreateTemplatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zCreateTemplateResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zTemplate
+});
+
+export const zDeleteTemplatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteTemplateResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zUpdateTemplateBody = zTemplateFieldsInput;
+
+export const zUpdateTemplatePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateTemplateResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zTemplate
+});
+
+export const zCreatePreviewTokenBody = zPreviewTokenFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreatePreviewTokenResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zPreviewToken
 });
 
 /**

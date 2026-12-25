@@ -3,6 +3,8 @@ import {
   API_LOG,
   API_URL,
   DASHBOARD_URL,
+  E2E_API_KEY,
+  E2E_PURGE_SECRET,
   MAILPIT_SMTP_PORT,
   MONGO_URL,
   REDIS_URL,
@@ -35,6 +37,7 @@ const backend = {
   MONGO_DATABASE: "jannegoebel-e2e",
   REDIS_URL,
   BETTER_AUTH_SECRET: "e2e-secret-that-is-long-enough-for-better-auth",
+  WEBSITE_PURGE_SECRET: E2E_PURGE_SECRET,
   MAIL_HOST: "127.0.0.1",
   MAIL_PORT: String(MAILPIT_SMTP_PORT),
   MAIL_FROM: "info@example.test",
@@ -48,6 +51,8 @@ const backend = {
   S3_FORCE_PATH_STYLE: "true",
   // The /dev pages of dashboard and website, which the e2e tests use; never in real production.
   DEV_ROUTES: "true",
+  // Only allowed with the dev routes.
+  E2E_API_KEY,
 };
 
 /** Signed in as the one User, after the setup project made the session. */
@@ -131,6 +136,8 @@ export default defineConfig({
         PORT: portOf(WEBSITE_URL),
         API_URL,
         WEBSITE_URL,
+        API_KEY: E2E_API_KEY,
+        WEBSITE_PURGE_SECRET: E2E_PURGE_SECRET,
         DEV_ROUTES: "true",
       },
     },

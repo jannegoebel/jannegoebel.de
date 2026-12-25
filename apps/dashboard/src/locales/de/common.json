@@ -34,8 +34,9 @@
     "quiz": "Quiz",
     "legal": "Rechtstexte",
     "navigation": "Navigation",
-    "media": "Medien",
-    "auditLog": "Audit-Log"
+    "apiKeys": "API-Keys",
+    "auditLog": "Audit-Log",
+    "home": "Home"
   },
   "overview": {
     "title": "Übersicht"
@@ -153,7 +154,9 @@
       "too_big": "Das ist zu lang.",
       "invalid_format": "Das Format stimmt nicht.",
       "invalid_value": "Diese Auswahl gibt es nicht.",
-      "other": "Bitte prüfe diese Eingabe."
+      "other": "Bitte prüfe diese Eingabe.",
+      "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen.",
+      "image_alt_missing": "Ein Bild im Text hat keinen Alt-Text."
     }
   },
   "account": {
@@ -328,8 +331,74 @@
       "user_recovered": {
         "succeeded": "Konto wiederhergestellt",
         "failed": "Wiederherstellung fehlgeschlagen"
+      },
+      "api_key_created": {
+        "succeeded": "API-Key angelegt",
+        "failed": "API-Key nicht angelegt"
+      },
+      "api_key_revoked": {
+        "succeeded": "API-Key widerrufen",
+        "failed": "API-Key nicht widerrufen"
+      },
+      "collection_created": {
+        "succeeded": "Collection angelegt",
+        "failed": "Collection nicht angelegt"
+      },
+      "collection_updated": {
+        "succeeded": "Collection geändert",
+        "failed": "Collection nicht geändert"
+      },
+      "collection_deleted": {
+        "succeeded": "Collection gelöscht",
+        "failed": "Collection nicht gelöscht"
+      },
+      "navigation_updated": {
+        "succeeded": "Navigation geändert",
+        "failed": "Navigation nicht geändert"
+      },
+      "page_published": {
+        "succeeded": "Seite veröffentlicht",
+        "failed": "Seite nicht veröffentlicht"
+      },
+      "page_unpublished": {
+        "succeeded": "Veröffentlichung zurückgenommen",
+        "failed": "Veröffentlichung nicht zurückgenommen"
+      },
+      "page_deleted": {
+        "succeeded": "Seite gelöscht",
+        "failed": "Seite nicht gelöscht"
+      },
+      "page_restored": {
+        "succeeded": "Version wiederhergestellt",
+        "failed": "Version nicht wiederhergestellt"
       }
     }
+  },
+  "apiKeys": {
+    "title": "API-Keys",
+    "create": "API-Key anlegen",
+    "cardTitle": "Zugriff auf das Public-API",
+    "cardDescription": "Für Dienste, die veröffentlichte Inhalte lesen, etwa die Website. Ein Key steht nur auf dem Server des Dienstes, nie im Browser.",
+    "empty": "Noch kein API-Key. Die Website braucht einen, um Inhalte zu lesen.",
+    "created": "angelegt {{date}}",
+    "lastUsed": "zuletzt benutzt {{time}}",
+    "neverUsed": "noch nie benutzt",
+    "revoke": "Widerrufen",
+    "revokeLabel": "„{{name}}“ widerrufen",
+    "revokeTitle": "„{{name}}“ widerrufen?",
+    "revokeText": "Dienste mit diesem Key bekommen sofort 401. Das lässt sich nicht rückgängig machen.",
+    "revoked": "API-Key widerrufen",
+    "createTitle": "API-Key anlegen",
+    "createText": "Der Name sagt später, wer den Key benutzt.",
+    "name": "Name",
+    "createAction": "Anlegen",
+    "shownTitle": "API-Key angelegt",
+    "shownText": "Kopiere ihn jetzt. Danach ist nur noch der Anfang sichtbar.",
+    "shownHint": "In der Umgebung der Website als API_KEY.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "done": "Fertig",
+    "summary": "Zugriff auf das Public-API"
   },
   "secondFactorHint": {
     "title": "Zweiter Faktor ist aus",
@@ -366,5 +435,399 @@
       "image_too_large": "Das Bild hat zu viele Pixel. Erlaubt sind 100 Megapixel und 16383 Pixel pro Seite.",
       "processing_failed": "Die Varianten ließen sich nicht erstellen. Versuch es später noch einmal."
     }
+  },
+  "collections": {
+    "create": "Collection anlegen",
+    "createTitle": "Collection anlegen",
+    "createText": "Sie erscheint ausgeblendet am Ende der Navigation.",
+    "createAction": "Anlegen",
+    "type": "Typ",
+    "types": {
+      "singleton": "Singleton",
+      "multiton": "Multiton"
+    },
+    "typeText": {
+      "singleton": "Eine Seite, die der Tab direkt öffnet. Etwa „Über mich“.",
+      "multiton": "Übersicht mit Unterseiten, Eigenschaften und Vorlagen. Etwa „Projekte“."
+    },
+    "label": "Label",
+    "labelText": "Text in der Navigation.",
+    "slug": "Slug",
+    "slugFromLabel": "Aus dem Label erzeugt. Schlüssel: {{key}}, lässt sich später nicht ändern.",
+    "slugFromLabelNoKey": "Aus dem Label erzeugt. Der Schlüssel entsteht aus dem deutschen Label.",
+    "created": "„{{label}}“ angelegt",
+    "createdHidden": "Sie ist noch ausgeblendet.",
+    "show": "Einblenden",
+    "subpages_one": "{{count}} Unterseite",
+    "subpages_other": "{{count}} Unterseiten",
+    "hidden": "ausgeblendet",
+    "emptyTitle": "Noch keine Collection",
+    "emptyText": "Eine Collection ist ein Eintrag der Navigation mit eigenen Seiten, etwa „Projekte“ oder „Über mich“.",
+    "settingsTitle": "{{label}}: Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "properties": "Eigenschaften",
+      "list": "Liste"
+    },
+    "description": "Beschreibung",
+    "descriptionText": "Intro der Übersicht, Markdown.",
+    "key": "Schlüssel",
+    "fixed": "Lässt sich nicht ändern.",
+    "visible": "In der Navigation sichtbar",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "deleteTitle": "Collection löschen",
+    "notEmptyTitle_one": "Noch {{count}} Unterseite",
+    "notEmptyTitle_other": "Noch {{count}} Unterseiten",
+    "notEmptyText": "Eine Collection lässt sich erst löschen, wenn sie keine Unterseiten mehr hat.",
+    "deleteText": {
+      "singleton": "Die Collection wird samt ihrer Seite gelöscht. Ihre Bilder bleiben noch 7 Tage.",
+      "multiton": "Die Collection und ihre Einstellungen werden gelöscht."
+    },
+    "delete": "Collection löschen",
+    "deleteQuestion": "„{{label}}“ löschen?",
+    "deleted": "„{{label}}“ gelöscht",
+    "settings": "Einstellungen",
+    "backTo": "Zurück zu {{label}}"
+  },
+  "localized": {
+    "missing": {
+      "de": "Deutsche Fassung fehlt",
+      "en": "Englische Fassung fehlt"
+    },
+    "languages": "{{field}}: Sprache",
+    "missingMark": "fehlt"
+  },
+  "sortable": {
+    "move": "{{name}} verschieben",
+    "instructions": "Leertaste nimmt den Eintrag auf, die Pfeiltasten verschieben ihn, Leertaste legt ihn ab, Escape bricht ab.",
+    "picked": "{{name}} aufgenommen.",
+    "over": "{{name}} auf Position {{position}} von {{count}}.",
+    "dropped": "{{name}} abgelegt auf Position {{position}} von {{count}}.",
+    "cancelled": "Verschieben von {{name}} abgebrochen."
+  },
+  "navigation": {
+    "summary": "Reihenfolge und Sichtbarkeit der Einträge",
+    "fixedTitle": "Home steht immer am Rand, Rechtstexte immer im Footer.",
+    "fixedText": "Ausgeblendete Modul-Tabs liefern 404. Neue Collections erscheinen ausgeblendet am Ende.",
+    "fixed": "Modul · fest",
+    "module": "Modul",
+    "collection": "Collection",
+    "visible": "sichtbar",
+    "hidden": "ausgeblendet",
+    "visibleLabel": "{{name}} sichtbar"
+  },
+  "previousSlugs": {
+    "title": "Leitet weiter von",
+    "text": "Alte Adressen führen mit 301 auf die neue. Nimmt eine andere Seite einen alten Slug, verschwindet er hier.",
+    "since": "seit {{date}}",
+    "remove": "Entfernen",
+    "removeLabel": "{{path}} entfernen",
+    "removed": "{{path}} leitet nicht mehr weiter",
+    "undo": "Rückgängig"
+  },
+  "listSettings": {
+    "sort": "Sortierung",
+    "sortManual": "Manuell",
+    "sortDate": "Veröffentlichungsdatum",
+    "sortProperty": "Eigenschaft: {{name}}",
+    "sortText": "Manuell, Veröffentlichungsdatum oder eine Eigenschaft (Auswahl, Datum, Zahl).",
+    "direction": "Richtung",
+    "asc": "Aufsteigend",
+    "desc": "Absteigend",
+    "directionText": "Auswahl folgt der Reihenfolge der Optionen.",
+    "cardImage": "Kartenbild",
+    "cardImageText": "Bild-Eigenschaft für Kacheln, Streifen und den Kopf der Unterseite. Ohne Wert: Titelbild.",
+    "noImageProperty": "Es gibt noch keine Bild-Eigenschaft.",
+    "filter": "Filter",
+    "filterText": "Eine Auswahl-Eigenschaft; die Übersicht zeigt ihre Optionen als Filter.",
+    "noSelectProperty": "Es gibt noch keine Auswahl-Eigenschaft.",
+    "onCards": "Auf Karten",
+    "onCardsText": "Höchstens drei, in der Reihenfolge der Eigenschaften. Bilder stehen nicht zur Wahl.",
+    "noProperties": "Es gibt noch keine Eigenschaft, die auf Karten stehen kann.",
+    "none": "Keins"
+  },
+  "properties": {
+    "text": "Zusatzfelder für jede Unterseite. Werte pflegst du in den Seiteneinstellungen.",
+    "empty": "Noch keine Eigenschaft.",
+    "add": "Eigenschaft",
+    "addTitle": "Eigenschaft anlegen",
+    "addText": "Der Typ lässt sich danach nicht mehr ändern.",
+    "addAction": "Weiter",
+    "type": "Typ",
+    "typeFixed": "Der Typ lässt sich nicht ändern.",
+    "types": {
+      "text": "Text",
+      "select": "Auswahl",
+      "date": "Datum",
+      "url": "URL",
+      "number": "Zahl",
+      "boolean": "Ja/Nein",
+      "image": "Bild"
+    },
+    "optionCount_one": "{{count}} Option",
+    "optionCount_other": "{{count}} Optionen",
+    "translatable": "übersetzbar",
+    "usage": {
+      "cards": "auf Karten",
+      "filter": "Filter",
+      "cardImage": "Kartenbild",
+      "sort": "Sortierung"
+    },
+    "unnamed": "Ohne Namen",
+    "unsaved": "Noch nicht gespeichert",
+    "newTitle": "Neue Eigenschaft",
+    "selectSummary_one": "Auswahl mit {{count}} Option",
+    "selectSummary_other": "Auswahl mit {{count}} Optionen",
+    "name": "Name",
+    "textTranslatable": "Übersetzbar",
+    "labelsTranslatable": "Labels übersetzbar",
+    "options": "Optionen",
+    "optionsText": "Die Farbe bestimmt den Punkt auf der Website. Rot und Rot hell pulsieren.",
+    "addOption": "Option",
+    "unnamedOption": "Option ohne Label",
+    "optionLabel": "Label der Option {{position}}",
+    "colorOf": "Farbe von {{name}}",
+    "colors": {
+      "red": "Rot",
+      "red-soft": "Rot hell",
+      "green": "Grün",
+      "green-soft": "Grün hell",
+      "neutral": "Neutral",
+      "muted": "Gedämpft"
+    },
+    "deleteOptionLabel": "Option {{name}} löschen",
+    "deleteOptionQuestion": "Option „{{name}}“ löschen?",
+    "deleteOption": "Option löschen",
+    "deleteLabel": "{{name}} löschen",
+    "deleteQuestion": "Eigenschaft „{{name}}“ löschen?",
+    "deleteText": "Die Werte verschwinden aus allen Entwürfen. Veröffentlichte Seiten zeigen sie nicht mehr.",
+    "delete": "Eigenschaft löschen",
+    "discard": "Verwerfen",
+    "deleted": "„{{name}}“ gelöscht",
+    "saved": "„{{name}}“ gespeichert",
+    "discardQuestion": "Änderungen an „{{name}}“ verwerfen?",
+    "discardText": "Was du an dieser Eigenschaft geändert hast, ist noch nicht gespeichert."
+  },
+  "pages": {
+    "create": "Unterseite anlegen",
+    "createTitle": "Unterseite anlegen",
+    "createText": "Sie beginnt als Entwurf am Ende der Liste; der Slug entsteht aus dem Titel.",
+    "createAction": "Anlegen",
+    "created": "„{{title}}“ angelegt",
+    "title": "Titel",
+    "template": "Vorlage",
+    "emptyTemplate": "Leer",
+    "emptyTitle": "Noch keine Unterseite",
+    "emptyText": "Unterseiten erscheinen in der Übersicht, sobald sie veröffentlicht sind.",
+    "states": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "changed": "Geändert"
+    },
+    "columns": {
+      "move": "Verschieben",
+      "title": "Titel",
+      "slug": "Slug",
+      "state": "Zustand",
+      "published": "Veröffentlicht",
+      "actions": "Aktionen"
+    },
+    "actionsFor": "Aktionen für {{title}}",
+    "viewOnWebsite": "Im Web ansehen",
+    "previewReady": "Die Vorschau ist bereit.",
+    "openPreview": "Öffnen",
+    "unpublish": "Veröffentlichung zurücknehmen",
+    "unpublishQuestion": "„{{title}}“ zurücknehmen?",
+    "unpublishText": "Die Seite verschwindet von der Website. Entwurf und Versionen bleiben.",
+    "unpublished": "Nicht mehr auf der Website",
+    "delete": "Löschen",
+    "deleteQuestion": "„{{title}}“ löschen?",
+    "deleteText_one": "Entwurf, veröffentlichter Stand und {{count}} Version werden gelöscht.",
+    "deleteText_other": "Entwurf, veröffentlichter Stand und {{count}} Versionen werden gelöscht.",
+    "deleted": "„{{title}}“ gelöscht",
+    "open": "Öffnen",
+    "editor": {
+      "tabs": {
+        "content": "Inhalt",
+        "settings": "Einstellungen"
+      },
+      "unsaved": "Nicht gespeichert",
+      "saved": "Gespeichert",
+      "saving": "Wird gespeichert",
+      "save": "Speichern",
+      "publish": "Veröffentlichen",
+      "more": "Weitere Aktionen",
+      "collectionSettings": "Einstellungen der Collection",
+      "savedToast": "Gespeichert",
+      "savedText": "Der Entwurf ist gesichert. Die Website zeigt weiter den veröffentlichten Stand.",
+      "savedTextDraft": "Der Entwurf ist gesichert. Auf der Website erscheint er erst nach dem Veröffentlichen.",
+      "publishedToast": "Veröffentlicht",
+      "publishedText": "{{title}} ist jetzt online.",
+      "discard": "Verwerfen",
+      "discardQuestion": "Entwurf verwerfen?",
+      "discardText": "Der Entwurf wird auf den veröffentlichten Stand vom {{date}} zurückgesetzt. Ungespeicherte und gespeicherte Änderungen gehen verloren.",
+      "discarded": "Entwurf verworfen",
+      "conflictTitle": "Woanders geändert",
+      "conflictText": "Diese Seite wurde in einem anderen Tab gespeichert. Dein Stand ist nicht gespeichert; kopiere, was du behalten willst, und lade dann neu.",
+      "reload": "Neu laden",
+      "backupTitle": "Ungespeicherte Änderungen von {{time}}",
+      "backupText": "Dieser Browser hat einen Stand, der nicht gespeichert wurde.",
+      "backupOutdated": "Dieser Browser hat einen Stand, der nicht gespeichert wurde. Die Seite wurde seitdem woanders gespeichert; wer ihn wiederherstellt und speichert, ersetzt diesen Stand.",
+      "restore": "Wiederherstellen",
+      "dropBackup": "Verwerfen",
+      "leaveQuestion": "Seite verlassen?",
+      "leaveText": "Die Änderungen an „{{title}}“ sind nicht gespeichert. Dieser Browser bietet sie beim nächsten Öffnen wieder an.",
+      "leave": "Verlassen",
+      "incompleteTitle": "Noch nicht vollständig",
+      "incompleteText": "Veröffentlichen geht erst mit beiden Sprachen und allen Pflichtfeldern. Diese Felder fehlen:",
+      "toField": "Zum Feld",
+      "toFieldLabel": "Zum Feld: {{place}}",
+      "close": "Schließen",
+      "missingTitle": {
+        "de": "Deutsche Fassung unvollständig",
+        "en": "Englische Fassung unvollständig",
+        "both": "Übersetzungen unvollständig"
+      },
+      "missingText_one": "{{count}} Feld fehlt: {{places}}. Veröffentlichen ist erst mit beiden Sprachen möglich.",
+      "missingText_other": "{{count}} Felder fehlen: {{places}}. Veröffentlichen ist erst mit beiden Sprachen möglich.",
+      "toFirst": "Zum ersten Feld",
+      "inSettings": "{{field}} in den Einstellungen",
+      "inBlock": "Block {{number}}",
+      "settingsPlace": "Einstellungen · {{field}}",
+      "blockPlace": "Block {{number}} · {{type}}",
+      "reasons": {
+        "required": "leer",
+        "image_alt": "Bild ohne Alt-Text"
+      },
+      "noBlocks": "Noch keine Blocks",
+      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr.",
+      "blockOf": "Block {{number}} von {{count}}"
+    },
+    "settings": {
+      "meta": "Metadaten",
+      "title": "Titel",
+      "slug": "Slug",
+      "slugRedirect": "{{path}} leitet nach dem Veröffentlichen hierher weiter.",
+      "teaser": "Teaser",
+      "teaserText": "Auf den Karten der Übersicht.",
+      "publishedAt": "Veröffentlichungsdatum",
+      "publishedAtText": "Leer: Tag der ersten Veröffentlichung.",
+      "cover": "Titelbild",
+      "properties": "Eigenschaften",
+      "propertiesText": "Aus den Einstellungen der Collection.",
+      "noValue": "Keine Angabe",
+      "yes": "Ja",
+      "no": "Nein",
+      "cardImage": "Kartenbild der Collection.",
+      "seo": "SEO",
+      "seoTitle": "SEO-Titel",
+      "seoTitleText": "Leer: Titel.",
+      "seoDescription": "SEO-Beschreibung",
+      "seoDescriptionText": "Leer: Teaser. Höchstens 160 Zeichen.",
+      "seoDescriptionTextSingleton": "Höchstens 160 Zeichen.",
+      "ogImage": "OG-Bild",
+      "ogImageText": "Leer: Titelbild. Wird auf 1200 × 630 zugeschnitten.",
+      "ogImageTextSingleton": "Wird auf 1200 × 630 zugeschnitten."
+    }
+  },
+  "markdownField": {
+    "insertImage": "Bild einfügen",
+    "hint": "Markdown · Alt-Text in die eckigen Klammern",
+    "atCursor": "Platzhalter an der Cursor-Position"
+  },
+  "blocks": {
+    "add": "Block",
+    "addTo": "Block in {{column}}",
+    "named": "{{type}}, Block {{number}}",
+    "inColumn": "{{type}}, Block {{number}} in {{column}}",
+    "up": "Nach oben: {{name}}",
+    "down": "Nach unten: {{name}}",
+    "duplicate": "Duplizieren: {{name}}",
+    "remove": "Löschen: {{name}}",
+    "removed": "{{type}} gelöscht",
+    "imageAltMissing": "Ein Bild hat keinen Alt-Text",
+    "images_one": "{{count}} Bild",
+    "images_other": "{{count}} Bilder",
+    "fields": {
+      "content": "Inhalt",
+      "text": "Text",
+      "level": "Ebene",
+      "image": "Bild",
+      "width": "Breite",
+      "alt": "Alt-Text",
+      "caption": "Bildunterschrift",
+      "layout": "Darstellung",
+      "cells": "Zellen",
+      "label": "Label",
+      "url": "URL",
+      "style": "Stil",
+      "property": "Eigenschaft",
+      "columns": "Spalten",
+      "kind": "Art",
+      "size": "Größe"
+    },
+    "anchor": "Anker: #{{anchor}}",
+    "anchorFallback": {
+      "de": "abschnitt",
+      "en": "section"
+    },
+    "widths": {
+      "text": "Text",
+      "wide": "Breit",
+      "full": "Voll"
+    },
+    "altText": "Beschreibt das Bild für alle, die es nicht sehen.",
+    "urlText": "https://…, mailto:… oder ein Pfad der Website wie /projekte.",
+    "styles": {
+      "plain": "Standard",
+      "accent": "Akzent"
+    },
+    "styleText": "Akzent höchstens einmal pro Seite, für das, worum es geht.",
+    "propertyText": "Zeigt den Wert dieser Unterseite. Bild-Eigenschaften stehen nicht zur Wahl.",
+    "propertyGone": "Die Eigenschaft gibt es nicht mehr; der Block zeigt nichts.",
+    "chooseProperty": "Eigenschaft wählen",
+    "kinds": {
+      "line": "Linie",
+      "space": "Abstand"
+    },
+    "sizeText": "Nur für Abstand.",
+    "layouts": {
+      "grid": "Raster",
+      "carousel": "Karussell"
+    },
+    "gallery": {
+      "drop": "Bilder hierher ziehen oder",
+      "images": "Bilder der Galerie",
+      "image": "Bild {{number}}",
+      "alt": "Alt-Text von Bild {{number}}",
+      "caption": "Bildunterschrift von Bild {{number}}",
+      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge.",
+      "earlier": "Nach vorn",
+      "later": "Nach hinten",
+      "remove": "Entfernen",
+      "removed": "Bild entfernt"
+    },
+    "table": {
+      "headCell": "Kopf, Spalte {{column}}",
+      "cell": "Zeile {{row}}, Spalte {{column}}",
+      "row": "Zeile",
+      "column": "Spalte",
+      "removeRow": "Zeile {{row}} entfernen",
+      "removeColumn": "Spalte {{column}} entfernen",
+      "rowRemoved": "Zeile entfernt",
+      "columnRemoved": "Spalte entfernt",
+      "text": "Die erste Zeile ist der Kopf. Leere Zeilen und Spalten erscheinen nicht auf der Website.",
+      "missing": {
+        "de_one": "Deutsche Fassung fehlt in {{count}} Zelle",
+        "de_other": "Deutsche Fassung fehlt in {{count}} Zellen",
+        "en_one": "Englische Fassung fehlt in {{count}} Zelle",
+        "en_other": "Englische Fassung fehlt in {{count}} Zellen"
+      },
+      "removeHead": "Kopfzeile entfernen"
+    },
+    "column": "Spalte {{number}}",
+    "emptyColumn": "Noch leer.",
+    "columnsText": "Ein Block einer Spalte öffnet sein Formular darunter. Spalten in Spalten gibt es nicht."
   }
 }

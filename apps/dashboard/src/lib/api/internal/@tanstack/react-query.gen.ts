@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createUpload, endMySession, endOtherSessions, getDevImage, getMe, getSetupState, getSignInMethods, getStatus, getUpload, listAuditEvents, listMySessions, type Options, runSetup, setDevImage, updateMe } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RunSetupData, RunSetupError, RunSetupResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, UpdateMeData, UpdateMeError, UpdateMeResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createPreviewToken, createSubpage, createTemplate, createUpload, deleteCollection, deletePage, deleteTemplate, discardDraft, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listMySessions, listSubpages, listTemplates, listVersions, type Options, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreVersion, revokeApiKey, runSetup, saveDraft, setCollectionListSettings, setCollectionProperties, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateMe, updateTemplate } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -202,6 +202,58 @@ export const endMySessionMutation = (options?: Partial<Options<EndMySessionData>
     return mutationOptions;
 };
 
+export const listApiKeysQueryKey = (options?: Options<ListApiKeysData>) => createQueryKey('listApiKeys', options);
+
+/**
+ * The keys for the public API, by name; never the keys themselves
+ */
+export const listApiKeysOptions = (options?: Options<ListApiKeysData>) => queryOptions<ListApiKeysResponse, ListApiKeysError, ListApiKeysResponse, ReturnType<typeof listApiKeysQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listApiKeys({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listApiKeysQueryKey(options)
+});
+
+/**
+ * Create an API key and see it this once
+ */
+export const createApiKeyMutation = (options?: Partial<Options<CreateApiKeyData>>): UseMutationOptions<CreateApiKeyResponse, CreateApiKeyError, Options<CreateApiKeyData>> => {
+    const mutationOptions: UseMutationOptions<CreateApiKeyResponse, CreateApiKeyError, Options<CreateApiKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createApiKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke an API key; it stops working at once
+ */
+export const revokeApiKeyMutation = (options?: Partial<Options<RevokeApiKeyData>>): UseMutationOptions<RevokeApiKeyResponse, RevokeApiKeyError, Options<RevokeApiKeyData>> => {
+    const mutationOptions: UseMutationOptions<RevokeApiKeyResponse, RevokeApiKeyError, Options<RevokeApiKeyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokeApiKey({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listAuditEventsQueryKey = (options?: Options<ListAuditEventsData>) => createQueryKey('listAuditEvents', options);
 
 /**
@@ -277,6 +329,490 @@ export const listAuditEventsInfiniteOptions = (options?: Options<ListAuditEvents
         queryKey: listAuditEventsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const listCollectionsQueryKey = (options?: Options<ListCollectionsData>) => createQueryKey('listCollections', options);
+
+/**
+ * Every collection, oldest first
+ */
+export const listCollectionsOptions = (options?: Options<ListCollectionsData>) => queryOptions<ListCollectionsResponse, ListCollectionsError, ListCollectionsResponse, ReturnType<typeof listCollectionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCollections({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCollectionsQueryKey(options)
+});
+
+/**
+ * Create a collection, hidden; a singleton gets its page
+ */
+export const createCollectionMutation = (options?: Partial<Options<CreateCollectionData>>): UseMutationOptions<CreateCollectionResponse, CreateCollectionError, Options<CreateCollectionData>> => {
+    const mutationOptions: UseMutationOptions<CreateCollectionResponse, CreateCollectionError, Options<CreateCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a collection: a multiton without subpages, a singleton with its page
+ */
+export const deleteCollectionMutation = (options?: Partial<Options<DeleteCollectionData>>): UseMutationOptions<DeleteCollectionResponse, DeleteCollectionError, Options<DeleteCollectionData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCollectionResponse, DeleteCollectionError, Options<DeleteCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getCollectionQueryKey = (options: Options<GetCollectionData>) => createQueryKey('getCollection', options);
+
+/**
+ * A collection with its settings
+ */
+export const getCollectionOptions = (options: Options<GetCollectionData>) => queryOptions<GetCollectionResponse, GetCollectionError, GetCollectionResponse, ReturnType<typeof getCollectionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCollection({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCollectionQueryKey(options)
+});
+
+/**
+ * Change label, slug, visibility or description; an old slug keeps answering
+ */
+export const updateCollectionMutation = (options?: Partial<Options<UpdateCollectionData>>): UseMutationOptions<UpdateCollectionResponse, UpdateCollectionError, Options<UpdateCollectionData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCollectionResponse, UpdateCollectionError, Options<UpdateCollectionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCollection({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set a multiton's properties; values of deleted ones leave the drafts
+ */
+export const setCollectionPropertiesMutation = (options?: Partial<Options<SetCollectionPropertiesData>>): UseMutationOptions<SetCollectionPropertiesResponse, SetCollectionPropertiesError, Options<SetCollectionPropertiesData>> => {
+    const mutationOptions: UseMutationOptions<SetCollectionPropertiesResponse, SetCollectionPropertiesError, Options<SetCollectionPropertiesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setCollectionProperties({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * How a multiton's overview sorts, shows and filters its subpages
+ */
+export const setCollectionListSettingsMutation = (options?: Partial<Options<SetCollectionListSettingsData>>): UseMutationOptions<SetCollectionListSettingsResponse, SetCollectionListSettingsError, Options<SetCollectionListSettingsData>> => {
+    const mutationOptions: UseMutationOptions<SetCollectionListSettingsResponse, SetCollectionListSettingsError, Options<SetCollectionListSettingsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setCollectionListSettings({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Stop an old address of a collection from answering
+ */
+export const removeCollectionPreviousSlugMutation = (options?: Partial<Options<RemoveCollectionPreviousSlugData>>): UseMutationOptions<RemoveCollectionPreviousSlugResponse, RemoveCollectionPreviousSlugError, Options<RemoveCollectionPreviousSlugData>> => {
+    const mutationOptions: UseMutationOptions<RemoveCollectionPreviousSlugResponse, RemoveCollectionPreviousSlugError, Options<RemoveCollectionPreviousSlugData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeCollectionPreviousSlug({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getNavigationQueryKey = (options?: Options<GetNavigationData>) => createQueryKey('getNavigation', options);
+
+/**
+ * Module tabs and collections in their order, with their visibility
+ */
+export const getNavigationOptions = (options?: Options<GetNavigationData>) => queryOptions<GetNavigationResponse, GetNavigationError, GetNavigationResponse, ReturnType<typeof getNavigationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getNavigation({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getNavigationQueryKey(options)
+});
+
+/**
+ * Set the order and visibility of every entry
+ */
+export const setNavigationMutation = (options?: Partial<Options<SetNavigationData>>): UseMutationOptions<SetNavigationResponse, SetNavigationError, Options<SetNavigationData>> => {
+    const mutationOptions: UseMutationOptions<SetNavigationResponse, SetNavigationError, Options<SetNavigationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setNavigation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listSubpagesQueryKey = (options: Options<ListSubpagesData>) => createQueryKey('listSubpages', options);
+
+/**
+ * The subpages of a multiton, in their order
+ */
+export const listSubpagesOptions = (options: Options<ListSubpagesData>) => queryOptions<ListSubpagesResponse, ListSubpagesError, ListSubpagesResponse, ReturnType<typeof listSubpagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSubpages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSubpagesQueryKey(options)
+});
+
+/**
+ * Create a subpage at the end, empty or from a template
+ */
+export const createSubpageMutation = (options?: Partial<Options<CreateSubpageData>>): UseMutationOptions<CreateSubpageResponse, CreateSubpageError, Options<CreateSubpageData>> => {
+    const mutationOptions: UseMutationOptions<CreateSubpageResponse, CreateSubpageError, Options<CreateSubpageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createSubpage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Sort the subpages by hand, for the sort order manual
+ */
+export const setSubpageOrderMutation = (options?: Partial<Options<SetSubpageOrderData>>): UseMutationOptions<SetSubpageOrderResponse, SetSubpageOrderError, Options<SetSubpageOrderData>> => {
+    const mutationOptions: UseMutationOptions<SetSubpageOrderResponse, SetSubpageOrderError, Options<SetSubpageOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setSubpageOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a subpage with its versions; its images are kept for 7 days
+ */
+export const deletePageMutation = (options?: Partial<Options<DeletePageData>>): UseMutationOptions<DeletePageResponse, DeletePageError, Options<DeletePageData>> => {
+    const mutationOptions: UseMutationOptions<DeletePageResponse, DeletePageError, Options<DeletePageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPageQueryKey = (options: Options<GetPageData>) => createQueryKey('getPage', options);
+
+/**
+ * A page with its draft, its published state and what keeps it from publishing
+ */
+export const getPageOptions = (options: Options<GetPageData>) => queryOptions<GetPageResponse, GetPageError, GetPageResponse, ReturnType<typeof getPageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPageQueryKey(options)
+});
+
+/**
+ * Save the draft; refused if it was saved elsewhere since its revision
+ */
+export const saveDraftMutation = (options?: Partial<Options<SaveDraftData>>): UseMutationOptions<SaveDraftResponse, SaveDraftError, Options<SaveDraftData>> => {
+    const mutationOptions: UseMutationOptions<SaveDraftResponse, SaveDraftError, Options<SaveDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await saveDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Publish the draft and keep it as a version; needs both languages
+ */
+export const publishPageMutation = (options?: Partial<Options<PublishPageData>>): UseMutationOptions<PublishPageResponse, PublishPageError, Options<PublishPageData>> => {
+    const mutationOptions: UseMutationOptions<PublishPageResponse, PublishPageError, Options<PublishPageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await publishPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set the draft back to what the website shows
+ */
+export const discardDraftMutation = (options?: Partial<Options<DiscardDraftData>>): UseMutationOptions<DiscardDraftResponse, DiscardDraftError, Options<DiscardDraftData>> => {
+    const mutationOptions: UseMutationOptions<DiscardDraftResponse, DiscardDraftError, Options<DiscardDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await discardDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take a subpage off the website; draft and versions stay
+ */
+export const unpublishPageMutation = (options?: Partial<Options<UnpublishPageData>>): UseMutationOptions<UnpublishPageResponse, UnpublishPageError, Options<UnpublishPageData>> => {
+    const mutationOptions: UseMutationOptions<UnpublishPageResponse, UnpublishPageError, Options<UnpublishPageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unpublishPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listVersionsQueryKey = (options: Options<ListVersionsData>) => createQueryKey('listVersions', options);
+
+/**
+ * The page's last 20 publications, newest first
+ */
+export const listVersionsOptions = (options: Options<ListVersionsData>) => queryOptions<ListVersionsResponse, ListVersionsError, ListVersionsResponse, ReturnType<typeof listVersionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listVersions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listVersionsQueryKey(options)
+});
+
+export const getVersionQueryKey = (options: Options<GetVersionData>) => createQueryKey('getVersion', options);
+
+/**
+ * A version with its content, to look at
+ */
+export const getVersionOptions = (options: Options<GetVersionData>) => queryOptions<GetVersionResponse, GetVersionError, GetVersionResponse, ReturnType<typeof getVersionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getVersion({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getVersionQueryKey(options)
+});
+
+/**
+ * Make a version the draft; the website changes with the next publication
+ */
+export const restoreVersionMutation = (options?: Partial<Options<RestoreVersionData>>): UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> => {
+    const mutationOptions: UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreVersion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Stop an old address of a subpage from answering
+ */
+export const removePagePreviousSlugMutation = (options?: Partial<Options<RemovePagePreviousSlugData>>): UseMutationOptions<RemovePagePreviousSlugResponse, RemovePagePreviousSlugError, Options<RemovePagePreviousSlugData>> => {
+    const mutationOptions: UseMutationOptions<RemovePagePreviousSlugResponse, RemovePagePreviousSlugError, Options<RemovePagePreviousSlugData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removePagePreviousSlug({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listTemplatesQueryKey = (options: Options<ListTemplatesData>) => createQueryKey('listTemplates', options);
+
+/**
+ * The templates of a multiton, by name
+ */
+export const listTemplatesOptions = (options: Options<ListTemplatesData>) => queryOptions<ListTemplatesResponse, ListTemplatesError, ListTemplatesResponse, ReturnType<typeof listTemplatesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTemplates({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTemplatesQueryKey(options)
+});
+
+/**
+ * Create a template from a name and blocks
+ */
+export const createTemplateMutation = (options?: Partial<Options<CreateTemplateData>>): UseMutationOptions<CreateTemplateResponse, CreateTemplateError, Options<CreateTemplateData>> => {
+    const mutationOptions: UseMutationOptions<CreateTemplateResponse, CreateTemplateError, Options<CreateTemplateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTemplate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a template
+ */
+export const deleteTemplateMutation = (options?: Partial<Options<DeleteTemplateData>>): UseMutationOptions<DeleteTemplateResponse, DeleteTemplateError, Options<DeleteTemplateData>> => {
+    const mutationOptions: UseMutationOptions<DeleteTemplateResponse, DeleteTemplateError, Options<DeleteTemplateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteTemplate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Change a template; subpages made from it stay as they are
+ */
+export const updateTemplateMutation = (options?: Partial<Options<UpdateTemplateData>>): UseMutationOptions<UpdateTemplateResponse, UpdateTemplateError, Options<UpdateTemplateData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTemplateResponse, UpdateTemplateError, Options<UpdateTemplateData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateTemplate({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * A link that shows the website with every draft for an hour
+ */
+export const createPreviewTokenMutation = (options?: Partial<Options<CreatePreviewTokenData>>): UseMutationOptions<CreatePreviewTokenResponse, CreatePreviewTokenError, Options<CreatePreviewTokenData>> => {
+    const mutationOptions: UseMutationOptions<CreatePreviewTokenResponse, CreatePreviewTokenError, Options<CreatePreviewTokenData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPreviewToken({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
 };
 
 export const getSetupStateQueryKey = (options?: Options<GetSetupStateData>) => createQueryKey('getSetupState', options);

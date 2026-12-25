@@ -1,0 +1,59 @@
+---
+import OverviewFilter from "../components/collections/OverviewFilter.astro";
+import OverviewStrips from "../components/collections/OverviewStrips.astro";
+import OverviewTiles from "../components/collections/OverviewTiles.astro";
+import { fill, textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { PublicResolved } from "../lib/api/public/types.gen.ts";
+import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import { filterHref } from "../lib/pages.ts";
+import { plainText } from "../lib/seo.ts";
+
+// The overview of a multiton (design system: PageOverview): the description as intro, the filter,
+// the subpages as tiles below lg and as strips from there, all centred. Without subpages, or with
+// a filter that finds none (an old link), a sentence takes the list's place.
+interface Props {
+  resolved: Extract<PublicResolved, { kind: "overview" }>;
+}
+
+const { resolved } = Astro.props;
+const { collection, filter, subpages, language } = resolved;
+const t = textsFor(language).overview;
+// The filter row from two options on; an option without subpages still shows its empty state.
+const showFilter = filter !== null && filter.options.length > 1;
+const option = filter?.options.find(({ id }) => id === filter.active);
+const title = option ? `${collection.label}: ${option.label}` : collection.label;
+---
+
+<Layout
+  title={title}
+  alternates={resolved.alternates}
+  navigation={resolved.navigation}
+  preview={resolved.preview}
+  description={collection.description ? plainText(collection.description) : null}
+>
+  <div class="flex min-h-full w-full flex-col items-center justify-center gap-8">
+    <h1 class="sr-only">{title}</h1>
+    {collection.description && (
+      <div class="jg-prose w-full max-w-[80ch]" set:html={collection.description} />
+    )}
+    {showFilter && <OverviewFilter filter={filter} path={collection.path} locale={language} />}
+    {subpages.length > 0 ? (
+      <>
+        <OverviewTiles cards={subpages} locale={language} />
+        <OverviewStrips cards={subpages} locale={language} label={collection.label} />
+      </>
+    ) : (
+      <div class="flex w-full max-w-[80ch] flex-col items-center gap-2 bg-tile px-4 py-8 text-center">
+        <p class="text-sm/6">
+          {filter?.active ? fill(t.emptyFiltered, { collection: collection.label }) : t.empty}
+        </p>
+        {filter?.active && (
+          <a href={filterHref(collection.path, null)} class={BUTTON}>
+            <span class={LABEL_SM}>{t.showAll}</span>
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</Layout>

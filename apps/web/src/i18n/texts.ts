@@ -13,3 +13,5 @@ const texts: Record<Locale, Texts> = { de, en };
 export function textsFor(locale: Locale): Texts {
   return texts[locale];
 }
+
+export { fill } from "./fill.ts";

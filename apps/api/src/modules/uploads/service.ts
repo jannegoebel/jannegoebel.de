@@ -7,7 +7,12 @@ import { UploadError } from "./errors.ts";
 import { type ImageType, purposeRules, type UploadPurpose } from "./purposes.ts";
 import type { UploadsRepository } from "./repository.ts";
 import type { NewUpload, Upload, UploadDocument, UploadFailure, UploadInput } from "./schemas.ts";
-import { type ImageLimits, renderVariants, UnusableImageError } from "./variants.ts";
+import {
+  type ImageLimits,
+  type RenderedImage,
+  renderVariants,
+  UnusableImageError,
+} from "./variants.ts";
 
 export type UploadsDependencies = {
   repository: UploadsRepository;
@@ -40,6 +45,9 @@ const variantKey = (
   { _id, variantToken }: Pick<UploadDocument, "_id" | "variantToken">,
   width: number,
 ) => `uploads/${_id.toHexString()}/${width}-${variantToken}.webp`;
+
+const ogKey = ({ _id, variantToken }: Pick<UploadDocument, "_id" | "variantToken">) =>
+  `uploads/${_id.toHexString()}/og-${variantToken}.jpg`;
 
 const parseId = (id: string) =>
   ObjectId.isValid(id) && /^[0-9a-f]{24}$/.test(id) ? new ObjectId(id) : null;
@@ -75,6 +83,7 @@ export function createUploadsService({
         height,
         url: storage.publicUrl(variantKey(upload, width)),
       })),
+      og: upload.og ? storage.publicUrl(ogKey(upload)) : null,
     };
   }
 
@@ -86,8 +95,22 @@ export function createUploadsService({
     image: toImage(upload),
   });
 
-  async function deleteVariants(upload: Pick<UploadDocument, "_id" | "variantToken" | "variants">) {
+  async function deleteVariants(
+    upload: Pick<UploadDocument, "_id" | "variantToken" | "variants" | "og">,
+  ) {
     for (const { width } of upload.variants) await storage.delete(variantKey(upload, width));
+    if (upload.og) await storage.delete(ogKey(upload));
+  }
+
+  /** Writes what `renderVariants` made under the upload's current token. */
+  async function putVariants(
+    upload: Pick<UploadDocument, "_id" | "variantToken">,
+    { variants, og }: RenderedImage,
+  ) {
+    for (const { width, body } of variants) {
+      await storage.put(variantKey(upload, width), { body, contentType: "image/webp" });
+    }
+    if (og) await storage.put(ogKey(upload), { body: og, contentType: "image/jpeg" });
   }
 
   async function deleteFiles(upload: UploadDocument) {
@@ -204,18 +227,16 @@ export function createUploadsService({
       try {
         const file = await storage.get(key);
         if (!file) throw new UnusableImageError("not_an_image");
-        const { variants: rendered, color } = await renderVariants(
-          file,
-          purposeRules(upload.purpose),
-          limits,
-        );
-        const variants = rendered.map(({ width, height }) => ({ width, height }));
+        const rendered = await renderVariants(file, purposeRules(upload.purpose), limits);
+        const variants = rendered.variants.map(({ width, height }) => ({ width, height }));
+        const og = rendered.og !== null;
         // Recorded before they are written, so the cleanup job finds every file.
-        if (!(await repository.transition(upload._id, ["processing"], { variants }))) return;
-        for (const { width, body } of rendered) {
-          await storage.put(variantKey(upload, width), { body, contentType: "image/webp" });
-        }
-        await repository.transition(upload._id, ["processing"], { state: "ready", color });
+        if (!(await repository.transition(upload._id, ["processing"], { variants, og }))) return;
+        await putVariants(upload, rendered);
+        await repository.transition(upload._id, ["processing"], {
+          state: "ready",
+          color: rendered.color,
+        });
       } catch (error) {
         if (error instanceof UnusableImageError) {
           await fail(upload._id, error.failure);
@@ -290,24 +311,20 @@ export function createUploadsService({
       const file = await storage.get(originalKey(upload));
       if (!file) return "skipped";
 
-      const { variants: rendered, color } = await renderVariants(
-        file,
-        purposeRules(upload.purpose),
-        limits,
-      );
+      const rendered = await renderVariants(file, purposeRules(upload.purpose), limits);
       const next = {
         _id: upload._id,
         variantToken: newToken(),
-        variants: rendered.map(({ width, height }) => ({ width, height })),
+        variants: rendered.variants.map(({ width, height }) => ({ width, height })),
+        og: rendered.og !== null,
       };
-      for (const { width, body } of rendered) {
-        await storage.put(variantKey(next, width), { body, contentType: "image/webp" });
-      }
+      await putVariants(next, rendered);
       if (
         !(await repository.replaceVariants(upload, {
           variantToken: next.variantToken,
           variants: next.variants,
-          color,
+          color: rendered.color,
+          og: next.og,
         }))
       ) {
         // It changed meanwhile; what was just written is of no use.

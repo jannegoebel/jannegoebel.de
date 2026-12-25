@@ -1,0 +1,48 @@
+---
+import { SIGNAL_DOT } from "@jg/blocks/render";
+import type { Locale } from "../../i18n/routes.ts";
+import { fill, textsFor } from "../../i18n/texts.ts";
+import type { PublicFilter } from "../../lib/api/public/types.gen.ts";
+import { BUTTON, LABEL_SM } from "../../lib/button.ts";
+import { filterHref } from "../../lib/pages.ts";
+
+// The filter of an overview (design system: PageOverviewFilter): "all" and each option with its
+// status dot, as links with `?filter=`, so it works without JavaScript and can be shared. It
+// wraps and never scrolls. Shown from two options on; the active one is filled.
+interface Props {
+  filter: PublicFilter;
+  path: string;
+  locale: Locale;
+}
+
+const { filter, path, locale } = Astro.props;
+const t = textsFor(locale).overview;
+const ACTIVE =
+  "aria-[current=true]:bg-accent aria-[current=true]:font-bold aria-[current=true]:text-on-accent";
+---
+
+<nav
+  aria-label={fill(t.filter, { name: filter.name })}
+  class="flex w-full max-w-[80ch] flex-wrap justify-center gap-x-4 gap-y-1"
+>
+  <a
+    href={filterHref(path, null)}
+    class:list={[BUTTON, ACTIVE]}
+    aria-current={filter.active === null ? "true" : undefined}
+  >
+    <span class={LABEL_SM}>{t.all}</span>
+  </a>
+  {filter.options.map((option) => (
+    <a
+      href={filterHref(path, option.id)}
+      class:list={[BUTTON, ACTIVE]}
+      aria-current={filter.active === option.id ? "true" : undefined}
+    >
+      <span
+        aria-hidden="true"
+        class:list={["size-3 shrink-0 rounded-full", SIGNAL_DOT[option.color]]}
+      />
+      <span class={LABEL_SM}>{option.label}</span>
+    </a>
+  ))}
+</nav>

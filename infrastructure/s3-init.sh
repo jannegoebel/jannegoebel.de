@@ -15,7 +15,8 @@ aws s3api put-bucket-cors --bucket "$BUCKET" --cors-configuration "{
   }]
 }"
 
-# Variants end in .webp and are public; originals have no extension and stay private.
+# Variants end in .webp, link previews in .jpg; both are public. Originals have no extension and
+# stay private.
 aws s3api put-bucket-policy --bucket "$BUCKET" --policy "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
@@ -23,7 +24,7 @@ aws s3api put-bucket-policy --bucket "$BUCKET" --policy "{
     \"Effect\": \"Allow\",
     \"Principal\": \"*\",
     \"Action\": [\"s3:GetObject\"],
-    \"Resource\": [\"arn:aws:s3:::$BUCKET/*.webp\"]
+    \"Resource\": [\"arn:aws:s3:::$BUCKET/*.webp\", \"arn:aws:s3:::$BUCKET/*.jpg\"]
   }]
 }"
 

@@ -125,6 +125,13 @@ export async function insertReady(
       cacheControl: "public, max-age=31536000, immutable",
     });
   }
+  if (upload.og) {
+    storage.objects.set(`test/uploads/${id}/og-${upload.variantToken}.jpg`, {
+      body: new Uint8Array(10),
+      contentType: "image/jpeg",
+      cacheControl: "public, max-age=31536000, immutable",
+    });
+  }
   return { id, upload };
 }
 

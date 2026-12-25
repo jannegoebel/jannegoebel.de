@@ -22,13 +22,16 @@
     "openapi:export": "node --import=@oxc-node/core/register src/scripts/export-openapi.ts",
     "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
     "user:recover": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/recover-user.ts",
-    "uploads:reprocess": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/reprocess-uploads.ts"
+    "uploads:reprocess": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/reprocess-uploads.ts",
+    "api-keys:create": "node --import=@oxc-node/core/register --env-file-if-exists=environments/.env.development src/scripts/create-api-key.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",
     "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/swagger": "^9.10.0",
+    "@jg/blocks": "workspace:*",
+    "@jg/content": "workspace:*",
     "@react-email/render": "^2.3.2",
     "@scalar/fastify-api-reference": "^1.88.0",
     "better-auth": "catalog:",

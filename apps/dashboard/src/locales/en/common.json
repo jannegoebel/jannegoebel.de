@@ -34,8 +34,9 @@
     "quiz": "Quiz",
     "legal": "Legal",
     "navigation": "Navigation",
-    "media": "Media",
-    "auditLog": "Audit log"
+    "apiKeys": "API keys",
+    "auditLog": "Audit log",
+    "home": "Home"
   },
   "overview": {
     "title": "Overview"
@@ -153,7 +154,9 @@
       "too_big": "That is too long.",
       "invalid_format": "The format is not right.",
       "invalid_value": "That choice does not exist.",
-      "other": "Please check this entry."
+      "other": "Please check this entry.",
+      "key_invalid": "The German label makes no key. It has to start with a letter.",
+      "image_alt_missing": "An image in the text has no alt text."
     }
   },
   "account": {
@@ -328,8 +331,74 @@
       "user_recovered": {
         "succeeded": "Account recovered",
         "failed": "Recovery failed"
+      },
+      "api_key_created": {
+        "succeeded": "API key created",
+        "failed": "API key not created"
+      },
+      "api_key_revoked": {
+        "succeeded": "API key revoked",
+        "failed": "API key not revoked"
+      },
+      "collection_created": {
+        "succeeded": "Collection created",
+        "failed": "Collection not created"
+      },
+      "collection_updated": {
+        "succeeded": "Collection changed",
+        "failed": "Collection not changed"
+      },
+      "collection_deleted": {
+        "succeeded": "Collection deleted",
+        "failed": "Collection not deleted"
+      },
+      "navigation_updated": {
+        "succeeded": "Navigation changed",
+        "failed": "Navigation not changed"
+      },
+      "page_published": {
+        "succeeded": "Page published",
+        "failed": "Page not published"
+      },
+      "page_unpublished": {
+        "succeeded": "Publication withdrawn",
+        "failed": "Publication not withdrawn"
+      },
+      "page_deleted": {
+        "succeeded": "Page deleted",
+        "failed": "Page not deleted"
+      },
+      "page_restored": {
+        "succeeded": "Version restored",
+        "failed": "Version not restored"
       }
     }
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "create": "Create API key",
+    "cardTitle": "Access to the public API",
+    "cardDescription": "For services that read published content, such as the website. A key lives only on the service's server, never in a browser.",
+    "empty": "No API key yet. The website needs one to read content.",
+    "created": "created {{date}}",
+    "lastUsed": "last used {{time}}",
+    "neverUsed": "never used",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke “{{name}}”",
+    "revokeTitle": "Revoke “{{name}}”?",
+    "revokeText": "Services using this key get 401 at once. This cannot be undone.",
+    "revoked": "API key revoked",
+    "createTitle": "Create API key",
+    "createText": "The name tells you later who uses the key.",
+    "name": "Name",
+    "createAction": "Create",
+    "shownTitle": "API key created",
+    "shownText": "Copy it now. Afterwards only its beginning is shown.",
+    "shownHint": "In the website's environment as API_KEY.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "Done",
+    "summary": "Access to the public API"
   },
   "secondFactorHint": {
     "title": "Second factor is off",
@@ -366,5 +435,399 @@
       "image_too_large": "The image has too many pixels. Up to 100 megapixels and 16383 pixels per side are allowed.",
       "processing_failed": "The sizes could not be created. Try again later."
     }
+  },
+  "collections": {
+    "create": "Create collection",
+    "createTitle": "Create collection",
+    "createText": "It appears hidden at the end of the navigation.",
+    "createAction": "Create",
+    "type": "Type",
+    "types": {
+      "singleton": "Singleton",
+      "multiton": "Multiton"
+    },
+    "typeText": {
+      "singleton": "One page the tab opens directly. Such as “About me”.",
+      "multiton": "An overview with subpages, properties and templates. Such as “Projects”."
+    },
+    "label": "Label",
+    "labelText": "Text in the navigation.",
+    "slug": "Slug",
+    "slugFromLabel": "Made from the label. Key: {{key}}, cannot be changed later.",
+    "slugFromLabelNoKey": "Made from the label. The key comes from the German label.",
+    "created": "“{{label}}” created",
+    "createdHidden": "It is still hidden.",
+    "show": "Show",
+    "subpages_one": "{{count}} subpage",
+    "subpages_other": "{{count}} subpages",
+    "hidden": "hidden",
+    "emptyTitle": "No collection yet",
+    "emptyText": "A collection is an entry of the navigation with pages of its own, such as “Projects” or “About me”.",
+    "settingsTitle": "{{label}}: Settings",
+    "tabs": {
+      "general": "General",
+      "properties": "Properties",
+      "list": "List"
+    },
+    "description": "Description",
+    "descriptionText": "Intro of the overview, Markdown.",
+    "key": "Key",
+    "fixed": "Cannot be changed.",
+    "visible": "Visible in the navigation",
+    "save": "Save",
+    "saved": "Saved",
+    "deleteTitle": "Delete collection",
+    "notEmptyTitle_one": "{{count}} subpage left",
+    "notEmptyTitle_other": "{{count}} subpages left",
+    "notEmptyText": "A collection can only be deleted once it has no subpages.",
+    "deleteText": {
+      "singleton": "The collection is deleted with its page. Its images stay for another 7 days.",
+      "multiton": "The collection and its settings are deleted."
+    },
+    "delete": "Delete collection",
+    "deleteQuestion": "Delete “{{label}}”?",
+    "deleted": "“{{label}}” deleted",
+    "settings": "Settings",
+    "backTo": "Back to {{label}}"
+  },
+  "localized": {
+    "missing": {
+      "de": "German version missing",
+      "en": "English version missing"
+    },
+    "languages": "{{field}}: language",
+    "missingMark": "missing"
+  },
+  "sortable": {
+    "move": "Move {{name}}",
+    "instructions": "Space picks the entry up, the arrow keys move it, space drops it, escape cancels.",
+    "picked": "Picked up {{name}}.",
+    "over": "{{name}} at position {{position}} of {{count}}.",
+    "dropped": "Dropped {{name}} at position {{position}} of {{count}}.",
+    "cancelled": "Moving {{name}} cancelled."
+  },
+  "navigation": {
+    "summary": "Order and visibility of the entries",
+    "fixedTitle": "Home always stays at the edge, legal texts always in the footer.",
+    "fixedText": "Hidden module tabs answer 404. New collections appear hidden at the end.",
+    "fixed": "Module · fixed",
+    "module": "Module",
+    "collection": "Collection",
+    "visible": "visible",
+    "hidden": "hidden",
+    "visibleLabel": "{{name}} visible"
+  },
+  "previousSlugs": {
+    "title": "Redirects from",
+    "text": "Old addresses lead to the new one with 301. If another page takes an old slug, it disappears here.",
+    "since": "since {{date}}",
+    "remove": "Remove",
+    "removeLabel": "Remove {{path}}",
+    "removed": "{{path}} no longer redirects",
+    "undo": "Undo"
+  },
+  "listSettings": {
+    "sort": "Sort",
+    "sortManual": "Manual",
+    "sortDate": "Publication date",
+    "sortProperty": "Property: {{name}}",
+    "sortText": "Manual, publication date or a property (select, date, number).",
+    "direction": "Direction",
+    "asc": "Ascending",
+    "desc": "Descending",
+    "directionText": "A select follows the order of its options.",
+    "cardImage": "Card image",
+    "cardImageText": "Image property for tiles, strips and the head of a subpage. Without a value: the cover.",
+    "noImageProperty": "There is no image property yet.",
+    "filter": "Filter",
+    "filterText": "A select property; the overview shows its options as a filter.",
+    "noSelectProperty": "There is no select property yet.",
+    "onCards": "On cards",
+    "onCardsText": "At most three, in the order of the properties. Images cannot be chosen.",
+    "noProperties": "There is no property yet that can go on cards.",
+    "none": "None"
+  },
+  "properties": {
+    "text": "Extra fields for every subpage. Their values are set in the page settings.",
+    "empty": "No property yet.",
+    "add": "Property",
+    "addTitle": "Create property",
+    "addText": "The type cannot be changed afterwards.",
+    "addAction": "Continue",
+    "type": "Type",
+    "typeFixed": "The type cannot be changed.",
+    "types": {
+      "text": "Text",
+      "select": "Select",
+      "date": "Date",
+      "url": "URL",
+      "number": "Number",
+      "boolean": "Yes/No",
+      "image": "Image"
+    },
+    "optionCount_one": "{{count}} option",
+    "optionCount_other": "{{count}} options",
+    "translatable": "translatable",
+    "usage": {
+      "cards": "on cards",
+      "filter": "filter",
+      "cardImage": "card image",
+      "sort": "sort"
+    },
+    "unnamed": "Unnamed",
+    "unsaved": "Not saved yet",
+    "newTitle": "New property",
+    "selectSummary_one": "Select with {{count}} option",
+    "selectSummary_other": "Select with {{count}} options",
+    "name": "Name",
+    "textTranslatable": "Translatable",
+    "labelsTranslatable": "Labels translatable",
+    "options": "Options",
+    "optionsText": "The colour sets the dot on the website. Red and light red pulse.",
+    "addOption": "Option",
+    "unnamedOption": "Option without label",
+    "optionLabel": "Label of option {{position}}",
+    "colorOf": "Colour of {{name}}",
+    "colors": {
+      "red": "Red",
+      "red-soft": "Light red",
+      "green": "Green",
+      "green-soft": "Light green",
+      "neutral": "Neutral",
+      "muted": "Muted"
+    },
+    "deleteOptionLabel": "Delete option {{name}}",
+    "deleteOptionQuestion": "Delete option “{{name}}”?",
+    "deleteOption": "Delete option",
+    "deleteLabel": "Delete {{name}}",
+    "deleteQuestion": "Delete property “{{name}}”?",
+    "deleteText": "The values disappear from all drafts. Published pages stop showing them.",
+    "delete": "Delete property",
+    "discard": "Discard",
+    "deleted": "“{{name}}” deleted",
+    "saved": "“{{name}}” saved",
+    "discardQuestion": "Discard changes to “{{name}}”?",
+    "discardText": "What you changed on this property is not saved yet."
+  },
+  "pages": {
+    "create": "Create subpage",
+    "createTitle": "Create subpage",
+    "createText": "It starts as a draft at the end of the list; the slug comes from the title.",
+    "createAction": "Create",
+    "created": "“{{title}}” created",
+    "title": "Title",
+    "template": "Template",
+    "emptyTemplate": "Empty",
+    "emptyTitle": "No subpage yet",
+    "emptyText": "Subpages appear in the overview once they are published.",
+    "states": {
+      "draft": "Draft",
+      "published": "Published",
+      "changed": "Changed"
+    },
+    "columns": {
+      "move": "Move",
+      "title": "Title",
+      "slug": "Slug",
+      "state": "State",
+      "published": "Published",
+      "actions": "Actions"
+    },
+    "actionsFor": "Actions for {{title}}",
+    "viewOnWebsite": "View on website",
+    "previewReady": "The preview is ready.",
+    "openPreview": "Open",
+    "unpublish": "Unpublish",
+    "unpublishQuestion": "Unpublish “{{title}}”?",
+    "unpublishText": "The page disappears from the website. Draft and versions stay.",
+    "unpublished": "No longer on the website",
+    "delete": "Delete",
+    "deleteQuestion": "Delete “{{title}}”?",
+    "deleteText_one": "Draft, published state and {{count}} version are deleted.",
+    "deleteText_other": "Draft, published state and {{count}} versions are deleted.",
+    "deleted": "“{{title}}” deleted",
+    "open": "Open",
+    "editor": {
+      "tabs": {
+        "content": "Content",
+        "settings": "Settings"
+      },
+      "unsaved": "Not saved",
+      "saved": "Saved",
+      "saving": "Saving",
+      "save": "Save",
+      "publish": "Publish",
+      "more": "More actions",
+      "collectionSettings": "Collection settings",
+      "savedToast": "Saved",
+      "savedText": "The draft is kept. The website still shows the published version.",
+      "savedTextDraft": "The draft is kept. It appears on the website once published.",
+      "publishedToast": "Published",
+      "publishedText": "{{title}} is online now.",
+      "discard": "Discard",
+      "discardQuestion": "Discard the draft?",
+      "discardText": "The draft goes back to the version published on {{date}}. Unsaved and saved changes are lost.",
+      "discarded": "Draft discarded",
+      "conflictTitle": "Changed elsewhere",
+      "conflictText": "This page was saved in another tab. Your version is not saved; copy what you want to keep, then reload.",
+      "reload": "Reload",
+      "backupTitle": "Unsaved changes from {{time}}",
+      "backupText": "This browser holds a version that was never saved.",
+      "backupOutdated": "This browser holds a version that was never saved. The page has been saved elsewhere since; restoring and saving it replaces that version.",
+      "restore": "Restore",
+      "dropBackup": "Discard",
+      "leaveQuestion": "Leave the page?",
+      "leaveText": "The changes to “{{title}}” are not saved. This browser offers them again the next time you open it.",
+      "leave": "Leave",
+      "incompleteTitle": "Not complete yet",
+      "incompleteText": "Publishing needs both languages and every required field. These are missing:",
+      "toField": "Go to field",
+      "toFieldLabel": "Go to field: {{place}}",
+      "close": "Close",
+      "missingTitle": {
+        "de": "German version incomplete",
+        "en": "English version incomplete",
+        "both": "Translations incomplete"
+      },
+      "missingText_one": "{{count}} field is missing: {{places}}. Publishing needs both languages.",
+      "missingText_other": "{{count}} fields are missing: {{places}}. Publishing needs both languages.",
+      "toFirst": "Go to first field",
+      "inSettings": "{{field}} in the settings",
+      "inBlock": "block {{number}}",
+      "settingsPlace": "Settings · {{field}}",
+      "blockPlace": "Block {{number}} · {{type}}",
+      "reasons": {
+        "required": "empty",
+        "image_alt": "image without alt text"
+      },
+      "noBlocks": "No blocks yet",
+      "noBlocksText": "A block is a section of the page: text, image, gallery and more.",
+      "blockOf": "Block {{number}} of {{count}}"
+    },
+    "settings": {
+      "meta": "Metadata",
+      "title": "Title",
+      "slug": "Slug",
+      "slugRedirect": "{{path}} redirects here once published.",
+      "teaser": "Teaser",
+      "teaserText": "On the cards of the overview.",
+      "publishedAt": "Publication date",
+      "publishedAtText": "Empty: the day of the first publication.",
+      "cover": "Cover image",
+      "properties": "Properties",
+      "propertiesText": "From the collection's settings.",
+      "noValue": "None",
+      "yes": "Yes",
+      "no": "No",
+      "cardImage": "The collection's card image.",
+      "seo": "SEO",
+      "seoTitle": "SEO title",
+      "seoTitleText": "Empty: the title.",
+      "seoDescription": "SEO description",
+      "seoDescriptionText": "Empty: the teaser. At most 160 characters.",
+      "seoDescriptionTextSingleton": "At most 160 characters.",
+      "ogImage": "OG image",
+      "ogImageText": "Empty: the cover image. Cropped to 1200 × 630.",
+      "ogImageTextSingleton": "Cropped to 1200 × 630."
+    }
+  },
+  "markdownField": {
+    "insertImage": "Insert image",
+    "hint": "Markdown · alt text goes in the square brackets",
+    "atCursor": "placeholder at the cursor"
+  },
+  "blocks": {
+    "add": "Block",
+    "addTo": "Block in {{column}}",
+    "named": "{{type}}, block {{number}}",
+    "inColumn": "{{type}}, block {{number}} in {{column}}",
+    "up": "Move up: {{name}}",
+    "down": "Move down: {{name}}",
+    "duplicate": "Duplicate: {{name}}",
+    "remove": "Delete: {{name}}",
+    "removed": "{{type}} deleted",
+    "imageAltMissing": "An image has no alt text",
+    "images_one": "{{count}} image",
+    "images_other": "{{count}} images",
+    "fields": {
+      "content": "Content",
+      "text": "Text",
+      "level": "Level",
+      "image": "Image",
+      "width": "Width",
+      "alt": "Alt text",
+      "caption": "Caption",
+      "layout": "Layout",
+      "cells": "Cells",
+      "label": "Label",
+      "url": "URL",
+      "style": "Style",
+      "property": "Property",
+      "columns": "Columns",
+      "kind": "Kind",
+      "size": "Size"
+    },
+    "anchor": "Anchor: #{{anchor}}",
+    "anchorFallback": {
+      "de": "abschnitt",
+      "en": "section"
+    },
+    "widths": {
+      "text": "Text",
+      "wide": "Wide",
+      "full": "Full"
+    },
+    "altText": "Describes the image for everyone who cannot see it.",
+    "urlText": "https://…, mailto:… or a path of the website like /projects.",
+    "styles": {
+      "plain": "Standard",
+      "accent": "Accent"
+    },
+    "styleText": "Accent at most once per page, for what it is about.",
+    "propertyText": "Shows this subpage's value. Image properties cannot be chosen.",
+    "propertyGone": "This property no longer exists; the block shows nothing.",
+    "chooseProperty": "Choose a property",
+    "kinds": {
+      "line": "Line",
+      "space": "Space"
+    },
+    "sizeText": "Only for space.",
+    "layouts": {
+      "grid": "Grid",
+      "carousel": "Carousel"
+    },
+    "gallery": {
+      "drop": "Drag images here or",
+      "images": "Images of the gallery",
+      "image": "Image {{number}}",
+      "alt": "Alt text of image {{number}}",
+      "caption": "Caption of image {{number}}",
+      "chooseText": "Choose an image to edit its alt text and caption. Dragging changes the order.",
+      "earlier": "Earlier",
+      "later": "Later",
+      "remove": "Remove",
+      "removed": "Image removed"
+    },
+    "table": {
+      "headCell": "Head, column {{column}}",
+      "cell": "Row {{row}}, column {{column}}",
+      "row": "Row",
+      "column": "Column",
+      "removeRow": "Remove row {{row}}",
+      "removeColumn": "Remove column {{column}}",
+      "rowRemoved": "Row removed",
+      "columnRemoved": "Column removed",
+      "text": "The first row is the head. Empty rows and columns do not appear on the website.",
+      "missing": {
+        "de_one": "German version missing in {{count}} cell",
+        "de_other": "German version missing in {{count}} cells",
+        "en_one": "English version missing in {{count}} cell",
+        "en_other": "English version missing in {{count}} cells"
+      },
+      "removeHead": "Remove head row"
+    },
+    "column": "Column {{number}}",
+    "emptyColumn": "Empty so far.",
+    "columnsText": "A block of a column opens its form below it. There are no columns in columns."
   }
 }

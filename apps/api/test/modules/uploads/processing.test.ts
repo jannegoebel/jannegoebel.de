@@ -71,6 +71,12 @@ t.test(
       t.match(await sharp(body!).metadata(), { format: "webp", width });
       t.equal(storage.objects.get(key)!.cacheControl, "public, max-age=31536000, immutable");
     }
+    t.match(
+      image!.og,
+      new RegExp(`^${TEST_PUBLIC_URL}/test/uploads/${upload.id}/og-[0-9a-f]{32}\\.jpg$`),
+    );
+    const og = storage.readPublic(image!.og!.slice(TEST_PUBLIC_URL.length + 1));
+    t.match(await sharp(og!).metadata(), { format: "jpeg", width: 1200, height: 630 });
     const original = [...storage.objects.keys()].find((key) => key.includes("/original-"))!;
     t.equal(storage.readPublic(original), null, "the original is not public");
     t.notMatch(JSON.stringify(ready), "original", "nor is its key ever shown");

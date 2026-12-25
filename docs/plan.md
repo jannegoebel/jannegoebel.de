@@ -59,9 +59,11 @@ Details und Slices: [phases/2-uploads-media.md](./phases/2-uploads-media.md)
 
 ### 3 – Collections, Pages, Website-Rendering
 
+Details und Slices: [phases/3-collections-pages.md](./phases/3-collections-pages.md)
+
 - `packages/content`: `Localized<T>`, Prüfung der Vollständigkeit, Metadaten, Eigenschaften, Markdown-Pipeline (`upload:<id>` → URL)
 - `packages/blocks`: Registry und die 9 Blocks (Schema und Renderer)
-- API: `collections` (Singleton/Multiton, Eigenschaften, Listen-Einstellungen, Vorlagen), `pages` (Entwurf/veröffentlicht, Versionen), aufgelöste Page, Navigation, Preview-Token, Purge-Webhook
+- API: `collections` (Singleton/Multiton, Eigenschaften, Listen-Einstellungen, Vorlagen), `pages` (Entwurf/veröffentlicht, Versionen), aufgelöste Page, Navigation, Preview-Token, Purge-Webhook, API-Keys für `/public/v1`
 - Website:
   - Routen für Singleton, Übersicht und Unterseite
   - Navigation und Footer
@@ -104,11 +106,13 @@ Details und Slices: [phases/2-uploads-media.md](./phases/2-uploads-media.md)
 - Security-Header, `security.txt`, Incident-Runbook
 - Das Image von API und Worker braucht neben `dist` auch `assets` (Logo der Mails)
 - Das Image der Website braucht neben `dist` auch `server.ts` und `src/config` (Prüfung der Umgebung vor dem Start)
+- Das Image von API und Worker braucht die Quellen von `packages/content` und `packages/blocks` samt ihren Abhängigkeiten: Node lädt sie als TypeScript
 - Der Server, der das Dashboard ausliefert, beantwortet `/dev/*` mit 404; heute zeigt die SPA dort nur die Not-found-Seite mit Status 200
 - Backup (`mongodump` verschlüsselt, Aufbewahrung, Heartbeat), Restore-Runbook, **Probe-Restore**
 - Uptime-Monitor; DNS: DKIM, DMARC, SPF; Entra-App für Graph
 - Versand über das echte Postfach prüfen (Absendername, Logo, Header); „Gesendete Elemente" über eine Aufbewahrungsregel leeren
 - `migrate-from-v2` mit Dry-Run, Lauf gegen eine Kopie auf `next.`, Prüfung
+  - Jahreszahlen aus v2 werden Eigenschaften vom Typ `text` oder `date`, nicht `number`: Zahlen zeigt die Website mit Tausendertrennzeichen („2.026“)
 - Cutover:
   - finale Migration
   - derselbe Stack bekommt in Traefik die echten Hostnamen (umrouten, kein neuer Deploy)

@@ -1,29 +1,51 @@
 {
   "navigation": {
     "label": "Main navigation",
-    "jannegram": "Jannegram",
-    "projects": "Projects",
-    "resume": "Resume",
-    "contact": "Contact",
     "home": "Home"
   },
   "footer": {
     "language": "English",
     "switchLanguage": "Switch to German",
     "light": "Light",
-    "dark": "Dark",
-    "imprint": "Imprint",
-    "privacy": "Privacy"
+    "dark": "Dark"
   },
   "home": {
     "name": "Janne Göbel.",
     "age": "26 years.",
     "role": "Software developer.",
-    "place": "Black Forest, Germany."
+    "place": "Black Forest, Germany.",
+    "description": "Janne Göbel, software developer from the Black Forest, Germany.",
+    "jobTitle": "Software developer"
   },
   "notFound": {
     "title": "Page not found",
     "description": "This address does not exist (any more).",
     "home": "Go to the home page"
+  },
+  "overview": {
+    "filter": "Filter by {name}",
+    "all": "All",
+    "empty": "Nothing here yet.",
+    "emptyFiltered": "No {collection} with this filter.",
+    "showAll": "Show all",
+    "previous": "Previous {collection}",
+    "next": "More {collection}",
+    "page": "Page {page} of {count}"
+  },
+  "lightbox": {
+    "label": "Image {number} of {count}",
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image"
+  },
+  "unavailable": {
+    "title": "Unavailable right now",
+    "description": "The page will be back shortly. Try again in a few minutes.",
+    "reload": "Reload"
+  },
+  "preview": {
+    "draft": "Draft",
+    "until": "visible until {time}",
+    "end": "End"
   }
 }

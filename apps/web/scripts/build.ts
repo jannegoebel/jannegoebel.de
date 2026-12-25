@@ -4,11 +4,15 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { URL_VARIABLES } from "../src/config/environment.ts";
+import { SECRET_VARIABLES, URL_VARIABLES } from "../src/config/environment.ts";
 
+const VARIABLES = [...URL_VARIABLES, ...SECRET_VARIABLES];
+// The key's canary has the key's shape: `jg_` and 43 characters.
 const canary = (name: string) =>
-  `https://${name.toLowerCase().replaceAll("_", "-")}.canary.invalid`;
-const values = Object.fromEntries(URL_VARIABLES.map((name) => [name, canary(name)]));
+  name === "API_KEY"
+    ? `jg_${"canary".repeat(8).slice(0, 43)}`
+    : `https://${name.toLowerCase().replaceAll("_", "-")}.canary.invalid`;
+const values = Object.fromEntries(VARIABLES.map((name) => [name, canary(name)]));
 
 const build = spawnSync("astro", ["build"], {
   stdio: "inherit",
@@ -26,7 +30,7 @@ const leaks = files.flatMap((entry) => {
   const path = join(entry.parentPath, entry.name);
   const content = readFileSync(path, "latin1");
   const isClient = relative(dist, path).startsWith(`client${sep}`);
-  return URL_VARIABLES.flatMap((name) => [
+  return VARIABLES.flatMap((name) => [
     ...(content.includes(canary(name)) ? [`${relative(dist, path)}: the value of ${name}`] : []),
     ...(isClient && content.includes(name) ? [`${relative(dist, path)}: the name ${name}`] : []),
   ]);

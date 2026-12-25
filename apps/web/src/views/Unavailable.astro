@@ -1,0 +1,24 @@
+---
+import { RotateCw } from "lucide-react";
+import { toLocale } from "../i18n/routes.ts";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import { BUTTON, LABEL } from "../lib/button.ts";
+
+// The API does not answer and nothing older stands in (design system: PageError, 503). The
+// navigation shows only Home: its entries come from the API too.
+const t = textsFor(toLocale(Astro.currentLocale)).unavailable;
+---
+
+<Layout title={t.title} navigation={{ entries: [] }} noindex>
+  <div class="grid min-h-full place-items-center">
+    <div class="flex max-w-[60ch] flex-col items-center gap-4 text-center">
+      <h1 class="text-3xl text-destructive">{t.title}</h1>
+      <p>{t.description}</p>
+      <a href={`${Astro.url.pathname}${Astro.url.search}`} class={BUTTON}>
+        <span class={LABEL}>{t.reload}</span>
+        <RotateCw aria-hidden className="size-4" />
+      </a>
+    </div>
+  </div>
+</Layout>

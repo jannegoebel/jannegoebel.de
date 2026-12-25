@@ -1,19 +1,50 @@
 ---
 import { WEBSITE_URL } from "astro:env/server";
 import "../styles/global.css";
+import DraftBanner from "../components/DraftBanner.astro";
 import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.astro";
-import { seoLinks, toLocale, type Page } from "../i18n/routes.ts";
+import { type Alternates, seoLinks, toLocale } from "../i18n/routes.ts";
+import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
+import { jsonLdScript, metaTags, SITE_NAME } from "../lib/seo.ts";
 
 interface Props {
   title?: string;
-  /** Which page this is; without it (404) there is no canonical and no counterpart. */
-  page?: Page;
+  /** The page in both languages; without them (404) there is no canonical and no counterpart. */
+  alternates?: Alternates;
+  /** From `resolve`, which brings it along; otherwise the navigation asks for it. */
+  navigation?: PublicNavigation;
+  /** Set in draft mode: the strip above the navigation says until when. */
+  preview?: { expiresAt: string } | null;
+  /** Kept out of search engines, e.g. an error page. */
+  noindex?: boolean;
+  /** For search results and link previews. */
+  description?: string | null;
+  /** A 1200 × 630 JPEG for link previews (the `og` variant), absolute. */
+  image?: string | null;
+  /** `article` for subpages, `website` for everything else. */
+  type?: "website" | "article";
+  /** Structured data, one `<script>` each. */
+  jsonLd?: unknown[];
 }
 
-const { title, page } = Astro.props;
+const {
+  title,
+  alternates,
+  navigation,
+  noindex = false,
+  description = null,
+  image = null,
+  type = "website",
+  jsonLd = [],
+  preview = null,
+} = Astro.props;
 const locale = toLocale(Astro.currentLocale);
-const links = page && seoLinks(page, locale, WEBSITE_URL);
+const links = alternates && seoLinks(alternates, locale, WEBSITE_URL);
+// Previews only for pages with an address of their own; a 404 has none.
+const meta = links
+  ? metaTags({ title: title ?? SITE_NAME, description, url: links.canonical, locale, image, type })
+  : [];
 ---
 
 <!doctype html>
@@ -21,10 +52,17 @@ const links = page && seoLinks(page, locale, WEBSITE_URL);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · janne göbel` : "janne göbel"}</title>
+    <title>{title ? `${title} · ${SITE_NAME}` : SITE_NAME}</title>
+    {(noindex || preview) && <meta name="robots" content="noindex" />}
     {links && <link rel="canonical" href={links.canonical} />}
     {links?.alternates.map((link) => (
       <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+    ))}
+    {meta.map((tag) => (
+      <meta {...tag} />
+    ))}
+    {jsonLd.map((data) => (
+      <script type="application/ld+json" set:html={jsonLdScript(data)} />
     ))}
     <link rel="icon" type="image/png" href="/avatar-mark.png" />
     <script is:inline>
@@ -47,12 +85,20 @@ const links = page && seoLinks(page, locale, WEBSITE_URL);
   </head>
   <body>
     <!-- App shell: exactly as high as the viewport; only the content scrolls. -->
-    <div class="grid h-dvh w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
-      <Navigation locale={locale} page={page} />
+    <div
+      class:list={[
+        "grid h-dvh w-full overflow-hidden",
+        preview
+          ? "grid-rows-[auto_auto_minmax(0,1fr)_auto]"
+          : "grid-rows-[auto_minmax(0,1fr)_auto]",
+      ]}
+    >
+      {preview && <DraftBanner locale={locale} expiresAt={preview.expiresAt} />}
+      <Navigation locale={locale} navigation={navigation} />
       <main class="size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
         <slot />
       </main>
-      <Footer locale={locale} page={page} />
+      <Footer locale={locale} alternates={alternates} />
     </div>
   </body>
 </html>

@@ -14,6 +14,8 @@ export type DocumentationOptions = {
   title: string;
   description: string;
   tags: { name: string; description: string }[];
+  /** The header every route of the scope needs an API key in. */
+  apiKeyHeader?: string;
 };
 
 /**
@@ -21,12 +23,18 @@ export type DocumentationOptions = {
  * at `<scope>/docs` and the document at `<scope>/docs/openapi.json`.
  */
 export const documentationPlugin = fastifyPlugin(
-  async (app, { title, description, tags }: DocumentationOptions) => {
+  async (app, { title, description, tags, apiKeyHeader }: DocumentationOptions) => {
     await app.register(swagger, {
       openapi: {
         openapi: "3.1.0",
         info: { title, description, version: CONTRACT_VERSION },
         tags,
+        ...(apiKeyHeader && {
+          components: {
+            securitySchemes: { apiKey: { type: "apiKey", in: "header", name: apiKeyHeader } },
+          },
+          security: [{ apiKey: [] }],
+        }),
       },
       // Adds each route's access as `x-access`, so readers and the contract test see who may
       // call it.

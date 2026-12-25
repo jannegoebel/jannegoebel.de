@@ -24,6 +24,16 @@ const KNOWN_TYPES: Record<AuditEventType, true> = {
   "google.linked": true,
   "google.unlinked": true,
   "user.recovered": true,
+  "api_key.created": true,
+  "api_key.revoked": true,
+  "collection.created": true,
+  "collection.updated": true,
+  "collection.deleted": true,
+  "navigation.updated": true,
+  "page.published": true,
+  "page.unpublished": true,
+  "page.deleted": true,
+  "page.restored": true,
 };
 
 export const AUDIT_EVENT_TYPES = Object.keys(KNOWN_TYPES) as AuditEventType[];

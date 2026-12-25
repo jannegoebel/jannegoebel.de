@@ -37,6 +37,10 @@ export type PublicImage = {
         height: number;
         url: string;
     }>;
+    /**
+     * A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed
+     */
+    og: string | null;
 };
 
 /**
@@ -46,11 +50,401 @@ export type PublicDevImage = {
     image: PublicImage | null;
 };
 
+/**
+ * The visible entries in their order; Home and the legal texts are the website's
+ */
+export type PublicNavigation = {
+    entries: Array<{
+        kind: 'module' | 'collection';
+        /**
+         * The module's or the collection's key
+         */
+        key: string;
+        label: {
+            de: string;
+            en: string;
+        };
+        /**
+         * `/lebenslauf` and `/en/resume`
+         */
+        path: {
+            de: string;
+            en: string;
+        };
+    }>;
+};
+
 export type PublicStatus = {
     /**
      * Running platform version, e.g. 2.1.0
      */
     version: string;
+};
+
+/**
+ * The same page's path in each language
+ */
+export type PublicAlternates = {
+    de: string;
+    en: string;
+};
+
+/**
+ * A value as the website shows it
+ */
+export type PublicProperty = {
+    id: string;
+    name: string;
+    display: {
+        kind: 'status';
+        label: string;
+        color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+    } | {
+        kind: 'text';
+        text: string;
+    } | {
+        kind: 'link';
+        url: string;
+    };
+};
+
+export type PublicCollection = {
+    key: string;
+    label: string;
+    /**
+     * Its overview, or the singleton's page
+     */
+    path: string;
+};
+
+export type PublicBlock = {
+    id: string;
+    type: 'markdown';
+    html: string;
+} | {
+    id: string;
+    type: 'heading';
+    text: string;
+    level: 2 | 3 | 4;
+    anchor: string;
+} | {
+    id: string;
+    type: 'image';
+    image: {
+        url: string;
+        width: number;
+        height: number;
+        color: string | null;
+        variants: Array<{
+            width: number;
+            url: string;
+        }>;
+    };
+    alt: string;
+    caption: string | null;
+    width: 'text' | 'wide' | 'full';
+} | {
+    id: string;
+    type: 'gallery';
+    layout: 'grid' | 'carousel';
+    items: Array<{
+        image: {
+            url: string;
+            width: number;
+            height: number;
+            color: string | null;
+            variants: Array<{
+                width: number;
+                url: string;
+            }>;
+        };
+        alt: string;
+        caption: string | null;
+    }>;
+} | {
+    id: string;
+    type: 'table';
+    head: Array<string>;
+    rows: Array<Array<string>>;
+} | {
+    id: string;
+    type: 'link-button';
+    label: string;
+    url: string;
+    style: 'plain' | 'accent';
+    external: boolean;
+} | {
+    id: string;
+    type: 'property';
+    name: string;
+    display: {
+        kind: 'status';
+        label: string;
+        color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+    } | {
+        kind: 'text';
+        text: string;
+    } | {
+        kind: 'link';
+        url: string;
+    };
+} | {
+    id: string;
+    type: 'divider';
+    kind: 'line' | 'space';
+    size: 's' | 'm' | 'l';
+} | {
+    id: string;
+    type: 'columns';
+    columns: Array<Array<{
+        id: string;
+        type: 'markdown';
+        html: string;
+    } | {
+        id: string;
+        type: 'heading';
+        text: string;
+        level: 2 | 3 | 4;
+        anchor: string;
+    } | {
+        id: string;
+        type: 'image';
+        image: {
+            url: string;
+            width: number;
+            height: number;
+            color: string | null;
+            variants: Array<{
+                width: number;
+                url: string;
+            }>;
+        };
+        alt: string;
+        caption: string | null;
+        width: 'text' | 'wide' | 'full';
+    } | {
+        id: string;
+        type: 'gallery';
+        layout: 'grid' | 'carousel';
+        items: Array<{
+            image: {
+                url: string;
+                width: number;
+                height: number;
+                color: string | null;
+                variants: Array<{
+                    width: number;
+                    url: string;
+                }>;
+            };
+            alt: string;
+            caption: string | null;
+        }>;
+    } | {
+        id: string;
+        type: 'table';
+        head: Array<string>;
+        rows: Array<Array<string>>;
+    } | {
+        id: string;
+        type: 'link-button';
+        label: string;
+        url: string;
+        style: 'plain' | 'accent';
+        external: boolean;
+    } | {
+        id: string;
+        type: 'property';
+        name: string;
+        display: {
+            kind: 'status';
+            label: string;
+            color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+        } | {
+            kind: 'text';
+            text: string;
+        } | {
+            kind: 'link';
+            url: string;
+        };
+    } | {
+        id: string;
+        type: 'divider';
+        kind: 'line' | 'space';
+        size: 's' | 'm' | 'l';
+    }>>;
+};
+
+/**
+ * A page in one language, ready to render
+ */
+export type PublicPage = {
+    id: string;
+    title: string;
+    teaser: string | null;
+    cover: PublicImage | null;
+    /**
+     * The card image property's value, beside the title; subpages only
+     */
+    logo: PublicImage | null;
+    /**
+     * The day it shows: `publishedAt`, else the day of the first publication
+     */
+    date: string | null;
+    /**
+     * When it was last published
+     */
+    modifiedAt: string;
+    /**
+     * The card properties with a value, for the head of a subpage
+     */
+    properties: Array<PublicProperty>;
+    blocks: Array<PublicBlock>;
+    seo: {
+        /**
+         * The SEO title, else the title
+         */
+        title: string;
+        /**
+         * The SEO description, else the teaser
+         */
+        description: string | null;
+        /**
+         * The OG image, else the cover
+         */
+        image: PublicImage | null;
+    };
+};
+
+/**
+ * A subpage on a tile or strip of the overview
+ */
+export type PublicCard = {
+    id: string;
+    title: string;
+    teaser: string | null;
+    path: string;
+    /**
+     * The card image property's value, else the cover: what a tile shows
+     */
+    image: PublicImage | null;
+    /**
+     * The cover alone: what a strip shows, beside the logo
+     */
+    cover: PublicImage | null;
+    /**
+     * The card image property's value alone
+     */
+    logo: PublicImage | null;
+    date: string;
+    properties: Array<PublicProperty>;
+};
+
+/**
+ * Shown with at least two options
+ */
+export type PublicFilter = {
+    /**
+     * The select property's name
+     */
+    name: string;
+    /**
+     * Only options that published subpages have, in their order
+     */
+    options: Array<{
+        id: string;
+        label: string;
+        color: 'red' | 'red-soft' | 'green' | 'green-soft' | 'neutral' | 'muted';
+    }>;
+    /**
+     * The option asked for, even one without subpages: then the list is empty
+     */
+    active: string | null;
+};
+
+/**
+ * What the website shows at a path
+ */
+export type PublicResolved = {
+    kind: 'singleton';
+    language: 'de' | 'en';
+    alternates: PublicAlternates;
+    navigation: PublicNavigation;
+    /**
+     * Set in draft mode: until when the token shows drafts
+     */
+    preview: {
+        expiresAt: string;
+    } | null;
+    collection: PublicCollection;
+    page: PublicPage;
+} | {
+    kind: 'overview';
+    language: 'de' | 'en';
+    alternates: PublicAlternates;
+    navigation: PublicNavigation;
+    /**
+     * Set in draft mode: until when the token shows drafts
+     */
+    preview: {
+        expiresAt: string;
+    } | null;
+    collection: {
+        key: string;
+        label: string;
+        /**
+         * Its overview, or the singleton's page
+         */
+        path: string;
+        /**
+         * Safe HTML from Markdown
+         */
+        description: string | null;
+    };
+    filter: PublicFilter | null;
+    /**
+     * Sorted and filtered
+     */
+    subpages: Array<PublicCard>;
+} | {
+    kind: 'subpage';
+    language: 'de' | 'en';
+    alternates: PublicAlternates;
+    navigation: PublicNavigation;
+    /**
+     * Set in draft mode: until when the token shows drafts
+     */
+    preview: {
+        expiresAt: string;
+    } | null;
+    collection: PublicCollection;
+    page: PublicPage;
+} | {
+    kind: 'redirect';
+    /**
+     * Where the page is now; answer with 301
+     */
+    location: string;
+} | {
+    kind: 'not_found';
+    language: 'de' | 'en';
+    navigation: PublicNavigation;
+    /**
+     * Set in draft mode: until when the token shows drafts
+     */
+    preview: {
+        expiresAt: string;
+    } | null;
+};
+
+/**
+ * Every published page of the collections
+ */
+export type PublicSitemap = {
+    entries: Array<{
+        alternates: PublicAlternates;
+        lastModifiedAt: string;
+    }>;
 };
 
 export type GetDevImageData = {
@@ -67,6 +461,24 @@ export type GetDevImageErrors = {
     400: {
         ok: false;
         message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -96,6 +508,67 @@ export type GetDevImageResponses = {
 
 export type GetDevImageResponse = GetDevImageResponses[keyof GetDevImageResponses];
 
+export type GetNavigationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/navigation';
+};
+
+export type GetNavigationErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetNavigationError = GetNavigationErrors[keyof GetNavigationErrors];
+
+export type GetNavigationResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicNavigation;
+    };
+};
+
+export type GetNavigationResponse = GetNavigationResponses[keyof GetNavigationResponses];
+
 export type GetStatusData = {
     body?: never;
     path?: never;
@@ -110,6 +583,24 @@ export type GetStatusErrors = {
     400: {
         ok: false;
         message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -138,3 +629,140 @@ export type GetStatusResponses = {
 };
 
 export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
+
+export type ResolvePathData = {
+    body?: never;
+    headers?: {
+        /**
+         * Shows drafts, hidden collections and new subpages
+         */
+        'x-preview-token'?: string;
+    };
+    path?: never;
+    query: {
+        /**
+         * A path of the website, e.g. `/en/projects/personal-v2`
+         */
+        path: string;
+        /**
+         * An option of the overview's filter, as `?filter=` of the website
+         */
+        filter?: string;
+    };
+    url: '/public/v1/resolve';
+};
+
+export type ResolvePathErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid' | 'preview_token_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ResolvePathError = ResolvePathErrors[keyof ResolvePathErrors];
+
+export type ResolvePathResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicResolved;
+    };
+};
+
+export type ResolvePathResponse = ResolvePathResponses[keyof ResolvePathResponses];
+
+export type GetSitemapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/sitemap';
+};
+
+export type GetSitemapErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetSitemapError = GetSitemapErrors[keyof GetSitemapErrors];
+
+export type GetSitemapResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicSitemap;
+    };
+};
+
+export type GetSitemapResponse = GetSitemapResponses[keyof GetSitemapResponses];

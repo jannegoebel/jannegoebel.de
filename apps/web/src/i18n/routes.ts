@@ -1,22 +1,27 @@
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  type Language,
+  type Localized,
+  type ModuleKey,
+  modulePath,
+} from "@jg/content";
+
 /** German is the default and has no prefix; English lives under /en. */
-export const LOCALES = ["de", "en"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "de";
+export const LOCALES = LANGUAGES;
+export type Locale = Language;
+export const DEFAULT_LOCALE: Locale = DEFAULT_LANGUAGE;
 
 /**
- * Each page's path per language: slugs are translated, so the language switch and hreflang need
- * the pair. Static until modules and collections bring their slugs from the API (phase 2).
+ * A page's path in both languages: slugs are translated, so the language switch and hreflang
+ * need the pair. Module tabs have theirs in code, collections and pages get them from the API.
  */
-export const PATHS = {
-  home: { de: "/", en: "/en" },
-  jannegram: { de: "/jannegram", en: "/en/jannegram" },
-  projects: { de: "/projekte", en: "/en/projects" },
-  resume: { de: "/lebenslauf", en: "/en/resume" },
-  contact: { de: "/kontakt", en: "/en/contact" },
-  imprint: { de: "/impressum", en: "/en/imprint" },
-  privacy: { de: "/datenschutz", en: "/en/privacy" },
-} as const satisfies Record<string, Record<Locale, string>>;
-export type Page = keyof typeof PATHS;
+export type Alternates = Localized<string>;
+
+/** The paths of a module tab, e.g. `/lebenslauf` and `/en/resume`. */
+export function moduleAlternates(key: ModuleKey): Alternates {
+  return { de: modulePath(key, "de"), en: modulePath(key, "en") };
+}
 
 /** `Astro.currentLocale` as one of our locales. */
 export function toLocale(value: string | undefined): Locale {
@@ -27,9 +32,15 @@ export function otherLocale(locale: Locale): Locale {
   return locale === "de" ? "en" : "de";
 }
 
+/** Whether a navigation entry is the current page or contains it, as a subpage does. */
+export function isCurrent(entryPath: string, pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === entryPath || path.startsWith(`${entryPath}/`);
+}
+
 /** Canonical and hreflang links of a page, absolute as search engines require. */
-export function seoLinks(page: Page, locale: Locale, websiteUrl: string) {
-  const absolute = (target: Locale) => new URL(PATHS[page][target], websiteUrl).href;
+export function seoLinks(alternates: Alternates, locale: Locale, websiteUrl: string) {
+  const absolute = (target: Locale) => new URL(alternates[target], websiteUrl).href;
   return {
     canonical: absolute(locale),
     alternates: [
