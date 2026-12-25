@@ -112,6 +112,14 @@ test("tables scroll in their own box", () => {
   );
 });
 
+test("an indent makes no code, so a pasted table stays one", () => {
+  const table = "| a | b |\n| - | - |\n| 1 | 2 |";
+  assert.equal(render(`    ${table}`), render(table));
+  assert.equal(render("    Text"), "<p>Text</p>");
+  assert.equal(render("- a\n\n      b"), render("- a\n\n  b"));
+  assert.match(render("```\n    a\n```"), /^<pre><code> {4}a\n<\/code><\/pre>$/);
+});
+
 test("images and links in a table are resolved as anywhere else", () => {
   const html = render(
     `| a | b |\n| - | - |\n| ![See](upload:${LAKE}) | [x](https://example.org) |`,

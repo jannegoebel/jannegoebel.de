@@ -16,7 +16,11 @@ const altText = Tag.define();
 
 const markdown = new Language(
   defineLanguageFacet({}),
-  parser.configure([GFM, { props: [styleTags({ "Image/...": altText })] }]),
+  parser.configure([
+    GFM,
+    // As on the website: an indent does not make code (see `renderMarkdown`).
+    { props: [styleTags({ "Image/...": altText })], remove: ["IndentedCode"] },
+  ]),
   [],
   "markdown",
 );

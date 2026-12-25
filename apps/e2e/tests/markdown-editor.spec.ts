@@ -75,6 +75,21 @@ test("filling, typing, lists and shortcuts write plain Markdown", async ({ page 
   expect(errors).toEqual([]);
 });
 
+test("an indent does not make code, as on the website", async ({ page }) => {
+  await open(page);
+  // What has the background of code.
+  const code = () =>
+    editor(page)
+      .locator(".cm-line span")
+      .evaluateAll((spans) =>
+        spans
+          .filter((span) => getComputedStyle(span).backgroundColor !== "rgba(0, 0, 0, 0)")
+          .map((span) => span.textContent),
+      );
+  await editor(page).fill("    | Syntax | Text |\n| --- | --- |\n| a | b |\n\nx `Code`");
+  await expect.poll(code).toEqual(["Code"]);
+});
+
 test("label, error and Tab work as in any other field", async ({ page }) => {
   await open(page);
   await page.getByText("Inhalt", { exact: true }).click();

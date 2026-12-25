@@ -28,7 +28,7 @@ Die Schemas beschreiben einen **Entwurf**: Texte dürfen leer sein, damit man sp
 
 `renderMarkdown` läuft im API, wenn es eine Page auflöst; Website und Vorschau bekommen nur noch HTML.
 
-1. remark mit GFM (Tabellen, Durchgestrichen, Aufgabenlisten, Autolinks, Fußnoten). Überschriften rücken eine Ebene tiefer: `#` wird `<h2>`, weil der Seitentitel das einzige H1 ist.
+1. remark mit GFM (Tabellen, Durchgestrichen, Aufgabenlisten, Autolinks, Fußnoten). Code steht nur zwischen Zäunen (` ``` `): Vier Leerzeichen am Anfang einer Zeile, wie sie beim Einfügen leicht hineingeraten, ändern nichts. Überschriften rücken eine Ebene tiefer: `#` wird `<h2>`, weil der Seitentitel das einzige H1 ist.
 2. `rehype-sanitize` mit dem Schema von GitHub. Rohes HTML kommt gar nicht erst durch, Links nur mit `http`, `https`, `mailto` und relativen Pfaden, Bilder nur aus `upload:`.
 3. Danach, also unverfälschbar: Bilder werden zu `<img>` mit `srcset`, `sizes`, `width`, `height` und der Farbe als Hintergrund; ein Upload, das `images` nicht kennt, und jedes fremde Bild fallen weg. Überschriften bekommen Anker über `anchors`, Links auf andere Hosts `target="_blank"` und `rel="noopener noreferrer"`, Tabellen eine Box mit `data-scroll-x`.
 
