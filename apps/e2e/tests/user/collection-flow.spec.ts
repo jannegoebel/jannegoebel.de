@@ -88,7 +88,9 @@ test("from the collection to the website, through the surfaces only", async ({ p
     await page.getByRole("tab", { name: "Inhalt" }).click();
     const addBlock = async (type: string) => {
       await page.getByRole("button", { name: "Block", exact: true }).click();
-      await page.getByRole("menuitem", { name: type, exact: true }).click();
+      const menu = page.getByRole("menu", { name: "Block", exact: true });
+      await menu.getByRole("menuitem", { name: type, exact: true }).click();
+      await expect(menu).toBeHidden();
     };
     await addBlock("Markdown");
     const markdown = page.getByRole("group", { name: "Markdown, Block 1" });

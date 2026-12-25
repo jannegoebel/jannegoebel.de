@@ -29,7 +29,10 @@ const languageTab = (page: Page, name: string, language: "DE" | "EN") =>
 
 async function addBlock(page: Page, type: string) {
   await page.getByRole("button", { name: "Block", exact: true }).click();
-  await page.getByRole("menuitem", { name: type, exact: true }).click();
+  const menu = page.getByRole("menu", { name: "Block", exact: true });
+  await menu.getByRole("menuitem", { name: type, exact: true }).click();
+  // Closed for good: while it fades out, its items would answer for the next menu's too.
+  await expect(menu).toBeHidden();
 }
 
 test("blocks: the nine forms, moving and deleting, missing translations inside blocks", async ({
@@ -96,7 +99,10 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await addBlock(page, "Spalten");
     const columns = block(page, "Spalten, Block 3");
     await columns.getByRole("button", { name: "Block in Spalte 1" }).click();
-    await page.getByRole("menuitem", { name: "Link-Button" }).click();
+    await page
+      .getByRole("menu", { name: "Block in Spalte 1" })
+      .getByRole("menuitem", { name: "Link-Button" })
+      .click();
     await textbox(columns, "Label").fill("Zur Live-Version");
     await textbox(columns, "URL").fill("https://jannegoebel.de");
     await columns.getByRole("button", { name: "Block in Spalte 2" }).click();
