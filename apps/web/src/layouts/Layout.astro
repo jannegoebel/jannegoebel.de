@@ -95,7 +95,8 @@ const meta = links
     >
       {preview && <DraftBanner locale={locale} expiresAt={preview.expiresAt} />}
       <Navigation locale={locale} navigation={navigation} />
-      <main class="size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
+      {/* `relative`: text for screen readers inside must not make the document scroll. */}
+      <main class="relative size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
         <slot />
       </main>
       <Footer locale={locale} alternates={alternates} />

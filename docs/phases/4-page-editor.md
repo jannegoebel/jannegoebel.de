@@ -199,6 +199,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Speichern als eigener Hook, getrennt vom Editor (`page-editor.tsx` hat heute 800 Zeilen); Status, Prüfung vor dem Senden, neue Versuche, Verlassen
 - Tests des Ablaufs mit gestellter Zeit: Pause und Höchstabstand, eine Anfrage zur Zeit, Änderung während des Speicherns, Leerzeichen am Ende, ungültig und wieder gültig, Konflikt, ohne Netz
 - E2E: tippen, neu laden, alles da; Leerzeichen bleibt; halbe URL; zwei Tabs; offline und wieder online; Verlassen ohne Frage
+- Umgesetzt:
+  - `src/lib/content/autosave.ts` enthält den Ablauf ohne React, damit er sich mit gestellter Zeit testen lässt (`test/autosave.test.ts`); `use-autosave.ts` verbindet ihn mit dem Editor, `save-status.tsx` zeigt Status und Erklärung
+  - Geht nur die Antwort auf ein Speichern verloren, ist das kein Konflikt: Kommt danach `page_conflict`, lädt der Editor die Page und vergleicht sie mit dem, was er gesendet hat
+  - Gespeichert wird auch, sobald der Tab in den Hintergrund geht. Schließt man ihn, bevor alles gespeichert ist, fragt der Browser nach; der Stand liegt in jedem Fall in der Sicherung
+  - Eine angebotene Sicherung bleibt, bis man sie wiederherstellt oder verwirft, auch wenn inzwischen etwas anderes gespeichert wurde
+  - Screenreader hören nur, was nicht gespeichert ist. „Gespeichert“ nach jeder Pause würde beim Schreiben stören
+  - Schreibzugriffe im ganzen Dashboard scheitern ohne Netz sofort (`networkMode: "always"`). TanStack Query hielte sie sonst an und schickte sie später, mit einer veralteten `revision`
+  - Verlassen ohne Netz: Wurde das Ziel in dieser Sitzung noch nie geöffnet, fehlt sein Code und der Browser zeigt seine Fehlerseite. Die Änderungen liegen dann in der Sicherung
+  - Dabei behoben: Versteckte Datei-Inputs verlängerten das Dokument, sodass sich Leiste und Navigation wegscrollen ließen; auf der Website tat das die Ansage der Streifen. `expectNoHorizontalOverflow` prüft das jetzt mit
+  - E2E `tests/user/autosave.spec.ts`
 
 **D4 – Live-Vorschau**
 - iframe mit Portal, Geräte, Skalierung, Sprache, Theme, Auswahl in beide Richtungen, Tab „Vorschau“ unter `md`

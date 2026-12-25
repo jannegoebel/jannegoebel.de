@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addBlock, openBlock } from "../../src/blocks.ts";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
+import { save } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL, WEBSITE_URL } from "../../src/environment.ts";
 import { markdownIn } from "../../src/markdown.ts";
 
@@ -150,7 +151,7 @@ test("from the collection to the website, through the surfaces only", async ({ p
     const text = await openBlock(page, "Markdown, Block 1");
     await language(page, "Inhalt", "DE").click();
     await textbox(text, "Inhalt").fill("Jetzt auch mit Entwürfen.");
-    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await save(page);
     await expect(page.getByRole("main").getByText("Geändert", { exact: true })).toBeVisible();
     const preview = page.waitForEvent("popup");
     await page.getByRole("button", { name: "Im Web ansehen" }).click();

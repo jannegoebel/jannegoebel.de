@@ -43,7 +43,7 @@ In der Entwicklung zeigt `/dev/tokens` alle Farben, Schriftstile, Abstände und 
 
 Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeugt daraus `src/routeTree.gen.ts`, das committet wird, damit die Typprüfung ohne vorherigen Build läuft. Fehler und unbekannte Adressen fängt die Root-Route ab.
 
-TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt.
+TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt und scheitern ohne Netz sofort, statt zu warten.
 
 ## Anmeldung
 
@@ -70,6 +70,10 @@ TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler
 ## Markdown-Feld
 
 `MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
+
+## Speichern im Seiteneditor
+
+Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
 
 ## Block-Liste
 

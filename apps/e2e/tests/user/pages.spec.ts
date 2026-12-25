@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { onEveryDevice } from "../../src/devices.ts";
+import { notSaved, save, saveStatus } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL } from "../../src/environment.ts";
 
 // A collection of its own, hidden and deleted at the end; in the user project like the others,
@@ -16,11 +17,10 @@ async function api(page: Page, method: "post" | "put" | "delete", path: string, 
 
 /** The field's input in the language its tabs show. */
 const field = (page: Page, name: string) => page.getByRole("textbox", { name, exact: true });
-const saveStatus = (page: Page) => page.locator('[data-slot="save-status"]');
 const languageTab = (page: Page, name: string, language: "DE" | "EN") =>
   page.getByRole("tablist", { name: `${name}: Sprache` }).getByRole("tab", { name: language });
 
-test("pages: edit, save, publish, discard and unpublish; a second tab is a conflict", async ({
+test("pages: edit, publish, discard and unpublish; a second tab is a conflict", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -55,11 +55,11 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
     await expect(page).toHaveURL(editor);
     await expect(page.getByText("Noch keine Blocks")).toBeVisible();
 
-    // A teaser in German only: unsaved, then saved and still incomplete.
+    // A teaser in German only: saved and still incomplete.
     await page.getByRole("tab", { name: "Einstellungen" }).click();
     await expect(page).toHaveURL(`${editor}?tab=settings`);
     await field(page, "Teaser").fill("Die zweite Version meiner Website.");
-    await expect(saveStatus(page)).toHaveText("Nicht gespeichert");
+    await expect(saveStatus(page)).toHaveText("");
     await page.getByRole("combobox", { name: "Status" }).click();
     await page.getByRole("option", { name: "live" }).click();
     // Yes, no, or no value at all.
@@ -73,9 +73,7 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
       "aria-pressed",
       "true",
     );
-    await page.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(page.getByText("Der Entwurf ist gesichert.", { exact: false })).toBeVisible();
-    await expect(saveStatus(page)).toHaveText("Gespeichert");
+    await save(page);
     const warning = page.getByRole("alert").filter({ hasText: "Englische Fassung unvollständig" });
     await expect(warning).toContainText("1 Feld fehlt: Teaser in den Einstellungen.");
     await onEveryDevice(page, "dashboard-page-settings", "Metadaten");
@@ -101,7 +99,7 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
     await expect(page.getByRole("main")).toContainText(
       `/seiten-${stamp}/personal-v2 leitet nach dem Veröffentlichen hierher weiter.`,
     );
-    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await save(page);
     await expect(page.getByRole("main").getByText("Geändert", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Weitere Aktionen" }).click();
     await page.getByRole("menuitem", { name: "Verwerfen" }).click();
@@ -112,37 +110,18 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
     await expect(field(page, "Slug")).toHaveValue("personal-v2");
     await expect(page.getByRole("main").getByText("Veröffentlicht", { exact: true })).toBeVisible();
 
-    // Leaving with unsaved changes asks; the browser keeps them for the next visit.
-    await field(page, "Teaser").fill("Nicht gespeichert.");
-    await page.getByRole("link", { name: `Zurück zu Seiten ${stamp}` }).click();
-    const leave = page.getByRole("dialog", { name: "Seite verlassen?" });
-    await leave.getByRole("button", { name: "Abbrechen" }).click();
-    await expect(page).toHaveURL(`${editor}?tab=settings`);
-    await page.getByRole("link", { name: `Zurück zu Seiten ${stamp}` }).click();
-    await leave.getByRole("button", { name: "Verlassen" }).click();
-    await expect(page).toHaveURL(`${DASHBOARD_URL}/collections/${collection.id}`);
-    await page.goto(`${editor}?tab=settings`);
-    const backup = page.getByRole("alert").filter({ hasText: "Ungespeicherte Änderungen von" });
-    await expect(backup).toContainText(
-      "Dieser Browser hat einen Stand, der nicht gespeichert wurde.",
-    );
-    await expect(field(page, "Teaser")).toHaveValue("Die zweite Version meiner Website.");
-    await backup.getByRole("button", { name: "Wiederherstellen" }).click();
-    await expect(field(page, "Teaser")).toHaveValue("Nicht gespeichert.");
-    await expect(backup).toBeHidden();
-
-    // Saved in a second tab meanwhile, this tab's save is a conflict until it reloads.
+    // Saved in a second tab meanwhile, this tab stops saving until it reloads.
     const other = await page.context().newPage();
     await other.goto(`${editor}?tab=settings`);
-    // The second tab is offered the same copy; it saves something else.
-    await other.getByRole("button", { name: "Verwerfen" }).click();
     await field(other, "Teaser").fill("Aus dem zweiten Tab.");
-    await other.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(saveStatus(other)).toHaveText("Gespeichert");
+    await save(other);
     await other.close();
-    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await field(page, "Teaser").fill("Aus dem ersten Tab.");
     const conflict = page.getByRole("alert").filter({ hasText: "Woanders geändert" });
     await expect(conflict).toBeVisible();
+    await expect(notSaved(page)).toHaveText("Nicht gespeichert · Woanders geändert");
+    const title = "Woanders geändert";
+    await onEveryDevice(page, "dashboard-save-conflict", title, { reload: false });
     await expect(page.getByRole("button", { name: "Veröffentlichen" })).toBeDisabled();
     await conflict.getByRole("button", { name: "Neu laden" }).click();
     await expect(field(page, "Teaser")).toHaveValue("Aus dem zweiten Tab.");
@@ -158,12 +137,10 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
     await expect(featured).toBeVisible();
     await api(page, "put", `/collections/${collection.id}/properties`, { properties: [status] });
     await field(page, "Teaser").fill("Nach der Eigenschaft.");
-    await page.getByRole("button", { name: "Speichern" }).first().click();
     await conflict.getByRole("button", { name: "Neu laden" }).click();
     await expect(featured).toBeHidden();
     await page.getByRole("button", { name: "Wiederherstellen" }).click();
     await expect(field(page, "Teaser")).toHaveValue("Nach der Eigenschaft.");
-    await page.getByRole("button", { name: "Speichern" }).first().click();
     await expect(saveStatus(page)).toHaveText("Gespeichert");
 
     // Unpublishing leaves a draft; deleting goes back to the list.

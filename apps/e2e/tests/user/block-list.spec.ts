@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { block, blockAction, grip, openBlock, pickUp } from "../../src/blocks.ts";
 import { uploadPhoto } from "../../src/dev-image.ts";
 import { DEVICES } from "../../src/devices.ts";
+import { save } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL } from "../../src/environment.ts";
 import { markdownIn } from "../../src/markdown.ts";
 import { expectNoHorizontalOverflow } from "../../src/overflow.ts";
@@ -203,8 +204,7 @@ test("the keyboard sorts, the menu leads into columns and out, and what is open 
     await page.getByRole("menuitem", { name: "Überschrift" }).click();
     await expect(block(page, "Überschrift, Block 2")).toBeFocused();
 
-    await page.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(page.locator('[data-slot="save-status"]')).toHaveText("Gespeichert");
+    await save(page);
     const { draft } = (await (await page.request.get(`${API}/pages/${pageId}`)).json()).data;
     expect(draft.blocks.map(({ type }: { type: string }) => type)).toEqual([
       "columns",

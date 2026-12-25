@@ -4,6 +4,7 @@ import { expect, type Page } from "@playwright/test";
  * Nothing may reach beyond the viewport sideways, on any device. Both shells scroll only their
  * content, so the document itself never overflows; the check therefore looks into every box. It
  * reports
+ * - a document that scrolls although its shell fills the screen: the bars would scroll away,
  * - a document or box wider than its visible part, except boxes marked `data-scroll-x`, which
  *   scroll sideways on purpose, and text cut with an ellipsis,
  * - elements that start left of the viewport, where nobody can scroll to.
@@ -18,6 +19,12 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
     const root = document.documentElement;
     const excess = root.scrollWidth - root.clientWidth;
     if (excess > 0) found.push(`document: ${excess}px too wide`);
+
+    const shell = document.querySelector("main")?.parentElement;
+    const below = root.scrollHeight - root.clientHeight;
+    if (shell && getComputedStyle(shell).overflowY === "hidden" && below > 0) {
+      found.push(`document: scrolls ${below}px, but only its content should`);
+    }
 
     for (const element of document.querySelectorAll<HTMLElement>("body *")) {
       if (!(element instanceof HTMLElement) || element.closest("[data-scroll-x]")) continue;

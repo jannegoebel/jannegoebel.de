@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { addBlock, block, blockAction, openBlock, pickUp } from "../../src/blocks.ts";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
+import { save } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL } from "../../src/environment.ts";
 import { markdownIn } from "../../src/markdown.ts";
 
@@ -191,8 +192,7 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await expect(block(page, "Markdown, Block 2")).toBeVisible();
 
     // Saved; publishing names what is missing inside the blocks.
-    await page.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(page.locator('[data-slot="save-status"]')).toHaveText("Gespeichert");
+    await save(page);
     await expect(warning).toContainText("2 Felder fehlen: Block 2, Block 3.");
     await onEveryDevice(page, "dashboard-page-blocks", "8 Blocks");
     await page.getByRole("button", { name: "Veröffentlichen" }).click();

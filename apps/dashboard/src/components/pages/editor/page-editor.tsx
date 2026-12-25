@@ -2,27 +2,18 @@ import { LANGUAGES, type Language, pathOf, slugify } from "@jg/content/plain";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import {
-  Check,
   ChevronLeft,
+  CircleAlert,
   EllipsisVertical,
   ExternalLink,
   EyeOff,
   History,
-  LoaderCircle,
-  Save,
   Settings,
   Trash2,
+  RefreshCw,
   TriangleAlert,
 } from "lucide-react";
-import {
-  type ReactNode,
-  useDeferredValue,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
@@ -46,7 +37,6 @@ import {
   listSubpagesQueryKey,
   publishPageMutation,
   removePagePreviousSlugMutation,
-  saveDraftMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import type {
   Collection,
@@ -55,20 +45,25 @@ import type {
   Page,
   PageContent,
 } from "@/lib/api/internal/types.gen.ts";
+import type { SaveProblem } from "@/lib/content/autosave.ts";
 import { issuesOf } from "@/lib/content/collection-cache.ts";
 import { useOpenOnWebsite } from "@/lib/content/open-on-website.ts";
-import { type DraftBackup, draftBackup, sameContent } from "@/lib/content/page-draft.ts";
+import type { DraftBackup } from "@/lib/content/page-draft.ts";
 import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
+import { asStored } from "./draft-check.ts";
 import { IncompleteDialog } from "./editor-dialogs.tsx";
 import { fieldId, tabOf } from "./fields.ts";
 import { findMissing } from "./missing.ts";
 import { type FieldErrors, PageSettings, type SubpageMeta } from "./page-settings.tsx";
 import { usePlaces } from "./places.ts";
+import { SaveStatus } from "./save-status.tsx";
+import { useAutosave } from "./use-autosave.ts";
+import { useDraftBackup } from "./use-draft-backup.ts";
 import type { Block } from "@jg/blocks/schema";
 import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
 import { BlockList } from "@/components/blocks/block-list.tsx";
@@ -79,27 +74,30 @@ export type EditorTab = "content" | "settings";
 const BAR_BUTTON = "h-control-touch md:h-control-sm";
 const BAR_ICON = "size-control-touch md:size-control-sm";
 
-/** "Saved" as a toast only the first time in a visit; then the status in the bar says it. */
-let savedToastShown = false;
+/** Leaving waits this long for the last save, then it asks. */
+const LEAVE_TIMEOUT = 5_000;
+
+/** `meta.slug.de` as field and language. */
+function fieldOf(path: string): Pick<MissingField, "path" | "language"> {
+  const parts = path.split(".");
+  const last = parts.at(-1) as Language;
+  return LANGUAGES.includes(last)
+    ? { path: parts.slice(0, -1).join("."), language: last }
+    : { path, language: null };
+}
 
 /** The API's `page_incomplete` issues (`meta.teaser.en`, code = reason) as missing fields. */
 function missingFromIssues(error: unknown): MissingField[] {
-  return [...issuesOf(error)].map(([path, code]) => {
-    const parts = path.split(".");
-    const last = parts.at(-1) as Language;
-    const language = LANGUAGES.includes(last) ? last : null;
-    return {
-      path: (language ? parts.slice(0, -1) : parts).join("."),
-      language,
-      reason: code as MissingField["reason"],
-    };
-  });
+  return [...issuesOf(error)].map(([path, code]) => ({
+    ...fieldOf(path),
+    reason: code as MissingField["reason"],
+  }));
 }
 
 /**
- * A page (design system: PageSubpageContent, PageSubpageSettings, SaveStates): the bar with
- * state, saving and publishing, the tabs Content and Settings, and what guards unsaved work: a
- * question on leaving, a copy in this browser, and the revision against a second tab.
+ * A page (design system: PageSubpageContent, PageSubpageSettings, SaveStates): the bar with its
+ * state and publishing, the tabs Content and Settings. It saves by itself (`useAutosave`); what
+ * cannot be saved stays in this browser (`useDraftBackup`), and only then leaving asks.
  */
 export function PageEditor({
   collection,
@@ -125,27 +123,58 @@ export function PageEditor({
   const navigate = useNavigate();
   const openOnWebsite = useOpenOnWebsite();
 
-  // The page as the API last answered, and the draft as it is being edited.
-  const [saved, setSaved] = useState(page);
   const [draft, setDraft] = useState(page.draft);
   // Replacing the draft (discard, restore) mounts the forms anew, so none keeps an old text.
   const [resets, setResets] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [checked, setChecked] = useState(false);
-  const [conflict, setConflict] = useState(false);
-  const [savedHere, setSavedHere] = useState(false);
   const [incomplete, setIncomplete] = useState<MissingField[]>([]);
+  // Discarding, unpublishing and deleting hold saving back while they ask, …
   const [asking, setAsking] = useState<"discard" | "unpublish" | "delete" | null>(null);
+  // … and wait for a save that is on its way.
+  const [held, setHeld] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  // Why it is not saved: opened by hand, or by what had to save first.
+  const [explaining, setExplaining] = useState(false);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
   // What "Go to field" leads to, so forms open what hides it.
   const [reveal, setReveal] = useState<{ path: string } | null>(null);
-  const [offer, setOffer] = useState<DraftBackup | null>(() => {
-    const backup = draftBackup.read(page.id);
-    return backup && !sameContent(backup.content, page.draft) ? backup : null;
+
+  const answered = (next: Page) => {
+    queryClient.setQueryData<GetPageResponse>(getPageQueryKey({ path: { id: page.id } }), {
+      ok: true,
+      message: "",
+      data: next,
+    });
+    if (next.kind === "subpage") {
+      void queryClient.invalidateQueries({
+        queryKey: listSubpagesQueryKey({ path: { id: collection.id } }),
+      });
+    }
+  };
+  const { autosave, status, dirty, saved } = useAutosave({
+    page,
+    definitions: collection.properties,
+    draft,
+    onSaved: (next) => {
+      setErrors({});
+      setExplaining(false);
+      answered(next);
+    },
+    onInvalid: (problems) =>
+      setErrors(Object.fromEntries(problems.map(({ path, code }) => [path, issueText(code)]))),
   });
+  const conflict = status.kind === "conflict";
+  const backup = useDraftBackup({
+    page,
+    draft,
+    dirty,
+    revision: saved.revision,
+    asStored: (content) => asStored(page.kind, collection.properties, content),
+  });
+  const { offer } = backup;
 
   const subpage = saved.kind === "subpage";
-  const dirty = !sameContent(draft, saved.draft);
   const deferred = useDeferredValue(draft);
   const missing = useMemo(
     () => findMissing(saved.kind, collection.properties, deferred),
@@ -157,47 +186,30 @@ export function PageEditor({
   const title =
     localized(draft.meta.title).trim() || draft.meta.title.de || draft.meta.title.en || "–";
 
-  const save = useMutation(saveDraftMutation());
   const publish = useMutation(publishPageMutation());
   const discard = useMutation(discardDraftMutation());
   const removePreviousSlug = useMutation(removePagePreviousSlugMutation());
-  const busy = save.isPending || publish.isPending || discard.isPending;
+  const busy = publishing || discard.isPending;
 
-  // The unsaved draft goes to this browser shortly after each change, and at once on leaving.
-  const latest = useRef<DraftBackup | null>(null);
-  useEffect(() => {
-    if (!dirty) {
-      latest.current = null;
-      // A copy still waiting for its answer stays until it gets one.
-      if (!offer) draftBackup.remove(page.id);
-      return;
-    }
-    latest.current = { revision: saved.revision, at: new Date().toISOString(), content: draft };
-    const timer = setTimeout(
-      () => latest.current && draftBackup.write(page.id, latest.current),
-      300,
-    );
-    return () => clearTimeout(timer);
-  }, [draft, dirty, offer, saved.revision, page.id]);
-  const flushBackup = () => latest.current && draftBackup.write(page.id, latest.current);
-  useEffect(() => {
-    const flush = () => latest.current && draftBackup.write(page.id, latest.current);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      window.removeEventListener("pagehide", flush);
-      flush();
-    };
-  }, [page.id]);
-
-  // Leaving asks while something is unsaved; switching tabs is no leaving.
-  const guard = useRef({ dirty, off: false });
-  useLayoutEffect(() => {
-    guard.current.dirty = dirty;
-  }, [dirty]);
+  // Leaving saves first and asks only if that does not work; switching tabs is no leaving.
+  const gone = useRef(false);
   const blocker = useBlocker({
-    shouldBlockFn: ({ current, next }) =>
-      guard.current.dirty && !guard.current.off && current.pathname !== next.pathname,
-    enableBeforeUnload: () => guard.current.dirty && !guard.current.off,
+    shouldBlockFn: async ({ current, next }) => {
+      if (gone.current || current.pathname === next.pathname) return false;
+      const saving = autosave.flush();
+      const late = new Promise<null>((resolve) => setTimeout(resolve, LEAVE_TIMEOUT, null));
+      if (await Promise.race([saving, late])) return false;
+      // Signed out: the way to the sign-in is no question, the copy in this browser waits.
+      const { status: now } = autosave.state();
+      return !(now.kind === "failed" && now.code === "unauthorized");
+    },
+    // Closing the tab cannot wait: the browser asks, and meanwhile it is saved.
+    enableBeforeUnload: () => {
+      const { dirty: open } = autosave.state();
+      if (!open || gone.current) return false;
+      void autosave.flush();
+      return true;
+    },
     withResolver: true,
   });
 
@@ -240,98 +252,52 @@ export function PageEditor({
     focusField(field.path);
   };
 
-  const answered = (next: Page) => {
-    setSaved(next);
-    queryClient.setQueryData<GetPageResponse>(getPageQueryKey({ path: { id: page.id } }), {
-      ok: true,
-      message: "",
-      data: next,
-    });
-    if (subpage) {
-      void queryClient.invalidateQueries({
-        queryKey: listSubpagesQueryKey({ path: { id: collection.id } }),
-      });
-    }
-  };
-
   const replaceDraft = (content: PageContent) => {
     setDraft(content);
     setErrors({});
     setResets((count) => count + 1);
   };
 
+  /** What else changes the page: a conflict stops the editor, anything else is told. */
   const failed = (error: unknown) => {
-    const code = errorCode(error);
-    if (code === "page_conflict") {
-      // The copy in this browser is what survives the reload, whatever another tab did to it.
-      flushBackup();
-      setConflict(true);
-      return;
-    }
-    const next: FieldErrors = {};
-    for (const [path, issue] of issuesOf(error)) {
-      if (path.startsWith("content.")) next[path.slice("content.".length)] = issueText(issue);
-    }
-    setErrors(next);
-    toast.error(translateError(code));
-    const first = Object.keys(next)[0];
-    if (first) {
-      const parts = first.split(".");
-      const last = parts.at(-1) as Language;
-      goTo(
-        LANGUAGES.includes(last)
-          ? { path: parts.slice(0, -1).join("."), language: last }
-          : { path: first, language: null },
-      );
-    }
+    if (errorCode(error) === "page_conflict") autosave.conflict();
+    else toast.error(translateError(errorCode(error)));
   };
 
-  async function saveDraft(): Promise<Page | null> {
-    const sent = draft;
-    try {
-      const { data } = await save.mutateAsync({
-        path: { id: page.id },
-        body: { revision: saved.revision, content: sent },
-      });
-      answered(data);
-      // What the API stored (trimmed texts), unless the draft changed meanwhile.
-      setDraft((current) => (current === sent ? data.draft : current));
-      setErrors({});
-      setOffer(null);
-      draftBackup.remove(page.id);
-      setSavedHere(true);
-      if (!savedToastShown) {
-        savedToastShown = true;
-        toast.success(t("pages.editor.savedToast"), {
-          description: data.published
-            ? t("pages.editor.savedText")
-            : t("pages.editor.savedTextDraft"),
-        });
-      }
-      return data;
-    } catch (error) {
-      failed(error);
-      return null;
-    }
+  /** Asks while nothing is saved, so the answer works on what is there. */
+  const ask = (what: NonNullable<typeof asking>) => {
+    setAsking(what);
+    setHeld(false);
+    void autosave.hold().then(() => setHeld(true));
+  };
+  const asked = () => {
+    setAsking(null);
+    autosave.release();
+  };
+
+  /** Saves what is open; without success it says why. */
+  async function saveNow(): Promise<Page | null> {
+    const result = await autosave.flush();
+    if (!result) setExplaining(true);
+    return result;
   }
 
   async function publishPage() {
     setChecked(true);
-    let current = saved;
-    if (dirty) {
-      const result = await saveDraft();
-      if (!result) return;
-      current = result;
-    }
-    if (current.missing.length > 0) {
-      setIncomplete(current.missing);
-      return;
-    }
+    setPublishing(true);
     try {
+      const current = await saveNow();
+      if (!current) return;
+      if (current.missing.length > 0) {
+        setIncomplete(current.missing);
+        return;
+      }
+      await autosave.hold();
       const { data } = await publish.mutateAsync({
         path: { id: page.id },
         body: { revision: current.revision },
       });
+      autosave.rebase(data);
       answered(data);
       toast.success(t("pages.editor.publishedToast"), {
         description: t("pages.editor.publishedText", { title }),
@@ -339,26 +305,23 @@ export function PageEditor({
     } catch (error) {
       if (errorCode(error) === "page_incomplete") setIncomplete(missingFromIssues(error));
       else failed(error);
+    } finally {
+      autosave.release();
+      setPublishing(false);
     }
   }
 
-  // Ctrl/Cmd + S saves, as in every editor.
-  const saveShortcut = useRef<() => void>(() => {});
-  useLayoutEffect(() => {
-    saveShortcut.current = () => {
-      if (dirty && !busy && !conflict) void saveDraft();
-    };
-  });
+  // Ctrl/Cmd + S saves at once, as in every editor.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        saveShortcut.current();
+        void autosave.flush();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [autosave]);
 
   const onMeta = (change: Partial<SubpageMeta>) => {
     setDraft((current) => {
@@ -412,24 +375,38 @@ export function PageEditor({
     focus: focusField,
   };
 
-  const restore = (backup: DraftBackup) => {
+  const restore = ({ content }: DraftBackup) => {
     // Values of properties that are gone since would only fail to save.
     const known = new Set(collection.properties.map(({ id }) => id));
     const properties = Object.fromEntries(
-      Object.entries(backup.content.properties).filter(([id]) => known.has(id)),
+      Object.entries(content.properties).filter(([id]) => known.has(id)),
     );
-    replaceDraft({ ...backup.content, properties });
-    setOffer(null);
+    replaceDraft({ ...content, properties });
+    backup.settle();
   };
 
-  const sitePath = (each: Language) =>
-    "slug" in saved.draft.meta
-      ? pathOf(each, collection.slug[each], saved.draft.meta.slug[each])
-      : pathOf(each, collection.slug[each]);
+  const sitePath = ({ draft: { meta } }: Page) =>
+    "slug" in meta
+      ? pathOf(language, collection.slug[language], meta.slug[language])
+      : pathOf(language, collection.slug[language]);
   const viewOnWebsite = () =>
-    openOnWebsite(sitePath(language), {
+    void openOnWebsite(sitePath(saved), {
       live: saved.state === "published" && !dirty && collection.visible,
+      prepare: async () => {
+        const current = await saveNow();
+        return current && sitePath(current);
+      },
     });
+
+  /** Loads the page anew; what is not saved here is offered again after that. */
+  const reload = () => {
+    backup.flush();
+    onReload();
+  };
+  const describe = ({ path, code }: SaveProblem) => {
+    const place = places.long({ ...fieldOf(path), reason: "translation" });
+    return `${place}: ${issueText(code)}`;
+  };
 
   const translations = shown.filter((field) => field.reason === "translation");
   const missingLanguagesShown = new Set(translations.map((field) => field.language));
@@ -463,7 +440,15 @@ export function PageEditor({
           <PageStateBadge state={shownState} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <SaveStatus dirty={dirty} saving={save.isPending} saved={savedHere} />
+          <SaveStatus
+            status={status}
+            describe={describe}
+            explaining={explaining}
+            onExplaining={setExplaining}
+            onRetry={() => void autosave.flush()}
+            onGo={({ path }) => goTo(fieldOf(path))}
+            onReload={reload}
+          />
           <Button
             variant="ghost"
             size="sm"
@@ -472,25 +457,6 @@ export function PageEditor({
           >
             <ExternalLink aria-hidden />
             {t("pages.viewOnWebsite")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className={cn("hidden md:inline-flex", BAR_BUTTON)}
-            disabled={!dirty || busy || conflict}
-            onClick={() => void saveDraft()}
-          >
-            {t("pages.editor.save")}
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className={cn("md:hidden", BAR_ICON)}
-            aria-label={t("pages.editor.save")}
-            disabled={!dirty || busy || conflict}
-            onClick={() => void saveDraft()}
-          >
-            <Save aria-hidden />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -524,13 +490,13 @@ export function PageEditor({
                 </DropdownMenuItem>
               )}
               {saved.published && (
-                <DropdownMenuItem disabled={busy} onClick={() => setAsking("discard")}>
+                <DropdownMenuItem disabled={busy} onClick={() => ask("discard")}>
                   <History aria-hidden />
                   {t("pages.editor.discard")}
                 </DropdownMenuItem>
               )}
               {subpage && saved.published && (
-                <DropdownMenuItem disabled={busy} onClick={() => setAsking("unpublish")}>
+                <DropdownMenuItem disabled={busy} onClick={() => ask("unpublish")}>
                   <EyeOff aria-hidden />
                   {t("pages.unpublish")}
                 </DropdownMenuItem>
@@ -541,7 +507,7 @@ export function PageEditor({
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={busy}
-                    onClick={() => setAsking("delete")}
+                    onClick={() => ask("delete")}
                   >
                     <Trash2 aria-hidden />
                     {t("pages.delete")}
@@ -570,15 +536,18 @@ export function PageEditor({
           ))}
         </TabsList>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* `relative` keeps hidden inputs inside, as in the shell. */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4 md:p-6">
           {conflict && (
             <ActionAlert
               variant="destructive"
+              icon={<CircleAlert aria-hidden />}
               title={t("pages.editor.conflictTitle")}
               text={t("pages.editor.conflictText")}
             >
-              <Button variant="outline" size="sm" className={BAR_BUTTON} onClick={onReload}>
+              <Button variant="outline" size="sm" className={BAR_BUTTON} onClick={reload}>
+                <RefreshCw aria-hidden />
                 {t("pages.editor.reload")}
               </Button>
             </ActionAlert>
@@ -586,24 +555,12 @@ export function PageEditor({
           {offer && (
             <ActionAlert
               variant="default"
+              icon={<History aria-hidden />}
               title={t("pages.editor.backupTitle", { time: recent(offer.at) })}
               text={
-                offer.revision === saved.revision
-                  ? t("pages.editor.backupText")
-                  : t("pages.editor.backupOutdated")
+                backup.outdated ? t("pages.editor.backupOutdated") : t("pages.editor.backupText")
               }
             >
-              <Button
-                variant="ghost"
-                size="sm"
-                className={BAR_BUTTON}
-                onClick={() => {
-                  draftBackup.remove(page.id);
-                  setOffer(null);
-                }}
-              >
-                {t("pages.editor.dropBackup")}
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -611,6 +568,9 @@ export function PageEditor({
                 onClick={() => restore(offer)}
               >
                 {t("pages.editor.restore")}
+              </Button>
+              <Button variant="ghost" size="sm" className={BAR_BUTTON} onClick={backup.settle}>
+                {t("pages.editor.dropBackup")}
               </Button>
             </ActionAlert>
           )}
@@ -656,7 +616,8 @@ export function PageEditor({
                 const { data } = await removePreviousSlug.mutateAsync({
                   path: { id: page.id, entryId },
                 });
-                setSaved((current) => ({ ...current, previousSlugs: data.previousSlugs }));
+                const { saved: now } = autosave.state();
+                autosave.rebase({ ...now, previousSlugs: data.previousSlugs });
               }}
             />
           </TabsContent>
@@ -671,28 +632,28 @@ export function PageEditor({
       />
       <ActionDialog
         open={asking === "discard"}
-        onOpenChange={(open) => !open && setAsking(null)}
+        onOpenChange={(open) => !open && asked()}
         title={t("pages.editor.discardQuestion")}
         description={t("pages.editor.discardText", {
           date: saved.published ? date(saved.published.at) : "",
         })}
         action={t("pages.editor.discard")}
         destructive
-        busy={discard.isPending}
+        busy={!held || discard.isPending}
         onAction={() =>
           discard.mutate(
             { path: { id: page.id } },
             {
               onSuccess: ({ data }) => {
-                setAsking(null);
+                autosave.rebase(data, data.draft);
+                asked();
                 answered(data);
                 replaceDraft(data.draft);
-                setOffer(null);
-                draftBackup.remove(page.id);
+                backup.settle();
                 toast.success(t("pages.editor.discarded"));
               },
               onError: (failure) => {
-                setAsking(null);
+                asked();
                 failed(failure);
               },
             },
@@ -701,19 +662,21 @@ export function PageEditor({
       />
       <UnpublishPageDialog
         page={asking === "unpublish" ? { id: page.id, title } : null}
-        onClose={() => setAsking(null)}
+        waiting={!held}
+        onClose={asked}
         onDone={(next) => {
-          setAsking(null);
+          autosave.rebase(next);
+          asked();
           answered(next);
         }}
       />
       <DeletePageDialog
         page={asking === "delete" ? { id: page.id, title } : null}
-        onClose={() => setAsking(null)}
+        waiting={!held}
+        onClose={asked}
         onDone={() => {
-          guard.current.off = true;
-          latest.current = null;
-          draftBackup.remove(page.id);
+          gone.current = true;
+          backup.forget();
           void queryClient.invalidateQueries({ queryKey: listCollectionsQueryKey() });
           void navigate({ to: "/collections/$id", params: { id: collection.id } });
         }}
@@ -731,43 +694,6 @@ export function PageEditor({
   );
 }
 
-/** "Not saved" in `warning`, "Saving", or "Saved" with a check once saved here. */
-function SaveStatus({ dirty, saving, saved }: { dirty: boolean; saving: boolean; saved: boolean }) {
-  const { t } = useTranslation();
-  let content: ReactNode = null;
-  if (saving) {
-    content = (
-      <>
-        <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
-        <span className="sr-only sm:not-sr-only">{t("pages.editor.saving")}</span>
-      </>
-    );
-  } else if (dirty) {
-    content = (
-      <span className="flex items-center gap-1.5 text-warning">
-        <span aria-hidden className="size-1.5 rounded-full bg-warning" />
-        <span className="sr-only sm:not-sr-only">{t("pages.editor.unsaved")}</span>
-      </span>
-    );
-  } else if (saved) {
-    content = (
-      <>
-        <Check aria-hidden className="size-3.5" />
-        <span className="sr-only sm:not-sr-only">{t("pages.editor.saved")}</span>
-      </>
-    );
-  }
-  return (
-    <span
-      role="status"
-      data-slot="save-status"
-      className="flex items-center gap-1.5 text-muted-foreground"
-    >
-      {content}
-    </span>
-  );
-}
-
 /** The `warning` dot of something missing, as on the language tabs. */
 function MissingDot() {
   const { t } = useTranslation();
@@ -782,18 +708,20 @@ function MissingDot() {
 /** An alert with its actions beside it from sm, below it on the phone. */
 function ActionAlert({
   variant,
+  icon = <TriangleAlert aria-hidden />,
   title,
   text,
   children,
 }: {
   variant: "default" | "warning" | "destructive";
+  icon?: ReactNode;
   title: string;
   text: string;
   children: ReactNode;
 }) {
   return (
     <Alert variant={variant} className="sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <TriangleAlert aria-hidden />
+      {icon}
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>{text}</AlertDescription>
       <div className="col-start-2 mt-1 flex flex-wrap gap-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center">
