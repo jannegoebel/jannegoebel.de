@@ -9,6 +9,7 @@
     "./tokens.css": "./css/tokens.css",
     "./theme.css": "./css/theme.css",
     "./fonts.css": "./css/fonts.css",
+    "./base.css": "./css/base.css",
     "./signals.css": "./css/signals.css",
     "./website.tokens.json": "./src/website.tokens.json"
   },

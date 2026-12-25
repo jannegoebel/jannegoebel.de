@@ -102,6 +102,8 @@ export function MarkdownEditor({
   useEffect(() => {
     latest.current = { value, onChange, upload };
   });
+  /** Texts given to `onChange` that have not come back as `value` yet, oldest first. */
+  const reported = useRef<string[]>([]);
 
   function start(files: readonly File[], at: number) {
     const editor = view.current;
@@ -163,7 +165,10 @@ export function MarkdownEditor({
           imagePlaceholders,
           attributes.current.of([]),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) latest.current.onChange(update.state.doc.toString());
+            if (!update.docChanged) return;
+            const text = update.state.doc.toString();
+            reported.current.push(text);
+            latest.current.onChange(text);
           }),
           EditorView.domEventHandlers({
             paste: (event, target) => {
@@ -192,15 +197,26 @@ export function MarkdownEditor({
       running.clear();
       editor.destroy();
       view.current = null;
+      reported.current = [];
       setUploads([]);
     };
   }, []);
 
-  // From outside, e.g. a restored version. What was typed here comes back as the same text.
+  // From outside, e.g. a restored version. What was typed here comes back as well, maybe after
+  // the next change is already in: that must not replace the newer text.
   useEffect(() => {
     const editor = view.current;
-    if (!editor || editor.state.doc.toString() === value) return;
+    if (!editor) return;
+    const own = reported.current.indexOf(value);
+    if (own >= 0) {
+      reported.current.splice(0, own + 1);
+      return;
+    }
+    reported.current = [];
+    if (editor.state.doc.toString() === value) return;
     editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+    // Not typed here, so nothing to wait for.
+    reported.current = [];
   }, [value]);
 
   useEffect(() => {

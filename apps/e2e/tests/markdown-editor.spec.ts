@@ -164,6 +164,43 @@ test("several dropped images keep their order; text beside a picture wins", asyn
   await expect(saved(page)).toHaveText("Aus Word");
 });
 
+test("a change right after React showed the one before is kept", async ({ page }) => {
+  await open(page);
+  await editor(page).fill("");
+  await expect(saved(page)).toHaveText("");
+  // A slow commit makes React pause before its effects. A "b" that arrives in that pause was once
+  // replaced by the late "a".
+  await saved(page).evaluate((element) => {
+    const { set } = Object.getOwnPropertyDescriptor(Node.prototype, "textContent")!;
+    Object.defineProperty(element, "textContent", {
+      configurable: true,
+      set(text: string) {
+        set!.call(element, text);
+        const until = performance.now() + 50;
+        while (performance.now() < until);
+      },
+    });
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      Reflect.deleteProperty(element, "textContent");
+      document.execCommand("insertText", false, "b");
+    });
+    observer.observe(element, { childList: true });
+    // From a timer, as an upload that is done: React runs the effects of a key press at once.
+    setTimeout(() => document.execCommand("insertText", false, "a"));
+  });
+  await expect(saved(page)).toHaveText("ab");
+  await page.keyboard.type("c");
+  await expect(saved(page)).toHaveText("abc");
+
+  // A change from outside still arrives, also one back to an earlier text.
+  await page.getByRole("button", { name: "Reset text" }).click();
+  await expect(editor(page)).toContainText("Personal v2");
+  await editor(page).fill("Text");
+  await page.getByRole("button", { name: "Reset text" }).click();
+  await expect(editor(page)).toContainText("Personal v2");
+});
+
 test("cancelling and failing leave no text behind", async ({ page }) => {
   await open(page);
   await editor(page).fill("Text");

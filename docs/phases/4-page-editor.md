@@ -129,6 +129,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Jede Sprache hat ihren eigenen Editor mit eigenem Undo und eigenen Uploads. Tab verlässt das Feld. Die Auswahl zeichnet der Browser; Autokorrektur und Rechtschreibprüfung, die CodeMirror ausschaltet, sind wieder an
   - Steht neben dem Bild auch Text in der Zwischenablage (Word), gewinnt der Text
   - `@codemirror/view` verliert seit 6.44.0 beim Tippen den Zeilenumbruch, wenn hinter dem Zeilenende ein Block-Widget steht. Der Platzhalter hängt deshalb am Anfang der nächsten Zeile; ein E2E-Test hält das fest
+  - `value` kommt manchmal erst zurück, wenn schon die nächste Änderung im Editor steht. Der Editor merkt sich deshalb, was er selbst gemeldet hat, und überschreibt damit nichts Neueres; auch dafür gibt es einen E2E-Test
   - CodeMirror fügt seine Styles als `<style>` ein; die CSP in Phase 6 muss das erlauben (Nonce über `EditorView.cspNonce`)
   - E2E `tests/markdown-editor.spec.ts`: Füllen, Tippen, Listen, Kürzel, Label, Fehler, Tab, Paste, Drop, Abbrechen, Fehler, beide Sprachen; einmalig auch in WebKit gelaufen. Tippen, Autokorrektur, Diktieren und VoiceOver auf iOS prüft nur das Gerät
 
@@ -146,6 +147,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **P2 – Stylesheet der Vorschau**
 - Base-Layer der Website als `@jg/tokens/base.css`; Einstieg `preview.css` im Dashboard, als eigene Datei gebaut
 - Prüfung: Das CSS des Dashboards ändert sich nicht, IBM Plex Mono lädt erst mit der Vorschau
+- Umgesetzt:
+  - `@jg/tokens/base.css` ist von Hand geschrieben und enthält auch die `dark`-Variante. `src/preview.css` scannt nur `packages/blocks` (`source(none)`), kommt über `?url` als eigene Datei und ist 6 kB groß (gzip)
+  - Dazu schon hier das nackte Dokument für D4, damit sich das Stylesheet prüfen lässt: `PreviewDocument` (iframe mit Portal, Sprache und Theme), zu sehen unter `/dev/preview`. Es nutzt `srcDoc` statt eines leeren iframes, weil der Browser ohne Doctype im Quirks Mode anders umbricht als die Website
+  - Verglichen: Das gebaute CSS von Dashboard und Website ist bytegleich wie vorher. Fünf Pages, einmal mit dem CSS der Website und einmal mit `preview.css`, haben in vier Geräten und beiden Themes dieselben berechneten Styles und Pixel
+  - E2E `tests/preview.spec.ts`: gleiche Grundlage wie die Website, die des Dashboards bleibt; die Schrift lädt erst beim Öffnen; Sprachwechsel ohne Reload
 
 ### API (`A`)
 

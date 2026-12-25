@@ -31,6 +31,8 @@ const status = useQuery({ ...getStatusOptions(), select: selectData });
 
 Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.html` setzt `.dark` vor dem ersten Zeichnen.
 
+`src/preview.css` ist das Aussehen der Website für die Vorschau einer Page: Tokens, Schrift und Base-Layer aus `@jg/tokens`, dazu die Klassen aus `packages/blocks`. Es lädt nur in das iframe von `PreviewDocument` (`src/components/preview/`); `/dev/preview` zeigt es mit einer Beispiel-Page, sofern die Umgebung Dev-Routen hat.
+
 ## Shell
 
 `src/components/shell/` enthält den Rahmen: ab `md` die Sidebar, darunter die untere Leiste mit fünf Bereichen. Nur `main` scrollt. Die Einträge stehen in `navigation.ts`; ein Eintrag ohne `to` ist ein Platzhalter für eine spätere Phase und deaktiviert. Seiten nutzen `Page` (Titel, Padding, höchstens 80ch bzw. 120rem breit) und Cards von shadcn.

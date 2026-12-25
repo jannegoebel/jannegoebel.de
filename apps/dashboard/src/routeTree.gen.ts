@@ -25,6 +25,7 @@ import { Route as AppContentsRouteImport } from './routes/_app/contents'
 import { Route as AppNavigationRouteImport } from './routes/_app/navigation'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as DevMarkdownEditorRouteImport } from './routes/dev/markdown-editor'
+import { Route as DevPreviewRouteImport } from './routes/dev/preview'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
@@ -112,6 +113,11 @@ const DevMarkdownEditorRoute = DevMarkdownEditorRouteImport.update({
   path: '/dev/markdown-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevPreviewRoute = DevPreviewRouteImport.update({
+  id: '/dev/preview',
+  path: '/dev/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInIndexRoute = SignInIndexRouteImport.update({
   id: '/sign-in/',
   path: '/sign-in/',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/navigation': typeof AppNavigationRoute
   '/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/navigation': typeof AppNavigationRoute
   '/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInIndexRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/_app/navigation': typeof AppNavigationRoute
   '/_app/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/_app/': typeof AppIndexRoute
   '/sign-in/': typeof SignInIndexRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/navigation'
     | '/settings'
     | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/sign-in/'
     | '/dev/image-field'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/navigation'
     | '/settings'
     | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/'
     | '/sign-in'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/_app/navigation'
     | '/_app/settings'
     | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/_app/'
     | '/sign-in/'
@@ -310,6 +322,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   DevMarkdownEditorRoute: typeof DevMarkdownEditorRoute
+  DevPreviewRoute: typeof DevPreviewRoute
   SignInCodeRoute: typeof SignInCodeRoute
   SignInIndexRoute: typeof SignInIndexRoute
 }
@@ -428,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevMarkdownEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/preview': {
+      id: '/dev/preview'
+      path: '/dev/preview'
+      fullPath: '/dev/preview'
+      preLoaderRoute: typeof DevPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in/': {
       id: '/sign-in/'
       path: '/sign-in'
@@ -522,6 +542,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   DevMarkdownEditorRoute: DevMarkdownEditorRoute,
+  DevPreviewRoute: DevPreviewRoute,
   SignInCodeRoute: SignInCodeRoute,
   SignInIndexRoute: SignInIndexRoute,
 }

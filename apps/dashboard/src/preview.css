@@ -1,0 +1,14 @@
+/*
+ * The website's look for the preview of a page, loaded only into its iframe: the same tokens,
+ * fonts and base as apps/web/src/styles/global.css, and the classes of the shared renderers. The
+ * dashboard's own stylesheet is index.css; neither may import the other.
+ */
+/* Only what is named below: the dashboard's classes have no place here. */
+@import "tailwindcss" source(none);
+@import "@jg/tokens/fonts.css";
+@import "@jg/tokens/tokens.css";
+@import "@jg/tokens/theme.css";
+@import "@jg/tokens/base.css";
+@import "@jg/blocks/blocks.css";
+
+@source "../../../packages/blocks/src";
