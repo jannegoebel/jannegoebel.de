@@ -73,8 +73,10 @@ Details und Slices: [phases/3-collections-pages.md](./phases/3-collections-pages
 
 ### 4 – Seiteneditor
 
-- **Spike vorab:** Markdown-Editor (Milkdown/Crepe oder CodeMirror plus Vorschau), Bild per Drag-and-drop oder Paste
-- Block-Editor mit dnd-kit, Formulare aus den Schemas, Block Spalten
+Details und Slices: [phases/4-page-editor.md](./phases/4-page-editor.md)
+
+- **Spike vorab:** Markdown-Editor mit CodeMirror 6, Bild per Drag-and-drop oder Paste
+- Block-Editor mit dnd-kit, auch in Spalten hinein und heraus; die Formulare aus Phase 3 bleiben
 - Live-Vorschau über iframe-Portal mit Umschaltern für die vier Referenz-Geräte und DE/EN, „Im Web ansehen"
 - Autosave, Veröffentlichen/Verwerfen, Versionshistorie mit Vorschau und Wiederherstellen, Hinweise auf fehlende Übersetzungen
 - Vorlagen anlegen und daraus Unterseiten erstellen
@@ -136,7 +138,7 @@ Phase 5 braucht Uploads (2), aber nicht den Seiteneditor (4), und kann parallel 
 | Punkt | Wann |
 | --- | --- |
 | Quiz-Steuerung im Stil einer Quizshow | vor Phase 5 |
-| Markdown-Editor-Bibliothek (Spike) | Beginn Phase 4 |
+| CodeMirror 6 im Markdown-Feld, Abnahme auf dem iPhone (Spike) | Beginn Phase 4 |
 | Text der Datenschutzerklärung | Phase 5 |
 | Apple Developer Program (99 $/Jahr) | vor Phase 6 |
 | `next.` nach dem Cutover entfernen oder als Staging behalten | Phase 6 |
