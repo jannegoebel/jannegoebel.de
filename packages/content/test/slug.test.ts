@@ -15,6 +15,7 @@ test("slugify turns a title into a slug", () => {
   assert.equal(slugify("  --Personal v2--  "), "personal-v2");
   assert.equal(slugify("ÄÖÜ"), "aeoeue");
   assert.equal(slugify("🙂 ❤️"), "");
+  assert.equal(slugify(`${"-".repeat(50_000)}a${"- ".repeat(50_000)}`), "a");
 });
 
 test("a long slug is cut at a hyphen, or hard without one", () => {

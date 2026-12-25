@@ -19,10 +19,11 @@ export function slugify(title: string): string {
   const slug = transliterated
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    // One hyphen per run, so a single one is all there is to trim at either end.
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-|-$/g, "");
   if (slug.length <= SLUG_MAX_LENGTH) return slug;
   const cut = slug.slice(0, SLUG_MAX_LENGTH + 1);
   const end = cut.lastIndexOf("-");
-  return (end > 0 ? cut.slice(0, end) : cut.slice(0, SLUG_MAX_LENGTH)).replace(/-+$/, "");
+  return (end > 0 ? cut.slice(0, end) : cut.slice(0, SLUG_MAX_LENGTH)).replace(/-$/, "");
 }
