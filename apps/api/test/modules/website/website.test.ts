@@ -540,7 +540,9 @@ t.test("a preview token links the website and expires with Redis", async (t) => 
   t.equal(new URL((await data("POST", "/preview-tokens", {})).url).searchParams.get("path"), "/");
   t.equal((await call("POST", "/preview-tokens", { path: "https://evil.test" })).statusCode, 400);
 
-  const keys = await app.redis.keys("*preview-token:*");
+  // Only this test's: the development API may have tokens in the same Redis.
+  const stored = () => app.redis.keys(`${app.redis.options.keyPrefix}preview-token:*`);
+  const keys = await stored();
   t.equal(keys.length, 2, "only hashes are stored");
   t.notOk(keys.some((key) => key.includes(url.searchParams.get("token")!)));
   const ttl = await app.redis.ttl(keys[0]!.slice(keys[0]!.indexOf("preview-token:")));
@@ -549,7 +551,7 @@ t.test("a preview token links the website and expires with Redis", async (t) => 
   const expiring = await token();
   t.match(await app.preview.verify(expiring), { expiresAt: Date });
   t.equal(await app.preview.verify(undefined), null);
-  for (const key of await app.redis.keys("*preview-token:*")) {
+  for (const key of await stored()) {
     await app.redis.del(key.slice(key.indexOf("preview-token:")));
   }
   await t.rejects(app.preview.verify(expiring), { code: "preview_token_invalid" });
