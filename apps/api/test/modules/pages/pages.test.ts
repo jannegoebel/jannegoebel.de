@@ -245,6 +245,25 @@ t.test("a changed draft, discarded, is the published state again", async (t) => 
   t.match(discarded, { state: "published", draft: { blocks: [{ id: "h" }, { id: "p" }] } });
 });
 
+t.test("discarding leaves out values the collection no longer knows", async (t) => {
+  const { call, subpage } = await setUp(t);
+  const page = await subpage();
+  const content = complete(page, { blocks: [] });
+  await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content });
+  await call("POST", `/pages/${page.id}/publish`);
+  await call("PUT", `/collections/${page.collectionId}/properties`, {
+    properties: [{ ...ROLE, translatable: false }],
+  });
+  const discarded = (await call("POST", `/pages/${page.id}/discard`)).json().data;
+  t.same(discarded.draft.properties, { role: "Entwicklung" });
+  t.equal(discarded.state, "published", "the website shows the same");
+  const saved = await call("PUT", `/pages/${page.id}/draft`, {
+    revision: discarded.revision,
+    content: discarded.draft,
+  });
+  t.equal(saved.statusCode, 200, "and it can be saved");
+});
+
 t.test("only the newest 20 versions stay, and their images with them", async (t) => {
   const { app, call, data, subpage, image } = await setUp(t);
   const page = await subpage();

@@ -20,8 +20,11 @@ export const TYPE_ICONS: Record<PropertyType, LucideIcon> = {
   image: Image,
 };
 
-/** The id of a property not yet saved; the real one comes from its name when it is. */
-export const NEW_PROPERTY = "new";
+/**
+ * The id of a property not yet saved; the real one comes from its name when it is. Those are slugs
+ * without an underscore, so a property called "New" is not taken for an unsaved one.
+ */
+export const NEW_PROPERTY = "_new";
 
 /** An id from `text` that none of `taken` has: `status`, `status-2`; random without letters. */
 export function freeId(text: string, taken: Iterable<string>): string {

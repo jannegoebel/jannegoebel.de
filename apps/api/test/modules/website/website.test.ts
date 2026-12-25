@@ -444,6 +444,43 @@ t.test("overviews sort as their list settings say, missing values last", async (
   );
 });
 
+t.test("a published value follows its property when that changes", async (t) => {
+  const { data, resolve, projects, subpage } = await setUp(t);
+  const role = (translatable: boolean): PropertyDefinition => ({
+    id: "role",
+    name: both("Rolle", "Role"),
+    type: "text",
+    translatable,
+  });
+  const define = (...properties: PropertyDefinition[]) =>
+    data("PUT", `/collections/${projects.id}/properties`, { properties });
+  const shown = async () => (await resolve("/projekte")).subpages[0].properties;
+  await define(role(false));
+  await data("PUT", `/collections/${projects.id}/list-settings`, {
+    listSettings: {
+      sort: { by: "date", direction: "desc" },
+      cardProperties: ["role"],
+      cardImage: null,
+      filter: null,
+    },
+  });
+  await subpage("A", { properties: { role: "Entwicklung" } });
+  await define(role(true));
+  t.match(await shown(), [{ id: "role", display: { kind: "text", text: "Entwicklung" } }]);
+  // Deleted and made again under the same name with another type: the old value fits no more.
+  await define();
+  await define({ id: "role", name: both("Rolle", "Role"), type: "date" });
+  await data("PUT", `/collections/${projects.id}/list-settings`, {
+    listSettings: {
+      sort: { by: "property", property: "role", direction: "desc" },
+      cardProperties: ["role"],
+      cardImage: null,
+      filter: null,
+    },
+  });
+  t.same(await shown(), []);
+});
+
 t.test("draft mode shows drafts, hidden collections and new subpages", async (t) => {
   const { data, resolve, resolveResponse, projects, subpage, change, token } = await setUp(t);
   const page = await subpage("Veröffentlicht");

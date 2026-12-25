@@ -9,6 +9,7 @@ import {
   hasGallery,
   headProperties,
   pagePath,
+  redirectCaching,
   resolveKey,
   responseFor,
   stripFillers,
@@ -98,4 +99,9 @@ test("a draft stays out of search engines and caches, whatever the answer", () =
     status: 503,
     headers: { ...draft, "Retry-After": "60" },
   });
+});
+
+test("a redirect is asked for again, and one of a draft is not kept", () => {
+  assert.equal(redirectCaching(false), "no-cache");
+  assert.equal(redirectCaching(true), "private, no-store");
 });

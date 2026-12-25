@@ -17,6 +17,7 @@ import {
   updateCollectionMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import type { CollectionType } from "@/lib/api/internal/types.gen.ts";
+import { useCollectionSaved } from "@/lib/content/collection-cache.ts";
 import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { cn } from "@/lib/_shadcn/utils.ts";
@@ -44,6 +45,7 @@ export function CreateCollectionDialog({ onClose }: { onClose: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
   const create = useMutation(createCollectionMutation());
   const show = useMutation(updateCollectionMutation());
+  const saved = useCollectionSaved();
   const key = slugify(label.de);
 
   const changeLabel = (next: Localized<string>) => {
@@ -91,16 +93,11 @@ export function CreateCollectionDialog({ onClose }: { onClose: () => void }) {
         description: t("collections.createdHidden"),
         action: {
           label: t("collections.show"),
+          // The dialog is gone by then, and with it the callbacks of `mutate`; the promise stays.
           onClick: () =>
-            show.mutate(
-              { path: { id: data.id }, body: { visible: true } },
-              {
-                onSuccess: () => {
-                  void queryClient.invalidateQueries({ queryKey: listCollectionsQueryKey() });
-                  void queryClient.invalidateQueries({ queryKey: getNavigationQueryKey() });
-                },
-                onError: (failure) => toast.error(translateError(errorCode(failure))),
-              },
+            void show.mutateAsync({ path: { id: data.id }, body: { visible: true } }).then(
+              (shown) => saved(shown.data),
+              (failure: unknown) => toast.error(translateError(errorCode(failure))),
             ),
         },
       });

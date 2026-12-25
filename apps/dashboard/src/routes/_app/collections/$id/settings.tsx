@@ -35,11 +35,16 @@ function CollectionSettingsPage() {
   const { id } = Route.useParams();
   const { tab = "general" } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
+  // The forms keep their own copy, so they start only with a fresh answer: with an old one, e.g.
+  // from before a change on the navigation page, saving would undo that change.
   const collection = useQuery({
     ...getCollectionOptions({ path: { id } }),
     select: (result) => result.data,
+    refetchOnMount: "always",
+    staleTime: 0,
   });
   const data = collection.data;
+  const fresh = collection.isFetchedAfterMount;
 
   return (
     <EditLanguageProvider>
@@ -65,8 +70,9 @@ function CollectionSettingsPage() {
         <FormError
           message={collection.isError ? translateError(errorCode(collection.error)) : null}
         />
-        {collection.isPending && <Skeleton className="h-96 w-full" />}
+        {!fresh && <Skeleton className="h-96 w-full" />}
         {data &&
+          fresh &&
           (data.type === "singleton" ? (
             <CollectionGeneral key={data.id} collection={data} />
           ) : (

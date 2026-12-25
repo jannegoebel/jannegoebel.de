@@ -112,6 +112,15 @@ test("tables scroll in their own box", () => {
   );
 });
 
+test("images and links in a table are resolved as anywhere else", () => {
+  const html = render(
+    `| a | b |\n| - | - |\n| ![See](upload:${LAKE}) | [x](https://example.org) |`,
+  );
+  assert.match(html, /<img src="https:\/\/s3\.example\.test\/lake\/1920\.webp"/);
+  assert.match(html, /href="https:\/\/example\.org" target="_blank"/);
+  assert.equal(html.match(/data-scroll-x/g)?.length, 1);
+});
+
 test("footnotes link within one block and carry its prefix", () => {
   const html = render("Notiz[^1]\n\n[^1]: Die Notiz.", { idPrefix: "b7-" });
   assert.match(html, /href="#b7-fn-1"/);

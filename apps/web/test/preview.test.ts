@@ -25,6 +25,8 @@ test("the draft mode only leads to paths of this website", () => {
     "https://evil.example",
     "//evil.example",
     "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
     "projekte",
   ]) {
     assert.equal(previewTarget(elsewhere), "/", String(elsewhere));

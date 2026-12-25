@@ -36,7 +36,8 @@ import { useCollectionSaved } from "@/lib/content/collection-cache.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
-const NONE = "none";
+/** "None" in a select; property ids are slugs, which never have an underscore. */
+const NONE = "_none";
 
 /** How the overview lists its subpages: sort, card image, filter and the values on the cards. */
 export function CollectionListSettings({ collection }: { collection: Collection }) {

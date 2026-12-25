@@ -58,27 +58,32 @@ export function metaTags(seo: PageSeo): MetaTag[] {
   return tags;
 }
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
+
+/** Named and numeric entities as characters, in one go: the API's HTML writes `&` as `&#x26;`. */
+const decodeEntities = (html: string) =>
+  html.replace(
+    /&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|nbsp));/gi,
+    (_, hex?: string, decimal?: string, name?: string) =>
+      name
+        ? ENTITIES[name.toLowerCase()]!
+        : String.fromCodePoint(hex ? Number.parseInt(hex, 16) : Number(decimal)),
+  );
+
 /**
  * Text of safe HTML for a description: without tags, footnote marks or line breaks, cut at a word
  * before 160 characters. Null when nothing is left.
  */
 export function plainText(html: string, max = DESCRIPTION_MAX): string | null {
-  const text = html
+  const words = html
     .replace(/<sup[^>]*>.*?<\/sup>/gs, "")
     // Blocks part words, inline tags do not.
     .replace(
       /<\/?(?:p|h[1-6]|li|ul|ol|br|div|blockquote|pre|table|tr|td|th|figure|figcaption|hr|img)\b[^>]*>/g,
       " ",
     )
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/<[^>]+>/g, "");
+  const text = decodeEntities(words).replace(/\s+/g, " ").trim();
   if (!text) return null;
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);

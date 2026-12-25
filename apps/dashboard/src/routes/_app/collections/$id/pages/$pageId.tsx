@@ -31,11 +31,14 @@ function PageRoute() {
     ...getCollectionOptions({ path: { id } }),
     select: (result) => result.data,
   });
-  // The editor keeps its own copy; a refetch in the background must not move it.
+  // The editor keeps its own copy; a refetch in the background must not move it. So it starts only
+  // with a fresh answer: an old one has an old revision, and saving it would be a conflict.
   const page = useQuery({
     ...getPageOptions({ path: { id: pageId } }),
     select: (result) => result.data,
     refetchOnWindowFocus: false,
+    refetchOnMount: "always",
+    staleTime: 0,
   });
   const error = collection.error ?? page.error;
 
@@ -46,7 +49,7 @@ function PageRoute() {
       </div>
     );
   }
-  if (!collection.data || !page.data) {
+  if (!collection.data || !page.data || !page.isFetchedAfterMount) {
     return (
       <div className="flex flex-col gap-4 p-4 md:p-6">
         <Skeleton className="h-10 w-full" />

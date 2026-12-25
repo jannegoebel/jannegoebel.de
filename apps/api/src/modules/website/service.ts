@@ -9,6 +9,7 @@ import {
   pathOf,
   type PropertyDefinition,
   propertyUploads,
+  pruneValues,
   renderMarkdown,
   type SubpageMeta,
 } from "@jg/content";
@@ -77,8 +78,8 @@ function sortShown(shown: Shown[], settings: ListSettings, definitions: Property
     const value = content.properties[definition.id];
     if (value === undefined || value === null) return null;
     if (definition.type === "select") {
-      const index = definition.options.findIndex(({ id }) => id === value);
-      return index === -1 ? null : index;
+      // One that exists: `shownSubpages` left out the values of deleted options.
+      return definition.options.findIndex(({ id }) => id === value);
     }
     return value as number | string;
   };
@@ -169,7 +170,10 @@ export function createWebsiteService({
     };
   }
 
-  /** The published subpages, or in draft mode every one with a slug in this language. */
+  /**
+   * The published subpages, or in draft mode every one with a slug in this language. A published
+   * state keeps the values it had, so they are fitted to the definitions of today.
+   */
   async function shownSubpages(
     collection: CollectionDocument,
     language: Language,
@@ -182,7 +186,8 @@ export function createWebsiteService({
       const day =
         (content.meta as SubpageMeta).publishedAt ??
         (page.firstPublishedAt ? dayOf(page.firstPublishedAt) : today);
-      return [{ page, content, day }];
+      const properties = pruneValues(content.properties, collection.properties);
+      return [{ page, content: { ...content, properties }, day }];
     });
   }
 

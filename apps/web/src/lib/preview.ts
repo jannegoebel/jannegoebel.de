@@ -18,10 +18,12 @@ export function previewCookie(websiteUrl: string) {
 
 /**
  * Where `/preview` may send the browser: a path of this website. Anything else, another host
- * (`//evil.example`) included, leads home.
+ * (`//evil.example`) included, leads home. So do control characters: browsers drop a tab, which
+ * makes `/<tab>/evil.example` another host again.
  */
 export function previewTarget(path: string | null): string {
-  if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/";
+  if (!path || !path.startsWith("/") || path.startsWith("//") || /[\\\p{Cc}]/u.test(path))
+    return "/";
   return path;
 }
 

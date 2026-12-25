@@ -57,6 +57,8 @@ test("a description from HTML is plain text, cut at a word", () => {
     "Was ich baue & mache.",
   );
   assert.equal(plainText("<p>&lt;a&gt; &quot;b&quot; &#39;c&#x27;</p>"), `<a> "b" 'c'`);
+  assert.equal(plainText("<p>Design &#x26; Code, a &#x3C; b</p>"), "Design & Code, a < b");
+  assert.equal(plainText("<p>&#x26;lt;</p>"), "&lt;", "decoded once");
   assert.equal(plainText("<p> </p>"), null);
   assert.equal(plainText("eins zwei drei vier", 12), "eins zwei…");
   assert.equal(plainText("eins zwei, drei", 12), "eins zwei…");

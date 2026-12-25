@@ -242,3 +242,79 @@ test("collections: create, set up, sort by keyboard and delete", async ({ page }
     }
   }
 });
+
+test("collections: forms start with what is stored, not with what was seen before", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const stamp = Date.now().toString(36);
+  const label = `Stand ${stamp}`;
+  const headers = { origin: DASHBOARD_URL };
+  let id: string | null = null;
+  try {
+    await page.goto(`${DASHBOARD_URL}/`);
+    id = await createCollection(page, "Multiton", { de: label, en: `State ${stamp}` });
+    // The toast's action works although its dialog is gone.
+    await expect(page.getByRole("main").getByText("ausgeblendet")).toBeVisible();
+    await page.getByRole("button", { name: "Einblenden" }).click();
+    await expect(page.getByRole("main").getByText("ausgeblendet")).toBeHidden();
+
+    // Hidden on the navigation page, the settings seen before do not show it again.
+    const visible = page.getByRole("switch", { name: "In der Navigation sichtbar" });
+    await page.getByRole("link", { name: "Einstellungen" }).click();
+    await expect(visible).toBeChecked();
+    const sidebar = page.getByRole("complementary");
+    await sidebar.getByRole("link", { name: "Navigation" }).click();
+    const entry = page.getByRole("switch", { name: `${label} sichtbar` });
+    await entry.click();
+    await expect(entry).not.toBeChecked();
+    await expect(entry).toBeEnabled();
+    await sidebar.getByRole("link", { name: label }).click();
+    await page.getByRole("link", { name: "Einstellungen" }).click();
+    await expect(visible).not.toBeChecked();
+
+    // A property called "New" is not taken for an unsaved one.
+    await page.getByRole("tab", { name: "Eigenschaften" }).click();
+    await page.getByRole("button", { name: "Eigenschaft", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Weiter" }).click();
+    const name = page.getByRole("textbox", { name: "Name", exact: true });
+    const names = page.getByRole("tablist", { name: "Name: Sprache" });
+    await name.fill("New");
+    await names.getByRole("tab", { name: /EN/ }).click();
+    await name.fill("New");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByText("„New“ gespeichert")).toBeVisible();
+    await expect(name).toHaveValue("New");
+
+    // Changed elsewhere since it was open, a page is loaded anew and can be saved.
+    const api = `${API_URL}/internal/v1`;
+    const made = await page.request.post(`${api}/collections/${id}/pages`, {
+      headers,
+      data: { title: { de: "Seite", en: "Page" } },
+    });
+    const subpage = (await made.json()).data;
+    await page.goto(`${DASHBOARD_URL}/collections/${id}`);
+    await page.getByRole("link", { name: "Seite", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Seite" })).toBeVisible();
+    await page.getByRole("link", { name: `Zurück zu ${label}` }).click();
+    const { meta, ...content } = subpage.draft;
+    const saved = await page.request.put(`${api}/pages/${subpage.id}/draft`, {
+      headers,
+      data: {
+        revision: subpage.revision,
+        content: { ...content, meta: { ...meta, title: { de: "Neue Seite", en: "New page" } } },
+      },
+    });
+    expect(saved.status()).toBe(200);
+    await page.getByRole("link", { name: /Seite$/ }).click();
+    await expect(page.getByRole("heading", { name: "Neue Seite" })).toBeVisible();
+  } finally {
+    if (id) {
+      const pages = await page.request.get(`${COLLECTIONS}/${id}/pages`);
+      for (const each of pages.ok() ? (await pages.json()).data : []) {
+        await page.request.delete(`${API_URL}/internal/v1/pages/${each.id}`, { headers });
+      }
+      await page.request.delete(`${COLLECTIONS}/${id}`, { headers });
+    }
+  }
+});

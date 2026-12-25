@@ -73,6 +73,14 @@ export function hasGallery(blocks: PublicBlock[]): boolean {
 }
 
 /**
+ * How long a browser keeps a 301: it asks again each time, or a slug that is changed back would
+ * send it in circles between both addresses. One found in draft mode is not kept at all.
+ */
+export function redirectCaching(preview: boolean): string {
+  return preview ? "private, no-store" : "no-cache";
+}
+
+/**
  * The status and headers of a path's answer: 404 for nothing, 503 with a retry for an outage. A
  * draft goes neither into a search engine nor into a cache.
  */

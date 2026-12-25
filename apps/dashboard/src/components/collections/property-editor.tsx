@@ -45,8 +45,8 @@ import { freeId, NEW_PROPERTY } from "./properties.ts";
 type SelectProperty = Extract<PropertyDefinition, { type: "select" }>;
 type Option = SelectProperty["options"][number];
 
-/** Options not yet saved carry this prefix until they get an id from their label. */
-const NEW_OPTION = "new-option-";
+/** Options not yet saved carry this prefix until they get an id from their label (`NEW_PROPERTY`). */
+const NEW_OPTION = "_new-option-";
 
 /** The API's problems with this property, by field: `name.en`, `options.2.label.de`. */
 type Errors = Map<string, string>;

@@ -70,9 +70,22 @@ const contentOf = ({ meta, blocks, properties }: PageContent): PageContent => ({
   properties,
 });
 
-function stateOf(page: PageDocument): PageState {
+/**
+ * What the website shows, as a draft can hold it: the published state keeps values of properties
+ * that are gone or changed since, which no draft may have.
+ */
+function publishedContent(published: PageContent, definitions: PropertyDefinition[]): PageContent {
+  return {
+    ...contentOf(published),
+    properties: pruneValues(published.properties, definitions),
+  };
+}
+
+function stateOf(page: PageDocument, definitions: PropertyDefinition[]): PageState {
   if (!page.published) return "draft";
-  return canonical(page.draft) === canonical(contentOf(page.published)) ? "published" : "changed";
+  return canonical(page.draft) === canonical(publishedContent(page.published, definitions))
+    ? "published"
+    : "changed";
 }
 
 /** The schema a page's content has to fit: its kind's meta, the blocks, its collection's values. */
@@ -215,7 +228,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       id: page._id.toHexString(),
       collectionId: page.collectionId.toHexString(),
       kind: page.kind,
-      state: stateOf(page),
+      state: stateOf(page, definitions),
       revision: page.revision,
       draft: page.draft,
       published: page.published && {
@@ -238,7 +251,7 @@ export function createPagesService(dependencies: PagesDependencies) {
     };
   }
 
-  function toSummary(page: PageDocument): PageSummary {
+  function toSummary(page: PageDocument, definitions: PropertyDefinition[]): PageSummary {
     const meta = page.draft.meta as SubpageMeta;
     const published = page.published?.meta as SubpageMeta | undefined;
     const day =
@@ -247,7 +260,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       id: page._id.toHexString(),
       title: meta.title,
       slug: meta.slug,
-      state: stateOf(page),
+      state: stateOf(page, definitions),
       properties: page.draft.properties,
       publishedAt: page.published ? day : null,
       order: page.order,
@@ -318,7 +331,9 @@ export function createPagesService(dependencies: PagesDependencies) {
 
     async listSubpages(collectionId: string): Promise<PageSummary[]> {
       const collection = await findMultiton(collectionId);
-      return (await pages.listSubpages(collection._id)).map(toSummary);
+      return (await pages.listSubpages(collection._id)).map((page) =>
+        toSummary(page, collection.properties),
+      );
     },
 
     /** A new subpage at the end, with a free slug from its title, empty or from a template. */
@@ -395,7 +410,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       const collection = await collectionOf(page.collectionId);
       const missing = missingOf(page, collection.properties);
       if (missing.length > 0) throw PageError("page_incomplete", { issues: missing.map(issueOf) });
-      if (stateOf(page) === "published")
+      if (stateOf(page, collection.properties) === "published")
         return { page: await toPage(page, collection), changed: false };
       await checkSlugs(page, page.draft, "published");
 
@@ -434,7 +449,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       const page = await findPage(id);
       if (!page.published) throw PageError("page_not_published");
       const collection = await collectionOf(page.collectionId);
-      const draft = contentOf(page.published);
+      const draft = publishedContent(page.published, collection.properties);
       await transaction(async (session) => {
         await pages.update(page._id, { draft }, session);
         await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
@@ -477,7 +492,9 @@ export function createPagesService(dependencies: PagesDependencies) {
         for (const [order, id] of ids.entries())
           await pages.setOrder(new ObjectId(id), order, session);
       });
-      return (await pages.listSubpages(collection._id)).map(toSummary);
+      return (await pages.listSubpages(collection._id)).map((page) =>
+        toSummary(page, collection.properties),
+      );
     },
 
     async listVersions(id: string) {

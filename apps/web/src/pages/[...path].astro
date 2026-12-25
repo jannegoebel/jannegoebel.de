@@ -1,6 +1,6 @@
 ---
 import { resolveUrl } from "../lib/api/resolve.ts";
-import { responseFor } from "../lib/pages.ts";
+import { redirectCaching, responseFor } from "../lib/pages.ts";
 import { PREVIEW_COOKIE } from "../lib/preview.ts";
 import Collection from "../views/Collection.astro";
 
@@ -10,8 +10,11 @@ import Collection from "../views/Collection.astro";
 const token = Astro.cookies.get(PREVIEW_COOKIE)?.value ?? null;
 const { resolved, previewEnded } = await resolveUrl(Astro.url, token);
 if (previewEnded) Astro.cookies.delete(PREVIEW_COOKIE, { path: "/" });
-if (resolved.kind === "redirect")
-  return Astro.redirect(`${resolved.location}${Astro.url.search}`, 301);
+if (resolved.kind === "redirect") {
+  const redirect = Astro.redirect(`${resolved.location}${Astro.url.search}`, 301);
+  redirect.headers.set("Cache-Control", redirectCaching(token !== null && !previewEnded));
+  return redirect;
+}
 const { status, headers } = responseFor(
   resolved.kind,
   "preview" in resolved && resolved.preview !== null,

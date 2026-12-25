@@ -156,7 +156,7 @@ function rehypeContent(options: RenderOptions & { idPrefix: string }) {
       } else if (node.tagName === "a" && isExternal(node.properties.href, site)) {
         node.properties.target = "_blank";
         node.properties.rel = ["noopener", "noreferrer"];
-      } else if (node.tagName === "table") {
+      } else if (node.tagName === "table" && !isScrollBox(parent)) {
         const box: Element = {
           type: "element",
           tagName: "div",
@@ -164,11 +164,17 @@ function rehypeContent(options: RenderOptions & { idPrefix: string }) {
           children: [node],
         };
         parent!.children[index!] = box as ElementContent;
-        return [SKIP, index! + 1];
+        // Again from the box, so the images and links in the cells get their turn too.
+        return [SKIP, index!];
       }
       return undefined;
     });
   };
+}
+
+/** The box a table was already put into. */
+function isScrollBox(node: HastRoot | Element | undefined): boolean {
+  return node?.type === "element" && node.properties.dataScrollX !== undefined;
 }
 
 function imageOf(node: Element, images: Record<string, ResolvedImage>): ResolvedImage | undefined {
