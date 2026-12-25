@@ -410,6 +410,9 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **E1 – Von der Collection bis zur Website**
 - Ablauf nur über die Oberflächen: Multiton „Projekte“ mit Status anlegen und einblenden, Unterseite mit Titelbild, Markdown mit Bild, Galerie und Eigenschaft, veröffentlichen, in Übersicht und Unterseite beider Sprachen sehen, Entwurf ändern, im Draft-Modus sehen, Website unverändert, veröffentlichen, Slug ändern, alter Link leitet um
 - Alle neuen Seiten in vier Geräten und beiden Themes (`onEveryDevice`)
+- Umgesetzt:
+  - E2E `tests/user/collection-flow.spec.ts`, nur über Dashboard und Website (das API räumt am Ende auf): Multiton mit Auswahl „Status“ auf Karten und als Filter anlegen und einblenden; Unterseite mit Titelbild, Teaser und Status, Markdown mit Bild und Alt-Text in beiden Sprachen, Galerie mit zwei Bildern und Eigenschaft-Block; veröffentlichen; Übersicht mit markierter Navigation und Unterseite auf Deutsch und Englisch; Entwurf ändern und speichern, „Im Web ansehen“ öffnet den Draft-Modus im neuen Tab, ein anderer Browser sieht weiter den veröffentlichten Stand; veröffentlichen, die Website zeigt es nach dem Purge; Slug ändern, der alte Link führt auf den neuen
+  - Die neuen Seiten in vier Geräten und beiden Themes: Dashboard in `collections`, `pages` und `blocks.spec.ts`, Website in `website-pages`, `draft-mode` und hier die englische Unterseite
 
 ## Reihenfolge
 
@@ -434,17 +437,17 @@ X2 ─▶ D1 ─▶ D2 ─▶ D3 ───────────────�
 
 ## Fertig, wenn
 
-- [ ] Eine Multiton- und eine Singleton-Collection lassen sich im Dashboard anlegen, einstellen, einblenden und sortieren
-- [ ] Eine Unterseite mit allen 9 Blocks erscheint nach dem Veröffentlichen in Übersicht und Unterseite, in beiden Sprachen unter ihren Slugs
-- [ ] Veröffentlichen ist mit einer fehlenden Übersetzung oder einem leeren Pflichtfeld nicht möglich, und das Dashboard zeigt das Feld
-- [ ] Ein Entwurf ist nur im Draft-Modus sichtbar; dort mit `noindex` und ohne Cache
-- [ ] Nach einer Umbenennung führt der alte Link mit 301 auf den neuen; eine zurückgenommene Unterseite ist eine 404 und lässt sich wieder veröffentlichen
-- [ ] Markdown kann kein HTML und keine Skripte in die Website bringen
-- [ ] Meta, OG, JSON-LD, Sitemap, `robots.txt`, `hreflang` und Canonical stimmen für jede Art von Seite; ein unbekannter Pfad ist eine echte 404
-- [ ] Ein Bild bleibt, solange Entwurf, veröffentlichter Stand oder eine der 20 Versionen es nutzt
-- [ ] `/public/v1` antwortet nur mit Key; der Key steht nur auf dem Server der Website
-- [ ] Jede Route antwortet `anonymous`, `consumer` und `user` wie deklariert
-- [ ] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
+- [x] Eine Multiton- und eine Singleton-Collection lassen sich im Dashboard anlegen, einstellen, einblenden und sortieren
+- [x] Eine Unterseite mit allen 9 Blocks erscheint nach dem Veröffentlichen in Übersicht und Unterseite, in beiden Sprachen unter ihren Slugs
+- [x] Veröffentlichen ist mit einer fehlenden Übersetzung oder einem leeren Pflichtfeld nicht möglich, und das Dashboard zeigt das Feld
+- [x] Ein Entwurf ist nur im Draft-Modus sichtbar; dort mit `noindex` und ohne Cache
+- [x] Nach einer Umbenennung führt der alte Link mit 301 auf den neuen; eine zurückgenommene Unterseite ist eine 404 und lässt sich wieder veröffentlichen
+- [x] Markdown kann kein HTML und keine Skripte in die Website bringen
+- [x] Meta, OG, JSON-LD, Sitemap, `robots.txt`, `hreflang` und Canonical stimmen für jede Art von Seite; ein unbekannter Pfad ist eine echte 404
+- [x] Ein Bild bleibt, solange Entwurf, veröffentlichter Stand oder eine der 20 Versionen es nutzt
+- [x] `/public/v1` antwortet nur mit Key; der Key steht nur auf dem Server der Website
+- [x] Jede Route antwortet `anonymous`, `consumer` und `user` wie deklariert
+- [x] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
 - [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
 
 ## Von dir benötigt
