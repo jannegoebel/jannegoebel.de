@@ -152,7 +152,7 @@ Jeder Block-Typ liegt in `packages/blocks/src/<typ>/` und besteht aus `schema.ts
 - **Live-Vorschau** ohne Reload: Die gemeinsamen Renderer werden per React-Portal in ein iframe auf derselben Origin gerendert, das das CSS der Website lädt. Das CSS ist dadurch isoliert. Die Vorschau rendert in den vier [Referenz-Geräten](#referenz-geräte) (Breite des Geräts, in die freie Fläche skaliert, höchstens 1:1), die Sprache ist umschaltbar
 - **„Im Web ansehen":** Die echte Website zeigt den Entwurf über ein kurzlebiges, signiertes Preview-Token
 - **Ein Datenpfad:** Aus dem gespeicherten Stand wird eine **aufgelöste Page** (Bild-Varianten, Eigenschaften, gerendertes Markdown). Der Code dafür liegt in `packages/blocks`: Für die Website ruft ihn das API auf, für die Vorschau der Browser mit dem Entwurf im Speicher. Gerendert wird beides mit denselben Komponenten
-- **Markdown:** Gespeichert wird Markdown, Bilder darin als `upload:<id>`. Der Editor ist CodeMirror 6 mit der Vorschau daneben, vorbehaltlich der Probe auf dem iPhone ([Phase 4, S1](./phases/4-page-editor.md#design-und-spike))
+- **Markdown:** Gespeichert wird Markdown, Bilder darin als `upload:<id>`. Der Editor ist CodeMirror 6 mit der Vorschau daneben (abgenommen in [Phase 4, S1](./phases/4-page-editor.md#design-und-spike))
 
 ### Navigation
 

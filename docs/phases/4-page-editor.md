@@ -51,7 +51,7 @@ Grundlage ist der Page-Editor aus [Phase 3](./3-collections-pages.md): Block-For
 
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Bibliothek | **CodeMirror 6** mit der Live-Vorschau daneben, vorbehaltlich der Abnahme in S1 | Siehe Vergleich unten |
+| Bibliothek | **CodeMirror 6** mit der Live-Vorschau daneben, abgenommen in S1 | Siehe Vergleich unten |
 | Umfang | Hervorhebung der Syntax, Zeilenumbruch, Undo, ⌘B, ⌘I und ⌘K, Listen setzen sich mit Enter fort. Keine Toolbar, keine Vorschau im Feld | Die Vorschau steht daneben |
 | Bilder | Drag-and-drop, Paste und „Bild einfügen“, auch mehrere auf einmal. Während des Uploads steht an der Stelle ein Platzhalter, der nicht zum Text gehört; `![](upload:<id>)` kommt erst hinein, wenn das Bild `ready` ist | Heute steht die Id sofort im Text. `uploads.sync` lehnt Entwürfe mit unfertigen Bildern ab (`upload_not_ready`), Autosave liefe also bei jedem Upload in einen Fehler |
 | Verwendung | Markdown-Block und Beschreibung einer Collection, wie das heutige Feld; nachgeladen erst mit einem solchen Feld | |
@@ -108,7 +108,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Version ansehen und wiederherstellen; Vorlagen: Liste, leer, Editor, „Als Vorlage speichern“
   - „Nicht gespeichert“ mit Grund: ohne Netz, ungültiges Feld, Konflikt
 - Prüfung: alle Zustände in den vier Referenz-Geräten und beiden Themes; **du gibst sie frei, bevor D2 beginnt**
-- Umgesetzt, Freigabe offen: alle genannten Karten, dazu neu `PageVersions`, `PageVersionPreview`, `PageTemplates`, `PageTemplateEditor` und `TemplateDialogs`. Dabei entschieden:
+- Umgesetzt und am 25.12.2026 freigegeben: alle genannten Karten, dazu neu `PageVersions`, `PageVersionPreview`, `PageTemplates`, `PageTemplateEditor` und `TemplateDialogs`. Dabei entschieden:
   - Spalten zeigen ihre Blocks immer, auch geschlossen; sonst gäbe es beim Ziehen kein Ziel
   - „Im Web ansehen“ sitzt in der Leiste der Vorschau; bei einer alten Version und bei Vorlagen fehlt es
   - Auf dem iPhone hat die Leiste zwei Zeilen: oben Titel und Zustand, unten Status, Menü und „Veröffentlichen“
@@ -124,7 +124,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Fällt durch, wenn eins davon nicht geht: Tippen, Autokorrektur, Auswählen und Diktieren in Safari auf dem iPhone; Paste eines Fotos dort; Label, Fehlertext und Tab zum Verlassen mit Tastatur und VoiceOver; Playwright kann das Feld füllen
 - Nur dann kommt Milkdown an die Reihe, sonst bleibt das `Textarea` mit Drop und Paste der Rückfall
 - Ergebnis hier und in [app.md](../app.md#seiteneditor-und-vorschau) festhalten; **du probierst ihn auf deinem iPhone**
-- Umgesetzt, Probe auf dem iPhone offen:
+- Umgesetzt und am 25.12.2026 auf dem iPhone abgenommen (Tippen, Autokorrektur, Auswählen, Diktieren, Foto einfügen, VoiceOver); es bleibt bei CodeMirror:
   - `src/components/markdown-editor/` mit `@lezer/markdown` direkt; eigener Chunk, 107 kB gzip. `/dev/markdown-editor` liegt außerhalb von `_app` und braucht weder Anmeldung noch API; Uploads sind vorgetäuscht
   - Jede Sprache hat ihren eigenen Editor mit eigenem Undo und eigenen Uploads. Tab verlässt das Feld. Die Auswahl zeichnet der Browser; Autokorrektur und Rechtschreibprüfung, die CodeMirror ausschaltet, sind wieder an
   - Steht neben dem Bild auch Text in der Zwischenablage (Word), gewinnt der Text
@@ -224,7 +224,7 @@ X1, S1, P1 und A1 hängen nicht voneinander ab. Vorschlag für den Anfang: X1 un
 
 ## Von dir benötigt
 
-- **Vor D1:** S1 einmal auf deinem iPhone ausprobieren
-- **Vor D2:** Freigabe der Designs aus X1
+- [x] **Vor D1:** S1 einmal auf deinem iPhone ausprobieren
+- [x] **Vor D2:** Freigabe der Designs aus X1
 
 Nicht nötig in dieser Phase: Zugänge, Accounts oder DNS.
