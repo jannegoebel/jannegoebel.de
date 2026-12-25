@@ -152,6 +152,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A1 – Regeln für Autosave**
 - `revision` beim Veröffentlichen; `revision` steigt, wenn Eigenschaften einen Entwurf anpassen; Blocks mit gelöschter Eigenschaft; `GET /uploads?ids=`
 - Tests: Zwei Tabs, der ältere veröffentlicht und bekommt `page_conflict`; eine Eigenschaft löschen, während ein Entwurf offen ist, ergibt `page_conflict` statt `validation_failed`; derselbe Entwurf neu geladen lässt sich speichern und veröffentlichen, auch mit dem Block; ein Entwurf ohne Werte dieser Eigenschaft behält seine `revision`; ein Singleton lehnt Eigenschaft-Blocks weiter ab
+- Umgesetzt:
+  - `saveDraft` und `publish` prüfen zuerst die `revision`, dann den Inhalt; `publish` prüft sie beim Schreiben noch einmal. Ein veralteter Entwurf ist so immer `page_conflict`
+  - Eine geänderte Eigenschaft fasst nur Entwürfe an, deren Werte sich dadurch ändern
+  - `GET /uploads?ids=a,b` antwortet in der Reihenfolge der Ids, jede einmal, auch mit Uploads, die noch nicht `ready` sind; mehr als 200 ergibt `validation_failed`
+  - Das Dashboard schickt die `revision` beim Veröffentlichen. „Neu laden“ nach einem Konflikt lädt auch die Collection, sonst kennt der Editor die gelöschte Eigenschaft noch
 
 **A2 – Versionen**
 - `blocks` und `changes` in der Liste; Wiederherstellen behält den Slug

@@ -143,7 +143,8 @@ export function createPagesService(dependencies: PagesDependencies) {
 
   /**
    * A draft as the page's kind and collection allow it: the right meta, values of known properties
-   * only, and property blocks only on subpages, for properties that exist.
+   * only, and no property blocks on a singleton. On a subpage one may name a property that is gone:
+   * it shows nothing, and must not keep the rest of the page from being saved.
    */
   function validDraft(page: PageDocument, content: PageContent, definitions: PropertyDefinition[]) {
     const parsed = pageContentSchema(page.kind, definitions).safeParse(content);
@@ -155,11 +156,9 @@ export function createPagesService(dependencies: PagesDependencies) {
         })),
       });
     }
-    const known = new Set(page.kind === "subpage" ? definitions.map(({ id }) => id) : []);
-    const unknown = blocksProperties(parsed.data.blocks).filter((id) => !known.has(id));
-    if (unknown.length > 0) {
+    if (page.kind === "singleton" && blocksProperties(parsed.data.blocks).length > 0) {
       throw PageError("property_not_found", {
-        issues: unknown.map(() => ({ path: "content.blocks", code: "property_not_found" })),
+        issues: [{ path: "content.blocks", code: "property_not_found" }],
       });
     }
     return parsed.data as PageContent;
@@ -376,6 +375,8 @@ export function createPagesService(dependencies: PagesDependencies) {
      */
     async saveDraft(id: string, input: DraftInput): Promise<Page> {
       const page = await findPage(id);
+      // First: an outdated draft may not fit the properties of today, and reloading is the answer.
+      if (page.revision !== input.revision) throw PageError("page_conflict");
       const collection = await collectionOf(page.collectionId);
       const draft = validDraft(page, input.content, collection.properties);
       await checkSlugs(page, draft, "draft");
@@ -393,9 +394,11 @@ export function createPagesService(dependencies: PagesDependencies) {
     /**
      * Copies the draft to what the website shows and keeps it as a version; the 21st version goes,
      * with its hold on uploads. A draft that equals the published state makes no new version.
+     * `revision` is the draft its editor shows: one saved elsewhere since is a `page_conflict`.
      */
-    async publish(id: string): Promise<{ page: Page; changed: boolean }> {
+    async publish(id: string, revision: number): Promise<{ page: Page; changed: boolean }> {
       const page = await findPage(id);
+      if (page.revision !== revision) throw PageError("page_conflict");
       const collection = await collectionOf(page.collectionId);
       const missing = missingOf(page, collection.properties);
       if (missing.length > 0) throw PageError("page_incomplete", { issues: missing.map(issueOf) });
@@ -408,11 +411,13 @@ export function createPagesService(dependencies: PagesDependencies) {
         const now = new Date();
         if (page.kind === "subpage")
           await recordSlugs(page, page.draft.meta as SubpageMeta, session);
-        await pages.update(
-          page._id,
-          { published: { ...page.draft, at: now }, firstPublishedAt: page.firstPublishedAt ?? now },
-          session,
-        );
+        const published = {
+          published: { ...page.draft, at: now },
+          firstPublishedAt: page.firstPublishedAt ?? now,
+        };
+        if (!(await pages.publish(page._id, revision, published, session))) {
+          throw PageError("page_conflict");
+        }
         await uploads.sync(pageRefs(page._id).published, used, { session });
 
         const latest = await versions.latest(page._id, session);
@@ -548,7 +553,6 @@ export function createPagesService(dependencies: PagesDependencies) {
 
     async createTemplate(collectionId: string, input: TemplateInput): Promise<Template> {
       const collection = await findMultiton(collectionId);
-      checkTemplateProperties(input.blocks, collection);
       const now = new Date();
       const template: TemplateDocument = {
         _id: new ObjectId(),
@@ -567,7 +571,6 @@ export function createPagesService(dependencies: PagesDependencies) {
 
     async updateTemplate(id: string, input: TemplateInput): Promise<Template> {
       const template = await findTemplate(id);
-      checkTemplateProperties(input.blocks, (await collections.findById(template.collectionId))!);
       const updated = await transaction(async (session) => {
         await uploads.sync(templateRef(template._id), blocksUploads(input.blocks), { session });
         return templates.update(template._id, input, session);
@@ -588,16 +591,6 @@ export function createPagesService(dependencies: PagesDependencies) {
     const template = await templates.find(parseId(id, "template_not_found"));
     if (!template) throw PageError("template_not_found");
     return template;
-  }
-
-  function checkTemplateProperties(blocks: Block[], collection: CollectionDocument) {
-    const known = new Set(collection.properties.map(({ id }) => id));
-    const unknown = blocksProperties(blocks).filter((id) => !known.has(id));
-    if (unknown.length > 0) {
-      throw PageError("property_not_found", {
-        issues: unknown.map(() => ({ path: "blocks", code: "property_not_found" })),
-      });
-    }
   }
 }
 

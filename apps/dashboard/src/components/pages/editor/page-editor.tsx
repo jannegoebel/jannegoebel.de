@@ -326,7 +326,10 @@ export function PageEditor({
       return;
     }
     try {
-      const { data } = await publish.mutateAsync({ path: { id: page.id } });
+      const { data } = await publish.mutateAsync({
+        path: { id: page.id },
+        body: { revision: current.revision },
+      });
       answered(data);
       toast.success(t("pages.editor.publishedToast"), {
         description: t("pages.editor.publishedText", { title }),

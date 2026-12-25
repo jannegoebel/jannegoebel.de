@@ -129,7 +129,7 @@ t.test("a subpage from its collection to the website and out again", async (t) =
   });
   const draft = await data("PUT", `/pages/${page.id}/draft`, { revision: 0, content: content("") });
   t.match(draft.missing, [{ path: "blocks.0.source", language: "en", reason: "image_alt" }]);
-  const refused = await dashboard("POST", `/pages/${page.id}/publish`);
+  const refused = await dashboard("POST", `/pages/${page.id}/publish`, { revision: 1 });
   t.same(
     [refused.statusCode, refused.json().message, refused.json().issues],
     [422, "page_incomplete", [{ path: "blocks.0.source.en", code: "image_alt" }]],
@@ -137,7 +137,8 @@ t.test("a subpage from its collection to the website and out again", async (t) =
   t.match(await resolve("/projekte/personal-v2"), { kind: "not_found" }, "only a draft so far");
 
   await data("PUT", `/pages/${page.id}/draft`, { revision: 1, content: content("Home page") });
-  t.equal((await dashboard("POST", `/pages/${page.id}/publish`)).json().message, "page_published");
+  const publication = await dashboard("POST", `/pages/${page.id}/publish`, { revision: 2 });
+  t.equal(publication.json().message, "page_published");
 
   // The website shows it in both languages, in the overview and the sitemap.
   const overview = await resolve("/en/projects");
@@ -163,11 +164,11 @@ t.test("a subpage from its collection to the website and out again", async (t) =
 
   // A new slug: the old address leads straight to the new one.
   const published = await data("GET", `/pages/${page.id}`);
-  await data("PUT", `/pages/${page.id}/draft`, {
+  const { revision } = await data("PUT", `/pages/${page.id}/draft`, {
     revision: published.revision,
     content: { ...published.draft, meta: { ...published.draft.meta, slug: both("website") } },
   });
-  await data("POST", `/pages/${page.id}/publish`);
+  await data("POST", `/pages/${page.id}/publish`, { revision });
   t.same(await resolve("/projekte/personal-v2"), {
     kind: "redirect",
     location: "/projekte/website",

@@ -1,5 +1,6 @@
 import { type PropertyDefinition, pruneValues } from "@jg/content";
 import type { ClientSession, Db, ObjectId } from "mongodb";
+import { isDeepStrictEqual } from "node:util";
 import type { PageDocument, TemplateDocument, VersionDocument } from "./schemas.ts";
 
 export function createPagesRepository(database: Db) {
@@ -49,12 +50,27 @@ export function createPagesRepository(database: Db) {
         { $set: { ...changes, updatedAt: new Date() }, $inc: { revision: 1 } },
         { returnDocument: "after", session },
       ),
+    /** Publishes only what nobody changed since `revision`; false if somebody did. */
+    publish: async (
+      id: ObjectId,
+      revision: number,
+      changes: Pick<PageDocument, "published" | "firstPublishedAt">,
+      session: ClientSession,
+    ) => {
+      const { matchedCount } = await collection.updateOne(
+        { _id: id, revision },
+        { $set: { ...changes, updatedAt: new Date() }, $inc: { revision: 1 } },
+        { session },
+      );
+      return matchedCount === 1;
+    },
     setOrder: async (id: ObjectId, order: number, session: ClientSession) => {
       await collection.updateOne({ _id: id }, { $set: { order } }, { session });
     },
     /**
      * Fits the drafts' values to changed definitions; published states keep theirs, and the
-     * website shows only what the definitions still know.
+     * website shows only what the definitions still know. A draft that changes gets a new
+     * revision, so an editor that has it open reloads instead of saving the old values again.
      */
     pruneDraftProperties: async (
       collectionId: ObjectId,
@@ -66,9 +82,13 @@ export function createPagesRepository(database: Db) {
         .toArray();
       for (const page of pages) {
         const properties = pruneValues(page.draft.properties, definitions);
+        if (isDeepStrictEqual(properties, page.draft.properties)) continue;
         await collection.updateOne(
           { _id: page._id },
-          { $set: { "draft.properties": properties, updatedAt: new Date() } },
+          {
+            $set: { "draft.properties": properties, updatedAt: new Date() },
+            $inc: { revision: 1 },
+          },
           { session },
         );
       }

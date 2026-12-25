@@ -5,7 +5,7 @@ export const PageError = defineErrors({
   version_not_found: 404,
   template_not_found: 404,
   previous_slug_not_found: 404,
-  /** Saved meanwhile, e.g. in another tab: reload, the draft here is not saved. */
+  /** Changed meanwhile, e.g. in another tab: reload, the draft here is not saved. */
   page_conflict: 409,
   /** Discard and unpublish need a published state. */
   page_not_published: 409,
@@ -19,6 +19,6 @@ export const PageError = defineErrors({
   collection_not_multiton: 409,
   /** A translation or a required field is missing; issues name them. */
   page_incomplete: 422,
-  /** A property block or value names a property the collection does not have. */
+  /** A property block on a singleton, which has no properties. */
   property_not_found: 422,
 });

@@ -6,6 +6,7 @@ import { signedIn } from "../../helpers/auth.ts";
 import { fakeObjectStore } from "../../helpers/storage.ts";
 import {
   getUpload,
+  insertReady,
   postComplete,
   postUpload,
   putImage,
@@ -125,6 +126,36 @@ t.test("unknown and malformed ids are not found", async (t) => {
       `complete ${id}`,
     );
   }
+});
+
+t.test("several uploads are read at once, in the order asked for", async (t) => {
+  const { app, cookie, storage } = await setUp(t);
+  const list = async (ids: string[]) =>
+    app.inject({
+      url: "/internal/v1/uploads",
+      query: { ids: ids.join(",") },
+      headers: { cookie: cookie! },
+    });
+  const ready = await insertReady(app, storage);
+  const { upload: pending } = (await postUpload(app, cookie, JPEG)).json().data;
+  const unknown = "0123456789abcdef01234567";
+
+  const response = await list([pending.id, unknown, ready.id, "nope", pending.id]);
+  t.equal(response.statusCode, 200);
+  t.match(response.json().data, [
+    { id: pending.id, state: "pending", image: null },
+    { id: ready.id, state: "ready", image: { id: ready.id } },
+  ]);
+  t.equal(response.json().data.length, 2, "each once, unknown ones left out");
+  t.same((await list([])).json().data, []);
+
+  t.same((await list(Array(200).fill(unknown))).json().data, []);
+  t.equal((await list(Array(201).fill(unknown))).json().message, "validation_failed");
+  t.equal(
+    (await app.inject({ url: "/internal/v1/uploads", headers: { cookie: cookie! } })).statusCode,
+    400,
+  );
+  t.equal((await app.inject({ url: `/internal/v1/uploads?ids=${unknown}` })).statusCode, 401);
 });
 
 t.test("without storage, announcing answers storage_unavailable", async (t) => {

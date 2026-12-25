@@ -44,11 +44,11 @@ test("draft mode: drafts only with the cookie, the strip ends it, an old token s
       ...shown.draft,
       blocks: [text("text", de, en)],
     });
-    await api(page, "put", `/pages/${shown.id}/draft`, {
+    const { revision } = await api(page, "put", `/pages/${shown.id}/draft`, {
       revision: shown.revision,
       content: content("Veröffentlichter Text.", "Published text."),
     });
-    await api(page, "post", `/pages/${shown.id}/publish`);
+    await api(page, "post", `/pages/${shown.id}/publish`, { revision });
     const published = (await (await page.request.get(`${API}/pages/${shown.id}`)).json()).data;
     await api(page, "put", `/pages/${shown.id}/draft`, {
       revision: published.revision,

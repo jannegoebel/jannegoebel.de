@@ -13,6 +13,7 @@ import {
   PageSchema,
   PageSummarySchema,
   PreviousSlugParamsSchema,
+  PublicationSchema,
   TemplateInputSchema,
   TemplateSchema,
   VersionParamsSchema,
@@ -146,14 +147,19 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Pages"],
         summary: "Publish the draft and keep it as a version; needs both languages",
         params: IdParamsSchema,
+        body: PublicationSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("page_incomplete", "slug_taken")),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "page_incomplete", "slug_taken"),
+          ),
         },
       },
     },
     async (request) => {
-      const { page, changed } = await app.pages.publish(request.params.id);
+      const { page, changed } = await app.pages.publish(request.params.id, request.body.revision);
       if (changed) await audit("page.published")(request);
       return success(page, changed ? "page_published" : "page_unchanged");
     },
@@ -333,12 +339,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         body: TemplateInputSchema,
         response: {
           200: ResultSchemaOf(TemplateSchema),
-          ...errorResponses(
-            write,
-            collectionErrors,
-            PageError.only("property_not_found"),
-            uploadErrors,
-          ),
+          ...errorResponses(write, collectionErrors, uploadErrors),
         },
       },
     },
@@ -358,11 +359,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         body: TemplateInputSchema,
         response: {
           200: ResultSchemaOf(TemplateSchema),
-          ...errorResponses(
-            write,
-            PageError.only("template_not_found", "property_not_found"),
-            uploadErrors,
-          ),
+          ...errorResponses(write, PageError.only("template_not_found"), uploadErrors),
         },
       },
     },

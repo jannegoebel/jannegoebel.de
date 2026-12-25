@@ -1,7 +1,16 @@
 import type { PropertyDefinition } from "@jg/content";
 import { ObjectId } from "mongodb";
 import t from "tap";
+import { createCollectionsRepository } from "../../../src/modules/collections/repository.ts";
 import { dayOf } from "../../../src/modules/pages/day.ts";
+import {
+  createPagesRepository,
+  createTemplatesRepository,
+  createVersionsRepository,
+} from "../../../src/modules/pages/repository.ts";
+import type { PageContent } from "../../../src/modules/pages/schemas.ts";
+import { createPagesService } from "../../../src/modules/pages/service.ts";
+import { createSlugHistoryRepository } from "../../../src/modules/slug-history/repository.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";
 import { fakeObjectStore } from "../../helpers/storage.ts";
@@ -53,7 +62,12 @@ async function setUp(test: Test) {
   const subpage = (title = both("Personal v2"), template?: string) =>
     data("POST", `/collections/${projects.id}/pages`, { title, ...(template && { template }) });
   const image = async () => (await insertReady(app, storage)).id;
-  return { app, call, data, projects, subpage, image };
+  /** Publishes the draft as it is now, or as it was at `revision`. */
+  const publish = async (id: string, revision?: number) =>
+    call("POST", `/pages/${id}/publish`, {
+      revision: revision ?? (await data("GET", `/pages/${id}`)).revision,
+    });
+  return { app, call, data, projects, subpage, image, publish };
 }
 
 /** A complete draft: everything both languages need. */
@@ -124,6 +138,96 @@ t.test("a draft is saved with its revision; a stale one is refused", async (t) =
   );
 });
 
+t.test(
+  "publishing takes the draft its editor saw, not one saved in another tab since",
+  async (t) => {
+    const { call, data, subpage, publish } = await setUp(t);
+    const page = await subpage();
+    const save = (revision: number, content: object) =>
+      data("PUT", `/pages/${page.id}/draft`, { revision, content });
+    const older = await save(0, complete(page));
+    const newer = await save(older.revision, complete(page, { blocks: [] }));
+
+    const refused = await publish(page.id, older.revision);
+    t.same([refused.statusCode, refused.json().message], [409, "page_conflict"]);
+    t.equal((await data("GET", `/pages/${page.id}`)).published, null, "nothing was published");
+    t.same(await data("GET", `/pages/${page.id}/versions`), []);
+
+    t.equal((await publish(page.id, newer.revision)).json().message, "page_published");
+    const again = await publish(page.id, newer.revision);
+    t.equal(again.json().message, "page_conflict", "publishing is a change, too");
+    t.equal((await call("POST", `/pages/${page.id}/publish`, {})).statusCode, 400);
+  },
+);
+
+t.test("a save that comes in between is not lost, whether saving or publishing", async (t) => {
+  const { app, data, subpage } = await setUp(t);
+  const page = await subpage();
+  const database = app.mongo.database;
+  const collections = createCollectionsRepository(database);
+  let revision = 0;
+  // Saves once more between the service's first look at the page and its own write.
+  const between = async () => {
+    revision = (await data("PUT", `/pages/${page.id}/draft`, { revision, content: complete(page) }))
+      .revision;
+  };
+  const slow = createPagesService({
+    client: app.mongo.client,
+    pages: createPagesRepository(database),
+    versions: createVersionsRepository(database),
+    templates: createTemplatesRepository(database),
+    slugHistory: createSlugHistoryRepository(database),
+    uploads: app.uploads,
+    collections: {
+      ...collections,
+      findById: async (id, session) => {
+        // Only before the transaction, which looks the collection up again.
+        if (!session) await between();
+        return collections.findById(id, session);
+      },
+    },
+  });
+  const content = complete(page, { blocks: [] }) as unknown as PageContent;
+  await t.rejects(slow.saveDraft(page.id, { revision, content }), { code: "page_conflict" });
+  await t.rejects(slow.publish(page.id, revision), { code: "page_conflict" });
+  t.match(await data("GET", `/pages/${page.id}`), {
+    revision: 2,
+    state: "draft",
+    draft: { blocks: [{ id: "h" }, { id: "p" }] },
+  });
+});
+
+t.test("a property deleted while a draft is open: reload, then save and publish", async (t) => {
+  const { call, data, subpage, publish, projects } = await setUp(t);
+  const open = await subpage();
+  const untouched = await subpage(both("Ohne Werte", "Without values"));
+  const save = (page: { id: string }, revision: number, content: object) =>
+    call("PUT", `/pages/${page.id}/draft`, { revision, content });
+  const { revision } = (await save(open, 0, complete(open))).json().data;
+  // Its block shows the status, but it has no value of its own.
+  const content = { ...complete(untouched), properties: {} };
+  const without = (await save(untouched, 0, content)).json().data;
+
+  await call("PUT", `/collections/${projects.id}/properties`, { properties: [ROLE] });
+  t.equal(
+    (await save(open, revision, complete(open))).json().message,
+    "page_conflict",
+    "not validation_failed, which reloading would not explain",
+  );
+  t.equal((await publish(open.id, revision)).json().message, "page_conflict");
+
+  const reloaded = await data("GET", `/pages/${open.id}`);
+  t.same(reloaded.draft.properties, { role: both("Entwicklung", "Development") });
+  t.match(reloaded.draft.blocks, [{ id: "h" }, { id: "p", property: "status" }], "still there");
+  const saved = await save(open, reloaded.revision, reloaded.draft);
+  t.equal(saved.json().message, "draft_saved", "its block may name what is gone");
+  t.equal((await publish(open.id)).json().message, "page_published");
+
+  const same = await data("GET", `/pages/${untouched.id}`);
+  t.same([same.revision, same.updatedAt], [without.revision, without.updatedAt], "not changed");
+  t.equal((await save(untouched, without.revision, content)).statusCode, 200);
+});
+
 t.test("a draft fits its kind and collection", async (t) => {
   const { call, data, subpage } = await setUp(t);
   const page = await subpage();
@@ -132,10 +236,6 @@ t.test("a draft fits its kind and collection", async (t) => {
 
   const unknownValue = await save(complete(page, { properties: { gone: 1 } }));
   t.equal(unknownValue.json().message, "validation_failed");
-  const unknownBlock = await save(
-    complete(page, { blocks: [{ id: "x", type: "property", property: "gone" }] }),
-  );
-  t.same([unknownBlock.statusCode, unknownBlock.json().message], [422, "property_not_found"]);
   const badSlug = await save(
     complete(page, { meta: { ...page.draft.meta, slug: both("Personal V2") } }),
   );
@@ -172,7 +272,7 @@ t.test("a draft fits its kind and collection", async (t) => {
 });
 
 t.test("publishing needs both languages and every required field", async (t) => {
-  const { call, subpage } = await setUp(t);
+  const { call, subpage, publish } = await setUp(t);
   const page = await subpage();
   await call("PUT", `/pages/${page.id}/draft`, {
     revision: 0,
@@ -182,7 +282,7 @@ t.test("publishing needs both languages and every required field", async (t) => 
       properties: { role: both("Entwicklung", "") },
     }),
   });
-  const refused = await call("POST", `/pages/${page.id}/publish`);
+  const refused = await publish(page.id);
   t.equal(refused.statusCode, 422);
   t.same(refused.json().issues, [
     { path: "meta.teaser.en", code: "translation" },
@@ -196,20 +296,20 @@ t.test("publishing needs both languages and every required field", async (t) => 
 });
 
 t.test("publishing copies the draft, keeps a version and holds the images", async (t) => {
-  const { app, call, data, subpage, image } = await setUp(t);
+  const { app, call, data, subpage, image, publish } = await setUp(t);
   const page = await subpage();
   const cover = await image();
   await call("PUT", `/pages/${page.id}/draft`, {
     revision: 0,
     content: complete(page, { meta: { ...complete(page).meta, cover } }),
   });
-  const published = await call("POST", `/pages/${page.id}/publish`);
+  const published = await publish(page.id);
   t.equal(published.json().message, "page_published");
   const result = published.json().data;
   t.match(result, { state: "published", published: { meta: { cover } } });
   t.ok(result.firstPublishedAt);
 
-  const again = await call("POST", `/pages/${page.id}/publish`);
+  const again = await publish(page.id);
   t.equal(again.json().message, "page_unchanged", "nothing new, no new version");
   const versions = await data("GET", `/pages/${page.id}/versions`);
   t.same(
@@ -230,11 +330,11 @@ t.test("publishing copies the draft, keeps a version and holds the images", asyn
 });
 
 t.test("a changed draft, discarded, is the published state again", async (t) => {
-  const { call, subpage } = await setUp(t);
+  const { call, subpage, publish } = await setUp(t);
   const page = await subpage();
   t.equal((await call("POST", `/pages/${page.id}/discard`)).json().message, "page_not_published");
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) });
-  await call("POST", `/pages/${page.id}/publish`);
+  await publish(page.id);
   const current = (await call("GET", `/pages/${page.id}`)).json().data;
   const changed = await call("PUT", `/pages/${page.id}/draft`, {
     revision: current.revision,
@@ -246,11 +346,11 @@ t.test("a changed draft, discarded, is the published state again", async (t) => 
 });
 
 t.test("discarding leaves out values the collection no longer knows", async (t) => {
-  const { call, subpage } = await setUp(t);
+  const { call, subpage, publish } = await setUp(t);
   const page = await subpage();
   const content = complete(page, { blocks: [] });
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content });
-  await call("POST", `/pages/${page.id}/publish`);
+  await publish(page.id);
   await call("PUT", `/collections/${page.collectionId}/properties`, {
     properties: [{ ...ROLE, translatable: false }],
   });
@@ -265,7 +365,7 @@ t.test("discarding leaves out values the collection no longer knows", async (t) 
 });
 
 t.test("only the newest 20 versions stay, and their images with them", async (t) => {
-  const { app, call, data, subpage, image } = await setUp(t);
+  const { app, call, data, subpage, image, publish } = await setUp(t);
   const page = await subpage();
   const first = await image();
   let revision = 0;
@@ -285,7 +385,7 @@ t.test("only the newest 20 versions stay, and their images with them", async (t)
       content: complete(page, { blocks }),
     });
     revision = saved.json().data.revision;
-    revision = (await call("POST", `/pages/${page.id}/publish`)).json().data.revision;
+    revision = (await publish(page.id)).json().data.revision;
   }
   const versions = await data("GET", `/pages/${page.id}/versions`);
   t.equal(versions.length, 20);
@@ -294,7 +394,7 @@ t.test("only the newest 20 versions stay, and their images with them", async (t)
 });
 
 t.test("restoring a version makes it the draft and holds its images again", async (t) => {
-  const { app, call, data, subpage, image } = await setUp(t);
+  const { app, call, data, subpage, image, publish } = await setUp(t);
   const page = await subpage();
   const old = await image();
   const blocks = (id: string) => [
@@ -313,7 +413,7 @@ t.test("restoring a version makes it the draft and holds its images again", asyn
       content: complete(page, { blocks: blocks(old) }),
     })
   ).json().data.revision;
-  revision = (await call("POST", `/pages/${page.id}/publish`)).json().data.revision;
+  revision = (await publish(page.id)).json().data.revision;
   const next = await image();
   revision = (
     await call("PUT", `/pages/${page.id}/draft`, {
@@ -321,7 +421,7 @@ t.test("restoring a version makes it the draft and holds its images again", asyn
       content: complete(page, { blocks: blocks(next) }),
     })
   ).json().data.revision;
-  await call("POST", `/pages/${page.id}/publish`);
+  await publish(page.id);
   t.equal((await storedUpload(app, old))?.refs.length, 1, "only version 1 holds the old one");
 
   // The status option went meanwhile: the version's value does not come back with it.
@@ -347,12 +447,12 @@ t.test("restoring a version makes it the draft and holds its images again", asyn
 t.test(
   "a published slug that changes leaves its old address, while the website shows it",
   async (t) => {
-    const { call, data, subpage } = await setUp(t);
+    const { call, data, subpage, publish } = await setUp(t);
     const page = await subpage();
     let revision = (
       await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) })
     ).json().data.revision;
-    revision = (await call("POST", `/pages/${page.id}/publish`)).json().data.revision;
+    revision = (await publish(page.id)).json().data.revision;
     const renamed = complete(page, {
       meta: { ...complete(page).meta, slug: both("website", "personal-v2") },
     });
@@ -363,7 +463,7 @@ t.test(
       [],
       "a draft's slug leaves nothing",
     );
-    const published = (await call("POST", `/pages/${page.id}/publish`)).json().data;
+    const published = (await publish(page.id)).json().data;
     t.same(
       published.previousSlugs.map(
         ({ language, slug }: { language: string; slug: string }) => `${language}:${slug}`,
@@ -384,7 +484,7 @@ t.test(
 );
 
 t.test("unpublishing takes a subpage off the website; deleting releases everything", async (t) => {
-  const { app, call, data, subpage, image, projects } = await setUp(t);
+  const { app, call, data, subpage, image, projects, publish } = await setUp(t);
   const page = await subpage();
   const cover = await image();
   await call("PUT", `/pages/${page.id}/draft`, {
@@ -392,7 +492,7 @@ t.test("unpublishing takes a subpage off the website; deleting releases everythi
     content: complete(page, { meta: { ...complete(page).meta, cover } }),
   });
   t.equal((await call("POST", `/pages/${page.id}/unpublish`)).json().message, "page_not_published");
-  await call("POST", `/pages/${page.id}/publish`);
+  await publish(page.id);
 
   const unpublished = (await call("POST", `/pages/${page.id}/unpublish`)).json().data;
   t.match(unpublished, { state: "draft", published: null });
@@ -486,11 +586,13 @@ t.test("templates give new subpages their blocks, with ids of their own", async 
     [template.id],
   );
 
-  const unknown = await call("POST", `/collections/${projects.id}/templates`, {
-    name: "X",
-    blocks: [{ id: "p", type: "property", property: "gone" }],
-  });
-  t.equal(unknown.json().message, "property_not_found");
+  // The collection may lose a property that a template shows: it stays, and can be saved.
+  const stale = { name: "X", blocks: [{ id: "p", type: "property", property: "gone" }] };
+  const withGone = await call("POST", `/collections/${projects.id}/templates`, stale);
+  t.equal(withGone.json().message, "template_created");
+  const changed = await call("PUT", `/templates/${withGone.json().data.id}`, stale);
+  t.equal(changed.json().message, "template_updated");
+  t.equal((await call("DELETE", `/templates/${withGone.json().data.id}`)).statusCode, 200);
   const otherTemplate = await call("POST", `/collections/${projects.id}/pages`, {
     title: both("X"),
     template: new ObjectId().toHexString(),
@@ -522,7 +624,7 @@ t.test("templates and subpages belong to multitons", async (t) => {
 });
 
 t.test("deleting a collection takes its pages, versions and templates", async (t) => {
-  const { app, call, data } = await setUp(t);
+  const { app, call, data, publish } = await setUp(t);
   const about = await data("POST", "/collections", {
     type: "singleton",
     label: both("Über mich"),
@@ -530,7 +632,7 @@ t.test("deleting a collection takes its pages, versions and templates", async (t
   });
   const singleton = await data("GET", `/pages/${about.pageId}`);
   await call("PUT", `/pages/${about.pageId}/draft`, { revision: 0, content: singleton.draft });
-  await call("POST", `/pages/${about.pageId}/publish`);
+  await publish(about.pageId);
   t.equal(await app.mongo.database.collection("page-versions").countDocuments(), 1);
   await call("DELETE", `/collections/${about.id}`);
   t.equal(await app.mongo.database.collection("page-versions").countDocuments(), 0);
@@ -543,10 +645,10 @@ t.test("deleting a collection takes its pages, versions and templates", async (t
 });
 
 t.test("publishing, unpublishing, deleting and restoring are in the audit log", async (t) => {
-  const { app, call, data, subpage } = await setUp(t);
+  const { app, call, data, subpage, publish } = await setUp(t);
   const page = await subpage();
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) });
-  await call("POST", `/pages/${page.id}/publish`);
+  await publish(page.id);
   const [version] = await data("GET", `/pages/${page.id}/versions`);
   await call("POST", `/pages/${page.id}/versions/${version.id}/restore`);
   await call("POST", `/pages/${page.id}/unpublish`);
@@ -561,10 +663,10 @@ t.test("publishing, unpublishing, deleting and restoring are in the audit log", 
 t.test(
   "slugs stay free of the published ones, and a title without letters still gets one",
   async (t) => {
-    const { call, subpage } = await setUp(t);
+    const { call, subpage, publish } = await setUp(t);
     const first = await subpage(both("Personal v2"));
     await call("PUT", `/pages/${first.id}/draft`, { revision: 0, content: complete(first) });
-    await call("POST", `/pages/${first.id}/publish`);
+    await publish(first.id);
     const second = await subpage(both("Personal v2"));
     t.same(second.draft.meta.slug, both("personal-v2-2"), "the published slug counts");
     const taken = await call("PUT", `/pages/${second.id}/draft`, {

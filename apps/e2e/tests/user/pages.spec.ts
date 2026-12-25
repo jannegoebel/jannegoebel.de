@@ -152,6 +152,20 @@ test("pages: edit, save, publish, discard and unpublish; a second tab is a confl
     ).toBeVisible();
     await page.getByRole("button", { name: "Verwerfen" }).click();
 
+    // A property deleted meanwhile is a conflict, too; what was typed can be saved after it.
+    const [status] = (await (await page.request.get(`${API}/collections/${collection.id}`)).json())
+      .data.properties;
+    await expect(featured).toBeVisible();
+    await api(page, "put", `/collections/${collection.id}/properties`, { properties: [status] });
+    await field(page, "Teaser").fill("Nach der Eigenschaft.");
+    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await conflict.getByRole("button", { name: "Neu laden" }).click();
+    await expect(featured).toBeHidden();
+    await page.getByRole("button", { name: "Wiederherstellen" }).click();
+    await expect(field(page, "Teaser")).toHaveValue("Nach der Eigenschaft.");
+    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await expect(saveStatus(page)).toHaveText("Gespeichert");
+
     // Unpublishing leaves a draft; deleting goes back to the list.
     await page.getByRole("button", { name: "Weitere Aktionen" }).click();
     await page.getByRole("menuitem", { name: "Veröffentlichung zurücknehmen" }).click();

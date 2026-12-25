@@ -67,7 +67,12 @@ function PageRoute() {
         onTab={(next: EditorTab) =>
           void navigate({ search: next === "content" ? {} : { tab: next }, replace: true })
         }
-        onReload={() => void page.refetch().then(() => setGeneration((count) => count + 1))}
+        // The collection as well: a property deleted meanwhile is what may have changed the page.
+        onReload={() =>
+          void Promise.all([collection.refetch(), page.refetch()]).then(() =>
+            setGeneration((count) => count + 1),
+          )
+        }
       />
     </EditLanguageProvider>
   );

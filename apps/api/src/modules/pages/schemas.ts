@@ -28,7 +28,7 @@ export type PageDocument = {
   published: (PageContent & { at: Date }) | null;
   /** The day without `publishedAt` stands for. */
   firstPublishedAt: Date | null;
-  /** Grows with every saved draft, so two tabs cannot overwrite each other unseen. */
+  /** Grows with every change, so two tabs cannot overwrite or publish each other unseen. */
   revision: number;
   /** The place in a multiton sorted by hand. */
   order: number;
@@ -112,7 +112,9 @@ export const PageSchema = z
     state: z.enum(PAGE_STATES).meta({
       description: "draft: never published; changed: the draft differs from what is published",
     }),
-    revision: z.int().meta({ description: "Send it with the next draft" }),
+    revision: z.int().meta({
+      description: "Send it with the next draft and to publish; grows with every change",
+    }),
     draft: PageContentSchema,
     published: PublishedContentSchema.nullable(),
     firstPublishedAt: z.iso.datetime().nullable(),
@@ -145,6 +147,12 @@ export const DraftInputSchema = z
   })
   .meta({ id: "PageDraft" });
 export type DraftInput = z.infer<typeof DraftInputSchema>;
+
+export const PublicationSchema = z
+  .strictObject({
+    revision: z.int().min(0).meta({ description: "Of the draft to publish, as it was last seen" }),
+  })
+  .meta({ id: "PagePublication" });
 
 export const NewSubpageSchema = z
   .strictObject({
