@@ -13,7 +13,8 @@
     "lint": "oxlint --config ../../.oxlintrc.json",
     "format": "oxfmt --config ../../.oxfmtrc.json",
     "format:check": "oxfmt --check --config ../../.oxfmtrc.json",
-    "check": "pnpm check:types && pnpm lint && pnpm format:check"
+    "check": "pnpm check:types && pnpm lint && pnpm format:check && pnpm test",
+    "test": "node --test 'test/**/*.test.ts'"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

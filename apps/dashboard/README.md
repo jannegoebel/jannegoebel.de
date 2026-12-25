@@ -71,6 +71,10 @@ TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler
 
 `MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
 
+## Block-Liste
+
+`src/components/blocks/` ist der Tab „Inhalt“ einer Page. `BlockList` hält, was offen ist und gezogen wird; `block-tree.ts` ändert die Blocks (Page und Spalten) mit reinen Funktionen, `block-drag.ts` findet die Einfügestelle. Formulare ordnen ihre Felder nach der eigenen Breite an (`@container`), nicht nach dem Fenster.
+
 ## Sprachen
 
 Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Vor der Anmeldung kommt die Sprache aus dem Browser, Fallback ist Deutsch; danach die des Kontos. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.
@@ -79,12 +83,13 @@ Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.
 
-| Skript                   | Was es tut                                           |
-| ------------------------ | ---------------------------------------------------- |
-| `dev`                    | Vite-Dev-Server                                      |
-| `build`                  | Typprüfung und Produktions-Build nach `dist`         |
-| `preview`                | Liefert den Build auf demselben Port aus             |
-| `check:types`            | Typprüfung von `src`, `vite.config.ts` und `plugins` |
-| `lint`                   | oxlint mit der Konfiguration an der Wurzel           |
-| `format`, `format:check` | oxfmt, schreibend oder prüfend                       |
-| `check`                  | Typen, Lint und Format                               |
+| Skript                   | Was es tut                                                               |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `dev`                    | Vite-Dev-Server                                                          |
+| `build`                  | Typprüfung und Produktions-Build nach `dist`                             |
+| `preview`                | Liefert den Build auf demselben Port aus                                 |
+| `check:types`            | Typprüfung von `src`, `vite.config.ts`, `plugins` und `test`             |
+| `lint`                   | oxlint mit der Konfiguration an der Wurzel                               |
+| `format`, `format:check` | oxfmt, schreibend oder prüfend                                           |
+| `test`                   | Unit-Tests aus `test/` mit `node --test`; dort gilt der Alias `@/` nicht |
+| `check`                  | Typen, Lint, Format und Unit-Tests                                       |

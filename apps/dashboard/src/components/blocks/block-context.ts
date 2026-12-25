@@ -17,8 +17,8 @@ export type BlockFormContext = {
   multiton: boolean;
   /** The field "Go to field" leads to, so forms open what hides it (a gallery image, a column block). */
   reveal: { path: string } | null;
-  /** Moves the focus to a field or block, by path, once it is shown. */
-  focus: (path: string) => void;
+  /** Moves the focus to a field or block, by path, once it is shown; opens it unless told not to. */
+  focus: (path: string, open?: boolean) => void;
 };
 
 export const BlockContext = createContext<BlockFormContext | null>(null);

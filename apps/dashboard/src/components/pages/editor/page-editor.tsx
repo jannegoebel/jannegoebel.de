@@ -228,8 +228,8 @@ export function PageEditor({
     return () => cancelAnimationFrame(frame);
   }, [focusTarget, tab]);
 
-  const focusField = (path: string) => {
-    setReveal({ path });
+  const focusField = (path: string, open = true) => {
+    if (open) setReveal({ path });
     setFocusTarget(path);
   };
 
@@ -633,7 +633,8 @@ export function PageEditor({
               </Button>
             </ActionAlert>
           )}
-          <TabsContent value="content" className="flex flex-col gap-4">
+          {/* Stays while the other tab shows, with its open block, its undo and its uploads. */}
+          <TabsContent value="content" keepMounted className="flex flex-col gap-4">
             <BlockContext value={blockContext}>
               <BlockList key={resets} blocks={draft.blocks as Block[]} onBlocks={onBlocks} />
             </BlockContext>

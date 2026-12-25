@@ -228,7 +228,7 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
 
       {item && current !== null ? (
         <div className="flex flex-col gap-4 border-l-2 border-primary pl-3">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 @min-[30rem]:grid-cols-2">
             <LocalizedField
               id={fieldId(`${itemPath}.alt`)}
               label={t("blocks.gallery.alt", { number: current + 1 })}

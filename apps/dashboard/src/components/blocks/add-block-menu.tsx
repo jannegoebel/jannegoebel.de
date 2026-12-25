@@ -17,11 +17,12 @@ import { BLOCK_ICONS, newBlockId } from "./block-types.tsx";
  * "Block" (+): the types as a menu; a new block comes empty, with sensible choices preset. In a
  * column there are no columns; the property block needs a multiton with a property to show.
  */
-export function AddBlockMenu<T extends Block>({
+export function AddBlockMenu({
   inColumn = false,
   label,
   variant = "outline",
   className,
+  disabled,
   onAdd,
 }: {
   inColumn?: boolean;
@@ -29,7 +30,8 @@ export function AddBlockMenu<T extends Block>({
   label?: string;
   variant?: "outline" | "ghost";
   className?: string;
-  onAdd: (block: T) => void;
+  disabled?: boolean;
+  onAdd: (block: Block) => void;
 }) {
   const { t } = useTranslation();
   const localized = useLocalized();
@@ -42,7 +44,15 @@ export function AddBlockMenu<T extends Block>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant={variant} size="sm" className={className} aria-label={label} />}
+        render={
+          <Button
+            variant={variant}
+            size="sm"
+            className={className}
+            disabled={disabled}
+            aria-label={label}
+          />
+        }
       >
         <Plus aria-hidden />
         {t("blocks.add")}
@@ -55,7 +65,7 @@ export function AddBlockMenu<T extends Block>({
             <DropdownMenuItem
               key={type}
               disabled={disabled}
-              onClick={() => onAdd(emptyBlock(type, newBlockId(), property?.id) as T)}
+              onClick={() => onAdd(emptyBlock(type, newBlockId(), property?.id))}
             >
               <Icon aria-hidden />
               {localized(BLOCK_TYPES[type].label)}

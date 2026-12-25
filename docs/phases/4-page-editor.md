@@ -13,7 +13,7 @@ Grundlage ist der Page-Editor aus [Phase 3](./3-collections-pages.md): Block-For
 | Zwei Spalten | Ab `md` (1150 px, wo auch die Sidebar erscheint) links Bearbeiten in `editor-pane` (28rem, auf 4K 36rem), rechts die Vorschau. Darunter eine Spalte | `PageEditor` im [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) |
 | Tabs | Links „Inhalt“ und „Einstellungen“ wie heute; die Vorschau bleibt bei beiden stehen. Unter `md` ist „Vorschau“ der dritte Tab, statt eines zweiten Umschalters über den Tabs | Titel, Titelbild und Eigenschaften stehen in den Einstellungen und ändern die Vorschau genauso. Weicht von `PageEditorPreview` ab |
 | Block-Liste | Eine Zeile pro Block mit Griff, Typ-Icon, Name, Kurzinhalt, Punkt und Menü. Das Formular öffnet sich **unter der Zeile**, eins zur Zeit; beim Ziehen klappt es zu | Das Design zeigt den Inspector unter der ganzen Liste. Bei 20 Blocks läge er weit weg von seiner Zeile, auf dem iPhone außerhalb des Bildschirms. Blocks in Spalten öffnen sich seit Phase 3 schon so |
-| Verschieben | dnd-kit wie bisher (`@dnd-kit/core` 6): ein `DndContext`, je ein `SortableContext` für die Page und jede Spalte. Ziehen geht innerhalb und zwischen den Listen; ein Spalten-Block und eine volle Spalte (20 Blocks) nehmen nichts an, was sie nicht dürfen. Die Tastatur sortiert innerhalb einer Liste; „In Spalte 1 verschieben“ und „Aus den Spalten“ stehen im Menü der Zeile | Pfeiltasten über Listengrenzen sind schwer anzusagen und zu testen; ein Menüpunkt ist eindeutig und geht auch auf dem Telefon. `@dnd-kit/react` ist noch bei 0.x |
+| Verschieben | dnd-kit wie bisher (`@dnd-kit/core` 6): ein `DndContext` für die Page und alle Spalten. Die Zeilen bleiben beim Ziehen stehen, eine Linie zeigt die Einfügestelle. Ziehen geht innerhalb und zwischen den Listen; ein Spalten-Block und eine volle Spalte (20 Blocks) nehmen nichts an, was sie nicht dürfen. Die Tastatur sortiert innerhalb einer Liste; „In Spalte 1 verschieben“ und „Aus den Spalten“ stehen im Menü der Zeile | Pfeiltasten über Listengrenzen sind schwer anzusagen und zu testen; ein Menüpunkt ist eindeutig und geht auch auf dem Telefon. `@dnd-kit/react` ist noch bei 0.x |
 | Aktionen | Hoch und Runter entfallen (Griff und Tastatur), Duplizieren und Löschen bleiben, mit „Rückgängig“ im Toast. „Block“ (+) fügt nach dem offenen Block ein, sonst am Ende | |
 | Formulare | Bleiben von Hand geschrieben und im Dashboard (`src/components/blocks/`). Sie werden **nicht** aus den Schemas erzeugt und wandern nicht nach `packages/blocks` | Alle neun gibt es, sie sind freigegeben und getestet. Ein Generator bräuchte für Galerie, Tabelle, Spalten und Markdown ohnehin Sonderfälle, und `packages/blocks` hinge am Dashboard. Ändert [app.md](../app.md#blocks-v1) und [ADR 0002](../adr/0002-monorepo-gemeinsame-blocks.md) |
 | Breite der Formulare | Zweispaltige Felder richten sich nach ihrer Spalte (Container Queries), nicht nach dem Fenster | `md:grid-cols-2` greift heute genau dann, wenn die Spalte auf 28rem schrumpft |
@@ -186,12 +186,19 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D2 – Editor mit Block-Liste**
 - Zwei Spalten, Zeilen mit Formular darunter, Ziehen zwischen Page und Spalten, Menü der Zeile, Container Queries. Die rechte Spalte bleibt bis D4 leer und deshalb ausgeblendet
 - E2E: in eine Spalte und heraus mit Maus und über das Menü, sortieren mit der Tastatur; „Zum Feld“ öffnet Zeile und Spalten-Block; jedes Formular in 28rem ohne Überlauf
+- Umgesetzt:
+  - Eine Spalte wie bisher; die zweite kommt mit der Vorschau in D4. Die Formulare richten sich schon nach ihrer eigenen Breite
+  - `block-tree.ts` enthält das Verschieben, Einfügen und Entfernen als reine Funktionen, `block-list.tsx` das Ziehen. Ansagen für Screenreader kommen von der Liste selbst, weil dnd-kit nur die Zeile unter dem Zeiger kennt, nicht die Einfügestelle
+  - Einmal geöffnete Formulare bleiben beim Zuklappen und beim Wechsel zu „Einstellungen“ erhalten, mit Undo und laufenden Uploads. Nur ein Block, der in eine andere Liste zieht, beginnt neu: Ein laufender Upload darin bricht ab
+  - Die gezogene Zeile richtet sich nach dem Zeiger. Klappt beim Aufnehmen ein Formular darüber zu, läge sie sonst um dessen Höhe daneben
+  - „Rückgängig“ nimmt nur das Duplizieren oder Löschen zurück, nicht, was danach geändert wurde
+  - `node --test` im Dashboard gibt es schon hier statt in D3, für `block-tree.ts`
+  - E2E `tests/user/block-list.spec.ts`
 
 **D3 – Autosave**
 - Speichern als eigener Hook, getrennt vom Editor (`page-editor.tsx` hat heute 800 Zeilen); Status, Prüfung vor dem Senden, neue Versuche, Verlassen
 - Tests des Ablaufs mit gestellter Zeit: Pause und Höchstabstand, eine Anfrage zur Zeit, Änderung während des Speicherns, Leerzeichen am Ende, ungültig und wieder gültig, Konflikt, ohne Netz
 - E2E: tippen, neu laden, alles da; Leerzeichen bleibt; halbe URL; zwei Tabs; offline und wieder online; Verlassen ohne Frage
-- Das Dashboard hat bisher keine Unit-Tests; D3 bringt `node --test` dafür mit, wie in `packages/`
 
 **D4 – Live-Vorschau**
 - iframe mit Portal, Geräte, Skalierung, Sprache, Theme, Auswahl in beide Richtungen, Tab „Vorschau“ unter `md`

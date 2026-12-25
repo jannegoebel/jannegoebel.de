@@ -701,8 +701,7 @@
         "image_alt": "Bild ohne Alt-Text"
       },
       "noBlocks": "Noch keine Blocks",
-      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr.",
-      "blockOf": "Block {{number}} von {{count}}"
+      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr."
     },
     "settings": {
       "meta": "Metadaten",
@@ -742,10 +741,8 @@
     "addTo": "Block in {{column}}",
     "named": "{{type}}, Block {{number}}",
     "inColumn": "{{type}}, Block {{number}} in {{column}}",
-    "up": "Nach oben: {{name}}",
-    "down": "Nach unten: {{name}}",
-    "duplicate": "Duplizieren: {{name}}",
-    "remove": "Löschen: {{name}}",
+    "duplicate": "Duplizieren",
+    "remove": "Löschen",
     "removed": "{{type}} gelöscht",
     "imageAltMissing": "Ein Bild hat keinen Alt-Text. Schreib ihn in die eckigen Klammern.",
     "images_one": "{{count}} Bild",
@@ -828,7 +825,24 @@
       "removeHead": "Kopfzeile entfernen"
     },
     "column": "Spalte {{number}}",
-    "emptyColumn": "Noch leer.",
-    "columnsText": "Ein Block einer Spalte öffnet sein Formular darunter. Spalten in Spalten gibt es nicht."
+    "emptyColumn": "Leer. Block hierher ziehen",
+    "actions": "Aktionen für {{name}}",
+    "duplicated": "{{type}} dupliziert",
+    "moveInto": "In {{column}} verschieben",
+    "moveIntoOf": "In Block {{number}}, {{column}}",
+    "moveOut": "Aus den Spalten",
+    "count_one": "{{count}} Block",
+    "count_other": "{{count}} Blocks",
+    "columnCount_one": "{{count}} Spalte",
+    "columnCount_other": "{{count}} Spalten",
+    "rowCount_one": "{{count}} Zeile",
+    "rowCount_other": "{{count}} Zeilen",
+    "propertyMissing": "Eigenschaft gelöscht",
+    "dropHere": "Hier ablegen",
+    "columnFull": "{{column}} · voll",
+    "page": "der Seite",
+    "over": "{{name}} in {{list}} auf Position {{position}} von {{count}}.",
+    "dropped": "{{name}} in {{list}} abgelegt auf Position {{position}} von {{count}}.",
+    "tooManyToMerge": "Zwei Spalten gehen erst, wenn die zweite und dritte zusammen höchstens {{count}} Blocks haben."
   }
 }

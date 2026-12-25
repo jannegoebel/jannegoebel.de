@@ -102,7 +102,7 @@ export function TableForm({ block, path, onChange }: FormProps<TableBlock>) {
         </span>
         <LanguageTabs label={t("blocks.fields.cells")} marked={marked} />
       </div>
-      <div className="relative overflow-x-auto pt-px pl-px">
+      <div data-scroll-x className="relative overflow-x-auto pt-px pl-px">
         <table aria-labelledby={labelId} className="border-collapse">
           <tbody>
             {rows.map((cells, row) => (

@@ -701,8 +701,7 @@
         "image_alt": "image without alt text"
       },
       "noBlocks": "No blocks yet",
-      "noBlocksText": "A block is a section of the page: text, image, gallery and more.",
-      "blockOf": "Block {{number}} of {{count}}"
+      "noBlocksText": "A block is a section of the page: text, image, gallery and more."
     },
     "settings": {
       "meta": "Metadata",
@@ -742,10 +741,8 @@
     "addTo": "Block in {{column}}",
     "named": "{{type}}, block {{number}}",
     "inColumn": "{{type}}, block {{number}} in {{column}}",
-    "up": "Move up: {{name}}",
-    "down": "Move down: {{name}}",
-    "duplicate": "Duplicate: {{name}}",
-    "remove": "Delete: {{name}}",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
     "removed": "{{type}} deleted",
     "imageAltMissing": "An image has no alt text. Write it in the square brackets.",
     "images_one": "{{count}} image",
@@ -828,7 +825,24 @@
       "removeHead": "Remove head row"
     },
     "column": "Column {{number}}",
-    "emptyColumn": "Empty so far.",
-    "columnsText": "A block of a column opens its form below it. There are no columns in columns."
+    "emptyColumn": "Empty. Drag a block here",
+    "actions": "Actions for {{name}}",
+    "duplicated": "{{type}} duplicated",
+    "moveInto": "Move into {{column}}",
+    "moveIntoOf": "Into block {{number}}, {{column}}",
+    "moveOut": "Out of the columns",
+    "count_one": "{{count}} block",
+    "count_other": "{{count}} blocks",
+    "columnCount_one": "{{count}} column",
+    "columnCount_other": "{{count}} columns",
+    "rowCount_one": "{{count}} row",
+    "rowCount_other": "{{count}} rows",
+    "propertyMissing": "Property deleted",
+    "dropHere": "Drop here",
+    "columnFull": "{{column}} · full",
+    "page": "the page",
+    "over": "{{name}} in {{list}} at position {{position}} of {{count}}.",
+    "dropped": "Dropped {{name}} in {{list}} at position {{position}} of {{count}}.",
+    "tooManyToMerge": "Two columns need the second and third to have at most {{count}} blocks together."
   }
 }
