@@ -448,7 +448,7 @@ X2 ─▶ D1 ─▶ D2 ─▶ D3 ───────────────�
 - [x] `/public/v1` antwortet nur mit Key; der Key steht nur auf dem Server der Website
 - [x] Jede Route antwortet `anonymous`, `consumer` und `user` wie deklariert
 - [x] `pnpm check` und `pnpm e2e` sind grün, in vier Geräten, beiden Themes und beiden Sprachen
-- [ ] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen
+- [x] Jeder Slice wurde geprüft und auf `develop` committet; ein PR von `develop` nach `main` ist offen ([#10](https://github.com/jannegoebel/jannegoebel.de/pull/10))
 
 ## Von dir benötigt
 
