@@ -238,7 +238,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         operationId: "listVersions",
         tags: ["Pages"],
-        summary: "The page's last 20 publications, newest first",
+        summary: "The page's last 20 publications with what each changed, newest first",
         params: IdParamsSchema,
         response: {
           200: ResultSchemaOf(z.array(VersionSummarySchema)),
@@ -275,7 +275,8 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         operationId: "restoreVersion",
         tags: ["Pages"],
-        summary: "Make a version the draft; the website changes with the next publication",
+        summary:
+          "Make a version the draft, all but its slug; the website changes when it is published",
         params: VersionParamsSchema,
         response: {
           200: ResultSchemaOf(PageSchema),

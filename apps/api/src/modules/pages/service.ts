@@ -36,6 +36,8 @@ import {
   type TemplateDocument,
   type TemplateInput,
   templateRef,
+  VERSION_CHANGES,
+  type VersionChange,
   type VersionDocument,
   versionRef,
 } from "./schemas.ts";
@@ -78,6 +80,18 @@ function publishedContent(published: PageContent, definitions: PropertyDefinitio
     ...contentOf(published),
     properties: pruneValues(published.properties, definitions),
   };
+}
+
+/** Which parts of a page differ between two versions of it. */
+function changesBetween(before: PageContent, after: PageContent): VersionChange[] {
+  const parts = ({ meta: { title, ...settings }, blocks, properties }: PageContent) => ({
+    title,
+    blocks,
+    properties,
+    settings,
+  });
+  const [old, now] = [parts(before), parts(after)];
+  return VERSION_CHANGES.filter((part) => canonical(old[part]) !== canonical(now[part]));
 }
 
 function stateOf(page: PageDocument, definitions: PropertyDefinition[]): PageState {
@@ -493,12 +507,18 @@ export function createPagesService(dependencies: PagesDependencies) {
 
     async listVersions(id: string) {
       const page = await findPage(id);
-      return (await versions.list(page._id)).map((version) => ({
-        id: version._id.toHexString(),
-        number: version.number,
-        at: version.at.toISOString(),
-        title: version.content.meta.title,
-      }));
+      // Newest first: the one before a version comes after it in the list.
+      return (await versions.list(page._id)).map((version, index, all) => {
+        const before = all[index + 1];
+        return {
+          id: version._id.toHexString(),
+          number: version.number,
+          at: version.at.toISOString(),
+          title: version.content.meta.title,
+          blocks: version.content.blocks.length,
+          changes: before ? changesBetween(before.content, version.content) : null,
+        };
+      });
     },
 
     async getVersion(id: string, versionId: string) {
@@ -516,8 +536,9 @@ export function createPagesService(dependencies: PagesDependencies) {
 
     /**
      * A version as the new draft; the website changes only with the next publication. Values of
-     * properties that are gone since are left out. An image the version uses is held again, if
-     * it was released less than 7 days ago.
+     * properties that are gone since are left out, and the slug stays the draft's: the page must
+     * not move back to an old address, which another one may have by now. An image the version uses
+     * is held again, if it was released less than 7 days ago.
      */
     async restore(id: string, versionId: string): Promise<Page> {
       const page = await findPage(id);
@@ -526,6 +547,10 @@ export function createPagesService(dependencies: PagesDependencies) {
       const collection = await collectionOf(page.collectionId);
       const draft: PageContent = {
         ...version.content,
+        meta:
+          "slug" in page.draft.meta
+            ? { ...version.content.meta, slug: page.draft.meta.slug }
+            : version.content.meta,
         properties: pruneValues(version.content.properties, collection.properties),
       };
       await transaction(async (session) => {

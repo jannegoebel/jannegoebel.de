@@ -662,7 +662,7 @@ export const unpublishPageMutation = (options?: Partial<Options<UnpublishPageDat
 export const listVersionsQueryKey = (options: Options<ListVersionsData>) => createQueryKey('listVersions', options);
 
 /**
- * The page's last 20 publications, newest first
+ * The page's last 20 publications with what each changed, newest first
  */
 export const listVersionsOptions = (options: Options<ListVersionsData>) => queryOptions<ListVersionsResponse, ListVersionsError, ListVersionsResponse, ReturnType<typeof listVersionsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -696,7 +696,7 @@ export const getVersionOptions = (options: Options<GetVersionData>) => queryOpti
 });
 
 /**
- * Make a version the draft; the website changes with the next publication
+ * Make a version the draft, all but its slug; the website changes when it is published
  */
 export const restoreVersionMutation = (options?: Partial<Options<RestoreVersionData>>): UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> => {
     const mutationOptions: UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> = {

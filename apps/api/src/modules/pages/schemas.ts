@@ -169,16 +169,25 @@ export const PageOrderSchema = z
   .strictObject({ pages: z.array(z.string()).meta({ description: "Every subpage, in order" }) })
   .meta({ id: "PageOrder" });
 
-export const VersionSummarySchema = z
-  .object({
-    id: z.string(),
-    number: z.int(),
-    at: z.iso.datetime(),
-    title: z.object({ de: z.string(), en: z.string() }),
-  })
-  .meta({ id: "VersionSummary" });
+const PublishedVersionSchema = z.object({
+  id: z.string(),
+  number: z.int(),
+  at: z.iso.datetime(),
+  title: z.object({ de: z.string(), en: z.string() }),
+});
 
-export const VersionSchema = VersionSummarySchema.extend({ content: PageContentSchema }).meta({
+export const VERSION_CHANGES = ["title", "blocks", "properties", "settings"] as const;
+export type VersionChange = (typeof VERSION_CHANGES)[number];
+
+export const VersionSummarySchema = PublishedVersionSchema.extend({
+  blocks: z.int().meta({ description: "How many blocks it has; those in columns do not count" }),
+  changes: z.array(z.enum(VERSION_CHANGES)).nullable().meta({
+    description:
+      "What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept",
+  }),
+}).meta({ id: "VersionSummary" });
+
+export const VersionSchema = PublishedVersionSchema.extend({ content: PageContentSchema }).meta({
   id: "Version",
 });
 

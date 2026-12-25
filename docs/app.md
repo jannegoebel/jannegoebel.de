@@ -118,7 +118,7 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
   - „Veröffentlichen" kopiert den Entwurf in den veröffentlichten Stand und legt einen Snapshot an
   - „Verwerfen" setzt den Entwurf auf den veröffentlichten Stand zurück
   - „Veröffentlichung zurücknehmen" (nur Unterseiten) entfernt den veröffentlichten Stand; Entwurf und Versionen bleiben, die Website antwortet 404. Ein Singleton nimmt man über die Sichtbarkeit seiner Collection zurück
-- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen". Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei
+- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen"; der Slug bleibt dabei der heutige. Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei
 - **Alte Slugs:** Ändert sich der veröffentlichte Slug einer Page oder der Slug einer erreichbaren Collection, leitet der alte Pfad mit 301 direkt auf den heutigen weiter. Nimmt eine andere Seite den alten Slug, gewinnt sie
 - Keine geplante Veröffentlichung
 

@@ -161,6 +161,10 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A2 – Versionen**
 - `blocks` und `changes` in der Liste; Wiederherstellen behält den Slug
 - Tests: jede Art von Änderung einzeln und zusammen; älteste Version nach der 21.; Wiederherstellen, wenn der alte Slug vergeben ist
+- Umgesetzt:
+  - `settings` ist alles in `meta` außer dem Titel, also auch Slug, Teaser, Titelbild und SEO. `blocks` zählt wie der Editor („Block n von m“): Blocks in Spalten zählen nicht mit
+  - Die älteste gespeicherte Version hat `changes: null`. Eine leere Liste gibt es auch: nach Zurücknehmen und erneutem Veröffentlichen ohne Änderung
+  - `GET …/versions/{versionId}` zeigt die Version unverändert, auch mit ihrem alten Slug; nur das Wiederherstellen behält den des Entwurfs
 
 ### Dashboard (`D`)
 

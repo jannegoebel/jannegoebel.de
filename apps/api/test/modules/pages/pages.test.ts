@@ -390,7 +390,107 @@ t.test("only the newest 20 versions stay, and their images with them", async (t)
   const versions = await data("GET", `/pages/${page.id}/versions`);
   t.equal(versions.length, 20);
   t.same([versions[0].number, versions.at(-1).number], [21, 2]);
+  t.same(versions[0].changes, ["blocks"]);
+  t.equal(versions.at(-1).changes, null, "the one it could be compared with is gone");
   t.match(await storedUpload(app, first), { refs: [], usage: "released" }, "only version 1 had it");
+});
+
+t.test("each version says what it changed, and how many blocks it has", async (t) => {
+  const { data, subpage, publish } = await setUp(t);
+  const page = await subpage();
+  let content = complete(page) as Record<string, any>;
+  const next = async (changes: object) => {
+    content = { ...content, ...changes };
+    const { revision } = await data("GET", `/pages/${page.id}`);
+    await data("PUT", `/pages/${page.id}/draft`, { revision, content });
+    t.equal((await publish(page.id)).json().message, "page_published");
+  };
+  const column = { id: "c", type: "columns", columns: [[{ ...content.blocks[0], id: "i" }], []] };
+  const meta = (changes: object) => ({ meta: { ...content.meta, ...changes } });
+
+  await next({});
+  await next(meta({ title: both("Neuer Titel", "New title") }));
+  await next({ blocks: [...content.blocks, column] });
+  await next({ properties: { status: "live" } });
+  await next(meta({ seoTitle: both("SEO") }));
+  await next(meta({ slug: both("neu", "new") }));
+  await next({
+    ...meta({ title: both("Alles"), teaser: both("Neu", "New") }),
+    blocks: [],
+    properties: {},
+  });
+  // Published again after it was taken off the website: a version without a change.
+  await data("POST", `/pages/${page.id}/unpublish`);
+  t.equal((await publish(page.id)).json().message, "page_published");
+
+  const versions = await data("GET", `/pages/${page.id}/versions`);
+  t.same(
+    versions.map(({ number, blocks, changes }: Record<string, unknown>) => [
+      number,
+      blocks,
+      changes,
+    ]),
+    [
+      [8, 0, []],
+      [7, 0, ["title", "blocks", "properties", "settings"]],
+      [6, 3, ["settings"]],
+      [5, 3, ["settings"]],
+      [4, 3, ["properties"]],
+      [3, 3, ["blocks"]],
+      [2, 2, ["title"]],
+      [1, 2, null],
+    ],
+  );
+});
+
+t.test("restoring keeps the address, even when another page has the old one", async (t) => {
+  const { call, data, subpage, publish } = await setUp(t);
+  const page = await subpage();
+  const save = async (id: string, content: object) => {
+    const { revision } = await data("GET", `/pages/${id}`);
+    return call("PUT", `/pages/${id}/draft`, { revision, content });
+  };
+  await save(page.id, complete(page));
+  await publish(page.id);
+  const moved = { ...page.draft.meta, title: both("Website"), slug: both("website") };
+  await save(page.id, complete(page, { meta: moved }));
+  await publish(page.id);
+  const other = await subpage(both("Andere", "Other"));
+  const taking = { ...other.draft.meta, slug: both("personal-v2") };
+  t.equal((await save(other.id, complete(other, { meta: taking }))).statusCode, 200);
+  t.equal((await publish(other.id)).json().message, "page_published");
+
+  const first = (await data("GET", `/pages/${page.id}/versions`)).at(-1);
+  const shown = await data("GET", `/pages/${page.id}/versions/${first.id}`);
+  t.same(shown.content.meta.slug, both("personal-v2"), "the version itself stays as it was");
+  const restored = await data("POST", `/pages/${page.id}/versions/${first.id}/restore`);
+  t.match(restored.draft.meta, {
+    title: both("Personal v2"),
+    teaser: both("Die Website.", "The website."),
+    slug: both("website"),
+  });
+  t.equal((await publish(page.id)).json().message, "page_published");
+});
+
+t.test("a singleton's version is restored as a whole", async (t) => {
+  const { data, publish } = await setUp(t);
+  const about = await data("POST", "/collections", {
+    type: "singleton",
+    label: both("Über mich"),
+    slug: both("ich"),
+  });
+  const { draft } = await data("GET", `/pages/${about.pageId}`);
+  const title = both("Anders", "Different");
+  await publish(about.pageId);
+  const { revision } = await data("GET", `/pages/${about.pageId}`);
+  await data("PUT", `/pages/${about.pageId}/draft`, {
+    revision,
+    content: { ...draft, meta: { ...draft.meta, title } },
+  });
+  await publish(about.pageId);
+  const [, first] = await data("GET", `/pages/${about.pageId}/versions`);
+  const restored = await data("POST", `/pages/${about.pageId}/versions/${first.id}/restore`);
+  t.same(restored.draft, draft);
 });
 
 t.test("restoring a version makes it the draft and holds its images again", async (t) => {

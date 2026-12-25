@@ -276,7 +276,7 @@ export const discardDraft = <ThrowOnError extends boolean = false>(options: Opti
 export const unpublishPage = <ThrowOnError extends boolean = false>(options: Options<UnpublishPageData, ThrowOnError>): RequestResult<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError> => (options.client ?? client).post<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/unpublish', ...options });
 
 /**
- * The page's last 20 publications, newest first
+ * The page's last 20 publications with what each changed, newest first
  */
 export const listVersions = <ThrowOnError extends boolean = false>(options: Options<ListVersionsData, ThrowOnError>): RequestResult<ListVersionsResponses, ListVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListVersionsResponses, ListVersionsErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions', ...options });
 
@@ -286,7 +286,7 @@ export const listVersions = <ThrowOnError extends boolean = false>(options: Opti
 export const getVersion = <ThrowOnError extends boolean = false>(options: Options<GetVersionData, ThrowOnError>): RequestResult<GetVersionResponses, GetVersionErrors, ThrowOnError> => (options.client ?? client).get<GetVersionResponses, GetVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}', ...options });
 
 /**
- * Make a version the draft; the website changes with the next publication
+ * Make a version the draft, all but its slug; the website changes when it is published
  */
 export const restoreVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreVersionData, ThrowOnError>): RequestResult<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}/restore', ...options });
 

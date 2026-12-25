@@ -5769,13 +5769,41 @@
               "en"
             ],
             "additionalProperties": false
+          },
+          "blocks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many blocks it has; those in columns do not count"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "title",
+                    "blocks",
+                    "properties",
+                    "settings"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept"
           }
         },
         "required": [
           "id",
           "number",
           "at",
-          "title"
+          "title",
+          "blocks",
+          "changes"
         ],
         "additionalProperties": false
       },
@@ -15436,7 +15464,7 @@
     "/internal/v1/pages/{id}/versions": {
       "get": {
         "operationId": "listVersions",
-        "summary": "The page's last 20 publications, newest first",
+        "summary": "The page's last 20 publications with what each changed, newest first",
         "tags": [
           "Pages"
         ],
@@ -15868,7 +15896,7 @@
     "/internal/v1/pages/{id}/versions/{versionId}/restore": {
       "post": {
         "operationId": "restoreVersion",
-        "summary": "Make a version the draft; the website changes with the next publication",
+        "summary": "Make a version the draft, all but its slug; the website changes when it is published",
         "tags": [
           "Pages"
         ],

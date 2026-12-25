@@ -1356,7 +1356,14 @@ export const zVersionSummary = z.object({
     title: z.object({
         de: z.string(),
         en: z.string()
-    })
+    }),
+    blocks: z.int().gte(-9007199254740991).lte(9007199254740991),
+    changes: z.array(z.enum([
+        'title',
+        'blocks',
+        'properties',
+        'settings'
+    ])).nullable()
 });
 
 export const zVersion = z.object({

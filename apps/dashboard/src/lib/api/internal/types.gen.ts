@@ -1118,6 +1118,14 @@ export type VersionSummary = {
         de: string;
         en: string;
     };
+    /**
+     * How many blocks it has; those in columns do not count
+     */
+    blocks: number;
+    /**
+     * What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept
+     */
+    changes: Array<'title' | 'blocks' | 'properties' | 'settings'> | null;
 };
 
 export type Version = {
