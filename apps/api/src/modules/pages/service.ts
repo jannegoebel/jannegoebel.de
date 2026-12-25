@@ -1,14 +1,13 @@
+import { pageUploads } from "@jg/blocks/page";
 import { type Block, blocksProperties, blocksUploads, pageContentSchema } from "@jg/blocks/schema";
 import { dayOf } from "./day.ts";
 import {
   formatPath,
   LANGUAGES,
   type Language,
-  metaUploads,
   type MissingField,
   missingFields,
   type PropertyDefinition,
-  propertyUploads,
   pruneValues,
   slugify,
   type SubpageMeta,
@@ -135,16 +134,6 @@ export function createPagesService(dependencies: PagesDependencies) {
     if (!collection) throw CoreError("not_found");
     if (collection.type !== "multiton") throw PageError("collection_not_multiton");
     return collection;
-  }
-
-  function uploadsOf(content: PageContent, definitions: PropertyDefinition[]): string[] {
-    return [
-      ...new Set([
-        ...metaUploads(content.meta),
-        ...blocksUploads(content.blocks),
-        ...propertyUploads(content.properties, definitions),
-      ]),
-    ];
   }
 
   /** Every field of the draft that keeps it from being published. */
@@ -394,7 +383,7 @@ export function createPagesService(dependencies: PagesDependencies) {
         if (!(await pages.saveDraft(page._id, input.revision, draft, session))) {
           throw PageError("page_conflict");
         }
-        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+        await uploads.sync(pageRefs(page._id).draft, pageUploads(draft, collection.properties), {
           session,
         });
       });
@@ -414,7 +403,7 @@ export function createPagesService(dependencies: PagesDependencies) {
         return { page: await toPage(page, collection), changed: false };
       await checkSlugs(page, page.draft, "published");
 
-      const used = uploadsOf(page.draft, collection.properties);
+      const used = pageUploads(page.draft, collection.properties);
       await transaction(async (session) => {
         const now = new Date();
         if (page.kind === "subpage")
@@ -452,7 +441,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       const draft = publishedContent(page.published, collection.properties);
       await transaction(async (session) => {
         await pages.update(page._id, { draft }, session);
-        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+        await uploads.sync(pageRefs(page._id).draft, pageUploads(draft, collection.properties), {
           session,
         });
       });
@@ -536,7 +525,7 @@ export function createPagesService(dependencies: PagesDependencies) {
       };
       await transaction(async (session) => {
         await pages.update(page._id, { draft }, session);
-        await uploads.sync(pageRefs(page._id).draft, uploadsOf(draft, collection.properties), {
+        await uploads.sync(pageRefs(page._id).draft, pageUploads(draft, collection.properties), {
           session,
         });
       });

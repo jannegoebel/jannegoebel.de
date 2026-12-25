@@ -138,6 +138,10 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - `resolvePageContent` in `packages/blocks`, aufgerufen vom API; `PageView` für Unterseite und Singleton, benutzt von der Website; Blocks tragen auf Wunsch ihre Id
 - Tests: Die Antworten von `resolve` bleiben Zeichen für Zeichen gleich (bestehende Tests ohne Änderung); `PageView` mit und ohne Titelbild, Logo, Datum und Eigenschaften; ohne den Wunsch steht keine Id im HTML
 - E2E der Website bleibt grün; Screenshots vorher und nachher verglichen
+- Umgesetzt:
+  - `@jg/blocks/page` mit `resolvePageContent`, `pageUploads` und `shownProperties` (Karten der Übersicht); Id, Datum und `modifiedAt` ergänzt das API. `PageView` in `@jg/blocks/render`; `PageHead.astro` entfällt
+  - Mit `blockIds` steht jeder Block, auch in Spalten, in einem Element mit `data-block` und `display: contents`. Es hat keinen eigenen Rahmen: Zum Scrollen und Markieren nimmt D4 dessen erstes Kind
+  - Verglichen an neun festen Pages gegen ein nachgestelltes API: 72 Screenshots (vier Geräte, beide Themes) bytegleich. Im HTML steht nur der `preload`-Link des ersten Bilds, den React selbst einfügt, jetzt vor dem `<article>` statt darin
 
 **P2 – Stylesheet der Vorschau**
 - Base-Layer der Website als `@jg/tokens/base.css`; Einstieg `preview.css` im Dashboard, als eigene Datei gebaut

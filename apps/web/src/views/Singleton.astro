@@ -1,14 +1,12 @@
 ---
-import { Blocks } from "@jg/blocks/render";
-import type { ResolvedBlock } from "@jg/blocks/schema";
+import { PageView } from "@jg/blocks/render";
 import { WEBSITE_URL } from "astro:env/server";
 import Lightbox from "../components/collections/Lightbox.astro";
 import Layout from "../layouts/Layout.astro";
 import type { PublicResolved } from "../lib/api/public/types.gen.ts";
 import { hasGallery } from "../lib/pages.ts";
 
-// The one page of a singleton (design system: PageSingleton): its title as the only H1, the
-// blocks below in the 80ch column. No cover, logo, date or properties: those are a subpage's.
+// The one page of a singleton. Its content is the PageView the dashboard's preview shows, too.
 interface Props {
   resolved: Extract<PublicResolved, { kind: "singleton" }>;
 }
@@ -25,17 +23,6 @@ const { page, language } = resolved;
   description={page.seo.description}
   image={page.seo.image?.og ?? null}
 >
-  <article class="flex w-full flex-col items-center gap-8">
-    <!-- 80ch of the body's font, as the blocks below; the title's own would be wider. -->
-    <div class="w-full max-w-[80ch]">
-      <h1 class="text-3xl normal-case">{page.title}</h1>
-    </div>
-    <Blocks
-      blocks={page.blocks as ResolvedBlock[]}
-      language={language}
-      siteUrl={WEBSITE_URL}
-      priority
-    />
-  </article>
+  <PageView kind="singleton" page={page} language={language} siteUrl={WEBSITE_URL} />
   {hasGallery(page.blocks) && <Lightbox locale={language} />}
 </Layout>

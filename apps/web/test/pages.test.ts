@@ -5,9 +5,7 @@ import type { PublicBlock, PublicProperty } from "../src/lib/api/public/types.ge
 import {
   cardProperties,
   filterHref,
-  formatDate,
   hasGallery,
-  headProperties,
   pagePath,
   redirectCaching,
   resolveKey,
@@ -29,11 +27,6 @@ test("a filter is a link, and all is the overview without it", () => {
   assert.equal(filterHref("/projekte", null), "/projekte");
 });
 
-test("a day is written as its language does, whatever the server's zone", () => {
-  assert.equal(formatDate("2026-12-19", "de"), "19.12.2026");
-  assert.equal(formatDate("2026-12-19T00:00:00.000Z", "en"), "Dec 19, 2026");
-});
-
 test("empty strips fill the last page of five, and of ten where ten make a page", () => {
   assert.deepEqual(stripFillers(3), { always: 2, wide: 5 });
   assert.deepEqual(stripFillers(5), { always: 0, wide: 5 });
@@ -53,18 +46,6 @@ const live: PublicProperty = {
   display: { kind: "link", url: "https://example.com" },
 };
 const role: PublicProperty = { id: "role", name: "Rolle", display: { kind: "text", text: "Dev" } };
-
-test("a URL links the first status in the head, else it stays a link", () => {
-  assert.deepEqual(headProperties([role, live, status]), [
-    { property: role, href: null },
-    { property: status, href: "https://example.com" },
-  ]);
-  assert.deepEqual(headProperties([role, live]), [
-    { property: role, href: null },
-    { property: live, href: null },
-  ]);
-  assert.deepEqual(headProperties([status]), [{ property: status, href: null }]);
-});
 
 test("cards leave links out, which cannot sit inside their own", () => {
   assert.deepEqual(cardProperties([status, live, role]), [status, role]);

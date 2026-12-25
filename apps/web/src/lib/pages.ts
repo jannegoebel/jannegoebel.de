@@ -1,5 +1,4 @@
-/** What the pages of collections compute, without Astro: paths, dates, the strips, the head. */
-import type { Locale } from "../i18n/routes.ts";
+/** What the pages of collections compute, without Astro: paths, the strips, the cards. */
 import type { PublicBlock, PublicProperty } from "./api/public/types.gen.ts";
 
 /** The path the API resolves: without a trailing slash, the root as `/`. */
@@ -17,16 +16,6 @@ export function filterHref(path: string, option: string | null): string {
   return option ? `${path}?filter=${encodeURIComponent(option)}` : path;
 }
 
-const DATE_FORMATS: Record<Locale, Intl.DateTimeFormat> = {
-  de: new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" }),
-  en: new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }),
-};
-
-/** A day (`2026-12-19`) as the page's language writes it: `19.12.2026`, `Dec 19, 2026`. */
-export function formatDate(day: string, locale: Locale): string {
-  return DATE_FORMATS[locale].format(new Date(`${day.slice(0, 10)}T00:00:00Z`));
-}
-
 /** Strips on a page of the overview: 5 up to 2xl, 10 from there. */
 export const STRIPS_PER_PAGE = { narrow: 5, wide: 10 } as const;
 
@@ -38,24 +27,6 @@ export function stripFillers(count: number): { always: number; wide: number } {
   const fill = (size: number) => (size - (count % size)) % size;
   const always = fill(STRIPS_PER_PAGE.narrow);
   return { always, wide: fill(STRIPS_PER_PAGE.wide) - always };
-}
-
-export type HeadProperty = { property: PublicProperty; href: string | null };
-
-/**
- * The card properties in a subpage's head. A URL links the first status, as a project's live
- * address links its state; without a status it stays a link of its own.
- */
-export function headProperties(properties: PublicProperty[]): HeadProperty[] {
-  const link = properties.find((property) => property.display.kind === "link");
-  const status = properties.find((property) => property.display.kind === "status");
-  if (!link || !status || link.display.kind !== "link") {
-    return properties.map((property) => ({ property, href: null }));
-  }
-  const url = link.display.url;
-  return properties
-    .filter((property) => property !== link)
-    .map((property) => ({ property, href: property === status ? url : null }));
 }
 
 /** Properties a card can show: a link cannot sit inside the card's own link. */
