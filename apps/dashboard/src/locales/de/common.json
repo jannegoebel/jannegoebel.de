@@ -391,6 +391,10 @@
       "profile_image_deleted": {
         "succeeded": "Profilbild gelöscht",
         "failed": "Profilbild nicht gelöscht"
+      },
+      "legal_page_published": {
+        "succeeded": "Rechtstext veröffentlicht",
+        "failed": "Rechtstext nicht veröffentlicht"
       }
     }
   },

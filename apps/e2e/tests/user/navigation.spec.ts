@@ -49,10 +49,8 @@ test("the website shows the visible entries in the dashboard's order", async ({ 
       "href",
       "/en/contact",
     );
-    await expect(page.locator("footer").getByRole("link", { name: "Imprint" })).toHaveAttribute(
-      "href",
-      "/en/imprint",
-    );
+    // Never published, so there is no link that would lead nowhere.
+    await expect(page.locator("footer [data-legal]")).toHaveCount(0);
     await onEveryDevice(page, "website-navigation", "Contact");
   } finally {
     await save(page.request, before);

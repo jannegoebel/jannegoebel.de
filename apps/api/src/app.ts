@@ -28,6 +28,7 @@ import { auditPlugin } from "./modules/audit/plugin.ts";
 import { collectionsPlugin } from "./modules/collections/plugin.ts";
 import { contactPlugin } from "./modules/contact/plugin.ts";
 import { iconsPlugin } from "./modules/icons/plugin.ts";
+import { legalPagesPlugin } from "./modules/legal-pages/plugin.ts";
 import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { pagesPlugin } from "./modules/pages/plugin.ts";
 import { previewPlugin } from "./modules/preview/plugin.ts";
@@ -127,6 +128,10 @@ export async function createApplication({
       e2eKey: environment.E2E_API_KEY,
     });
     await app.register(collectionsPlugin, { connect: connectInfrastructure });
+    await app.register(legalPagesPlugin, {
+      connect: connectInfrastructure,
+      siteUrl: environment.WEBSITE_URL,
+    });
     await app.register(navigationPlugin);
     await app.register(pagesPlugin);
     await app.register(iconsPlugin);

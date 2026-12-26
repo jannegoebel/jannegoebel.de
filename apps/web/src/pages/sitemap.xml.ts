@@ -5,7 +5,7 @@ import { moduleSitemap } from "../lib/modules.ts";
 import { sitemapXml } from "../lib/seo.ts";
 
 /**
- * Every published page in both languages: home and the visible module tabs, and the pages of the
+ * Every published page in both languages: home, the visible module tabs and legal texts, and the pages of the
  * collections from the API, through the cache.
  */
 export const GET: APIRoute = async () => {

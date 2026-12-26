@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
+import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,6 +33,15 @@ export const getDevImage = <ThrowOnError extends boolean = false>(options?: Opti
 export const getContact = <ThrowOnError extends boolean = false>(options?: Options<GetContactData, ThrowOnError>): RequestResult<GetContactResponses, GetContactErrors, ThrowOnError> => (options?.client ?? client).get<GetContactResponses, GetContactErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/contact',
+    ...options
+});
+
+/**
+ * The last version of a legal text as HTML, with the day it is as of
+ */
+export const getLegalPage = <ThrowOnError extends boolean = false>(options: Options<GetLegalPageData, ThrowOnError>): RequestResult<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError> => (options.client ?? client).get<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/legal-pages/{key}',
     ...options
 });
 

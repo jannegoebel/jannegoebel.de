@@ -62,5 +62,11 @@
   "contact_method_not_found": "This contact method does not exist (any more).",
   "contact_methods_outdated": "The contact methods have changed in the meantime. Reload and sort them again.",
   "profile_image_not_found": "This profile image no longer exists.",
-  "icon_not_found": "This icon does not exist (any more). Choose another one."
+  "icon_not_found": "This icon does not exist (any more). Choose another one.",
+  "legal_page_not_found": "This legal text is not published.",
+  "legal_version_not_found": "This version does not exist.",
+  "legal_page_conflict": "This legal text was saved elsewhere. Your changes are not saved.",
+  "legal_page_not_published": "This legal text was never published.",
+  "legal_page_incomplete": "Something is still missing before publishing.",
+  "effective_date_invalid": "The date must be between the last version's and today."
 }

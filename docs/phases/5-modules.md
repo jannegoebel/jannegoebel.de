@@ -168,7 +168,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | --- | --- |
 | `/resume`, `/contact-methods`, `/profile-images`, `/landmarks`, `/quiz/questions` | Liste, Anlegen, Ändern, Löschen (Profilbilder ohne Ändern); Kontaktmethoden dazu `PUT …/order` mit allen IDs. `PUT` ersetzt den ganzen Eintrag |
 | `GET /icons?search=` | Höchstens 24 Icons pro Satz; unter zwei Zeichen die vorgeschlagenen |
-| `GET /legal-pages/{key}`, `PUT …/draft`, `POST …/publish`, `POST …/discard`, `GET …/versions`, `POST …/versions/{id}/restore` | Wie bei Pages; `publish` nimmt `{ revision, effectiveDate }` |
+| `GET /legal-pages`, `GET /legal-pages/{key}`, `PUT …/draft`, `POST …/publish`, `POST …/discard`, `GET …/versions`, `GET …/versions/{id}`, `POST …/versions/{id}/restore` | Wie bei Pages; `publish` nimmt `{ revision, effectiveDate }` |
 | `GET /locations?search=` | Photon-Suche |
 | `POST /quiz/import/preview`, `POST /quiz/import`, `GET /quiz/export?format=` | Import und Export |
 | `GET /songs?year=`, `PUT /songs/{date}`, `DELETE /songs/{date}`, `GET /songs/search`, `POST /songs/sync` | Songs, Suche und Sync |
@@ -186,9 +186,12 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `resume_entry_not_found`, `contact_method_not_found`, `profile_image_not_found`, `landmark_not_found`, `quiz_question_not_found`, `song_not_found` | 404 | Unbekannter Eintrag |
 | `contact_methods_outdated` | 409 | Die gesendete Reihenfolge enthält nicht genau die vorhandenen Kontaktmethoden |
 | `icon_not_found` | 422 | Icon, das es in seinem Satz nicht gibt |
+| `legal_page_not_found` | 404 | Public-API: Der Rechtstext wurde nie veröffentlicht |
+| `legal_version_not_found` | 404 | Unbekannte Version |
 | `legal_page_conflict` | 409 | `revision` des Entwurfs ist veraltet |
-| `legal_page_incomplete` | 422 | Veröffentlichen ohne beide Sprachen |
-| `effective_date_invalid` | 422 | Stand-Datum vor dem der letzten Version |
+| `legal_page_not_published` | 409 | Verwerfen ohne eine Version, auf die es zurückgeht |
+| `legal_page_incomplete` | 422 | Veröffentlichen ohne beide Sprachen oder mit einem Bild |
+| `effective_date_invalid` | 422 | Stand-Datum vor dem der letzten Version oder nach heute |
 | `location_search_unavailable` | 503 | Photon antwortet nicht |
 | `quiz_question_duplicate` | 409 | Frage gibt es schon |
 | `quiz_import_unreadable`, `quiz_import_empty` | 422 | Datei nicht lesbar; keine gültige Zeile |
@@ -249,7 +252,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Ansichten für Module, Sichtbarkeit, Sitemap; Zwecke `logo` und `profile-image`; Lebenslauf, Kontaktmethoden mit Icons, Profilbilder
 - Tests: jede Pflichtangabe, Ende vor Beginn, unbekanntes Icon, verbotene Adressen (`javascript:`), Reihenfolge, Uploads werden mit dem Eintrag frei, ausgeblendetes Modul fehlt in Sitemap und `hreflang`
 - Umgesetzt. Dabei entschieden:
-  - `resolve` antwortet für Module mit `kind: "module"`: sichtbare und das Quiz immer, ausgeblendete nur im Draft-Modus, Rechtstexte erst mit A2
+  - `resolve` antwortet für Module mit `kind: "module"`: sichtbare und das Quiz immer, ausgeblendete nur im Draft-Modus, Rechtstexte seit A2 nach der ersten Version
   - Die Website zeigt ein Modul erst, wenn es in `MODULE_VIEWS` (`apps/web/src/lib/modules.ts`) steht; bis dahin 404 und kein Eintrag in der Sitemap. **W1 trägt `resume` und `contact` ein**, spätere Slices ihre Module
   - Beginn und Ende dürfen im selben Monat liegen. Daten in der Zukunft sind erlaubt; W1 begrenzt die Balken auf die Achse
   - Adressen je Typ: `link` nur `https:`, `email` nur `mailto:` mit einer Adresse ohne Zusätze, `phone` nur `tel:` mit 3–15 Ziffern. Der Link einer Organisation darf auch `http:` sein
@@ -259,6 +262,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A2 – Rechtstexte**
 - Entwurf, Veröffentlichen mit Stand-Datum, Versionen ohne Grenze, Wiederherstellen
 - Tests: zwei Tabs, Datum rückwärts, unveränderliche Version, 404 und kein Footer-Link vor der ersten
+- Umgesetzt. Dabei entschieden:
+  - Die Website zeigt immer die letzte Version; es gibt keine zweite Kopie des veröffentlichten Texts. Das API kann Versionen nur anlegen und lesen
+  - Ein Entwurf lässt sich mit allem speichern, auch mit einem Bild oder nur einer Sprache; erst das Veröffentlichen lehnt beides ab und nennt die Sprache. So geht beim Autosave kein Text verloren
+  - Ein unveränderter Text ergibt keine neue Version, auch nicht mit anderem Stand-Datum
+  - Ein Text darf 50.000 Zeichen lang sein, mehr als die 20.000 eines Markdown-Blocks
+  - Überschriften rücken wie überall eine Ebene tiefer: `#` wird `<h2>`. Der Hinweis „ab ##“ im Entwurf `PageLegalEditor` stimmt nicht; **D2 schreibt „ab #“**
+  - Der Draft-Modus zeigt Rechtstexte nicht als Entwurf; das macht nur die Vorschau im Dashboard
+  - Die Navigation des Public-API nennt die veröffentlichten Texte (`legalPages`). Der Footer verlinkt sie erst, wenn sie auch in `MODULE_VIEWS` stehen; **W2 trägt `imprint` und `privacy` ein** und prüft die Links im E2E
 
 **D1 – Module im Dashboard, Lebenslauf, Kontakt, Profilbilder**
 - Sidebar und Modul-Liste, drei Bereiche, Icon-Picker, Profilbild im Sidebar-Kopf

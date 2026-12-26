@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { both } from "../src/localized.ts";
-import { moduleOf, MODULES, modulePath, pathOf, SORTABLE_MODULES } from "../src/modules.ts";
+import {
+  LEGAL_PAGE_KEYS,
+  moduleOf,
+  MODULE_KEYS,
+  MODULES,
+  modulePath,
+  pathOf,
+  SORTABLE_MODULES,
+} from "../src/modules.ts";
 import { SlugSchema } from "../src/slug.ts";
 
 test("module paths: German without prefix, English under /en", () => {
@@ -14,6 +22,13 @@ test("module paths: German without prefix, English under /en", () => {
 
 test("only tabs with their own entry can be sorted", () => {
   assert.deepEqual(SORTABLE_MODULES, ["jannegram", "resume", "contact"]);
+});
+
+test("the legal texts are what the footer has", () => {
+  assert.deepEqual(
+    MODULE_KEYS.filter((key) => MODULES[key].placement === "footer"),
+    LEGAL_PAGE_KEYS,
+  );
 });
 
 test("every module slug but Home's is a valid slug", () => {

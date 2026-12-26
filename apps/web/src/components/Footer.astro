@@ -10,22 +10,25 @@ import {
   type Locale,
 } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
+import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
 import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import { footerModules } from "../lib/modules.ts";
 import ThemeToggle from "./ThemeToggle.astro";
 
-// Language, theme, then the legal texts, always in this order.
+// Language, theme, then the published legal texts, always in this order.
 interface Props {
   locale: Locale;
   /** The same page in both languages; without them the switch leads home. */
   alternates?: Alternates;
+  navigation: PublicNavigation;
 }
 
-const { locale, alternates } = Astro.props;
+const { locale, alternates, navigation } = Astro.props;
 const t = textsFor(locale).footer;
 const other = otherLocale(locale);
 const Flag = locale === "de" ? FlagDe : FlagUs;
 const counterpart = (alternates ?? moduleAlternates("home"))[other];
-const legal = (["imprint", "privacy"] as const).map((key) => ({
+const legal = footerModules(navigation).map((key) => ({
   key,
   label: MODULES[key].label[locale],
   path: moduleAlternates(key)[locale],

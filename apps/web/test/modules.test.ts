@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PublicNavigation, PublicResolved } from "../src/lib/api/public/types.gen.ts";
-import { moduleSitemap, withViews } from "../src/lib/modules.ts";
+import { footerModules, moduleSitemap, withViews } from "../src/lib/modules.ts";
 
 const entry = (kind: "module" | "collection", key: string) => ({
   kind,
@@ -11,6 +11,7 @@ const entry = (kind: "module" | "collection", key: string) => ({
 });
 const navigation: PublicNavigation = {
   entries: [entry("module", "resume"), entry("collection", "contact")],
+  legalPages: ["privacy"],
 };
 const resume: PublicResolved = {
   kind: "module",
@@ -42,5 +43,18 @@ test("the sitemap has home and the visible modules with a view", () => {
     ["/en", "/en/resume"],
     "no hidden tab, no quiz, and no collection that has a module's key",
   );
-  assert.deepEqual(paths(moduleSitemap({ entries: [] }, ["home", "resume"])), ["/en"]);
+  assert.deepEqual(paths(moduleSitemap({ entries: [], legalPages: [] }, ["home", "resume"])), [
+    "/en",
+  ]);
+});
+
+test("the footer and the sitemap have a legal text once it is published and has a view", () => {
+  assert.deepEqual(footerModules(navigation), []);
+  assert.deepEqual(footerModules(navigation, ["home", "imprint", "privacy"]), ["privacy"]);
+  assert.deepEqual(
+    moduleSitemap(navigation, ["home", "imprint", "privacy"]).map(
+      ({ alternates }) => alternates.de,
+    ),
+    ["/", "/datenschutz"],
+  );
 });

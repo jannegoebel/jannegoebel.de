@@ -524,6 +524,35 @@ export type ContactMethodOrderInput = {
     contactMethods: Array<string>;
 };
 
+export type LegalPageDraftInput = {
+    /**
+     * Of the draft as it was last seen
+     */
+    revision: number;
+    content: {
+        de: string;
+        en: string;
+    };
+};
+
+export type LegalPageDraftRevisionInput = {
+    /**
+     * Of the draft as it was last seen
+     */
+    revision: number;
+};
+
+export type LegalPagePublicationInput = {
+    /**
+     * Of the draft as it was last seen
+     */
+    revision: number;
+    /**
+     * From the last version's date to today (Berlin time)
+     */
+    effectiveDate: string;
+};
+
 export type ProfileImageFieldsInput = {
     /**
      * A ready upload with the purpose `profile-image`
@@ -569,7 +598,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'legal_page.published';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -1384,6 +1413,82 @@ export type ContactMethod = {
     updatedAt: string;
 };
 
+export type LegalPageSummary = {
+    key: 'imprint' | 'privacy';
+    /**
+     * draft: never published; changed: the draft differs from the last version
+     */
+    state: 'draft' | 'published' | 'changed';
+    /**
+     * Of the last version
+     */
+    effectiveDate: string | null;
+    updatedAt: string;
+};
+
+/**
+ * What keeps the draft from being published
+ */
+export type MissingLegalText = {
+    language: 'de' | 'en';
+    /**
+     * translation: only the other language has text; image: the text has an image, which legal texts cannot show
+     */
+    reason: 'required' | 'translation' | 'image';
+};
+
+export type LegalVersionSummary = {
+    id: string;
+    number: number;
+    /**
+     * The day the text is as of, shown above it
+     */
+    effectiveDate: string;
+    /**
+     * When it was published
+     */
+    at: string;
+};
+
+export type LegalVersion = {
+    id: string;
+    number: number;
+    /**
+     * The day the text is as of, shown above it
+     */
+    effectiveDate: string;
+    /**
+     * When it was published
+     */
+    at: string;
+    content: {
+        de: string;
+        en: string;
+    };
+};
+
+export type LegalPage = {
+    key: 'imprint' | 'privacy';
+    /**
+     * draft: never published; changed: the draft differs from the last version
+     */
+    state: 'draft' | 'published' | 'changed';
+    /**
+     * Send it with the next draft, and to publish, discard or restore; grows with every change
+     */
+    revision: number;
+    draft: {
+        de: string;
+        en: string;
+    };
+    /**
+     * The last version, which the website shows
+     */
+    published: LegalVersion | null;
+    missing: Array<MissingLegalText>;
+    updatedAt: string;
+};
+
 export type Image = {
     /**
      * The upload's id, as documents store it
@@ -1468,7 +1573,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'legal_page.published';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -3509,6 +3614,537 @@ export type SearchIconsResponses = {
 };
 
 export type SearchIconsResponse = SearchIconsResponses[keyof SearchIconsResponses];
+
+export type ListLegalPagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/legal-pages';
+};
+
+export type ListLegalPagesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListLegalPagesError = ListLegalPagesErrors[keyof ListLegalPagesErrors];
+
+export type ListLegalPagesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<LegalPageSummary>;
+    };
+};
+
+export type ListLegalPagesResponse = ListLegalPagesResponses[keyof ListLegalPagesResponses];
+
+export type GetLegalPageData = {
+    body?: never;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}';
+};
+
+export type GetLegalPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetLegalPageError = GetLegalPageErrors[keyof GetLegalPageErrors];
+
+export type GetLegalPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalPage;
+    };
+};
+
+export type GetLegalPageResponse = GetLegalPageResponses[keyof GetLegalPageResponses];
+
+export type SaveLegalPageDraftData = {
+    body: LegalPageDraftInput;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/draft';
+};
+
+export type SaveLegalPageDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'legal_page_conflict';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SaveLegalPageDraftError = SaveLegalPageDraftErrors[keyof SaveLegalPageDraftErrors];
+
+export type SaveLegalPageDraftResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalPage;
+    };
+};
+
+export type SaveLegalPageDraftResponse = SaveLegalPageDraftResponses[keyof SaveLegalPageDraftResponses];
+
+export type PublishLegalPageData = {
+    body: LegalPagePublicationInput;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/publish';
+};
+
+export type PublishLegalPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'legal_page_conflict';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'legal_page_incomplete' | 'effective_date_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type PublishLegalPageError = PublishLegalPageErrors[keyof PublishLegalPageErrors];
+
+export type PublishLegalPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalPage;
+    };
+};
+
+export type PublishLegalPageResponse = PublishLegalPageResponses[keyof PublishLegalPageResponses];
+
+export type DiscardLegalPageDraftData = {
+    body: LegalPageDraftRevisionInput;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/discard';
+};
+
+export type DiscardLegalPageDraftErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'legal_page_conflict' | 'legal_page_not_published';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DiscardLegalPageDraftError = DiscardLegalPageDraftErrors[keyof DiscardLegalPageDraftErrors];
+
+export type DiscardLegalPageDraftResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalPage;
+    };
+};
+
+export type DiscardLegalPageDraftResponse = DiscardLegalPageDraftResponses[keyof DiscardLegalPageDraftResponses];
+
+export type ListLegalPageVersionsData = {
+    body?: never;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/versions';
+};
+
+export type ListLegalPageVersionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListLegalPageVersionsError = ListLegalPageVersionsErrors[keyof ListLegalPageVersionsErrors];
+
+export type ListLegalPageVersionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<LegalVersionSummary>;
+    };
+};
+
+export type ListLegalPageVersionsResponse = ListLegalPageVersionsResponses[keyof ListLegalPageVersionsResponses];
+
+export type GetLegalPageVersionData = {
+    body?: never;
+    path: {
+        key: 'imprint' | 'privacy';
+        versionId: string;
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/versions/{versionId}';
+};
+
+export type GetLegalPageVersionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'legal_version_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetLegalPageVersionError = GetLegalPageVersionErrors[keyof GetLegalPageVersionErrors];
+
+export type GetLegalPageVersionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalVersion;
+    };
+};
+
+export type GetLegalPageVersionResponse = GetLegalPageVersionResponses[keyof GetLegalPageVersionResponses];
+
+export type RestoreLegalPageVersionData = {
+    body: LegalPageDraftRevisionInput;
+    path: {
+        key: 'imprint' | 'privacy';
+        versionId: string;
+    };
+    query?: never;
+    url: '/internal/v1/legal-pages/{key}/versions/{versionId}/restore';
+};
+
+export type RestoreLegalPageVersionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'legal_version_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'legal_page_conflict';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type RestoreLegalPageVersionError = RestoreLegalPageVersionErrors[keyof RestoreLegalPageVersionErrors];
+
+export type RestoreLegalPageVersionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: LegalPage;
+    };
+};
+
+export type RestoreLegalPageVersionResponse = RestoreLegalPageVersionResponses[keyof RestoreLegalPageVersionResponses];
 
 export type GetNavigationData = {
     body?: never;

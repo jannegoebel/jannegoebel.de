@@ -8,7 +8,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { type Processor, unified } from "unified";
-import { SKIP, visit } from "unist-util-visit";
+import { EXIT, SKIP, visit } from "unist-util-visit";
 import { z } from "zod";
 import { createAnchors } from "./anchors.ts";
 import { type Language, localized } from "./localized.ts";
@@ -88,6 +88,16 @@ export function markdownImages(source: string): { id: string; alt: string }[] {
     if (id) images.push({ id, alt: mdastToString(node).trim() });
   });
   return images;
+}
+
+/** Whether a source has any image, from wherever: for texts that cannot show one. */
+export function hasMarkdownImages(source: string): boolean {
+  let found = false;
+  visit(parser().parse(source), ["image", "imageReference"], () => {
+    found = true;
+    return EXIT;
+  });
+  return found;
 }
 
 /** The uploads a source refers to, each once, for `uploads.sync`. */

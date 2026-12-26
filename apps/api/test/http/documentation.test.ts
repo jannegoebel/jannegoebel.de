@@ -41,6 +41,7 @@ t.test("each document has only its own routes, without docs and health", async (
   t.same(Object.keys(publicDocument.paths).sort(), [
     "/public/v1/contact",
     "/public/v1/dev/image",
+    "/public/v1/legal-pages/{key}",
     "/public/v1/navigation",
     "/public/v1/profile-images",
     "/public/v1/resolve",
@@ -69,6 +70,7 @@ t.test("the public document has no internal schemas", async (t) => {
     "PublicFilter",
     "PublicIcon",
     "PublicImage",
+    "PublicLegalPage",
     "PublicNavigation",
     "PublicPage",
     "PublicProfileImages",

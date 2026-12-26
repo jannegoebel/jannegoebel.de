@@ -621,14 +621,11 @@ t.test("a module tab answers while it is visible, and in draft mode", async (t) 
   t.equal((await resolve("/lebenslauf")).kind, "module");
 });
 
-t.test(
-  "the quiz answers without being linked, the legal texts not before their time",
-  async (t) => {
-    const { resolve, token } = await setUp(t);
-    const quiz = await resolve("/wer-hat-gefragt");
-    t.match(quiz, { kind: "module", module: "quiz" });
-    t.notOk(quiz.navigation.entries.some(({ key }: { key: string }) => key === "quiz"));
-    t.equal((await resolve("/impressum")).kind, "not_found");
-    t.equal((await resolve("/en/privacy", { token: await token() })).kind, "not_found");
-  },
-);
+t.test("the quiz answers without being linked", async (t) => {
+  const { resolve, token } = await setUp(t);
+  const quiz = await resolve("/wer-hat-gefragt");
+  t.match(quiz, { kind: "module", module: "quiz" });
+  t.notOk(quiz.navigation.entries.some(({ key }: { key: string }) => key === "quiz"));
+  t.equal((await resolve("/impressum")).kind, "not_found");
+  t.equal((await resolve("/en/privacy", { token: await token() })).kind, "not_found");
+});

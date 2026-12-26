@@ -33,6 +33,20 @@ export type PublicContact = {
     }>;
 };
 
+export type PublicLegalPage = {
+    /**
+     * The day the text is as of, shown above it
+     */
+    effectiveDate: string;
+    /**
+     * Safe HTML; headings start at `<h2>`, the title is the module's label
+     */
+    html: {
+        de: string;
+        en: string;
+    };
+};
+
 export type PublicImage = {
     /**
      * The largest variant
@@ -115,7 +129,7 @@ export type PublicDevImage = {
 };
 
 /**
- * The visible entries in their order; Home and the legal texts are the website's
+ * The visible entries in their order, and what the footer links; Home is the website's
  */
 export type PublicNavigation = {
     entries: Array<{
@@ -136,6 +150,10 @@ export type PublicNavigation = {
             en: string;
         };
     }>;
+    /**
+     * The legal texts that are published, in the footer's order
+     */
+    legalPages: Array<'imprint' | 'privacy'>;
 };
 
 export type PublicStatus = {
@@ -647,6 +665,78 @@ export type GetContactResponses = {
 };
 
 export type GetContactResponse = GetContactResponses[keyof GetContactResponses];
+
+export type GetLegalPageData = {
+    body?: never;
+    path: {
+        key: 'imprint' | 'privacy';
+    };
+    query?: never;
+    url: '/public/v1/legal-pages/{key}';
+};
+
+export type GetLegalPageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'legal_page_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetLegalPageError = GetLegalPageErrors[keyof GetLegalPageErrors];
+
+export type GetLegalPageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicLegalPage;
+    };
+};
+
+export type GetLegalPageResponse = GetLegalPageResponses[keyof GetLegalPageResponses];
 
 export type GetNavigationData = {
     body?: never;

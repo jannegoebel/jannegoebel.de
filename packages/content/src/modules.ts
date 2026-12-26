@@ -4,7 +4,7 @@ import type { Language, Localized } from "./localized.ts";
  * Where a module appears:
  * - `fixed`: always in the navigation, at its edge (Home)
  * - `sortable`: in the navigation, ordered and shown or hidden in the dashboard
- * - `footer`: always in the footer (the legal texts)
+ * - `footer`: in the footer as soon as it is published (the legal texts)
  * - `hidden`: never linked, only reachable by its address (Quiz)
  */
 export type ModulePlacement = "fixed" | "sortable" | "footer" | "hidden";
@@ -62,6 +62,10 @@ export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 
 /** The modules the dashboard lists in the navigation settings, in their default order. */
 export const SORTABLE_MODULES = MODULE_KEYS.filter((key) => MODULES[key].placement === "sortable");
+
+/** The legal texts in the footer's order; they cannot be hidden, but show only once published. */
+export const LEGAL_PAGE_KEYS = ["imprint", "privacy"] as const satisfies readonly ModuleKey[];
+export type LegalPageKey = (typeof LEGAL_PAGE_KEYS)[number];
 
 /**
  * A path of the website: German without a prefix, English under `/en`.
