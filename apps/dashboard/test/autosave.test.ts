@@ -336,10 +336,9 @@ test("nothing is saved while something else changes the page", async (t) => {
   );
 });
 
-test("a replaced draft is the saved one, also after a conflict", async (t) => {
+test("a replaced draft is the saved one", async (t) => {
   const { autosave, wait, sent, kind, elsewhere } = setUp(t);
   autosave.change("a");
-  autosave.conflict();
   await autosave.hold();
   autosave.rebase(elsewhere("published"), "published");
   autosave.release();
@@ -347,6 +346,87 @@ test("a replaced draft is the saved one, also after a conflict", async (t) => {
   assert.equal(autosave.state().dirty, false);
   await wait(60_000);
   assert.deepEqual(sent(), []);
+});
+
+test("a change of the page that brings a draft from elsewhere is a conflict", async (t) => {
+  const { autosave, wait, sent, kind, page, elsewhere } = setUp(t);
+  autosave.change("a");
+  await wait(1_500);
+  // Another tab saves, then this one unpublishes: the answer has the other one's draft.
+  elsewhere("other");
+  autosave.rebase(elsewhere("other"));
+  assert.equal(kind(), "conflict");
+  assert.equal(autosave.state().saved.revision, 2, "what is shown builds on the old one");
+  autosave.change("ab");
+  await wait(60_000);
+  assert.deepEqual(sent(), ["a"]);
+  assert.equal(page().draft, "other");
+});
+
+test("a new revision with the same draft is no conflict", async (t) => {
+  const { autosave, wait, kind, page, elsewhere } = setUp(t);
+  autosave.change("a ");
+  await wait(1_500);
+  // Published in another tab, or here with an answer that got lost.
+  elsewhere("a");
+  autosave.change("a b");
+  await wait(1_500);
+  assert.equal(kind(), "saved");
+  assert.deepEqual(page(), { revision: 4, draft: "a b" });
+});
+
+test("something else done here goes out for the draft that is known here", async (t) => {
+  const { autosave, kind, page, elsewhere } = setUp(t);
+  const revisions: number[] = [];
+  const discard = async (revision: number) => {
+    revisions.push(revision);
+    if (revision !== page().revision) throw conflict();
+    return elsewhere("published");
+  };
+  // Only something else changed: once more with the new revision.
+  elsewhere("");
+  assert.equal((await autosave.perform(discard, "published")).draft, "published");
+  assert.deepEqual(revisions, [1, 2]);
+  autosave.rebase(page(), "published");
+  elsewhere("other");
+  await assert.rejects(autosave.perform(discard, "published"), { code: "page_conflict" });
+  assert.equal(kind(), "conflict");
+  assert.equal(page().draft, "other");
+});
+
+test("whatever a lost answer did, the draft that shows is the one that stays", async (t) => {
+  const { autosave, wait, kind, page, elsewhere } = setUp(t);
+  autosave.change("a");
+  await wait(1_500);
+  // Discarded, but told that it failed.
+  const lost = async () => {
+    elsewhere("published");
+    throw offline();
+  };
+  await autosave.hold();
+  await assert.rejects(autosave.perform(lost, "published"), { code: "network_error" });
+  autosave.release();
+  assert.equal(autosave.state().dirty, true);
+  await wait(1_500);
+  assert.equal(kind(), "saved");
+  assert.equal(page().draft, "a");
+  assert.equal(autosave.state().dirty, false);
+  // Published: the draft is the same, only the revision is new.
+  const published = async () => {
+    elsewhere("a");
+    throw offline();
+  };
+  await assert.rejects(autosave.perform(published));
+  const { revision } = page();
+  await wait(1_500);
+  assert.equal(kind(), "saved");
+  assert.equal(autosave.state().saved.revision, revision);
+  // A refusal did nothing.
+  const refused = async () => {
+    throw new ApiError("page_incomplete", { status: 422 });
+  };
+  await assert.rejects(autosave.perform(refused));
+  assert.equal(autosave.state().dirty, false);
 });
 
 test("stops with the editor and goes on when it starts again", async (t) => {

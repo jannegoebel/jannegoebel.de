@@ -41,9 +41,11 @@ function TemplateRoute() {
   // Once open it stays, with what is not saved, whatever a later answer or a lost network says.
   const [opened, setOpened] = useState<Template | null>(null);
   const shown = opened?.id === templateId ? opened : null;
-  if (!shown && template.data && template.isFetchedAfterMount) setOpened(template.data);
-  const error = shown ? null : (collection.error ?? template.error);
-  const gone = !shown && template.isFetchedAfterMount && template.data === null;
+  // After a failed answer the old one is still there, so `data` alone does not say it is fresh.
+  const fresh = template.isSuccess && template.isFetchedAfterMount;
+  if (!shown && fresh && template.data) setOpened(template.data);
+  const error = (collection.data ? null : collection.error) ?? (shown ? null : template.error);
+  const gone = !shown && fresh && template.data === null;
 
   if (error || gone) {
     return (

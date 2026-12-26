@@ -90,8 +90,9 @@ Keine neuen Fehlercodes, Variablen oder Ports.
 | --- | --- |
 | `GET /internal/v1/uploads?ids=` | Neu: bis zu 200 Uploads auf einmal; unbekannte fehlen in der Antwort |
 | `POST /internal/v1/pages/{id}/publish` | Body `{ revision }`; veraltet ergibt `page_conflict` |
+| `POST /internal/v1/pages/{id}/discard` | Body `{ revision }`, wie beim Veröffentlichen |
 | `GET /internal/v1/pages/{id}/versions` | `blocks` und `changes` pro Version |
-| `POST …/versions/{versionId}/restore` | Behält den Slug des Entwurfs |
+| `POST …/versions/{versionId}/restore` | Behält den Slug des Entwurfs; Body `{ revision }`, wie beim Veröffentlichen |
 
 ## Slices
 
@@ -250,6 +251,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Vorlagen haben keine `revision`: Speichern zwei Tabs dieselbe Vorlage, gilt das letzte Speichern
   - „Verlassen“ verwirft die Änderungen. Eine Sicherung im Browser wie bei Pages gibt es nicht
   - E2E `tests/user/templates.spec.ts`
+
+**Nach dem Code-Review**
+- Verwerfen und Wiederherstellen prüfen die `revision`. Zurücknehmen nicht: Es muss auch aus der Tabelle gehen, die keinen Entwurf kennt. Kommt mit der Antwort ein fremder Entwurf, meldet der Editor den Konflikt
+- Geht die Antwort auf Veröffentlichen, Zurücknehmen, Verwerfen oder Wiederherstellen verloren, ist das kein Konflikt mehr; es bleibt der Entwurf, den der Editor zeigt
+- Mehrere Bilder auf einmal behalten ihre Reihenfolge, egal welches zuerst fertig ist (`test/image-placeholders.test.ts`)
+- Ersetzt etwas den Entwurf, verschwinden offene „Rückgängig“ mit ihm
+- Auch eine Vorlage und die Einstellungen einer Collection öffnen sich nur mit einer frischen Antwort, nie mit dem alten Stand aus dem Cache; einmal offen, bleiben sie es
+- Lässt sich „Collection anlegen“ nicht laden, sagt das ein Toast mit „Erneut versuchen“; die Seite dahinter bleibt
+- E2E `tests/user/editor-safety.spec.ts` und `tests/user/dashboard-safety.spec.ts`
 
 ### E2E (`E`)
 

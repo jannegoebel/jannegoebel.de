@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
@@ -45,7 +46,10 @@ function CollectionSettingsPage() {
     staleTime: 0,
   });
   const data = collection.data;
-  const fresh = collection.isFetchedAfterMount;
+  // Once open they stay, with what is not saved, also when a later answer fails.
+  const [opened, setOpened] = useState<string | null>(null);
+  const fresh = opened === id;
+  if (!fresh && collection.isSuccess && collection.isFetchedAfterMount) setOpened(id);
 
   return (
     <EditLanguageProvider>
@@ -71,7 +75,7 @@ function CollectionSettingsPage() {
         <FormError
           message={collection.isError ? translateError(errorCode(collection.error)) : null}
         />
-        {!fresh && <Skeleton className="h-96 w-full" />}
+        {!fresh && !collection.isError && <Skeleton className="h-96 w-full" />}
         {data &&
           fresh &&
           (data.type === "singleton" ? (

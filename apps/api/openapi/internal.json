@@ -1656,14 +1656,14 @@
         ],
         "additionalProperties": false
       },
-      "PagePublicationInput": {
+      "PageDraftRevisionInput": {
         "type": "object",
         "properties": {
           "revision": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Of the draft to publish, as it was last seen"
+            "description": "Of the draft as it was last seen"
           }
         },
         "required": [
@@ -5582,7 +5582,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Send it with the next draft and to publish; grows with every change"
+            "description": "Send it with the next draft, and to publish, discard or restore; grows with every change"
           },
           "draft": {
             "$ref": "#/components/schemas/PageContent"
@@ -14558,7 +14558,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PagePublicationInput"
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
               }
             }
           }
@@ -14891,6 +14891,16 @@
         "tags": [
           "Pages"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -15107,6 +15117,7 @@
                     "message": {
                       "type": "string",
                       "enum": [
+                        "page_conflict",
                         "page_not_published"
                       ]
                     },
@@ -15900,6 +15911,16 @@
         "tags": [
           "Pages"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -16126,6 +16147,7 @@
                     "message": {
                       "type": "string",
                       "enum": [
+                        "page_conflict",
                         "upload_not_ready"
                       ]
                     },

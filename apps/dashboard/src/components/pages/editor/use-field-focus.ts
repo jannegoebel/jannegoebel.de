@@ -42,5 +42,10 @@ export function useFieldFocus(tab: string) {
     if (open) setReveal({ path });
     setTarget(path);
   };
-  return { reveal, focusField };
+  /** Forgets where it led to, before the forms begin anew: they would open it again. */
+  const forgetFocus = () => {
+    setReveal(null);
+    setTarget(null);
+  };
+  return { reveal, focusField, forgetFocus };
 }

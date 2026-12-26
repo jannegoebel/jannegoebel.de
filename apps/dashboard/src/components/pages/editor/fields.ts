@@ -4,9 +4,9 @@ import { LANGUAGES, type Language } from "@jg/content/plain";
 /** Problems by path with language, as the API names them (`meta.slug.en`): the text to show. */
 export type FieldErrors = Record<string, string>;
 
-/** The tab a field is on: blocks on Content, metadata and properties on Settings. */
+/** The tab a field is on: blocks, and their list as a whole, on Content; the rest on Settings. */
 export const tabOf = (path: string): "content" | "settings" =>
-  path.startsWith("blocks.") ? "content" : "settings";
+  path === "blocks" || path.startsWith("blocks.") ? "content" : "settings";
 
 /**
  * The element of a field, by its path without language: `blocks.3.alt` is `page-blocks-3-alt`.

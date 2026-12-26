@@ -354,6 +354,14 @@ test("a carousel shows one image at a time and turns, in the preview and on the 
       // By hand: the counter follows.
       await carousel.locator("[data-scroll-x]").evaluate((track) => track.scrollTo({ left: 0 }));
       await expectImage(carousel, 1, 3);
+      // Two quick clicks are two images, also while the first one still scrolls.
+      await next.evaluate((button: HTMLElement) => {
+        button.click();
+        button.click();
+      });
+      await expectImage(carousel, 3, 3);
+      await carousel.locator("[data-scroll-x]").evaluate((track) => track.scrollTo({ left: 0 }));
+      await expectImage(carousel, 1, 3);
     }
 
     // Turning opens no form, a click on the image does. Fewer images: counter and buttons follow.

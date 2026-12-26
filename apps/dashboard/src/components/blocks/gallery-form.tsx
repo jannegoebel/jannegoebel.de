@@ -93,6 +93,8 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
         label: t("imageField.undo"),
         onClick: () =>
           onChange((gallery) => {
+            // Back already, e.g. because the draft was replaced.
+            if (gallery.items.some(({ image }) => image === removed.image)) return gallery;
             const items = [...gallery.items];
             items.splice(Math.min(index, items.length), 0, removed);
             return { ...gallery, items };

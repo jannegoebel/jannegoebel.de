@@ -323,9 +323,9 @@ export type PageDraftInput = {
     content: PageContentInput;
 };
 
-export type PagePublicationInput = {
+export type PageDraftRevisionInput = {
     /**
-     * Of the draft to publish, as it was last seen
+     * Of the draft as it was last seen
      */
     revision: number;
 };
@@ -1073,7 +1073,7 @@ export type Page = {
      */
     state: 'draft' | 'published' | 'changed';
     /**
-     * Send it with the next draft and to publish; grows with every change
+     * Send it with the next draft, and to publish, discard or restore; grows with every change
      */
     revision: number;
     draft: PageContent;
@@ -3581,7 +3581,7 @@ export type SaveDraftResponses = {
 export type SaveDraftResponse = SaveDraftResponses[keyof SaveDraftResponses];
 
 export type PublishPageData = {
-    body: PagePublicationInput;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
     };
@@ -3671,7 +3671,7 @@ export type PublishPageResponses = {
 export type PublishPageResponse = PublishPageResponses[keyof PublishPageResponses];
 
 export type DiscardDraftData = {
-    body?: never;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
     };
@@ -3721,7 +3721,7 @@ export type DiscardDraftErrors = {
      */
     409: {
         ok: false;
-        message: 'page_not_published';
+        message: 'page_conflict' | 'page_not_published';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -3960,7 +3960,7 @@ export type GetVersionResponses = {
 export type GetVersionResponse = GetVersionResponses[keyof GetVersionResponses];
 
 export type RestoreVersionData = {
-    body?: never;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
         versionId: string;
@@ -4011,7 +4011,7 @@ export type RestoreVersionErrors = {
      */
     409: {
         ok: false;
-        message: 'upload_not_ready';
+        message: 'page_conflict' | 'upload_not_ready';
         data: null;
         issues?: Array<ErrorIssue>;
     };

@@ -7,13 +7,13 @@ import { UploadError } from "../uploads/errors.ts";
 import { PageError } from "./errors.ts";
 import {
   DraftInputSchema,
+  DraftRevisionSchema,
   IdParamsSchema,
   NewSubpageSchema,
   PageOrderSchema,
   PageSchema,
   PageSummarySchema,
   PreviousSlugParamsSchema,
-  PublicationSchema,
   TemplateInputSchema,
   TemplateSchema,
   VersionParamsSchema,
@@ -147,7 +147,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Pages"],
         summary: "Publish the draft and keep it as a version; needs both languages",
         params: IdParamsSchema,
-        body: PublicationSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
           ...errorResponses(
@@ -174,13 +174,19 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Pages"],
         summary: "Set the draft back to what the website shows",
         params: IdParamsSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("page_not_published")),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "page_not_published"),
+          ),
         },
       },
     },
-    async (request) => success(await app.pages.discard(request.params.id), "draft_discarded"),
+    async (request) =>
+      success(await app.pages.discard(request.params.id, request.body.revision), "draft_discarded"),
   );
 
   app.post(
@@ -278,14 +284,21 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         summary:
           "Make a version the draft, all but its slug; the website changes when it is published",
         params: VersionParamsSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("version_not_found"), uploadErrors),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "version_not_found"),
+            uploadErrors,
+          ),
         },
       },
     },
     async (request) => {
-      const page = await app.pages.restore(request.params.id, request.params.versionId);
+      const { id, versionId } = request.params;
+      const page = await app.pages.restore(id, versionId, request.body.revision);
       await audit("page.restored")(request);
       return success(page, "version_restored");
     },

@@ -394,7 +394,7 @@ export const zPageDraftInput = z.object({
     content: zPageContentInput
 });
 
-export const zPagePublicationInput = z.object({
+export const zPageDraftRevisionInput = z.object({
     revision: z.int().gte(0).lte(9007199254740991)
 });
 
@@ -2182,7 +2182,7 @@ export const zSaveDraftResponse = z.object({
     data: zPage
 });
 
-export const zPublishPageBody = zPagePublicationInput;
+export const zPublishPageBody = zPageDraftRevisionInput;
 
 export const zPublishPagePath = z.object({
     id: z.string()
@@ -2196,6 +2196,8 @@ export const zPublishPageResponse = z.object({
     message: z.string().min(1),
     data: zPage
 });
+
+export const zDiscardDraftBody = zPageDraftRevisionInput;
 
 export const zDiscardDraftPath = z.object({
     id: z.string()
@@ -2249,6 +2251,8 @@ export const zGetVersionResponse = z.object({
     message: z.string().min(1),
     data: zVersion
 });
+
+export const zRestoreVersionBody = zPageDraftRevisionInput;
 
 export const zRestoreVersionPath = z.object({
     id: z.string(),

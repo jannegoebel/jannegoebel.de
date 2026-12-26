@@ -113,7 +113,8 @@ export const PageSchema = z
       description: "draft: never published; changed: the draft differs from what is published",
     }),
     revision: z.int().meta({
-      description: "Send it with the next draft and to publish; grows with every change",
+      description:
+        "Send it with the next draft, and to publish, discard or restore; grows with every change",
     }),
     draft: PageContentSchema,
     published: PublishedContentSchema.nullable(),
@@ -148,11 +149,12 @@ export const DraftInputSchema = z
   .meta({ id: "PageDraft" });
 export type DraftInput = z.infer<typeof DraftInputSchema>;
 
-export const PublicationSchema = z
+/** What publishes or replaces the draft says which one it means. */
+export const DraftRevisionSchema = z
   .strictObject({
-    revision: z.int().min(0).meta({ description: "Of the draft to publish, as it was last seen" }),
+    revision: z.int().min(0).meta({ description: "Of the draft as it was last seen" }),
   })
-  .meta({ id: "PagePublication" });
+  .meta({ id: "PageDraftRevision" });
 
 export const NewSubpageSchema = z
   .strictObject({

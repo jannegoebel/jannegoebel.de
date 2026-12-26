@@ -93,6 +93,14 @@ test("columns take no columns, and no list more than its limit", () => {
   assert.equal(accepts(long, PAGE, line("b")), false);
 });
 
+test("a block that is there already is not inserted again", () => {
+  assert.equal(insertBlock(PAGE_BLOCKS, { list: PAGE, index: 0 }, line("d")), PAGE_BLOCKS);
+  assert.equal(insertBlock(PAGE_BLOCKS, { list: PAGE, index: 0 }, line("b")), PAGE_BLOCKS);
+  // Nor columns with a block that stands elsewhere by now.
+  const old = columns("y", ["a"], []);
+  assert.equal(insertBlock(PAGE_BLOCKS, { list: PAGE, index: 0 }, old), PAGE_BLOCKS);
+});
+
 test("inserting, changing and removing reach into columns", () => {
   const filled = insertBlock(PAGE_BLOCKS, { list: RIGHT, index: 0 }, line("e"));
   assert.deepEqual(shape(filled), ["a", { x: [["b", "c"], ["e"]] }, "d"]);

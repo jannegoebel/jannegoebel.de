@@ -20,7 +20,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { FieldError } from "@/components/_shadcn/ui/field.tsx";
 import { EmptyState } from "@/components/content/empty-state.tsx";
+import { fieldId } from "@/components/pages/editor/fields.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { AddBlockMenu } from "./add-block-menu.tsx";
 import { useBlockContext } from "./block-context.ts";
@@ -73,7 +75,7 @@ export function BlockList({
 }) {
   const { t } = useTranslation();
   const localized = useLocalized();
-  const { focus, reveal } = useBlockContext();
+  const { errors, focus, reveal } = useBlockContext();
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [dragged, setDragged] = useState<Block | null>(null);
   const [gap, setGap] = useState<Place | null>(null);
@@ -254,7 +256,11 @@ export function BlockList({
       }}
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-muted-foreground">{t("blocks.count", { count: blocks.length })}</p>
+        {/* "Go to field" for a problem with the list as a whole. */}
+        <div id={fieldId("blocks")} tabIndex={-1} className="flex flex-col gap-1 outline-none">
+          <p className="text-muted-foreground">{t("blocks.count", { count: blocks.length })}</p>
+          <FieldError>{errors.blocks}</FieldError>
+        </div>
         {add}
       </div>
       <DndContext

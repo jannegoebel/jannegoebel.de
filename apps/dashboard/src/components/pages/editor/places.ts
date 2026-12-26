@@ -29,6 +29,8 @@ export function usePlaces(definitions: PropertyDefinition[], content: PageConten
 
   const parts = (path: string) => {
     const [first, second, ...rest] = path.split(".");
+    // The list as a whole, e.g. with too many blocks.
+    if (path === "blocks") return { place: t("pages.editor.tabs.content") };
     if (first === "blocks") {
       const number = Number(second) + 1;
       const block = content.blocks[Number(second)];
@@ -56,16 +58,17 @@ export function usePlaces(definitions: PropertyDefinition[], content: PageConten
 
   return {
     short(missing: MissingField): string {
-      const { block, field } = parts(missing.path);
+      const { place, block, field } = parts(missing.path);
+      if (place) return place;
       return block
         ? t("pages.editor.inBlock", { number: block.number })
         : t("pages.editor.inSettings", { field });
     },
     long(missing: MissingField): string {
-      const { block, field } = parts(missing.path);
-      const place = block
-        ? t("pages.editor.blockPlace", block)
-        : t("pages.editor.settingsPlace", { field });
+      const { place: whole, block, field } = parts(missing.path);
+      const place =
+        whole ??
+        (block ? t("pages.editor.blockPlace", block) : t("pages.editor.settingsPlace", { field }));
       // A missing translation says enough with its language.
       const reason =
         missing.reason === "translation" ? "" : t(`pages.editor.reasons.${missing.reason}`);

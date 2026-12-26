@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
@@ -14,6 +15,7 @@ import {
   getCollectionOptions,
   getPageOptions,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
+import type { Page } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 type Search = { tab?: "settings" | "preview"; versions?: true | string };
@@ -36,8 +38,6 @@ function PageRoute() {
   const { id, pageId } = Route.useParams();
   const { tab = "content", versions } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  // A reload after a conflict starts the editor anew with what the API has now.
-  const [generation, setGeneration] = useState(0);
   const collection = useQuery({
     ...getCollectionOptions({ path: { id } }),
     select: (result) => result.data,
@@ -51,7 +51,24 @@ function PageRoute() {
     refetchOnMount: "always",
     staleTime: 0,
   });
-  const error = collection.error ?? page.error;
+  // Once open it stays, with what is not saved, whatever a later answer or a lost network says. A
+  // reload after a conflict starts it anew: with a new `generation`.
+  const [opened, setOpened] = useState<{ page: Page; generation: number } | null>(null);
+  const shown = opened?.page.id === pageId ? opened : null;
+  if (!shown && page.isSuccess && page.isFetchedAfterMount) {
+    setOpened({ page: page.data, generation: 0 });
+  }
+  const error = (collection.data ? null : collection.error) ?? (shown ? null : page.error);
+
+  async function reload() {
+    // The collection as well: a property deleted meanwhile is what may have changed the page.
+    const answers = await Promise.all([collection.refetch(), page.refetch()]);
+    const failure = answers[0].error ?? answers[1].error;
+    const { data } = answers[1];
+    // The editor stays as it is, with the button to try again.
+    if (failure || !data) return void toast.error(translateError(errorCode(failure)));
+    setOpened((current) => ({ page: data, generation: (current?.generation ?? 0) + 1 }));
+  }
 
   if (error) {
     return (
@@ -60,7 +77,7 @@ function PageRoute() {
       </div>
     );
   }
-  if (!collection.data || !page.data || !page.isFetchedAfterMount) {
+  if (!collection.data || !shown) {
     return (
       <div className="flex flex-col gap-4 p-4 md:p-6">
         <Skeleton className="h-10 w-full" />
@@ -71,9 +88,9 @@ function PageRoute() {
   return (
     <EditLanguageProvider>
       <PageEditor
-        key={`${page.data.id}-${generation}`}
+        key={`${shown.page.id}-${shown.generation}`}
         collection={collection.data}
-        page={page.data}
+        page={shown.page}
         tab={tab}
         onTab={(next: EditorTab) =>
           void navigate({ search: next === "content" ? {} : { tab: next }, replace: true })
@@ -88,12 +105,7 @@ function PageRoute() {
             replace: !step,
           })
         }
-        // The collection as well: a property deleted meanwhile is what may have changed the page.
-        onReload={() =>
-          void Promise.all([collection.refetch(), page.refetch()]).then(() =>
-            setGeneration((count) => count + 1),
-          )
-        }
+        onReload={() => void reload()}
       />
     </EditLanguageProvider>
   );

@@ -14,16 +14,7 @@ import {
   TriangleAlert,
   Undo2,
 } from "lucide-react";
-import {
-  lazy,
-  type ReactNode,
-  Suspense,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
@@ -42,40 +33,40 @@ import { SaveAsTemplateDialog } from "@/components/templates/template-dialogs.ts
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import {
-  discardDraftMutation,
   getPageQueryKey,
   listCollectionsQueryKey,
   listSubpagesQueryKey,
   listVersionsQueryKey,
   publishPageMutation,
   removePagePreviousSlugMutation,
-  restoreVersionMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
+import { discardDraft, restoreVersion as restoreVersionCall } from "@/lib/api/internal/sdk.gen.ts";
 import type {
   Collection,
   GetPageResponse,
   MissingField,
   Page,
   PageContent,
+  Version,
 } from "@/lib/api/internal/types.gen.ts";
 import type { SaveProblem } from "@/lib/content/autosave.ts";
 import { issuesOf } from "@/lib/content/collection-cache.ts";
 import { useOpenOnWebsite } from "@/lib/content/open-on-website.ts";
 import type { DraftBackup } from "@/lib/content/page-draft.ts";
-import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { useWide } from "@/lib/use-wide.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
-import { asStored, blockProblems } from "./draft-check.ts";
+import { asDraft, asStored, blockProblems } from "./draft-check.ts";
 import { IncompleteDialog } from "./editor-dialogs.tsx";
 import { type FieldErrors, fieldOf, tabOf, withoutErrors } from "./fields.ts";
 import { BAR_BUTTON, BAR_ICON, EDITOR_GRID, PREVIEW_PANE } from "./layout.ts";
 import { findMissing } from "./missing.ts";
 import { PageSettings, type SubpageMeta } from "./page-settings.tsx";
 import { usePlaces } from "./places.ts";
+import { useProblemText } from "./problem-text.ts";
 import { SaveStatus } from "./save-status.tsx";
 import { useAutosave } from "./use-autosave.ts";
 import { useDraftBackup } from "./use-draft-backup.ts";
@@ -86,13 +77,7 @@ import type { Block } from "@jg/blocks/schema";
 import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
 import { BlockList } from "@/components/blocks/block-list.tsx";
 import { pathOf as blockPath, placeOf } from "@/components/blocks/block-tree.ts";
-
-/** Brings the website's renderers and Markdown with it, so narrow windows load it with its tab. */
-const PagePreview = lazy(() =>
-  import("@/components/preview/page-preview.tsx").then((module) => ({
-    default: module.PagePreview,
-  })),
-);
+import { PreviewCode } from "@/components/preview/preview-code.tsx";
 
 /** Below md the preview is a tab; from there on it stands beside the others. */
 export type EditorTab = "content" | "settings" | "preview";
@@ -142,7 +127,7 @@ export function PageEditor({
 }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
-  const issueText = useIssueText();
+  const problemText = useProblemText();
   const localized = useLocalized();
   const { date, dateTime, recent } = useDateFormat();
   const { language, setLanguage } = useEditLanguage();
@@ -169,7 +154,7 @@ export function PageEditor({
   const [explaining, setExplaining] = useState(false);
   // The block whose form is open; the preview outlines it.
   const [openBlock, setOpenBlock] = useState<string | null>(null);
-  const { reveal, focusField } = useFieldFocus(tab);
+  const { reveal, focusField, forgetFocus } = useFieldFocus(tab);
 
   const answered = (next: Page) => {
     queryClient.setQueryData<GetPageResponse>(getPageQueryKey({ path: { id: page.id } }), {
@@ -193,7 +178,9 @@ export function PageEditor({
       answered(next);
     },
     onInvalid: (problems) =>
-      setErrors(Object.fromEntries(problems.map(({ path, code }) => [path, issueText(code)]))),
+      setErrors(
+        Object.fromEntries(problems.map((problem) => [problem.path, problemText(problem)])),
+      ),
   });
   const conflict = status.kind === "conflict";
   const backup = useDraftBackup({
@@ -218,8 +205,40 @@ export function PageEditor({
     localized(draft.meta.title).trim() || draft.meta.title.de || draft.meta.title.en || "–";
 
   const publish = useMutation(publishPageMutation());
-  const discard = useMutation(discardDraftMutation());
-  const restoreVersion = useMutation(restoreVersionMutation());
+  const discard = useMutation({
+    mutationFn: () =>
+      autosave.perform(
+        async (revision) => {
+          const { data } = await discardDraft({
+            path: { id: page.id },
+            body: { revision },
+            throwOnError: true,
+          });
+          return data.data;
+        },
+        saved.published ? asDraft(saved.published, collection.properties) : undefined,
+      ),
+  });
+  const restoreVersion = useMutation({
+    mutationFn: ({ id: versionId, content }: Version) => {
+      const draftOfVersion = asDraft(content, collection.properties);
+      const { meta } = saved.draft;
+      return autosave.perform(
+        async (revision) => {
+          const { data } = await restoreVersionCall({
+            path: { id: page.id, versionId },
+            body: { revision },
+            throwOnError: true,
+          });
+          return data.data;
+        },
+        // The slug stays.
+        "slug" in meta
+          ? { ...draftOfVersion, meta: { ...draftOfVersion.meta, slug: meta.slug } }
+          : draftOfVersion,
+      );
+    },
+  });
   const removePreviousSlug = useMutation(removePagePreviousSlugMutation());
   const busy = publishing || discard.isPending || restoreVersion.isPending;
 
@@ -269,16 +288,18 @@ export function PageEditor({
   };
 
   const replaceDraft = (content: PageContent) => {
+    // What they would undo is gone with the draft.
+    toast.dismiss();
+    forgetFocus();
     setDraft(content);
     setErrors({});
     setResets((count) => count + 1);
     setOpenBlock(null);
   };
 
-  /** What else changes the page: a conflict stops the editor, anything else is told. */
+  /** What else changes the page: a conflict has stopped the editor and shows, the rest is told. */
   const failed = (error: unknown) => {
-    if (errorCode(error) === "page_conflict") autosave.conflict();
-    else toast.error(translateError(errorCode(error)));
+    if (errorCode(error) !== "page_conflict") toast.error(translateError(errorCode(error)));
   };
 
   /** Asks while nothing is saved, so the answer works on what is there. */
@@ -316,9 +337,9 @@ export function PageEditor({
         return;
       }
       await autosave.hold();
-      const { data } = await publish.mutateAsync({
-        path: { id: page.id },
-        body: { revision: current.revision },
+      const data = await autosave.perform(async (revision) => {
+        const answer = await publish.mutateAsync({ path: { id: page.id }, body: { revision } });
+        return answer.data;
       });
       autosave.rebase(data);
       answered(data);
@@ -426,9 +447,9 @@ export function PageEditor({
     backup.flush();
     onReload();
   };
-  const describe = ({ path, code }: SaveProblem) => {
-    const place = places.long({ ...fieldOf(path), reason: "translation" });
-    return `${place}: ${issueText(code)}`;
+  const describe = (problem: SaveProblem) => {
+    const place = places.long({ ...fieldOf(problem.path), reason: "translation" });
+    return `${place}: ${problemText(problem)}`;
   };
 
   const translations = shown.filter((field) => field.reason === "translation");
@@ -444,40 +465,42 @@ export function PageEditor({
     else onVersions(id === null ? null : { id }, true);
   };
   const preview = (
-    <Suspense fallback={<div className="h-full bg-muted" />}>
-      {versionId === null ? (
-        <PagePreview
-          collection={collection}
-          content={deferred}
-          firstPublishedAt={saved.firstPublishedAt}
-          marked={LANGUAGES.filter((each) => shown.some((field) => field.language === each))}
-          selected={openBlock}
-          onSelect={openFromPreview}
-          onView={viewOnWebsite}
-        />
-      ) : (
-        // To look at only: no block to choose, and the website cannot show it.
-        <PagePreview
-          collection={collection}
-          content={version.data?.content ?? null}
-          firstPublishedAt={saved.firstPublishedAt}
-          marked={[]}
-          selected={null}
-          onSelect={() => {}}
-          strip={
-            <VersionStrip
-              version={version}
-              busy={busy}
-              onRestore={() => {
-                restoreVersion.reset();
-                ask("restore");
-              }}
-              onBack={() => onVersions(null)}
-            />
-          }
-        />
-      )}
-    </Suspense>
+    <PreviewCode>
+      {({ PagePreview }) =>
+        versionId === null ? (
+          <PagePreview
+            collection={collection}
+            content={deferred}
+            firstPublishedAt={saved.firstPublishedAt}
+            marked={LANGUAGES.filter((each) => shown.some((field) => field.language === each))}
+            selected={openBlock}
+            onSelect={openFromPreview}
+            onView={viewOnWebsite}
+          />
+        ) : (
+          // To look at only: no block to choose, and the website cannot show it.
+          <PagePreview
+            collection={collection}
+            content={version.data?.content ?? null}
+            firstPublishedAt={saved.firstPublishedAt}
+            marked={[]}
+            selected={null}
+            onSelect={() => {}}
+            strip={
+              <VersionStrip
+                version={version}
+                busy={busy || conflict}
+                onRestore={() => {
+                  restoreVersion.reset();
+                  ask("restore");
+                }}
+                onBack={() => onVersions(null)}
+              />
+            }
+          />
+        )
+      }
+    </PreviewCode>
   );
   const previewPane = (
     <section aria-label={t("pages.preview.title")} className={PREVIEW_PANE}>
@@ -565,7 +588,7 @@ export function PageEditor({
                 </DropdownMenuItem>
               )}
               {saved.published && (
-                <DropdownMenuItem disabled={busy} onClick={() => ask("discard")}>
+                <DropdownMenuItem disabled={busy || conflict} onClick={() => ask("discard")}>
                   <Undo2 aria-hidden />
                   {t("pages.editor.discard")}
                 </DropdownMenuItem>
@@ -778,23 +801,20 @@ export function PageEditor({
         destructive
         busy={!held || discard.isPending}
         onAction={() =>
-          discard.mutate(
-            { path: { id: page.id } },
-            {
-              onSuccess: ({ data }) => {
-                autosave.rebase(data, data.draft);
-                asked();
-                answered(data);
-                replaceDraft(data.draft);
-                backup.settle();
-                toast.success(t("pages.editor.discarded"));
-              },
-              onError: (failure) => {
-                asked();
-                failed(failure);
-              },
+          discard.mutate(undefined, {
+            onSuccess: (data) => {
+              autosave.rebase(data, data.draft);
+              asked();
+              answered(data);
+              replaceDraft(data.draft);
+              backup.settle();
+              toast.success(t("pages.editor.discarded"));
             },
-          )
+            onError: (failure) => {
+              asked();
+              failed(failure);
+            },
+          })
         }
       />
       <ActionDialog
@@ -819,24 +839,21 @@ export function PageEditor({
         onAction={() => {
           const { data: chosen } = version;
           if (!chosen) return;
-          restoreVersion.mutate(
-            { path: { id: page.id, versionId: chosen.id } },
-            {
-              onSuccess: ({ data }) => {
-                autosave.rebase(data, data.draft);
-                asked();
-                answered(data);
-                replaceDraft(data.draft);
-                backup.settle();
-                onVersions(null);
-                toast.success(t("pages.versions.restored", { date: dateTime(chosen.at) }));
-              },
-              onError: (failure) => {
-                asked();
-                failed(failure);
-              },
+          restoreVersion.mutate(chosen, {
+            onSuccess: (data) => {
+              autosave.rebase(data, data.draft);
+              asked();
+              answered(data);
+              replaceDraft(data.draft);
+              backup.settle();
+              onVersions(null);
+              toast.success(t("pages.versions.restored", { date: dateTime(chosen.at) }));
             },
-          );
+            onError: (failure) => {
+              asked();
+              failed(failure);
+            },
+          });
         }}
       />
       <SaveAsTemplateDialog
@@ -855,6 +872,7 @@ export function PageEditor({
           asked();
           answered(next);
         }}
+        onFailed={(failure) => autosave.missed(failure)}
       />
       <DeletePageDialog
         page={asking === "delete" ? { id: page.id, title } : null}

@@ -84,7 +84,7 @@ export type AutosaveState<Saved> = {
  * replaced: it is compared with what was sent, not with the answer, because the API trims texts and
  * a space at the end must survive a pause.
  */
-export function createAutosave<Content, Saved extends { revision: number }>(
+export function createAutosave<Content, Saved extends { revision: number; draft: Content }>(
   options: Options<Content, Saved>,
 ) {
   const { same } = options;
@@ -92,7 +92,7 @@ export function createAutosave<Content, Saved extends { revision: number }>(
   let handlers: Handlers<Content, Saved> = options;
   /** What the API has, as it was sent. */
   let sent = content;
-  /** Sent without an answer: they may have arrived. */
+  /** What the API may have as well: sent without an answer, or left by something else that was. */
   let unsure: Content[] = [];
   let status: SaveStatus = { kind: "idle" };
   let savedHere = false;
@@ -144,6 +144,40 @@ export function createAutosave<Content, Saved extends { revision: number }>(
     handlers.onSaved(answer);
   }
 
+  /**
+   * After a conflict that may be none: something sent earlier arrived and only its answer was lost,
+   * or the draft is still the one known here and something else changed, e.g. what is published.
+   * Then goes on from what the API has now, and returns its draft as it was sent.
+   */
+  async function reconcile(): Promise<Content | undefined> {
+    const now = await handlers.load();
+    if (now.revision === saved.revision) return undefined;
+    const arrived = known(now);
+    if (arrived !== undefined) accept(arrived, now);
+    return arrived;
+  }
+
+  /** The draft of `answer` as it was sent from here; undefined if it was saved elsewhere. */
+  const known = (answer: Saved) =>
+    same(answer.draft, saved.draft) ? sent : unsure.find((each) => handlers.holds(answer, each));
+
+  function conflict() {
+    clearTimeout(timer);
+    status = { kind: "conflict" };
+    update();
+  }
+
+  /** Something else done here failed; without an answer it may have happened all the same. */
+  function missed(error: unknown, becomes: Content = sent) {
+    const failure = failureOf(error);
+    if (failure.kind === "conflict") conflict();
+    if (failure.kind !== "retry" || !failure.lost) return;
+    // Saving what is shown here finds out, and has the last word.
+    unsure.push(becomes);
+    schedule();
+    update();
+  }
+
   async function deliver(what: Content): Promise<boolean> {
     let failure: Failure;
     try {
@@ -152,15 +186,10 @@ export function createAutosave<Content, Saved extends { revision: number }>(
     } catch (error) {
       failure = failureOf(error);
     }
-    if (failure.kind === "conflict" && unsure.length > 0) {
-      // Perhaps with ourselves: an earlier one arrived and only its answer was lost.
+    if (failure.kind === "conflict") {
       try {
-        const now = await handlers.load();
-        const arrived = unsure.find((each) => handlers.holds(now, each));
-        if (arrived !== undefined) {
-          accept(arrived, now);
-          return same(what, arrived) || deliver(what);
-        }
+        const arrived = await reconcile();
+        if (arrived !== undefined) return same(what, arrived) || deliver(what);
       } catch (error) {
         failure = failureOf(error);
       }
@@ -264,8 +293,37 @@ export function createAutosave<Content, Saved extends { revision: number }>(
       schedule();
     },
 
-    /** The page changed by something else done here; `next` if that replaced the draft, too. */
+    /**
+     * Something else done here that changes the page, only if its draft is the one known here.
+     * `becomes` is the draft after it, if it replaces it.
+     */
+    async perform(action: (revision: number) => Promise<Saved>, becomes?: Content): Promise<Saved> {
+      try {
+        try {
+          return await action(saved.revision);
+        } catch (error) {
+          if (failureOf(error).kind !== "conflict" || (await reconcile()) === undefined)
+            throw error;
+          return await action(saved.revision);
+        }
+      } catch (error) {
+        missed(error, becomes);
+        throw error;
+      }
+    },
+    missed: (error: unknown) => missed(error),
+
+    /**
+     * The page changed by something else done here; `next` if that replaced the draft, too. If not,
+     * a draft in the answer that is not from here was saved elsewhere: a conflict.
+     */
     rebase(answer: Saved, next?: Content) {
+      if (next === undefined) {
+        const arrived = known(answer);
+        if (arrived === undefined) return conflict();
+        if (arrived !== sent) unsure = [];
+        sent = arrived;
+      }
       saved = answer;
       if (next !== undefined) {
         content = next;
@@ -276,16 +334,9 @@ export function createAutosave<Content, Saved extends { revision: number }>(
       }
       update();
     },
-
-    /** Something else done here found that the page was saved elsewhere. */
-    conflict() {
-      clearTimeout(timer);
-      status = { kind: "conflict" };
-      update();
-    },
   };
 }
 
-export type Autosave<Content, Saved extends { revision: number }> = ReturnType<
+export type Autosave<Content, Saved extends { revision: number; draft: Content }> = ReturnType<
   typeof createAutosave<Content, Saved>
 >;

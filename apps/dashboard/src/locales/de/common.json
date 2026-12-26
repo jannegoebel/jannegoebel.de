@@ -4,6 +4,12 @@
     "description": "Lade die Seite neu. Hilft das nicht, versuch es später noch einmal.",
     "retry": "Neu laden"
   },
+  "onDemand": {
+    "dialog": "Der Dialog ließ sich nicht öffnen. Prüfe die Verbindung oder lade die Seite neu.",
+    "editor": "Der Editor ließ sich nicht laden. Der Text lässt sich trotzdem bearbeiten.",
+    "preview": "Die Vorschau ließ sich nicht laden. Prüfe die Verbindung oder lade die Seite neu.",
+    "retry": "Erneut versuchen"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr).",
@@ -911,6 +917,7 @@
     "moveOut": "Aus den Spalten",
     "count_one": "{{count}} Block",
     "count_other": "{{count}} Blocks",
+    "tooMany": "Höchstens {{count}} Blocks.",
     "columnCount_one": "{{count}} Spalte",
     "columnCount_other": "{{count}} Spalten",
     "rowCount_one": "{{count}} Zeile",

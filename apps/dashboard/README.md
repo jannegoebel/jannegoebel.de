@@ -69,11 +69,11 @@ TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler
 
 ## Markdown-Feld
 
-`MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
+`MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. Lässt sich der Code des Editors nicht laden, steht dort ein einfaches Textfeld (`onDemand` aus `src/lib/on-demand.ts`; die Vorschau nutzt es über `PreviewCode`). `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
 
 ## Speichern im Seiteneditor
 
-Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
+Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Ein Konflikt ist es nur, wenn das API einen fremden Entwurf hat: Nach `page_conflict` vergleicht der Editor ihn mit dem, was er selbst gesendet hat. Veröffentlichen, Verwerfen und Wiederherstellen laufen mit `revision` über `autosave.perform`; geht ihre Antwort verloren, speichert der Editor noch einmal, was er zeigt. Die Page im Editor wechselt nur mit „Neu laden“, ein fehlgeschlagener Abruf im Hintergrund schließt ihn nicht. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
 
 ## Live-Vorschau
 

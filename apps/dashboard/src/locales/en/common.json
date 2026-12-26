@@ -4,6 +4,12 @@
     "description": "Reload the page. If that does not help, try again later.",
     "retry": "Reload"
   },
+  "onDemand": {
+    "dialog": "The dialog could not be opened. Check the connection or reload the page.",
+    "editor": "The editor could not be loaded. The text can be edited all the same.",
+    "preview": "The preview could not be loaded. Check the connection or reload the page.",
+    "retry": "Try again"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This address does not exist (any more).",
@@ -911,6 +917,7 @@
     "moveOut": "Out of the columns",
     "count_one": "{{count}} block",
     "count_other": "{{count}} blocks",
+    "tooMany": "At most {{count}} blocks.",
     "columnCount_one": "{{count}} column",
     "columnCount_other": "{{count}} columns",
     "rowCount_one": "{{count}} row",

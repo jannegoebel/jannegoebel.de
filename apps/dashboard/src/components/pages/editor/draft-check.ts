@@ -1,4 +1,5 @@
 import { type Block, BlocksSchema, pageContentSchema } from "@jg/blocks/schema";
+import { pruneValues } from "@jg/content";
 import { z } from "zod";
 import type { PageContent, PropertyDefinition } from "@/lib/api/internal/types.gen.ts";
 import type { SaveProblem } from "@/lib/content/autosave.ts";
@@ -47,3 +48,9 @@ export function asStored(
   const parsed = pageContentSchema(kind, definitions).safeParse(content);
   return parsed.success ? (parsed.data as PageContent) : content;
 }
+
+/** What the API makes the draft from a published state or a version: without values it cannot keep. */
+export const asDraft = (
+  { meta, blocks, properties }: PageContent,
+  definitions: PropertyDefinition[],
+): PageContent => ({ meta, blocks, properties: pruneValues(properties, definitions) });

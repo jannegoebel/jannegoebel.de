@@ -452,14 +452,17 @@ export function createPagesService(dependencies: PagesDependencies) {
       return { page: await toPage(await findPage(id), collection), changed: true };
     },
 
-    /** The draft back to what the website shows. */
-    async discard(id: string): Promise<Page> {
+    /** The draft back to what the website shows; `revision` as for `publish`. */
+    async discard(id: string, revision: number): Promise<Page> {
       const page = await findPage(id);
+      if (page.revision !== revision) throw PageError("page_conflict");
       if (!page.published) throw PageError("page_not_published");
       const collection = await collectionOf(page.collectionId);
       const draft = publishedContent(page.published, collection.properties);
       await transaction(async (session) => {
-        await pages.update(page._id, { draft }, session);
+        if (!(await pages.saveDraft(page._id, revision, draft, session))) {
+          throw PageError("page_conflict");
+        }
         await uploads.sync(pageRefs(page._id).draft, pageUploads(draft, collection.properties), {
           session,
         });
@@ -538,10 +541,11 @@ export function createPagesService(dependencies: PagesDependencies) {
      * A version as the new draft; the website changes only with the next publication. Values of
      * properties that are gone since are left out, and the slug stays the draft's: the page must
      * not move back to an old address, which another one may have by now. An image the version uses
-     * is held again, if it was released less than 7 days ago.
+     * is held again, if it was released less than 7 days ago. `revision` as for `publish`.
      */
-    async restore(id: string, versionId: string): Promise<Page> {
+    async restore(id: string, versionId: string, revision: number): Promise<Page> {
       const page = await findPage(id);
+      if (page.revision !== revision) throw PageError("page_conflict");
       const version = await versions.find(parseId(versionId, "version_not_found"), page._id);
       if (!version) throw PageError("version_not_found");
       const collection = await collectionOf(page.collectionId);
@@ -554,7 +558,9 @@ export function createPagesService(dependencies: PagesDependencies) {
         properties: pruneValues(version.content.properties, collection.properties),
       };
       await transaction(async (session) => {
-        await pages.update(page._id, { draft }, session);
+        if (!(await pages.saveDraft(page._id, revision, draft, session))) {
+          throw PageError("page_conflict");
+        }
         await uploads.sync(pageRefs(page._id).draft, pageUploads(draft, collection.properties), {
           session,
         });

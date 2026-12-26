@@ -8,10 +8,22 @@ import { expect, type Page } from "@playwright/test";
  * - a document or box wider than its visible part, except boxes marked `data-scroll-x`, which
  *   scroll sideways on purpose, and text cut with an ellipsis,
  * - elements that start left of the viewport, where nobody can scroll to.
+ *
+ * Right after the window changed its size, a closing menu or the scaled preview needs a moment to
+ * follow. So it looks again for a while; what really is too wide stays so.
  */
 export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
-  const problems = await page.evaluate(() => {
+  await expect
+    .poll(() => overflows(page), {
+      message: "nothing reaches beyond the viewport",
+      timeout: 2_000,
+    })
+    .toEqual([]);
+}
+
+const overflows = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
     const describe = (element: Element) =>
       [element.tagName.toLowerCase(), ...[...element.classList].slice(0, 3)].join(".");
     const found: string[] = [];
@@ -42,5 +54,3 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
     }
     return found;
   });
-  expect(problems, "nothing reaches beyond the viewport").toEqual([]);
-}

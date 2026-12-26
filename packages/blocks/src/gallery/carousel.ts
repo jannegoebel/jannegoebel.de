@@ -1,3 +1,6 @@
+/** Milliseconds without scrolling after which a carousel stands still. */
+const STILL = 200;
+
 /**
  * Turns the carousels `GalleryView` renders, on the website and in the dashboard's preview: the
  * buttons scroll by one image, and the counter follows however the track was scrolled. Listens on
@@ -5,19 +8,29 @@
  * counters up to date after the images changed, and what stops it all.
  */
 export function setUpCarousels(root: HTMLElement): { update: () => void; stop: () => void } {
+  /** Where a carousel is turning to, and when it last moved: `scrollLeft` is not there yet. */
+  const turning = new WeakMap<Element, { target: number; at: number }>();
   const onClick = (event: Event) => {
     const button = (event.target as Element).closest<HTMLElement>("[data-carousel-turn]");
     const carousel = button?.closest("[data-carousel]");
     if (!button || !carousel) return;
-    const { track, step, index } = positionOf(carousel);
-    const target = index + (button.dataset.carouselTurn === "next" ? 1 : -1);
+    const { track, step, index, last } = positionOf(carousel);
+    const turn = turning.get(carousel);
+    // A quick second click goes on from there, not from the image that is just leaving.
+    const from = turn && performance.now() - turn.at < STILL ? turn.target : index;
+    const next = from + (button.dataset.carouselTurn === "next" ? 1 : -1);
+    const target = Math.max(0, Math.min(next, last));
+    turning.set(carousel, { target, at: performance.now() });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     track.scrollTo({ left: target * step, behavior: calm ? "instant" : "smooth" });
   };
   const onScroll = (event: Event) => {
     // No `instanceof`: the preview's elements belong to the window of its iframe.
     const carousel = (event.target as Element).parentElement;
-    if (carousel?.matches("[data-carousel]")) show(carousel);
+    if (!carousel?.matches("[data-carousel]")) return;
+    const turn = turning.get(carousel);
+    if (turn && performance.now() - turn.at < STILL) turn.at = performance.now();
+    show(carousel);
   };
   const update = () => {
     for (const carousel of root.querySelectorAll("[data-carousel]")) show(carousel);

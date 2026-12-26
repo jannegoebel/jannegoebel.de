@@ -18,6 +18,8 @@ const add = StateEffect.define<Placeholder>({
   map: (value, changes) => ({ ...value, line: changes.mapPos(value.line, value.above ? -1 : 1) }),
 });
 const remove = StateEffect.define<string>();
+/** The placeholder belongs to another line, in the text as it is after the change. */
+const move = StateEffect.define<{ key: string; line: number }>();
 
 class HostWidget extends WidgetType {
   readonly key: string;
@@ -54,6 +56,10 @@ export const imagePlaceholders = StateField.define<readonly Placeholder[]>({
     for (const effect of transaction.effects) {
       if (effect.is(add)) next = [...next, effect.value];
       if (effect.is(remove)) next = next.filter((each) => each.key !== effect.value);
+      if (effect.is(move)) {
+        const { key, line } = effect.value;
+        next = next.map((each) => (each.key === key ? { ...each, line } : each));
+      }
     }
     return next;
   },
@@ -99,29 +105,41 @@ export function removePlaceholder(view: EditorView, key: string) {
   view.dispatch({ effects: remove.of(key) });
 }
 
-/** Replaces the placeholder with `snippet` as a paragraph of its own; undo takes it out alone. */
+/**
+ * Replaces the placeholder with `snippet` as a paragraph of its own; undo takes it out alone. The
+ * ones after it at the same place stay after it, whichever upload is done first.
+ */
 export function resolvePlaceholder(view: EditorView, key: string, snippet: string) {
   const { state } = view;
-  const placeholder = state.field(imagePlaceholders).find((each) => each.key === key);
+  const all = state.field(imagePlaceholders);
+  const index = all.findIndex((each) => each.key === key);
+  const placeholder = all[index];
   if (!placeholder) return;
   const from = insertsAt(state, placeholder);
   const before = state.sliceDoc(Math.max(0, from - 2), from);
   const after = state.sliceDoc(from, from + 2);
 
   let insert: string;
+  /** The line the next one at this place belongs to: the empty one again, or the snippet's. */
+  let next: number;
   if (placeholder.above) {
     const lead = before === "" || before === "\n" || before === "\n\n" ? "" : "\n";
     insert = `${lead}${snippet}\n\n`;
+    next = from + insert.length;
   } else {
     const trail = after === "" || after === "\n" || after === "\n\n" ? "" : "\n";
     insert = `\n\n${snippet}${trail}`;
+    next = from + 2;
   }
+  const following = all
+    .slice(index + 1)
+    .filter((each) => each.line === placeholder.line && each.above === placeholder.above);
   const changes = state.changes({ from, insert });
   view.dispatch({
     changes,
     // Whoever types on the line stays on their side of the image.
     selection: state.selection.map(changes, placeholder.above ? 1 : -1),
-    effects: remove.of(key),
+    effects: [remove.of(key), ...following.map((each) => move.of({ key: each.key, line: next }))],
     annotations: isolateHistory.of("full"),
     userEvent: "input.image",
   });

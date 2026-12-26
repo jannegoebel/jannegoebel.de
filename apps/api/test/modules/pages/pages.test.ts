@@ -66,7 +66,12 @@ async function setUp(test: Test) {
     call("POST", `/pages/${id}/publish`, {
       revision: revision ?? (await data("GET", `/pages/${id}`)).revision,
     });
-  return { app, call, data, projects, subpage, image, publish };
+  /** Discards the draft, or makes a version the draft, as an editor with the latest one. */
+  const revised = async (id: string, path: string) =>
+    call("POST", `/pages/${id}/${path}`, {
+      revision: (await data("GET", `/pages/${id}`)).revision,
+    });
+  return { app, call, data, projects, subpage, image, publish, revised };
 }
 
 /** A complete draft: everything both languages need. */
@@ -159,42 +164,53 @@ t.test(
   },
 );
 
-t.test("a save that comes in between is not lost, whether saving or publishing", async (t) => {
-  const { app, data, subpage } = await setUp(t);
-  const page = await subpage();
-  const database = app.mongo.database;
-  const collections = createCollectionsRepository(database);
-  let revision = 0;
-  // Saves once more between the service's first look at the page and its own write.
-  const between = async () => {
-    revision = (await data("PUT", `/pages/${page.id}/draft`, { revision, content: complete(page) }))
-      .revision;
-  };
-  const slow = createPagesService({
-    client: app.mongo.client,
-    pages: createPagesRepository(database),
-    versions: createVersionsRepository(database),
-    templates: createTemplatesRepository(database),
-    slugHistory: createSlugHistoryRepository(database),
-    uploads: app.uploads,
-    collections: {
-      ...collections,
-      findById: async (id, session) => {
-        // Only before the transaction, which looks the collection up again.
-        if (!session) await between();
-        return collections.findById(id, session);
+t.test(
+  "a save that comes in between is not lost, whatever replaces the draft or publishes it",
+  async (t) => {
+    const { app, data, subpage } = await setUp(t);
+    const page = await subpage();
+    const database = app.mongo.database;
+    const collections = createCollectionsRepository(database);
+    let revision = 0;
+    // Saves once more between the service's first look at the page and its own write.
+    const between = async () => {
+      revision = (
+        await data("PUT", `/pages/${page.id}/draft`, { revision, content: complete(page) })
+      ).revision;
+    };
+    const slow = createPagesService({
+      client: app.mongo.client,
+      pages: createPagesRepository(database),
+      versions: createVersionsRepository(database),
+      templates: createTemplatesRepository(database),
+      slugHistory: createSlugHistoryRepository(database),
+      uploads: app.uploads,
+      collections: {
+        ...collections,
+        findById: async (id, session) => {
+          // Only before the transaction, which looks the collection up again.
+          if (!session) await between();
+          return collections.findById(id, session);
+        },
       },
-    },
-  });
-  const content = complete(page, { blocks: [] }) as unknown as PageContent;
-  await t.rejects(slow.saveDraft(page.id, { revision, content }), { code: "page_conflict" });
-  await t.rejects(slow.publish(page.id, revision), { code: "page_conflict" });
-  t.match(await data("GET", `/pages/${page.id}`), {
-    revision: 2,
-    state: "draft",
-    draft: { blocks: [{ id: "h" }, { id: "p" }] },
-  });
-});
+    });
+    const content = complete(page, { blocks: [] }) as unknown as PageContent;
+    await t.rejects(slow.saveDraft(page.id, { revision, content }), { code: "page_conflict" });
+    await t.rejects(slow.publish(page.id, revision), { code: "page_conflict" });
+    t.match(await data("GET", `/pages/${page.id}`), {
+      revision: 2,
+      state: "draft",
+      draft: { blocks: [{ id: "h" }, { id: "p" }] },
+    });
+
+    revision = (await data("POST", `/pages/${page.id}/publish`, { revision })).revision;
+    const [version] = await data("GET", `/pages/${page.id}/versions`);
+    const published = revision;
+    await t.rejects(slow.discard(page.id, revision), { code: "page_conflict" });
+    await t.rejects(slow.restore(page.id, version.id, revision), { code: "page_conflict" });
+    t.equal((await data("GET", `/pages/${page.id}`)).revision, published + 2, "only the two saves");
+  },
+);
 
 t.test("a property deleted while a draft is open: reload, then save and publish", async (t) => {
   const { call, data, subpage, publish, projects } = await setUp(t);
@@ -329,9 +345,9 @@ t.test("publishing copies the draft, keeps a version and holds the images", asyn
 });
 
 t.test("a changed draft, discarded, is the published state again", async (t) => {
-  const { call, subpage, publish } = await setUp(t);
+  const { call, subpage, publish, revised } = await setUp(t);
   const page = await subpage();
-  t.equal((await call("POST", `/pages/${page.id}/discard`)).json().message, "page_not_published");
+  t.equal((await revised(page.id, "discard")).json().message, "page_not_published");
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) });
   await publish(page.id);
   const current = (await call("GET", `/pages/${page.id}`)).json().data;
@@ -340,12 +356,31 @@ t.test("a changed draft, discarded, is the published state again", async (t) => 
     content: complete(page, { blocks: [] }),
   });
   t.equal(changed.json().data.state, "changed");
-  const discarded = (await call("POST", `/pages/${page.id}/discard`)).json().data;
+  const discarded = (await revised(page.id, "discard")).json().data;
   t.match(discarded, { state: "published", draft: { blocks: [{ id: "h" }, { id: "p" }] } });
 });
 
+t.test("discarding and restoring replace only the draft they were asked about", async (t) => {
+  const { call, data, subpage, publish } = await setUp(t);
+  const page = await subpage();
+  await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) });
+  const { revision } = (await publish(page.id)).json().data;
+  const [version] = await data("GET", `/pages/${page.id}/versions`);
+  // Another tab saves meanwhile.
+  await call("PUT", `/pages/${page.id}/draft`, {
+    revision,
+    content: complete(page, { blocks: [] }),
+  });
+  for (const path of ["discard", `versions/${version.id}/restore`]) {
+    const refused = await call("POST", `/pages/${page.id}/${path}`, { revision });
+    t.same([refused.statusCode, refused.json().message], [409, "page_conflict"], path);
+  }
+  const now = await data("GET", `/pages/${page.id}`);
+  t.same([now.revision, now.draft.blocks], [revision + 1, []], "not replaced");
+});
+
 t.test("discarding leaves out values the collection no longer knows", async (t) => {
-  const { call, subpage, publish } = await setUp(t);
+  const { call, subpage, publish, revised } = await setUp(t);
   const page = await subpage();
   const content = complete(page, { blocks: [] });
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content });
@@ -353,7 +388,7 @@ t.test("discarding leaves out values the collection no longer knows", async (t) 
   await call("PUT", `/collections/${page.collectionId}/properties`, {
     properties: [{ ...ROLE, translatable: false }],
   });
-  const discarded = (await call("POST", `/pages/${page.id}/discard`)).json().data;
+  const discarded = (await revised(page.id, "discard")).json().data;
   t.same(discarded.draft.properties, { role: "Entwicklung" });
   t.equal(discarded.state, "published", "the website shows the same");
   const saved = await call("PUT", `/pages/${page.id}/draft`, {
@@ -443,7 +478,7 @@ t.test("each version says what it changed, and how many blocks it has", async (t
 });
 
 t.test("restoring keeps the address, even when another page has the old one", async (t) => {
-  const { call, data, subpage, publish } = await setUp(t);
+  const { call, data, subpage, publish, revised } = await setUp(t);
   const page = await subpage();
   const save = async (id: string, content: object) => {
     const { revision } = await data("GET", `/pages/${id}`);
@@ -462,7 +497,7 @@ t.test("restoring keeps the address, even when another page has the old one", as
   const first = (await data("GET", `/pages/${page.id}/versions`)).at(-1);
   const shown = await data("GET", `/pages/${page.id}/versions/${first.id}`);
   t.same(shown.content.meta.slug, both("personal-v2"), "the version itself stays as it was");
-  const restored = await data("POST", `/pages/${page.id}/versions/${first.id}/restore`);
+  const restored = (await revised(page.id, `versions/${first.id}/restore`)).json().data;
   t.match(restored.draft.meta, {
     title: both("Personal v2"),
     teaser: both("Die Website.", "The website."),
@@ -472,7 +507,7 @@ t.test("restoring keeps the address, even when another page has the old one", as
 });
 
 t.test("a singleton's version is restored as a whole", async (t) => {
-  const { data, publish } = await setUp(t);
+  const { data, publish, revised } = await setUp(t);
   const about = await data("POST", "/collections", {
     type: "singleton",
     label: both("Über mich"),
@@ -488,12 +523,12 @@ t.test("a singleton's version is restored as a whole", async (t) => {
   });
   await publish(about.pageId);
   const [, first] = await data("GET", `/pages/${about.pageId}/versions`);
-  const restored = await data("POST", `/pages/${about.pageId}/versions/${first.id}/restore`);
+  const restored = (await revised(about.pageId, `versions/${first.id}/restore`)).json().data;
   t.same(restored.draft, draft);
 });
 
 t.test("restoring a version makes it the draft and holds its images again", async (t) => {
-  const { app, call, data, subpage, image, publish } = await setUp(t);
+  const { app, call, data, subpage, image, publish, revised } = await setUp(t);
   const page = await subpage();
   const old = await image();
   const blocks = (id: string) => [
@@ -529,7 +564,7 @@ t.test("restoring a version makes it the draft and holds its images again", asyn
   const shown = await data("GET", `/pages/${page.id}/versions/${firstVersion.id}`);
   t.match(shown, { number: 1, content: { blocks: [{ image: old }] } });
 
-  const restored = await call("POST", `/pages/${page.id}/versions/${firstVersion.id}/restore`);
+  const restored = await revised(page.id, `versions/${firstVersion.id}/restore`);
   t.match(restored.json().data, {
     state: "changed",
     draft: { blocks: [{ image: old }], properties: { role: both("Entwicklung", "Development") } },
@@ -540,7 +575,7 @@ t.test("restoring a version makes it the draft and holds its images again", asyn
     (await call("GET", `/pages/${page.id}/versions/${new ObjectId()}`)).json().message,
     "version_not_found",
   );
-  t.equal((await call("POST", `/pages/${page.id}/versions/nonsense/restore`)).statusCode, 404);
+  t.equal((await revised(page.id, "versions/nonsense/restore")).statusCode, 404);
 });
 
 t.test(
@@ -744,12 +779,12 @@ t.test("deleting a collection takes its pages, versions and templates", async (t
 });
 
 t.test("publishing, unpublishing, deleting and restoring are in the audit log", async (t) => {
-  const { app, call, data, subpage, publish } = await setUp(t);
+  const { app, call, data, subpage, publish, revised } = await setUp(t);
   const page = await subpage();
   await call("PUT", `/pages/${page.id}/draft`, { revision: 0, content: complete(page) });
   await publish(page.id);
   const [version] = await data("GET", `/pages/${page.id}/versions`);
-  await call("POST", `/pages/${page.id}/versions/${version.id}/restore`);
+  await revised(page.id, `versions/${version.id}/restore`);
   await call("POST", `/pages/${page.id}/unpublish`);
   await call("DELETE", `/pages/${page.id}`);
   const { events } = await app.audit.list({ limit: 20 });
@@ -780,7 +815,7 @@ t.test(
 );
 
 t.test("unknown ids are not found", async (t) => {
-  const { call, subpage, projects } = await setUp(t);
+  const { call, subpage, projects, revised } = await setUp(t);
   const page = await subpage();
   t.equal((await call("GET", "/collections/nonsense/pages")).statusCode, 404);
   t.equal(
@@ -793,7 +828,7 @@ t.test("unknown ids are not found", async (t) => {
     "template_not_found",
   );
   t.equal(
-    (await call("POST", `/pages/${page.id}/versions/${new ObjectId()}/restore`)).json().message,
+    (await revised(page.id, `versions/${new ObjectId()}/restore`)).json().message,
     "version_not_found",
   );
 });

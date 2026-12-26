@@ -27,7 +27,8 @@ export function UnpublishPageDialog({
   waiting = false,
   onClose,
   onDone,
-}: DialogProps & { onDone: (page: Page) => void }) {
+  onFailed,
+}: DialogProps & { onDone: (page: Page) => void; onFailed?: (failure: unknown) => void }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const unpublish = useMutation(unpublishPageMutation());
@@ -51,6 +52,7 @@ export function UnpublishPageDialog({
             },
             onError: (failure) => {
               onClose();
+              onFailed?.(failure);
               toast.error(translateError(errorCode(failure)));
             },
           },

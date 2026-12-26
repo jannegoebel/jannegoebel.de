@@ -84,8 +84,16 @@ function change(blocks: Block[], list: ListKey, update: (blocks: Block[]) => Blo
   );
 }
 
-/** Inserts a block; at the end of the page when its column is gone meanwhile, so nothing is lost. */
+const idsIn = (blocks: Block[]): string[] =>
+  lists(blocks).flatMap((list) => list.blocks.map(({ id }) => id));
+
+/**
+ * Inserts a block; at the end of the page when its column is gone meanwhile, so nothing is lost.
+ * One that is there already, e.g. because the draft was replaced before an undo, stays as it is.
+ */
 export function insertBlock(blocks: Block[], { list, index }: Place, block: Block): Block[] {
+  const there = new Set(idsIn(blocks));
+  if (idsIn([block]).some((id) => there.has(id))) return blocks;
   if (!lists(blocks).some(({ key }) => key === list)) return [...blocks, block];
   return change(blocks, list, (current) => current.toSpliced(index, 0, block));
 }

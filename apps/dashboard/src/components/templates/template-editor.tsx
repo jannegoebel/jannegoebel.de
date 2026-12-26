@@ -2,7 +2,7 @@ import type { Block } from "@jg/blocks/schema";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronLeft, LayoutTemplate, LoaderCircle } from "lucide-react";
-import { lazy, Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/_shadcn/ui/badge.tsx";
@@ -21,7 +21,9 @@ import {
   EDITOR_GRID,
   PREVIEW_PANE,
 } from "@/components/pages/editor/layout.ts";
+import { useProblemText } from "@/components/pages/editor/problem-text.ts";
 import { useFieldFocus } from "@/components/pages/editor/use-field-focus.ts";
+import { PreviewCode } from "@/components/preview/preview-code.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import { updateTemplateMutation } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
@@ -29,19 +31,11 @@ import type { Collection, Template } from "@/lib/api/internal/types.gen.ts";
 import type { SaveProblem } from "@/lib/content/autosave.ts";
 import { issuesOf } from "@/lib/content/collection-cache.ts";
 import { sameContent } from "@/lib/content/page-draft.ts";
-import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { useWide } from "@/lib/use-wide.ts";
 import { DeleteTemplateDialog, RenameTemplateDialog } from "./template-dialogs.tsx";
 import { TemplateMenu } from "./template-menu.tsx";
 import { useDuplicateTemplate, useTemplates } from "./use-templates.ts";
-
-/** Brings the website's renderers with it, as in the page editor. */
-const TemplatePreview = lazy(() =>
-  import("@/components/preview/page-preview.tsx").then((module) => ({
-    default: module.TemplatePreview,
-  })),
-);
 
 /** Below md the preview is a tab; from there on it stands beside the blocks. */
 export type TemplateTab = "content" | "preview";
@@ -64,7 +58,7 @@ export function TemplateEditor({
 }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
-  const issueText = useIssueText();
+  const problemText = useProblemText();
   const { setLanguage } = useEditLanguage();
   const navigate = useNavigate();
   const wide = useWide();
@@ -103,7 +97,7 @@ export function TemplateEditor({
 
   /** Shows what the API would refuse, or did, at its field. */
   const point = (problems: SaveProblem[]) => {
-    setErrors(Object.fromEntries(problems.map(({ path, code }) => [path, issueText(code)])));
+    setErrors(Object.fromEntries(problems.map((problem) => [problem.path, problemText(problem)])));
     const { path, language } = fieldOf(problems[0]!.path);
     if (language) setLanguage(language);
     onTab("content");
@@ -156,19 +150,21 @@ export function TemplateEditor({
   };
 
   const preview = (
-    <Suspense fallback={<div className="h-full bg-muted" />}>
-      <TemplatePreview
-        collection={collection}
-        blocks={deferred}
-        selected={openBlock}
-        onSelect={(id) => {
-          const place = placeOf(blocks, id);
-          if (!place) return;
-          onTab("content");
-          focusField(pathOf(blocks, place));
-        }}
-      />
-    </Suspense>
+    <PreviewCode>
+      {({ TemplatePreview }) => (
+        <TemplatePreview
+          collection={collection}
+          blocks={deferred}
+          selected={openBlock}
+          onSelect={(id) => {
+            const place = placeOf(blocks, id);
+            if (!place) return;
+            onTab("content");
+            focusField(pathOf(blocks, place));
+          }}
+        />
+      )}
+    </PreviewCode>
   );
 
   return (
