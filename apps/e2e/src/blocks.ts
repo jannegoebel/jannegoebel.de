@@ -43,3 +43,22 @@ export async function pickUp(page: Page, name: string): Promise<void> {
   // dnd-kit listens for the arrows in a timer it sets on the pickup. This one runs after it.
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 }
+
+/** Picks a block up with the mouse and holds it over a target, `share` of its height from the top. */
+export async function holdBlock(page: Page, name: string, over: Locator, share: number) {
+  const from = (await grip(page, name).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10);
+  // Open forms close now, so the target is measured after that.
+  await expect(page.locator('[aria-expanded="true"][aria-describedby$="-summary"]')).toHaveCount(0);
+  const to = (await over.boundingBox())!;
+  const y = to.y + to.height * share;
+  await page.mouse.move(to.x + 60, y, { steps: 8 });
+  // The row stays at the pointer, also when a form above it has closed.
+  const middle = async () => {
+    const row = (await page.locator('[data-slot="dragged-row"]').boundingBox())!;
+    return Math.abs(row.y + row.height / 2 - y);
+  };
+  await expect.poll(middle).toBeLessThan(4);
+}

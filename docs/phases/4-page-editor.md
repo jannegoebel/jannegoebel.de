@@ -266,6 +266,9 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **E1 – Ablauf der Phase**
 - Nur über die Oberflächen: Multiton anlegen → Vorlage → Unterseite daraus → Blocks bearbeiten und ziehen → Bild in den Text → Vorschau → veröffentlichen → auf der Website sehen → ändern und veröffentlichen → erste Version wiederherstellen → veröffentlichen → Website zeigt wieder den ersten Stand
 - Editor, Vorschau, Versionen und Vorlagen in vier Geräten und beiden Themes (`onEveryDevice`)
+- Umgesetzt:
+  - E2E `tests/user/page-editor-flow.spec.ts`; das API räumt nur am Ende auf. Verglichen werden Überschriften, Absätze und Bilder in ihrer Reihenfolge, in der Vorschau und auf der Website, auf Deutsch und Englisch
+  - Dazu geprüft: Ohne „Speichern“ steht nach dem Neuladen alles da, die Website bleibt nach dem Wiederherstellen bis zum Veröffentlichen, wie sie war, und die Vorlage ändert sich durch nichts davon
 
 ## Reihenfolge
 

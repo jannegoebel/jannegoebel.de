@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
-import { block, blockAction, grip, openBlock, pickUp } from "../../src/blocks.ts";
+import { expect, type Page, test } from "@playwright/test";
+import { block, blockAction, grip, holdBlock, openBlock, pickUp } from "../../src/blocks.ts";
 import { uploadPhoto } from "../../src/dev-image.ts";
 import { DEVICES } from "../../src/devices.ts";
 import { save } from "../../src/editor.ts";
@@ -68,25 +68,6 @@ const shown = (page: Page) =>
     });
   });
 
-/** Picks a block up and holds it over a target, `share` of its height from the top. */
-async function hold(page: Page, name: string, over: Locator, share: number) {
-  const from = (await grip(page, name).boundingBox())!;
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10);
-  // Open forms close now, so the target is measured after that.
-  await expect(page.locator('[aria-expanded="true"][aria-describedby$="-summary"]')).toHaveCount(0);
-  const to = (await over.boundingBox())!;
-  const y = to.y + to.height * share;
-  await page.mouse.move(to.x + 60, y, { steps: 8 });
-  // The row stays at the pointer, also when a form above it has closed.
-  const middle = async () => {
-    const row = (await page.locator('[data-slot="dragged-row"]').boundingBox())!;
-    return Math.abs(row.y + row.height / 2 - y);
-  };
-  await expect.poll(middle).toBeLessThan(4);
-}
-
 const COLUMNS = {
   id: "cols",
   type: "columns",
@@ -113,7 +94,7 @@ test("blocks move by mouse into a column, between columns and out again", async 
       // Into the empty column, with an open form in the way.
       const open = await openBlock(page, "Markdown, Block 1");
       await expect(open.getByRole("textbox", { name: "Inhalt" })).toBeVisible();
-      await hold(page, "Markdown, Block 3", second, 0.7);
+      await holdBlock(page, "Markdown, Block 3", second, 0.7);
       await expect(second).toContainText("Hier ablegen");
       await saveScreenshot(page, "dashboard-blocks-drag-into");
       await page.mouse.up();
@@ -121,23 +102,23 @@ test("blocks move by mouse into a column, between columns and out again", async 
 
       // To the front of the other column: a line shows the gap.
       const left = block(page, "Markdown, Block 1 in Spalte 1").first();
-      await hold(page, "Markdown, Block 1 in Spalte 2", left, 0.2);
+      await holdBlock(page, "Markdown, Block 1 in Spalte 2", left, 0.2);
       await expect(first.locator('[data-slot="gap-line"]')).toHaveCount(1);
       await page.mouse.up();
       await expect.poll(() => shown(page)).toEqual(["Eins", ["Zwei,Links", ""], ["", ""]]);
 
       // Out, before the first block of the page; Escape leaves everything as it was.
-      await hold(page, "Markdown, Block 2 in Spalte 1", block(page, "Markdown, Block 1"), 0.2);
+      await holdBlock(page, "Markdown, Block 2 in Spalte 1", block(page, "Markdown, Block 1"), 0.2);
       await page.keyboard.press("Escape");
       await page.mouse.up();
       await expect.poll(() => shown(page)).toEqual(["Eins", ["Zwei,Links", ""], ["", ""]]);
-      await hold(page, "Markdown, Block 2 in Spalte 1", block(page, "Markdown, Block 1"), 0.2);
+      await holdBlock(page, "Markdown, Block 2 in Spalte 1", block(page, "Markdown, Block 1"), 0.2);
       await saveScreenshot(page, "dashboard-blocks-drag-out");
       await page.mouse.up();
       await expect.poll(() => shown(page)).toEqual(["Links", "Eins", ["Zwei", ""], ["", ""]]);
 
       // Columns do not go into columns: they land beside them.
-      await hold(page, "Spalten, Block 4", block(page, "Spalten, Block 3"), 0.3);
+      await holdBlock(page, "Spalten, Block 4", block(page, "Spalten, Block 3"), 0.3);
       await expect(
         block(page, "Spalten, Block 3").getByRole("region", { name: "Spalte 2" }),
       ).toHaveCSS("opacity", "0.4");
