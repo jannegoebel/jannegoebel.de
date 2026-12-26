@@ -84,7 +84,10 @@ Details und Slices: [phases/4-page-editor.md](./phases/4-page-editor.md)
 
 ### 5 – Module
 
-- **Vorab:** Detailplanung der Quiz-Steuerung im Stil einer Quizshow (`phases/5-module.md`)
+Details und Slices: [phases/5-modules.md](./phases/5-modules.md)
+
+- **Vorab:** Detailplanung der Quiz-Steuerung im Stil einer Quizshow; Spike für den Globus auf dem iPhone
+- Drei Teile mit je einem PR nach `main`: Inhalte, Jannegram und Quiz, Song of the Day
 - Home, Lebenslauf, Kontakt (Kontaktmethoden mit Icon-Picker aus Simple Icons und Lucide), Profilbilder (Idee: das Logo im Sidebar-Kopf des Dashboards als zufälliges Bild aus der Sammlung statt des festen `avatar-mark-mono.png`)
 - Rechtstexte mit Versionen und Stand-Datum; Entwurf der Datenschutzerklärung
 - Jannegram: Photon-Suche, Globus als Island für Desktop und Smartphone
@@ -137,7 +140,6 @@ Phase 5 braucht Uploads (2), aber nicht den Seiteneditor (4), und kann parallel 
 
 | Punkt | Wann |
 | --- | --- |
-| Quiz-Steuerung im Stil einer Quizshow | vor Phase 5 |
 | CodeMirror 6 im Markdown-Feld, Abnahme auf dem iPhone (Spike) | Beginn Phase 4 |
 | Text der Datenschutzerklärung | Phase 5 |
 | Apple Developer Program (99 $/Jahr) | vor Phase 6 |
@@ -147,7 +149,7 @@ Phase 5 braucht Uploads (2), aber nicht den Seiteneditor (4), und kann parallel 
 
 - **Vor Phase 0:** erledigt (Repo `jannegoebel/jannegoebel.de`, Einstellungen, Lizenz MIT)
 - **Phase 1:** Google-OAuth-Client für DEV (lokal)
-- **Phase 5:** Spotify-App mit lokaler Redirect-URI
+- **Phase 5:** Spotify-App mit lokaler Redirect-URI (Premium-Konto, nur eine Client-ID pro Entwickler), Prüfung der Rechtstexte
 - **Phase 6:**
   - SSH-Deploy-User auf dem Hetzner-Host
   - DNS-Einträge für `next.`

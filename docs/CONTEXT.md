@@ -86,10 +86,32 @@ Eine konfigurierte Integration mit einem externen Dienst, hier Spotify. Die Secr
 _Vermeiden_: Middleware
 
 **Location** (`location`):
-Ein Snapshot aus der Photon-Ortssuche: `{ label, street, postcode, city, countryCode, coordinates, providerId }`.
+Ein Snapshot aus der Photon-Ortssuche: `{ label, street, postcode, city, countryCode, coordinates, providerId }`. Nur `label` und `coordinates` sind immer da.
+
+**Landmark** (`landmark`):
+Ein Ort in Jannegram: Name, **Location**, Bilder, optional Datum und Tags.
+_Vermeiden_: Pin, Spot
 
 **Kontaktmethode** (`contact method`):
 Ein Eintrag der Kontaktseite mit Typ, URL und Icon-Verweis.
+
+**Station** (`resume entry`):
+Ein Eintrag im Lebenslauf: Ausbildung, Beruf oder Hobby mit Zeitraum.
+
+**Song** (`song`):
+Der Song of the Day eines Tages in Berliner Zeit: Datum und Track-ID bei Spotify.
+
+### Quiz
+
+**Quizfrage** (`quiz question`):
+Eine Frage mit vier Antworten, entweder normal (`normal`, genau eine richtige) oder obligatorisch (`obligatory`, alle richtig).
+
+**Runde** (`round`):
+Ein Spiel mit 15 Quizfragen.
+_Vermeiden_: Session, Match
+
+**Joker** (`lifeline`):
+Eine Hilfe, die einmal pro Runde einsetzbar ist: 50:50, Publikum, Telefon, Experte.
 
 ## Beziehungen
 
