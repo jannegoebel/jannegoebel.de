@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
-import { type EditorTab, PageEditor } from "@/components/pages/editor/page-editor.tsx";
+import {
+  type EditorTab,
+  type OpenVersions,
+  PageEditor,
+} from "@/components/pages/editor/page-editor.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
 import {
   getCollectionOptions,
@@ -12,10 +16,17 @@ import {
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
+type Search = { tab?: "settings" | "preview"; versions?: true | string };
+
 export const Route = createFileRoute("/_app/collections/$id/pages/$pageId")({
-  // The tab lives in the address, so a reload or a link keeps it.
-  validateSearch: (search): { tab?: "settings" | "preview" } =>
-    search.tab === "settings" || search.tab === "preview" ? { tab: search.tab } : {},
+  // The tab and the versions live in the address, so a reload or a link keeps them: `versions` is
+  // there while they are open, with the id of the one that shows.
+  validateSearch: ({ tab, versions }): Search => ({
+    ...((tab === "settings" || tab === "preview") && { tab }),
+    ...(versions === "" || versions === true
+      ? { versions: true }
+      : typeof versions === "string" && { versions }),
+  }),
   component: PageRoute,
 });
 
@@ -23,7 +34,7 @@ export const Route = createFileRoute("/_app/collections/$id/pages/$pageId")({
 function PageRoute() {
   const translateError = useTranslateError();
   const { id, pageId } = Route.useParams();
-  const { tab = "content" } = Route.useSearch();
+  const { tab = "content", versions } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   // A reload after a conflict starts the editor anew with what the API has now.
   const [generation, setGeneration] = useState(0);
@@ -66,6 +77,16 @@ function PageRoute() {
         tab={tab}
         onTab={(next: EditorTab) =>
           void navigate({ search: next === "content" ? {} : { tab: next }, replace: true })
+        }
+        versions={versions === undefined ? null : { id: versions === true ? null : versions }}
+        onVersions={(next: OpenVersions, step = false) =>
+          void navigate({
+            search: ({ tab: stays }) => ({
+              ...(stays && { tab: stays }),
+              ...(next && { versions: next.id ?? true }),
+            }),
+            replace: !step,
+          })
         }
         // The collection as well: a property deleted meanwhile is what may have changed the page.
         onReload={() =>

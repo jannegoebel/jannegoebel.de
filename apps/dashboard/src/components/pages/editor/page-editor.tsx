@@ -11,6 +11,7 @@ import {
   Trash2,
   RefreshCw,
   TriangleAlert,
+  Undo2,
 } from "lucide-react";
 import {
   lazy,
@@ -43,8 +44,10 @@ import {
   getPageQueryKey,
   listCollectionsQueryKey,
   listSubpagesQueryKey,
+  listVersionsQueryKey,
   publishPageMutation,
   removePagePreviousSlugMutation,
+  restoreVersionMutation,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import type {
   Collection,
@@ -73,6 +76,8 @@ import { usePlaces } from "./places.ts";
 import { SaveStatus } from "./save-status.tsx";
 import { useAutosave } from "./use-autosave.ts";
 import { useDraftBackup } from "./use-draft-backup.ts";
+import { useVersion } from "./use-versions.ts";
+import { VersionList, VersionStrip } from "./versions.tsx";
 import type { Block } from "@jg/blocks/schema";
 import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
 import { BlockList } from "@/components/blocks/block-list.tsx";
@@ -87,6 +92,9 @@ const PagePreview = lazy(() =>
 
 /** Below md the preview is a tab; from there on it stands beside the others. */
 export type EditorTab = "content" | "settings" | "preview";
+
+/** The versions are open, with one to look at or with the draft; null while they are not. */
+export type OpenVersions = { id: string | null } | null;
 
 /** Touch height below md, as every control of the design system. */
 const BAR_BUTTON = "h-control-touch md:h-control-sm";
@@ -117,7 +125,8 @@ function missingFromIssues(error: unknown): MissingField[] {
 
 /**
  * A page (design system: PageEditor, PageEditorPreview, SaveStates): the bar with its state and
- * publishing, the tabs Content and Settings, and the live preview. It saves by itself (`useAutosave`); what
+ * publishing, the tabs Content and Settings or the versions instead (PageVersions), and the live
+ * preview. It saves by itself (`useAutosave`); what
  * cannot be saved stays in this browser (`useDraftBackup`), and only then leaving asks.
  */
 export function PageEditor({
@@ -125,12 +134,18 @@ export function PageEditor({
   page,
   tab: wantedTab,
   onTab,
+  versions,
+  onVersions,
   onReload,
 }: {
   collection: Collection;
   page: Page;
   tab: EditorTab;
+  /** Chooses a tab; the versions close. */
   onTab: (tab: EditorTab) => void;
+  versions: OpenVersions;
+  /** `step` when it is a screen of its own that "back" of the browser should leave. */
+  onVersions: (versions: OpenVersions, step?: boolean) => void;
   /** Loads the page anew, after it was saved elsewhere. */
   onReload: () => void;
 }) {
@@ -138,7 +153,7 @@ export function PageEditor({
   const translateError = useTranslateError();
   const issueText = useIssueText();
   const localized = useLocalized();
-  const { date, recent } = useDateFormat();
+  const { date, dateTime, recent } = useDateFormat();
   const { language, setLanguage } = useEditLanguage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -152,8 +167,8 @@ export function PageEditor({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [checked, setChecked] = useState(false);
   const [incomplete, setIncomplete] = useState<MissingField[]>([]);
-  // Discarding, unpublishing and deleting hold saving back while they ask, …
-  const [asking, setAsking] = useState<"discard" | "unpublish" | "delete" | null>(null);
+  // Discarding, restoring, unpublishing and deleting hold saving back while they ask, …
+  const [asking, setAsking] = useState<"discard" | "restore" | "unpublish" | "delete" | null>(null);
   // … and wait for a save that is on its way.
   const [held, setHeld] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -213,8 +228,25 @@ export function PageEditor({
 
   const publish = useMutation(publishPageMutation());
   const discard = useMutation(discardDraftMutation());
+  const restoreVersion = useMutation(restoreVersionMutation());
   const removePreviousSlug = useMutation(removePagePreviousSlugMutation());
-  const busy = publishing || discard.isPending;
+  const busy = publishing || discard.isPending || restoreVersion.isPending;
+
+  const versionId = versions?.id ?? null;
+  const version = useVersion(page.id, versionId);
+  // What was pressed may be gone with its pane; the focus goes on where the next one begins.
+  const versionsTitle = useRef<HTMLHeadingElement>(null);
+  const versionsButton = useRef<HTMLButtonElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const shownVersions = useRef(versions);
+  useEffect(() => {
+    const before = shownVersions.current;
+    shownVersions.current = versions;
+    if (before?.id === versions?.id && !before === !versions) return;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    const target = versions ? versionsTitle : wide ? versionsButton : menuButton;
+    target.current?.focus();
+  }, [versions, wide]);
 
   // Leaving saves first and asks only if that does not work; switching tabs is no leaving.
   const gone = useRef(false);
@@ -327,6 +359,9 @@ export function PageEditor({
       });
       autosave.rebase(data);
       answered(data);
+      void queryClient.invalidateQueries({
+        queryKey: listVersionsQueryKey({ path: { id: page.id } }),
+      });
       toast.success(t("pages.editor.publishedToast"), {
         description: t("pages.editor.publishedText", { title }),
       });
@@ -450,18 +485,54 @@ export function PageEditor({
   const dotOn = (each: EditorTab) => shown.some((field) => tabOf(field.path) === each);
   const shownState = dirty && saved.published ? "changed" : saved.state;
 
+  const chooseVersion = (id: string | null) => {
+    // Narrow, the draft is the editor itself; a version is a screen after the list.
+    if (wide) onVersions({ id });
+    else onVersions(id === null ? null : { id }, true);
+  };
   const preview = (
     <Suspense fallback={<div className="h-full bg-muted" />}>
-      <PagePreview
-        collection={collection}
-        content={deferred}
-        firstPublishedAt={saved.firstPublishedAt}
-        marked={LANGUAGES.filter((each) => shown.some((field) => field.language === each))}
-        selected={openBlock}
-        onSelect={openFromPreview}
-        onView={viewOnWebsite}
-      />
+      {versionId === null ? (
+        <PagePreview
+          collection={collection}
+          content={deferred}
+          firstPublishedAt={saved.firstPublishedAt}
+          marked={LANGUAGES.filter((each) => shown.some((field) => field.language === each))}
+          selected={openBlock}
+          onSelect={openFromPreview}
+          onView={viewOnWebsite}
+        />
+      ) : (
+        // To look at only: no block to choose, and the website cannot show it.
+        <PagePreview
+          collection={collection}
+          content={version.data?.content ?? null}
+          firstPublishedAt={saved.firstPublishedAt}
+          marked={[]}
+          selected={null}
+          onSelect={() => {}}
+          strip={
+            <VersionStrip
+              version={version}
+              busy={busy}
+              onRestore={() => {
+                restoreVersion.reset();
+                ask("restore");
+              }}
+              onBack={() => onVersions(null)}
+            />
+          }
+        />
+      )}
     </Suspense>
+  );
+  const previewPane = (
+    <section
+      aria-label={t("pages.preview.title")}
+      className="row-start-2 min-h-0 min-w-0 md:col-start-2 md:row-span-2 md:row-start-1"
+    >
+      {preview}
+    </section>
   );
 
   return (
@@ -498,10 +569,22 @@ export function PageEditor({
             onGo={({ path }) => goTo(fieldOf(path))}
             onReload={reload}
           />
+          <Button
+            ref={versionsButton}
+            variant="ghost"
+            size="sm"
+            className={cn("hidden md:inline-flex", versions && "bg-muted")}
+            aria-pressed={versions !== null}
+            onClick={() => (versions ? onVersions(null) : onVersions({ id: null }, true))}
+          >
+            <History aria-hidden />
+            {t("pages.versions.title")}
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
                 <Button
+                  ref={menuButton}
                   variant="outline"
                   size="icon-sm"
                   className={BAR_ICON}
@@ -512,6 +595,12 @@ export function PageEditor({
               <EllipsisVertical aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
+              {!wide && (
+                <DropdownMenuItem onClick={() => onVersions({ id: null }, true)}>
+                  <History aria-hidden />
+                  {t("pages.versions.title")}
+                </DropdownMenuItem>
+              )}
               {!subpage && (
                 <DropdownMenuItem
                   onClick={() =>
@@ -527,7 +616,7 @@ export function PageEditor({
               )}
               {saved.published && (
                 <DropdownMenuItem disabled={busy} onClick={() => ask("discard")}>
-                  <History aria-hidden />
+                  <Undo2 aria-hidden />
                   {t("pages.editor.discard")}
                 </DropdownMenuItem>
               )}
@@ -555,7 +644,10 @@ export function PageEditor({
           <Button
             size="sm"
             className={BAR_BUTTON}
-            disabled={busy || conflict || (saved.state === "published" && !dirty)}
+            // It would publish the draft, not the version one is looking at.
+            disabled={
+              busy || conflict || versionId !== null || (saved.state === "published" && !dirty)
+            }
             onClick={() => void publishPage()}
           >
             {t("pages.editor.publish")}
@@ -563,7 +655,38 @@ export function PageEditor({
         </div>
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[var(--spacing-editor-pane)_minmax(0,1fr)] 4xl:grid-cols-[36rem_minmax(0,1fr)]">
-        <div className="border-b px-4 pt-2 md:border-r">
+        {versions && (
+          <div className="col-start-1 row-start-1 flex min-h-11 items-center gap-2 border-b px-2 py-1 md:border-r">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={BAR_ICON}
+              aria-label={t(
+                versionId !== null && !wide ? "pages.versions.backToList" : "pages.versions.close",
+              )}
+              onClick={() => onVersions(versionId !== null && !wide ? { id: null } : null)}
+            >
+              <ChevronLeft aria-hidden />
+            </Button>
+            <h2 ref={versionsTitle} tabIndex={-1} className="type-card-title outline-none">
+              {t("pages.versions.title")}
+            </h2>
+          </div>
+        )}
+        {versions && (wide || versionId === null) && (
+          <div className="relative col-start-1 row-start-2 min-h-0 overflow-y-auto md:border-r">
+            <div className="mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4">
+              <VersionList
+                page={saved}
+                state={shownState}
+                chosen={versionId}
+                onChoose={chooseVersion}
+              />
+            </div>
+          </div>
+        )}
+        {/* Only hidden while the versions show: tabs and forms keep their state and uploads. */}
+        <div className={cn("border-b px-4 pt-2 md:border-r", versions && "hidden")}>
           <TabsList variant="line" className="justify-start">
             {(wide ? EDIT_TABS : ALL_TABS).map((each) => (
               <TabsTrigger key={each} value={each} className="relative flex-none px-3">
@@ -577,7 +700,7 @@ export function PageEditor({
         <div
           className={cn(
             "relative min-h-0 overflow-y-auto md:border-r",
-            tab === "preview" && "hidden",
+            (versions || tab === "preview") && "hidden",
           )}
         >
           <div className="@container mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4">
@@ -673,18 +796,13 @@ export function PageEditor({
             </TabsContent>
           </div>
         </div>
-        {wide ? (
-          <section
-            aria-label={t("pages.preview.title")}
-            className="col-start-2 row-span-2 row-start-1 min-h-0 min-w-0"
-          >
-            {preview}
-          </section>
-        ) : (
-          <TabsContent value="preview" className="min-h-0 min-w-0">
-            {preview}
-          </TabsContent>
-        )}
+        {wide || versionId !== null
+          ? previewPane
+          : !versions && (
+              <TabsContent value="preview" className="min-h-0 min-w-0">
+                {preview}
+              </TabsContent>
+            )}
       </div>
 
       <IncompleteDialog
@@ -722,6 +840,48 @@ export function PageEditor({
             },
           )
         }
+      />
+      <ActionDialog
+        open={asking === "restore"}
+        onOpenChange={(open) => !open && asked()}
+        title={t("pages.versions.restoreQuestion")}
+        description={[
+          t("pages.versions.restoreReplaces", {
+            date: version.data ? dateTime(version.data.at) : "",
+          }),
+          shownState !== "published" && t("pages.versions.restoreLoses"),
+          subpage
+            ? t("pages.versions.restoreAddress", { path: sitePath(saved) })
+            : t("pages.versions.restoreLater"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        action={t("pages.versions.restore")}
+        // Once restored, the button that asked is gone with the versions.
+        finalFocus={() => !restoreVersion.isSuccess || (wide ? versionsButton : menuButton).current}
+        busy={!held || restoreVersion.isPending || !version.data}
+        onAction={() => {
+          const { data: chosen } = version;
+          if (!chosen) return;
+          restoreVersion.mutate(
+            { path: { id: page.id, versionId: chosen.id } },
+            {
+              onSuccess: ({ data }) => {
+                autosave.rebase(data, data.draft);
+                asked();
+                answered(data);
+                replaceDraft(data.draft);
+                backup.settle();
+                onVersions(null);
+                toast.success(t("pages.versions.restored", { date: dateTime(chosen.at) }));
+              },
+              onError: (failure) => {
+                asked();
+                failed(failure);
+              },
+            },
+          );
+        }}
       />
       <UnpublishPageDialog
         page={asking === "unpublish" ? { id: page.id, title } : null}

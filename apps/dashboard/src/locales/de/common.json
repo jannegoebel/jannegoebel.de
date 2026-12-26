@@ -745,6 +745,36 @@
       "device": "Gerät",
       "frame": "Vorschau der Seite auf {{device}}",
       "failed": "Dieser Stand lässt sich gerade nicht anzeigen. Der Editor funktioniert weiter."
+    },
+    "versions": {
+      "title": "Versionen",
+      "close": "Versionen schließen",
+      "backToList": "Zurück zur Liste",
+      "text": "Die letzten 20 Veröffentlichungen. Eine wählen, um sie in der Vorschau zu sehen.",
+      "draft": "Entwurf",
+      "draftUnpublished": "{{time}} · nicht veröffentlicht",
+      "draftSame": "{{time}} · wie veröffentlicht",
+      "blocks_one": "{{count}} Block",
+      "blocks_other": "{{count}} Blocks",
+      "first": "Erste Version",
+      "unchanged": "ohne Änderung",
+      "changes": {
+        "title": "Titel",
+        "blocks": "Blocks",
+        "properties": "Eigenschaften",
+        "settings": "Einstellungen"
+      },
+      "emptyTitle": "Noch keine Version",
+      "emptyText": "Jede Veröffentlichung kommt als Version hierher.",
+      "viewing": "Version vom {{date}}",
+      "restore": "Als Entwurf wiederherstellen",
+      "back": "Zurück zum Entwurf",
+      "restoreQuestion": "Version wiederherstellen?",
+      "restoreReplaces": "Der Entwurf wird durch die Version vom {{date}} ersetzt.",
+      "restoreLoses": "Unveröffentlichte Änderungen gehen verloren.",
+      "restoreAddress": "Die Adresse bleibt {{path}}, und die Website ändert sich erst mit dem Veröffentlichen.",
+      "restoreLater": "Die Website ändert sich erst mit dem Veröffentlichen.",
+      "restored": "Version vom {{date}} wiederhergestellt"
     }
   },
   "markdownField": {

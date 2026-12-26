@@ -44,9 +44,11 @@ export function PagePreview({
   selected,
   onSelect,
   onView,
+  strip,
 }: {
   collection: Collection;
-  content: PageContent;
+  /** Null while it loads: the device stays empty. */
+  content: PageContent | null;
   /** The day a subpage without a date of its own carries. */
   firstPublishedAt: string | null;
   /** Languages in which something is missing. */
@@ -54,8 +56,10 @@ export function PagePreview({
   /** The block whose form is open, by id. */
   selected: string | null;
   onSelect: (id: string) => void;
-  /** Opens the real page. */
-  onView: () => void;
+  /** Opens the real page, where it can show this. */
+  onView?: () => void;
+  /** Between the tools and the device, e.g. which version this is. */
+  strip?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { language } = useEditLanguage();
@@ -63,8 +67,10 @@ export function PagePreview({
   const [chosen, setChosen] = useState(readPreviewDevice);
   const device = chosen ?? (wide ? "macbook" : "iphone");
   const { width, height } = PREVIEW_DEVICES[device];
-  const page = { ...content, blocks: content.blocks as Block[] };
-  const { images, loading } = useUploadedImages(pageUploads(page, collection.properties));
+  const page = content && { ...content, blocks: content.blocks as Block[] };
+  const { images, loading } = useUploadedImages(
+    page ? pageUploads(page, collection.properties) : [],
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 bg-muted px-4 pt-3 pb-4">
@@ -99,19 +105,23 @@ export function PagePreview({
             {width} × {height}
           </span>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-control-touch w-control-touch px-0 md:h-control-sm md:w-auto md:px-2.5"
-          onClick={onView}
-        >
-          <span className="sr-only md:not-sr-only">{t("pages.viewOnWebsite")}</span>
-          <ExternalLink aria-hidden />
-        </Button>
+        {onView && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-control-touch w-control-touch px-0 md:h-control-sm md:w-auto md:px-2.5"
+            onClick={onView}
+          >
+            <span className="sr-only md:not-sr-only">{t("pages.viewOnWebsite")}</span>
+            <ExternalLink aria-hidden />
+          </Button>
+        )}
       </div>
+      {strip}
       <PreviewFrame device={device}>
         {(scale) =>
           // Not without its images: they would push the text down a moment later.
+          page &&
           !loading && (
             <PreviewContent
               selected={selected}

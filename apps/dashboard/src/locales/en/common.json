@@ -745,6 +745,36 @@
       "device": "Device",
       "frame": "Preview of the page on {{device}}",
       "failed": "This state cannot be shown right now. The editor keeps working."
+    },
+    "versions": {
+      "title": "Versions",
+      "close": "Close versions",
+      "backToList": "Back to the list",
+      "text": "The last 20 publications. Choose one to see it in the preview.",
+      "draft": "Draft",
+      "draftUnpublished": "{{time}} · not published",
+      "draftSame": "{{time}} · as published",
+      "blocks_one": "{{count}} block",
+      "blocks_other": "{{count}} blocks",
+      "first": "First version",
+      "unchanged": "no change",
+      "changes": {
+        "title": "Title",
+        "blocks": "Blocks",
+        "properties": "Properties",
+        "settings": "Settings"
+      },
+      "emptyTitle": "No version yet",
+      "emptyText": "Every publication is kept here as a version.",
+      "viewing": "Version of {{date}}",
+      "restore": "Restore as draft",
+      "back": "Back to the draft",
+      "restoreQuestion": "Restore this version?",
+      "restoreReplaces": "The draft is replaced by the version of {{date}}.",
+      "restoreLoses": "Unpublished changes are lost.",
+      "restoreAddress": "The address stays {{path}}, and the website changes only when you publish.",
+      "restoreLater": "The website changes only when you publish.",
+      "restored": "Version of {{date}} restored"
     }
   },
   "markdownField": {

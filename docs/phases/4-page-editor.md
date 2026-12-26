@@ -230,6 +230,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D5 – Versionen**
 - Liste, Ansehen in der Vorschau, Wiederherstellen mit Rückfrage
 - E2E: drei Versionen, die erste ansehen, wiederherstellen, Website unverändert, veröffentlichen
+- Umgesetzt:
+  - `versions.tsx` (`VersionList`, `VersionStrip`) und `use-versions.ts` neben dem Editor. Tabs und Formulare bleiben hinter der Liste stehen, mit offenem Block, Undo und laufenden Uploads
+  - Adresse: `?versions=true` für die Liste, `?versions=<id>` für eine Version; auch `?versions` allein öffnet sie. Unter `md` ist jede ein eigener Schritt für „Zurück“ im Browser
+  - „Entwurf“ in der Liste zeigt ab `md` den Entwurf in der Vorschau; darunter schließt er die Versionen, denn der Entwurf ist dort der Editor selbst. Die Zeile sagt „nicht veröffentlicht“ oder „wie veröffentlicht“
+  - Eine Version, die sich nicht von der vorigen unterscheidet (nach Zurücknehmen und erneutem Veröffentlichen), sagt „ohne Änderung“
+  - Die Rückfrage nennt die Adresse, die bleibt, und den Verlust nur, wenn der Entwurf vom veröffentlichten Stand abweicht. Fehlt die Version oder das Netz, steht das im Streifen statt „Als Entwurf wiederherstellen“
+  - „Verwerfen“ im Menü trägt jetzt `undo-2`; `history` gehört den Versionen
+  - E2E `tests/user/versions.spec.ts`
 
 **D6 – Vorlagen**
 - Tab, Editor, „Als Vorlage speichern“
