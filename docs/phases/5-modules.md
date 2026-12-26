@@ -4,7 +4,7 @@ Ziel: Alle Seiten mit eigener Logik stehen auf der Website und werden im Dashboa
 
 Grundlage sind Uploads mit Varianten aus [Phase 2](./2-uploads-media.md), Navigation, Auflösen und Purge aus [Phase 3](./3-collections-pages.md) sowie Markdown-Feld, Autosave und Versionsliste aus [Phase 4](./4-page-editor.md). Connector, Spotify-Anbindung und Photon-Suche folgen den Vorlagen aus holzhacker.
 
-**Stand:** geplant und am 26.12.2026 mit dir entschieden.
+**Stand:** geplant und am 26.12.2026 mit dir entschieden. Die Designs für Teil 1 sind freigegeben.
 
 ## Zuschnitt
 
@@ -12,7 +12,7 @@ Die Phase ist größer als jede davor. Sie wird deshalb in drei Teilen gebaut, j
 
 | Teil | Inhalt | Wartet auf |
 | --- | --- | --- |
-| **1 – Inhalte** | Grundlage der Module, Home, Lebenslauf, Kontakt, Profilbilder, Rechtstexte | Freigabe der Designs |
+| **1 – Inhalte** | Grundlage der Module, Home, Lebenslauf, Kontakt, Profilbilder, Rechtstexte | Designs am 26.12.2026 freigegeben |
 | **2 – Jannegram und Quiz** | Ortssuche, Globus, Quizfragen mit Import, Quizshow | Abnahme des Globus auf dem iPhone |
 | **3 – Song of the Day** | Connector, Spotify, Playlists, Reminder, Song-Karte | Spotify-App |
 
@@ -37,11 +37,11 @@ Die Phase ist größer als jede davor. Sie wird deshalb in drei Teilen gebaut, j
 | --- | --- | --- |
 | Home | Text wie v2. Das Alter rechnet die Website in Berliner Zeit aus `BIRTH_DATE`; heute steht es als Text in `i18n/de.json`. „Janne“ verlinkt versteckt zum Quiz | Als Text wäre es nach jedem Geburtstag falsch |
 | Station (`resume entry`) | Art (`education`, `profession`, `hobby`), Organisation mit Link und Logo, Titel (`Localized`, optional), Tags, Beginn, optionales Ende nach dem Beginn; monatsgenau | Wie v2 |
-| Zeitachse | Zwei Achsen, Balken nach Monaten, vorausgewählt ist der jeweils neueste Eintrag. Im HTML steht eine geordnete Liste aller Stationen; das Auswählen ergänzt ein kleines Skript | Ohne JavaScript und für Suchmaschinen steht alles da; eine React Island braucht es nicht |
+| Zeitachse | Zwei Achsen, Balken nach Monaten, vorausgewählt ist der jeweils neueste Eintrag. Stationen, die sich überschneiden, liegen in eigenen Spuren nebeneinander. Im HTML steht eine geordnete Liste aller Stationen; das Auswählen ergänzt ein kleines Skript | Ohne JavaScript und für Suchmaschinen steht alles da; eine React Island braucht es nicht. In v2 verdeckt bei einer Überschneidung ein Balken den anderen |
 | Kontaktmethode | Typ, Label, URL (`https:`, `mailto:`, `tel:`), Icon, Reihenfolge per Drag-and-drop. `sameAs` enthält nur `https:`-Links | Eine Mail-Adresse ist kein Profil |
 | Icons | `{ set, name }` mit den Sätzen `simple-icons` und `lucide`. Der Picker sucht über das API (`GET /icons?search=`), das SVG löst das API auf und liefert es als geprüfte Pfaddaten | Die rund 3.500 Icons von Simple Icons gehören weder ins Bundle des Dashboards noch in das der Website |
 | LinkedIn | Ein dritter Satz `custom` im Code, zunächst nur mit `linkedin` | Simple Icons enthält LinkedIn in der aktuellen Version 16 nicht mehr, Lucide hat keine Markenzeichen. v2 zeigt LinkedIn auf der Kontaktseite. Ändert [app.md](../app.md#module) |
-| Profilbilder | Eigene Sammlung mit Reihenfolge, Zweck `profile-image` (quadratisch gezeigt, Breiten 160–960). Der Alt-Text steht fest im Code | Alle Bilder zeigen dieselbe Person |
+| Profilbilder | Eigene Sammlung ohne Reihenfolge, neueste zuerst; ein Bild gilt, sobald es verarbeitet ist. Zweck `profile-image` (rund gezeigt, mittig zugeschnitten, Breiten 160–960). Der Alt-Text steht fest im Code | Bei einer zufälligen Auswahl hätte eine Reihenfolge keine Wirkung. Alle Bilder zeigen dieselbe Person. Ändert [app.md](../app.md#module) |
 | Zufall | Die Kontaktseite wählt bei jedem Aufruf ein Bild auf dem Server. Der Sidebar-Kopf im Dashboard wählt eins pro Laden der App; ohne Bilder bleibt `avatar-mark-mono.png` | Auf dem Server springt beim Laden nichts um. Das Logo soll nicht bei jedem Seitenwechsel wechseln |
 | Logos | Zweck `logo` mit kleinen Breiten, ohne OG-Bild | Ein Logo braucht keine 3840 Pixel |
 
@@ -146,7 +146,7 @@ Spotify hat 2026 seine Regeln geändert ([Februar](https://developer.spotify.com
 | Song (`song`) | Ein Song pro Tag (Berliner Zeit), auch nachträglich; nicht in der Zukunft. Dauerhaft gespeichert werden nur **Datum und Track-ID** | Die [Developer Terms](https://developer.spotify.com/terms) verbieten es, Spotify-Inhalte unbegrenzt zu speichern |
 | Titel, Interpret, Album, Cover | Kommen von Spotify und liegen nur in Redis: nach 24 Stunden wird neu geladen, nach 7 Tagen gelöscht. Der Verlauf im Dashboard liest sie seitenweise aus der Playlist des Jahres; `GET /tracks` für mehrere IDs gibt es nicht mehr | Ein Ausfall von Spotify bis zu einer Woche ist auf der Website nicht zu sehen. Fehlen die Angaben, bleibt die Karte weg |
 | Cover | Das API lädt es und die Website liefert es unter der eigenen Domain aus, unverändert und nur für den gezeigten Song | Direkt geladen ginge die IP jedes Besuchers an Spotify ([Keine Drittanbieter-Inhalte](../app.md#website)). Ob die Terms das Durchreichen decken, sagen sie nicht ausdrücklich; erlaubt ist vorübergehendes Zwischenspeichern für die Leistung der App |
-| Song-Karte | Cover ohne Schleier, Unschärfe, Zuschnitt oder Animation, Ecken 4 px (8 px auf großen Geräten). Das Spotify-Zeichen steht **dauerhaft neben** dem Cover, in Schwarz auf `accent`, das Icon mindestens 21 px (volles Logo 70 px). Die ganze Karte verlinkt auf den Song | [Design Guidelines](https://developer.spotify.com/documentation/design). Der entworfene Hover mit unscharfem Schleier und Zeichen auf dem Cover ist dort ausdrücklich verboten |
+| Song-Karte | Cover ohne Schleier, Unschärfe, Zuschnitt oder Animation, Ecken 4 px (8 px auf großen Geräten). Das Spotify-Zeichen steht **dauerhaft neben** dem Cover, in Schwarz auf `accent`, nur als Icon, mindestens 21 px groß und mit der halben eigenen Höhe Abstand zu Text und Cover. Daneben „Auf Spotify hören“ / „Listen on Spotify“. Die ganze Karte verlinkt auf den Song | [Design Guidelines](https://developer.spotify.com/documentation/design). Der entworfene Hover mit unscharfem Schleier und Zeichen auf dem Cover ist dort ausdrücklich verboten, und als Link-Text nennen sie nur „Open Spotify“, „Play on Spotify“ und „Listen on Spotify“. Das volle Logo bräuchte 70 px und passt nicht neben den Text |
 | Quiz und Spotify | Das Quiz nutzt nie Spotify-Inhalte | Die Policy verbietet Spiele und Quizze mit der Plattform |
 | Connector | `connectors` aus holzhacker: Client-ID und Secret im Dashboard, AES-256-GCM mit `CONNECTOR_KEYS`, Status `disconnected`, `connected`, `error`; Skript zum Neuverschlüsseln. „Trennen“ löscht Tokens und zwischengespeicherte Angaben sofort | [app.md](../app.md#api); Spotify verlangt das Löschen binnen 5 Tagen |
 | OAuth | Redirect auf das Dashboard (`/settings/connectors/spotify`), `state` 10 Minuten, einmalig und an die Session gebunden, Scope nur `playlist-modify-public`. Lokal `http://127.0.0.1:5110/…` | `localhost` lässt Spotify nicht zu |
@@ -166,7 +166,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 
 | Route (`/internal/v1`) | Zweck |
 | --- | --- |
-| `/resume`, `/contact-methods`, `/profile-images`, `/landmarks`, `/quiz/questions` | Liste, Anlegen, Ändern, Löschen; Kontaktmethoden und Profilbilder dazu `PUT …/order` |
+| `/resume`, `/contact-methods`, `/profile-images`, `/landmarks`, `/quiz/questions` | Liste, Anlegen, Ändern, Löschen (Profilbilder ohne Ändern); Kontaktmethoden dazu `PUT …/order` |
 | `GET /icons?search=` | Icons aller Sätze |
 | `GET /legal-pages/{key}`, `PUT …/draft`, `POST …/publish`, `POST …/discard`, `GET …/versions`, `POST …/versions/{id}/restore` | Wie bei Pages; `publish` nimmt `{ revision, effectiveDate }` |
 | `GET /locations?search=` | Photon-Suche |
@@ -215,11 +215,22 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **X1 – Website, Inhalte und Song-Karte**
 - Im [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX) prüfen und ergänzen: `PageHome`, `PageResume` (überlappende und laufende Stationen, viele Tags), `PageContact` ohne Profilbild, `PageLegal`; `SongCard` ohne Hover-Schleier, mit Datum und festem Spotify-Zeichen, lange Titel
 - **Du gibst sie frei, bevor W1 beginnt**
+- Umgesetzt und am 26.12.2026 freigegeben: alle genannten Karten und `ContactLinks`, dazu neu `PageResumeList`. Dabei entschieden:
+  - Die Liste aller Stationen (`PageResumeList`) erscheint ohne JavaScript und beim Drucken
+  - Titel, Interpret und Album der Song-Karte stehen auf iPhone und iPad vertikal mittig zum Cover; das Spotify-Zeichen steht auf dem iPhone unter dem Cover, auf dem iPad rechts unten, ab `lg` unter den Angaben
+  - Der Hover der Kontakt-Icons bleibt orange wie in v2, obwohl er auf Weiß nur 2,9:1 erreicht; ohne Hover sind sie schwarz
+  - Tabellen in Rechtstexten haben die Schriftgröße des Fließtexts
 
 **X2 – Dashboard**
 - Im [Dashboard-Design-System](https://claude.ai/artifact/JNRn641uWYhoFGWm8jJQmS) ergänzen: Modul-Liste unter `md`; Lebenslauf, Kontakt, Profilbilder; Rechtstext-Editor mit Stand-Datum; Landmarks mit Ortssuche; Quizfragen (Liste, Formular); Song wählen, Verlauf, Stand des Syncs; Connector in allen Zuständen; Reminder-Mail und Alert
 - Leer, beim Laden, mit Fehler und ohne Netz
 - **Du gibst jeden Teil frei, bevor seine D-Slices beginnen**
+- Teil 1 umgesetzt und am 26.12.2026 freigegeben: `PageModules`, `PageResumeEntries`, `PageResumeEntry`, `PageContactMethods`, `IconPicker`, `PageProfileImages`, `PageLegalPages`, `PageLegalEditor`, `PageLegalVersions`, `LegalDialogs`, `ModuleStates`. Dabei entschieden:
+  - Eine Station hat eine eigene Seite, eine Kontaktmethode öffnet ihr Formular unter der Zeile
+  - Optionale Felder tragen „optional“ neben dem Label; Pflicht ist der Normalfall
+  - „Rechtstexte“ trägt in der Sidebar `scale` statt `file-text`, das schon für Unterseiten steht
+  - Ein Modul erscheint in Sidebar und Modul-Liste erst, wenn es ein Ziel hat
+  - Das Stand-Datum liegt zwischen dem der letzten Version und heute
 
 **X3 – Website, Jannegram und Quiz**
 - Beide fehlen im Design-System ganz. Jannegram: Globus, Karte, Bottom-Sheet, Liste, ohne WebGL, ohne Landmarks
@@ -351,7 +362,8 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 
 ## Von dir benötigt
 
-- [ ] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2
+- [x] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2 (Teil 1)
+- [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
 - [ ] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
 - [ ] **Vor W3 und W4:** Freigabe der Designs aus X3
 - [ ] **Vor dem PR von Teil 1:** Impressum und Datenschutzerklärung prüfen und veröffentlichen
