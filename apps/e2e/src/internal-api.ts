@@ -1,0 +1,30 @@
+import { expect, type Page } from "@playwright/test";
+import { API_URL, DASHBOARD_URL } from "./environment.ts";
+
+const API = `${API_URL}/internal/v1`;
+
+/** Asks the internal API as the signed-in User of the page; returns the `data` of its answer. */
+export async function internalApi(
+  page: Page,
+  method: "get" | "post" | "put" | "delete",
+  path: string,
+  data?: object,
+) {
+  const response = await page.request[method](`${API}${path}`, {
+    headers: { origin: DASHBOARD_URL },
+    data,
+  });
+  expect(response.ok(), `${method} ${path}: ${await response.text()}`).toBe(true);
+  return (await response.json()).data;
+}
+
+/** Deletes everything a module lists, so the tests after it find it empty. */
+export async function emptyModule(
+  page: Page,
+  path: "/resume" | "/contact-methods" | "/profile-images",
+): Promise<void> {
+  await page.context().setOffline(false);
+  for (const { id } of await internalApi(page, "get", path)) {
+    await internalApi(page, "delete", `${path}/${id}`);
+  }
+}

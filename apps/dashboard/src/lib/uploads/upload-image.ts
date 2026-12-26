@@ -1,8 +1,8 @@
 import { ApiError } from "@/lib/api/api-error.ts";
 import { completeUpload, createUpload, getUpload } from "@/lib/api/internal/sdk.gen.ts";
-import type { Upload } from "@/lib/api/internal/types.gen.ts";
+import type { Upload, UploadPurposeInput } from "@/lib/api/internal/types.gen.ts";
 
-/** What the API accepts for content images (purpose `image`); checked here to save the upload. */
+/** What the API accepts for images, whatever their purpose; checked here to save the upload. */
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 export const MAX_IMAGE_BYTES = 30 * 1024 * 1024;
 
@@ -64,15 +64,18 @@ export type UploadProgress = { step: "uploading"; share: number } | { step: "pro
 export async function uploadImage(
   file: File,
   {
+    purpose = "image",
     onProgress,
     signal,
   }: {
+    /** What it is for; the API makes the sizes that needs and takes it for nothing else. */
+    purpose?: UploadPurposeInput;
     onProgress: (progress: UploadProgress) => void;
     signal: AbortSignal;
   },
 ): Promise<Upload> {
   const { data: announced } = await createUpload({
-    body: { purpose: "image", contentType: file.type, size: file.size },
+    body: { purpose, contentType: file.type, size: file.size },
     signal,
     throwOnError: true,
   });

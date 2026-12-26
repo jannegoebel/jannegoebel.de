@@ -6,6 +6,7 @@ import { Input } from "@/components/_shadcn/ui/input.tsx";
 import { Tabs, TabsList, TabsTrigger } from "@/components/_shadcn/ui/tabs.tsx";
 import { Textarea } from "@/components/_shadcn/ui/textarea.tsx";
 import { CONTROL, FIELD_HEAD } from "@/components/auth/auth-page.tsx";
+import { Optional } from "@/components/form/optional.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { missingLanguages } from "@/lib/content/localized.ts";
 import { useEditLanguage } from "./edit-language-context.ts";
@@ -18,6 +19,8 @@ type FrameProps = {
   errors?: Partial<Record<Language, string>>;
   warnings?: Partial<Record<Language, string>>;
   required?: boolean;
+  /** Says beside the label that the field may stay empty. */
+  optional?: boolean;
   checked?: boolean;
   /** Something beside the tabs, e.g. a toggle that belongs to the field. */
   action?: ReactNode;
@@ -37,6 +40,7 @@ export function LocalizedFrame({
   errors = {},
   warnings = {},
   required = false,
+  optional = false,
   checked = false,
   action,
   onLabelClick,
@@ -68,11 +72,12 @@ export function LocalizedFrame({
       <div className={FIELD_HEAD}>
         {onLabelClick ? (
           <span id={`${id}-label`} className="font-medium" onClick={onLabelClick}>
-            {label}
+            {label} {optional && <Optional />}
           </span>
         ) : (
           <FieldLabel htmlFor={id} className="font-medium">
             {label}
+            {optional && <Optional />}
           </FieldLabel>
         )}
         <div className="flex items-center gap-2">
@@ -144,7 +149,7 @@ export function LocalizedField({
             rows={rows}
             // The text area grows with its text, from the height of its rows.
             style={{ minHeight: `calc(${rows}lh + 1rem + 2px)` }}
-            className="font-mono type-input-mobile md:type-ui"
+            className="font-mono max-md:type-input-mobile md:type-ui"
             {...control}
           />
         ) : (

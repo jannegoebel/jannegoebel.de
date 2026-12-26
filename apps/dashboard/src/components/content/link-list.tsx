@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 export type LinkListItem = {
   key: string;
   link: LinkProps;
+  /** An icon, or an image that shows as a whole, such as a logo. */
   icon: ReactNode;
   title: string;
   text: string;
@@ -20,7 +21,10 @@ export function LinkList({ items }: { items: LinkListItem[] }) {
             {...link}
             className="grid min-h-control-touch grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 outline-none hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:ring-inset"
           >
-            <span aria-hidden className="grid size-8 place-items-center bg-muted [&_svg]:size-4">
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center bg-muted [&_img]:size-8 [&_img]:object-contain [&_svg]:size-4"
+            >
               {icon}
             </span>
             <span className="min-w-0">

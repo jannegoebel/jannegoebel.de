@@ -15,7 +15,7 @@ import { useStartUpload } from "@/lib/uploads/use-uploads.ts";
 // CodeMirror, 107 kB: only for pages that show such a field.
 const useEditorCode = onDemand(() => import("@/components/markdown-editor/markdown-editor.tsx"));
 
-const TEXT = "type-input-mobile md:type-ui md:leading-normal";
+const TEXT = "max-md:type-input-mobile md:type-ui md:leading-normal";
 
 /**
  * Markdown in both languages (design system: MarkdownField): the editor, below it "Bild einfügen".

@@ -35,7 +35,7 @@ Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.h
 
 ## Shell
 
-`src/components/shell/` enthält den Rahmen: ab `md` die Sidebar, darunter die untere Leiste mit fünf Bereichen. Nur `main` scrollt. Die Einträge stehen in `navigation.ts`; ein Eintrag ohne `to` ist ein Platzhalter für eine spätere Phase und deaktiviert. Seiten nutzen `Page` (Titel, Padding, höchstens 80ch bzw. 120rem breit) und Cards von shadcn.
+`src/components/shell/` enthält den Rahmen: ab `md` die Sidebar, darunter die untere Leiste mit fünf Bereichen. Nur `main` scrollt. Die Einträge stehen in `navigation.ts`; ein Bereich erscheint dort erst, wenn es seine Seite gibt. Im Kopf der Sidebar steht ein Profilbild, bei jedem Laden zufällig gewählt, ohne Bilder das Logo. Seiten nutzen `Page` (Titel, Padding, höchstens 80ch bzw. 120rem breit) und Cards von shadcn.
 
 In der Entwicklung zeigt `/dev/tokens` alle Farben, Schriftstile, Abstände und Größen zum Vergleich mit dem Design-System. Im Produktions-Build zeigt die Route die Not-found-Seite.
 
@@ -86,6 +86,15 @@ Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim d
 ## Vorlagen
 
 Der Tab „Vorlagen“ in den Einstellungen eines Multitons und der Editor einer Vorlage liegen in `src/components/templates/`. `TemplateEditor` nutzt Block-Liste und Vorschau (`TemplatePreview`) des Seiteneditors, speichert aber nur mit „Speichern“ oder Strg/⌘ + S und fragt beim Verlassen nach, weil jede Änderung sofort für neue Unterseiten gilt. „Als Vorlage speichern“ im Menü einer Unterseite kopiert ihre Blocks.
+
+## Module
+
+Lebenslauf (`/resume`), Kontakt (`/contact`) und Profilbilder (`/profile-images`) haben keinen Entwurf: „Speichern“ gilt sofort auf der Website. Unter `md` führt `/modules` zu ihnen. Was ein Formular zeigt, prüft und sendet, steht ohne React in `src/lib/modules/` und ist dort mit Unit-Tests belegt; die Oberfläche liegt in `src/components/resume/`, `contact/` und `icons/`.
+
+- `useManualSave` weiß, ob etwas ungespeichert ist, und hält das Verlassen an, bis `LeaveDialog` beantwortet ist; auch der Editor einer Vorlage nutzt es. `useSaveShortcut` legt Strg/⌘ + S darauf.
+- `useFormProblems` zeigt eigene Prüfungen und die des API am selben Feld und setzt den Fokus auf das erste. Eine Meldung verschwindet, wenn sich der Wert ändert.
+- `IconPicker` sucht im API und zeigt ohne Suche die häufigen Icons. `IconGraphic` zeichnet, was das API liefert; das Dashboard enthält selbst keinen Icon-Satz.
+- Uploads nennen ihren Zweck (`purpose`), etwa `logo` oder `profile-image`. Ein Eintrag nimmt nur Bilder mit seinem Zweck.
 
 ## Block-Liste
 

@@ -4,9 +4,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { RadioGroup, RadioGroupItem } from "@/components/_shadcn/ui/radio-group.tsx";
 import { ActionDialog } from "@/components/account/action-dialog.tsx";
 import { LocalizedField } from "@/components/content/localized-field.tsx";
+import { ChoiceCards } from "@/components/form/choice-cards.tsx";
 import { missingLanguages } from "@/lib/content/localized.ts";
 import { FormError } from "@/components/form/form-error.tsx";
 import { ApiError, errorCode } from "@/lib/api/api-error.ts";
@@ -20,7 +20,6 @@ import type { CollectionType } from "@/lib/api/internal/types.gen.ts";
 import { useCollectionSaved } from "@/lib/content/collection-cache.ts";
 import { useIssueText } from "@/lib/form/server-errors.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
-import { cn } from "@/lib/_shadcn/utils.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 
 const EMPTY = { de: "", en: "" };
@@ -130,28 +129,17 @@ export function CreateCollectionDialog({ onClose }: { onClose: () => void }) {
       onAction={() => void submit()}
       className="max-w-[min(32rem,calc(100%-2rem))]"
     >
-      <RadioGroup
+      <ChoiceCards
+        label={t("collections.type")}
         value={type}
-        onValueChange={(next) => setType(next as CollectionType)}
-        aria-label={t("collections.type")}
-        className="grid gap-2 sm:grid-cols-2"
-      >
-        {(["singleton", "multiton"] as const).map((choice) => (
-          <label
-            key={choice}
-            className={cn(
-              "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 border p-3",
-              type === choice && "ring-2 ring-primary",
-            )}
-          >
-            <RadioGroupItem value={choice} className="mt-0.5" />
-            <span className="type-ui">{t(`collections.types.${choice}`)}</span>
-            <span className="col-start-2 text-muted-foreground">
-              {t(`collections.typeText.${choice}`)}
-            </span>
-          </label>
-        ))}
-      </RadioGroup>
+        options={(["singleton", "multiton"] as const).map((choice) => ({
+          value: choice,
+          label: t(`collections.types.${choice}`),
+          text: t(`collections.typeText.${choice}`),
+        }))}
+        onChange={setType}
+        className="sm:grid-cols-2"
+      />
       <LocalizedField
         id="collection-label"
         label={t("collections.label")}

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { collectBrowserErrors } from "../src/browser-errors.ts";
 import { SIGNED_OUT } from "../src/client.ts";
 import { DASHBOARD_URL, WEBSITE_URL } from "../src/environment.ts";
+import { expectNoZoomingFields } from "../src/field-size.ts";
 import { expectNoHorizontalOverflow } from "../src/overflow.ts";
 import { saveScreenshot } from "../src/screenshot.ts";
 import { forEachTheme } from "../src/themes.ts";
@@ -25,6 +26,23 @@ const PAGES = [
   },
   { name: "dashboard-settings-de", url: `${DASHBOARD_URL}/settings`, ready: "Navigation" },
   { name: "dashboard-navigation-de", url: `${DASHBOARD_URL}/navigation`, ready: "Modul · fest" },
+  { name: "dashboard-modules-de", url: `${DASHBOARD_URL}/modules`, ready: "Noch keine Stationen" },
+  { name: "dashboard-resume-de", url: `${DASHBOARD_URL}/resume`, ready: "Noch keine Stationen" },
+  {
+    name: "dashboard-resume-new-de",
+    url: `${DASHBOARD_URL}/resume/new`,
+    ready: "Obere Zeitachse",
+  },
+  {
+    name: "dashboard-contact-de",
+    url: `${DASHBOARD_URL}/contact`,
+    ready: "Noch keine Kontaktmethoden",
+  },
+  {
+    name: "dashboard-profile-images-de",
+    url: `${DASHBOARD_URL}/profile-images`,
+    ready: "Noch keine Bilder. Die Kontaktseite zeigt nur die Icons.",
+  },
   {
     name: "dashboard-api-keys-de",
     url: `${DASHBOARD_URL}/api-keys`,
@@ -93,6 +111,7 @@ for (const { name, url, ready, locale = "de-DE", signedOut = false } of PAGES) {
         else await expect(html).not.toContainClass("dark");
 
         await expectNoHorizontalOverflow(page);
+        await expectNoZoomingFields(page);
         await saveScreenshot(page, `${name}-${theme}`);
 
         // The browser itself logs a page that is answered with 404.

@@ -1,19 +1,17 @@
 import {
-  Earth,
+  CircleUserRound,
   FileText,
   House,
   KeyRound,
   ListOrdered,
   Lock,
   type LucideIcon,
-  Music,
   PanelLeft,
   ScrollText,
-  Tag,
   User,
 } from "lucide-react";
 
-/** A navigation entry; without `to` it is a placeholder for a later phase. */
+/** A module appears here once it has a page; the others follow with their slices. */
 export type NavigationEntry = {
   label:
     | "overview"
@@ -23,15 +21,23 @@ export type NavigationEntry = {
     | "account"
     | "cv"
     | "contact"
-    | "jannegram"
-    | "songOfTheDay"
-    | "quiz"
-    | "legal"
+    | "profileImages"
     | "navigation"
     | "apiKeys"
     | "auditLog";
   icon: LucideIcon;
-  to?: "/" | "/account" | "/audit-log" | "/api-keys" | "/navigation" | "/contents" | "/settings";
+  to:
+    | "/"
+    | "/account"
+    | "/audit-log"
+    | "/api-keys"
+    | "/navigation"
+    | "/contents"
+    | "/settings"
+    | "/modules"
+    | "/resume"
+    | "/contact"
+    | "/profile-images";
   /** Further pages the entry stands for, with what lies below them, e.g. `/collections`. */
   also?: string[];
 };
@@ -49,12 +55,9 @@ export const SIDEBAR: NavigationGroup[] = [
   {
     label: "modules",
     entries: [
-      { label: "cv", icon: ListOrdered },
-      { label: "contact", icon: User },
-      { label: "jannegram", icon: Earth },
-      { label: "songOfTheDay", icon: Music },
-      { label: "quiz", icon: Tag },
-      { label: "legal", icon: FileText },
+      { label: "cv", icon: ListOrdered, to: "/resume" },
+      { label: "contact", icon: User, to: "/contact" },
+      { label: "profileImages", icon: CircleUserRound, to: "/profile-images" },
     ],
   },
   {
@@ -73,7 +76,12 @@ export const SIDEBAR: NavigationGroup[] = [
 export const BOTTOM_BAR: NavigationEntry[] = [
   { label: "overview", icon: House, to: "/" },
   { label: "content", icon: FileText, to: "/contents", also: ["/collections"] },
-  { label: "modules", icon: ListOrdered },
+  {
+    label: "modules",
+    icon: ListOrdered,
+    to: "/modules",
+    also: ["/resume", "/contact", "/profile-images"],
+  },
   { label: "settings", icon: PanelLeft, to: "/settings", also: ["/navigation", "/api-keys"] },
   // Below md the audit log is reached from the account page.
   { label: "account", icon: User, to: "/account", also: ["/audit-log"] },

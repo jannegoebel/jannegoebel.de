@@ -10,6 +10,7 @@ import { useCreateCollection } from "@/components/collections/create-collection-
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { useCollections } from "@/lib/content/use-collections.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
+import { SidebarImage } from "./sidebar-image.tsx";
 import { BOTTOM_BAR, type NavigationEntry, OVERVIEW, SIDEBAR } from "./navigation.ts";
 
 const FOCUS =
@@ -47,8 +48,7 @@ function Sidebar() {
         to="/"
         className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 p-2", FOCUS)}
       >
-        {/* Phase 5 may pick a random photo from the profile pictures module instead. */}
-        <img src="/avatar-mark-mono.png" alt="" className="size-10" />
+        <SidebarImage />
         <span className="truncate type-app-title text-secondary-foreground">Janne Göbel</span>
       </Link>
       <div className="flex flex-col gap-0.5">
@@ -126,16 +126,16 @@ function ContentGroup() {
 
 function SidebarItem({ entry }: { entry: NavigationEntry }) {
   const { t } = useTranslation();
-  const content = (
-    <>
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return (
+    <Link
+      to={entry.to}
+      activeOptions={{ exact: true }}
+      aria-current={within(pathname, entry.to) ? "page" : undefined}
+      className={SIDEBAR_LINK}
+    >
       <entry.icon aria-hidden />
       <span className="truncate">{t(`nav.${entry.label}`)}</span>
-    </>
-  );
-  if (!entry.to) return <Placeholder className={SIDEBAR_ITEM}>{content}</Placeholder>;
-  return (
-    <Link to={entry.to} activeOptions={{ exact: true }} className={SIDEBAR_LINK}>
-      {content}
     </Link>
   );
 }
@@ -162,15 +162,6 @@ function BottomBarItem({ entry }: { entry: NavigationEntry }) {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
   const standsFor = entry.also?.some((path) => within(pathname, path)) ?? false;
-  const label = t(`nav.${entry.label}`);
-  const content = (
-    <>
-      <entry.icon aria-hidden />
-      {/* Below sm only the icon shows; the label stays for screen readers. */}
-      <span className="sr-only type-nav-mobile whitespace-nowrap sm:not-sr-only">{label}</span>
-    </>
-  );
-  if (!entry.to) return <Placeholder className={BOTTOM_BAR_ITEM}>{content}</Placeholder>;
   return (
     <Link
       to={entry.to}
@@ -182,16 +173,11 @@ function BottomBarItem({ entry }: { entry: NavigationEntry }) {
         "aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground",
       )}
     >
-      {content}
+      <entry.icon aria-hidden />
+      {/* Below sm only the icon shows; the label stays for screen readers. */}
+      <span className="sr-only type-nav-mobile whitespace-nowrap sm:not-sr-only">
+        {t(`nav.${entry.label}`)}
+      </span>
     </Link>
-  );
-}
-
-/** An entry whose page comes in a later phase: visible, but disabled (50 %, no pointer). */
-function Placeholder({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <a role="link" aria-disabled="true" className={cn(className, "cursor-default opacity-50")}>
-      {children}
-    </a>
   );
 }
