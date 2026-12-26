@@ -11,13 +11,14 @@ import { CollectionProperties } from "@/components/collections/collection-proper
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
 import { Page } from "@/components/page.tsx";
+import { CollectionTemplates } from "@/components/templates/collection-templates.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import { getCollectionOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
-const TABS = ["general", "properties", "list"] as const;
+const TABS = ["general", "properties", "list", "templates"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_app/collections/$id/settings")({
@@ -101,6 +102,9 @@ function CollectionSettingsPage() {
               </TabsContent>
               <TabsContent value="list" className="flex flex-col gap-4">
                 <CollectionListSettings key={`${data.id}-${data.updatedAt}`} collection={data} />
+              </TabsContent>
+              <TabsContent value="templates" className="flex flex-col gap-4">
+                <CollectionTemplates collection={data} />
               </TabsContent>
             </Tabs>
           ))}

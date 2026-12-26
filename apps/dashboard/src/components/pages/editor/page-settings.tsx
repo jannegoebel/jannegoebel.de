@@ -34,12 +34,9 @@ import type {
   PropertyDefinition,
 } from "@/lib/api/internal/types.gen.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
-import { fieldId } from "./fields.ts";
+import { type FieldErrors, fieldId } from "./fields.ts";
 
 export type SubpageMeta = Extract<PageMeta, { slug: unknown }>;
-
-/** The API's problems by path with language, e.g. `meta.slug.en`, as texts. */
-export type FieldErrors = Record<string, string>;
 
 /** "No value" in a select; option ids are slugs, which never have an underscore. */
 const NONE = "_none";

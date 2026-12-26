@@ -14,7 +14,7 @@ import {
   ResolvedBlockSchema,
   resolveBlocks,
 } from "../src/schema.ts";
-import { context, empty, GONE, LAKE, LOGO, t } from "./fixtures.ts";
+import { context, DEFINITIONS, empty, GONE, LAKE, LOGO, t } from "./fixtures.ts";
 
 const PAGE: Block[] = [
   { id: "md", type: "markdown", source: t(`Ein **See**\n\n![See](upload:${LAKE})`, "A lake") },
@@ -161,6 +161,18 @@ test("blocks with nothing to show are left out", () => {
       context({ properties: undefined }),
     ),
     [],
+  );
+});
+
+test("in a template, property blocks show the property's name", () => {
+  const blocks: Block[] = [
+    { id: "a", type: "property", property: "role" },
+    { id: "b", type: "property", property: "gone" },
+    { id: "c", type: "property", property: "logo" },
+  ];
+  assert.deepEqual(
+    resolveBlocks(blocks, context({ properties: { definitions: DEFINITIONS, values: null } })),
+    [{ id: "a", type: "property", name: "Rolle", display: { kind: "text", text: "" } }],
   );
 });
 

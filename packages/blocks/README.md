@@ -17,16 +17,16 @@ Die Styles sind Tailwind-Klassen aus dem Theme von `@jg/tokens`; die Website sca
 
 ## Typen
 
-| Typ           | Gespeichert                                                                               | Fürs Veröffentlichen nötig    | Leer, also nicht gerendert                              |
-| ------------- | ----------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------- |
-| `markdown`    | `source` (Markdown, lokalisiert)                                                          | Alt-Text jedes Bilds          | ohne Text                                               |
-| `heading`     | `text`, `level` 2–4                                                                       | Text                          | –                                                       |
-| `image`       | `image` (Upload), `alt`, `caption`, `width`                                               | Bild und Alt-Text             | Upload unbekannt                                        |
-| `gallery`     | `layout` (`grid`, `carousel`), `items` mit Upload, Alt-Text, Bildunterschrift             | Alt-Text jedes Bilds          | ohne bekanntes Bild                                     |
-| `table`       | `rows` aus lokalisierten Zellen, erste Zeile ist der Kopf, alle Zeilen gleich lang        | –                             | leere Zeilen und Spalten fallen weg; nichts übrig       |
-| `link-button` | `label`, `url` (`https`, `http`, `mailto`, Pfad der Website), `style` (`plain`, `accent`) | Label und URL                 | –                                                       |
-| `property`    | `property` (Id einer Eigenschaft)                                                         | –                             | Eigenschaft weg, ohne Wert oder ein Bild                |
-| `columns`     | `columns`: 2 oder 3 Listen von Blocks ohne `columns`                                      | was die Blocks darin brauchen | alle Spalten leer; eine leere Spalte behält ihren Platz |
-| `divider`     | `kind` (`line`, `space`), `size` (`s`, `m`, `l`)                                          | –                             | –                                                       |
+| Typ           | Gespeichert                                                                               | Fürs Veröffentlichen nötig    | Leer, also nicht gerendert                                                |
+| ------------- | ----------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| `markdown`    | `source` (Markdown, lokalisiert)                                                          | Alt-Text jedes Bilds          | ohne Text                                                                 |
+| `heading`     | `text`, `level` 2–4                                                                       | Text                          | –                                                                         |
+| `image`       | `image` (Upload), `alt`, `caption`, `width`                                               | Bild und Alt-Text             | Upload unbekannt                                                          |
+| `gallery`     | `layout` (`grid`, `carousel`), `items` mit Upload, Alt-Text, Bildunterschrift             | Alt-Text jedes Bilds          | ohne bekanntes Bild                                                       |
+| `table`       | `rows` aus lokalisierten Zellen, erste Zeile ist der Kopf, alle Zeilen gleich lang        | –                             | leere Zeilen und Spalten fallen weg; nichts übrig                         |
+| `link-button` | `label`, `url` (`https`, `http`, `mailto`, Pfad der Website), `style` (`plain`, `accent`) | Label und URL                 | –                                                                         |
+| `property`    | `property` (Id einer Eigenschaft)                                                         | –                             | Eigenschaft weg, ohne Wert oder ein Bild; in einer Vorlage steht ihr Name |
+| `columns`     | `columns`: 2 oder 3 Listen von Blocks ohne `columns`                                      | was die Blocks darin brauchen | alle Spalten leer; eine leere Spalte behält ihren Platz                   |
+| `divider`     | `kind` (`line`, `space`), `size` (`s`, `m`, `l`)                                          | –                             | –                                                                         |
 
 Jeder Block hat eine `id`, eindeutig in der Page (auch in Spalten). Markdown-Blocks nutzen sie als Präfix ihrer Fußnoten, Überschrift-Blocks und Markdown teilen sich die Anker (`ResolveContext.anchors`).

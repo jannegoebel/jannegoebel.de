@@ -1,4 +1,5 @@
-import { pageContentSchema } from "@jg/blocks/schema";
+import { type Block, BlocksSchema, pageContentSchema } from "@jg/blocks/schema";
+import { z } from "zod";
 import type { PageContent, PropertyDefinition } from "@/lib/api/internal/types.gen.ts";
 import type { SaveProblem } from "@/lib/content/autosave.ts";
 
@@ -10,7 +11,17 @@ export function draftProblems(
   definitions: PropertyDefinition[],
   content: PageContent,
 ): SaveProblem[] {
-  const parsed = pageContentSchema(kind, definitions).safeParse(content);
+  return problemsOf(pageContentSchema(kind, definitions), content);
+}
+
+const TemplateContentSchema = z.object({ blocks: BlocksSchema });
+
+/** The same for blocks alone, as a template has them; paths as in a page (`blocks.3.url`). */
+export const blockProblems = (blocks: Block[]): SaveProblem[] =>
+  problemsOf(TemplateContentSchema, { blocks });
+
+function problemsOf(schema: z.ZodType, content: unknown): SaveProblem[] {
+  const parsed = schema.safeParse(content);
   if (parsed.success) return [];
   const problems = parsed.error.issues.map((issue) => ({
     path: issue.path.join("."),

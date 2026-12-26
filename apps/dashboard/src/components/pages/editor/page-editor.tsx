@@ -1,4 +1,4 @@
-import { LANGUAGES, type Language, pathOf, slugify } from "@jg/content/plain";
+import { LANGUAGES, pathOf, slugify } from "@jg/content/plain";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import {
@@ -7,6 +7,7 @@ import {
   EllipsisVertical,
   EyeOff,
   History,
+  LayoutTemplate,
   Settings,
   Trash2,
   RefreshCw,
@@ -37,6 +38,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/_shadcn/ui/tabs.tsx";
 import { ActionDialog } from "@/components/account/action-dialog.tsx";
 import { useEditLanguage } from "@/components/content/edit-language-context.ts";
+import { SaveAsTemplateDialog } from "@/components/templates/template-dialogs.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import {
@@ -67,15 +69,17 @@ import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { useWide } from "@/lib/use-wide.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
-import { asStored } from "./draft-check.ts";
+import { asStored, blockProblems } from "./draft-check.ts";
 import { IncompleteDialog } from "./editor-dialogs.tsx";
-import { fieldId, tabOf } from "./fields.ts";
+import { type FieldErrors, fieldOf, tabOf, withoutErrors } from "./fields.ts";
+import { BAR_BUTTON, BAR_ICON, EDITOR_GRID, PREVIEW_PANE } from "./layout.ts";
 import { findMissing } from "./missing.ts";
-import { type FieldErrors, PageSettings, type SubpageMeta } from "./page-settings.tsx";
+import { PageSettings, type SubpageMeta } from "./page-settings.tsx";
 import { usePlaces } from "./places.ts";
 import { SaveStatus } from "./save-status.tsx";
 import { useAutosave } from "./use-autosave.ts";
 import { useDraftBackup } from "./use-draft-backup.ts";
+import { useFieldFocus } from "./use-field-focus.ts";
 import { useVersion } from "./use-versions.ts";
 import { VersionList, VersionStrip } from "./versions.tsx";
 import type { Block } from "@jg/blocks/schema";
@@ -96,24 +100,11 @@ export type EditorTab = "content" | "settings" | "preview";
 /** The versions are open, with one to look at or with the draft; null while they are not. */
 export type OpenVersions = { id: string | null } | null;
 
-/** Touch height below md, as every control of the design system. */
-const BAR_BUTTON = "h-control-touch md:h-control-sm";
-const BAR_ICON = "size-control-touch md:size-control-sm";
-
 const EDIT_TABS = ["content", "settings"] as const;
 const ALL_TABS = [...EDIT_TABS, "preview"] as const;
 
 /** Leaving waits this long for the last save, then it asks. */
 const LEAVE_TIMEOUT = 5_000;
-
-/** `meta.slug.de` as field and language. */
-function fieldOf(path: string): Pick<MissingField, "path" | "language"> {
-  const parts = path.split(".");
-  const last = parts.at(-1) as Language;
-  return LANGUAGES.includes(last)
-    ? { path: parts.slice(0, -1).join("."), language: last }
-    : { path, language: null };
-}
 
 /** The API's `page_incomplete` issues (`meta.teaser.en`, code = reason) as missing fields. */
 function missingFromIssues(error: unknown): MissingField[] {
@@ -172,13 +163,13 @@ export function PageEditor({
   // … and wait for a save that is on its way.
   const [held, setHeld] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  // "Save as template" asks for a name.
+  const [templating, setTemplating] = useState(false);
   // Why it is not saved: opened by hand, or by what had to save first.
   const [explaining, setExplaining] = useState(false);
-  const [focusTarget, setFocusTarget] = useState<string | null>(null);
   // The block whose form is open; the preview outlines it.
   const [openBlock, setOpenBlock] = useState<string | null>(null);
-  // What "Go to field" leads to, so forms open what hides it.
-  const [reveal, setReveal] = useState<{ path: string } | null>(null);
+  const { reveal, focusField } = useFieldFocus(tab);
 
   const answered = (next: Page) => {
     queryClient.setQueryData<GetPageResponse>(getPageQueryKey({ path: { id: page.id } }), {
@@ -270,40 +261,6 @@ export function PageEditor({
     withResolver: true,
   });
 
-  // "Go to field": once the tab shows it (and a form opened what hid it), the field gets the
-  // focus; a field that never shows, e.g. a list, leaves it to the nearest thing around it.
-  useEffect(() => {
-    if (!focusTarget) return;
-    let frame = 0;
-    let tries = 0;
-    const attempt = () => {
-      const segments = focusTarget.split(".");
-      let element = document.getElementById(fieldId(focusTarget));
-      // Not there yet, or on a tab that is about to show; an editor may still load its code.
-      const loading = document.querySelector('[data-slot="field-loading"]') !== null;
-      if (!element?.checkVisibility() && (loading || tries++ < 10)) {
-        frame = requestAnimationFrame(attempt);
-        return;
-      }
-      while (!element && segments.length > 1) {
-        segments.pop();
-        element = document.getElementById(fieldId(segments.join(".")));
-      }
-      // A form that is higher than its pane starts at the top.
-      const tall = (element?.offsetHeight ?? 0) > window.innerHeight / 2;
-      element?.scrollIntoView({ block: tall ? "start" : "center" });
-      element?.focus({ preventScroll: true });
-      setFocusTarget(null);
-    };
-    frame = requestAnimationFrame(attempt);
-    return () => cancelAnimationFrame(frame);
-  }, [focusTarget, tab]);
-
-  const focusField = (path: string, open = true) => {
-    if (open) setReveal({ path });
-    setFocusTarget(path);
-  };
-
   const goTo = (field: Pick<MissingField, "path" | "language">) => {
     setIncomplete([]);
     if (field.language) setLanguage(field.language);
@@ -340,6 +297,12 @@ export function PageEditor({
     const result = await autosave.flush();
     if (!result) setExplaining(true);
     return result;
+  }
+
+  /** A template has the page's blocks as they are; a half typed address has to be right first. */
+  function saveAsTemplate() {
+    if (blockProblems(draft.blocks as Block[]).length > 0) void saveNow();
+    else setTemplating(true);
   }
 
   async function publishPage() {
@@ -401,11 +364,7 @@ export function PageEditor({
       return { ...current, meta };
     });
     const keys = Object.keys(change).map((key) => `meta.${key}`);
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([path]) => !keys.some((key) => path.startsWith(key))),
-      ),
-    );
+    setErrors((current) => withoutErrors(current, ...keys));
   };
 
   const onProperty = (id: string, value: unknown) => {
@@ -413,19 +372,13 @@ export function PageEditor({
       const { [id]: _, ...rest } = current.properties;
       return { ...current, properties: value === undefined ? rest : { ...rest, [id]: value } };
     });
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([path]) => !path.startsWith(`properties.${id}`)),
-      ),
-    );
+    setErrors((current) => withoutErrors(current, `properties.${id}`));
   };
 
   /** Blocks changed: the API's problems at the touched path are stale (all of them on a move). */
   const onBlocks = (update: (blocks: Block[]) => Block[], touched: string) => {
     setDraft((current) => ({ ...current, blocks: update(current.blocks as Block[]) }));
-    setErrors((current) =>
-      Object.fromEntries(Object.entries(current).filter(([path]) => !path.startsWith(touched))),
-    );
+    setErrors((current) => withoutErrors(current, touched));
   };
 
   const blockContext: BlockFormContext = {
@@ -527,10 +480,7 @@ export function PageEditor({
     </Suspense>
   );
   const previewPane = (
-    <section
-      aria-label={t("pages.preview.title")}
-      className="row-start-2 min-h-0 min-w-0 md:col-start-2 md:row-span-2 md:row-start-1"
-    >
+    <section aria-label={t("pages.preview.title")} className={PREVIEW_PANE}>
       {preview}
     </section>
   );
@@ -620,6 +570,12 @@ export function PageEditor({
                   {t("pages.editor.discard")}
                 </DropdownMenuItem>
               )}
+              {subpage && (
+                <DropdownMenuItem disabled={draft.blocks.length === 0} onClick={saveAsTemplate}>
+                  <LayoutTemplate aria-hidden />
+                  {t("templates.saveAs")}
+                </DropdownMenuItem>
+              )}
               {subpage && saved.published && (
                 <DropdownMenuItem disabled={busy} onClick={() => ask("unpublish")}>
                   <EyeOff aria-hidden />
@@ -628,7 +584,7 @@ export function PageEditor({
               )}
               {subpage && (
                 <>
-                  {saved.published && <DropdownMenuSeparator />}
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={busy}
@@ -654,7 +610,7 @@ export function PageEditor({
           </Button>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[var(--spacing-editor-pane)_minmax(0,1fr)] 4xl:grid-cols-[36rem_minmax(0,1fr)]">
+      <div className={EDITOR_GRID}>
         {versions && (
           <div className="col-start-1 row-start-1 flex min-h-11 items-center gap-2 border-b px-2 py-1 md:border-r">
             <Button
@@ -882,6 +838,13 @@ export function PageEditor({
             },
           );
         }}
+      />
+      <SaveAsTemplateDialog
+        collectionId={collection.id}
+        title={title}
+        blocks={draft.blocks as Block[]}
+        open={templating}
+        onClose={() => setTemplating(false)}
       />
       <UnpublishPageDialog
         page={asking === "unpublish" ? { id: page.id, title } : null}

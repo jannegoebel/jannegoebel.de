@@ -33,6 +33,7 @@ import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 import { Route as AppCollectionsIdIndexRouteImport } from './routes/_app/collections/$id/index'
 import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
 import { Route as AppCollectionsIdPagesPageIdRouteImport } from './routes/_app/collections/$id/pages/$pageId'
+import { Route as AppCollectionsIdTemplatesTemplateIdRouteImport } from './routes/_app/collections/$id/templates/$templateId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -155,6 +156,12 @@ const AppCollectionsIdPagesPageIdRoute =
     path: '/collections/$id/pages/$pageId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppCollectionsIdTemplatesTemplateIdRoute =
+  AppCollectionsIdTemplatesTemplateIdRouteImport.update({
+    id: '/collections/$id/templates/$templateId',
+    path: '/collections/$id/templates/$templateId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRoutesByTo {
   '/check-mail': typeof CheckMailRoute
@@ -205,6 +213,7 @@ export interface FileRoutesByTo {
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -232,6 +241,7 @@ export interface FileRoutesById {
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/_app/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/_app/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/collections/$id/settings'
     | '/collections/$id/'
     | '/collections/$id/pages/$pageId'
+    | '/collections/$id/templates/$templateId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/check-mail'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/collections/$id/settings'
     | '/collections/$id'
     | '/collections/$id/pages/$pageId'
+    | '/collections/$id/templates/$templateId'
   id:
     | '__root__'
     | '/_app'
@@ -310,6 +322,7 @@ export interface FileRouteTypes {
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
     | '/_app/collections/$id/pages/$pageId'
+    | '/_app/collections/$id/templates/$templateId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -497,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCollectionsIdPagesPageIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$id/templates/$templateId': {
+      id: '/_app/collections/$id/templates/$templateId'
+      path: '/collections/$id/templates/$templateId'
+      fullPath: '/collections/$id/templates/$templateId'
+      preLoaderRoute: typeof AppCollectionsIdTemplatesTemplateIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -513,6 +533,7 @@ interface AppRouteChildren {
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
   AppCollectionsIdPagesPageIdRoute: typeof AppCollectionsIdPagesPageIdRoute
+  AppCollectionsIdTemplatesTemplateIdRoute: typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -528,6 +549,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,
   AppCollectionsIdPagesPageIdRoute: AppCollectionsIdPagesPageIdRoute,
+  AppCollectionsIdTemplatesTemplateIdRoute:
+    AppCollectionsIdTemplatesTemplateIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

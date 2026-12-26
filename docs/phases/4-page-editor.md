@@ -242,6 +242,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **D6 – Vorlagen**
 - Tab, Editor, „Als Vorlage speichern“
 - E2E: Vorlage aus einer Unterseite, ändern, neue Unterseite daraus; die alte bleibt, wie sie war
+- Umgesetzt:
+  - `src/components/templates/`: Tab `CollectionTemplates`, Editor `TemplateEditor` unter `/collections/<id>/templates/<id>`, Dialoge. Was er mit dem Seiteneditor teilt (Aufbau, „Zum Feld“, Vorschau, Prüfung der Blocks), liegt jetzt in eigenen Dateien neben diesem
+  - Die Vorschau zeigt bei einem Eigenschaft-Block den Namen der Eigenschaft: `ResolveContext.properties.values` ist bei Vorlagen `null`
+  - „Speichern“ prüft nur, was das API ablehnen würde, z. B. eine halbe URL, und führt zum Feld. Dasselbe gilt für „Duplizieren“ im Editor und „Als Vorlage speichern“
+  - Umbenennen und Duplizieren schicken die Blocks mit; dafür lädt das Dashboard sie vorher frisch. Umbenennen im Editor speichert offene Änderungen nicht mit, Duplizieren kopiert, was auf dem Bildschirm steht („Projekt (Kopie)“)
+  - Vorlagen haben keine `revision`: Speichern zwei Tabs dieselbe Vorlage, gilt das letzte Speichern
+  - „Verlassen“ verwirft die Änderungen. Eine Sicherung im Browser wie bei Pages gibt es nicht
+  - E2E `tests/user/templates.spec.ts`
 
 ### E2E (`E`)
 

@@ -83,6 +83,10 @@ Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim d
 
 „Versionen“ in der Leiste (unter `md` im Menü) legt `VersionList` über die Tabs; in der Adresse steht `?versions=true` oder die Id der gewählten Version. `PagePreview` zeigt dann deren Inhalt statt des Entwurfs, nur zum Ansehen, mit dem `VersionStrip` darüber. Wiederherstellen ersetzt den Entwurf wie „Verwerfen“: Das Speichern wartet, solange die Rückfrage offen ist, und die Formulare beginnen neu.
 
+## Vorlagen
+
+Der Tab „Vorlagen“ in den Einstellungen eines Multitons und der Editor einer Vorlage liegen in `src/components/templates/`. `TemplateEditor` nutzt Block-Liste und Vorschau (`TemplatePreview`) des Seiteneditors, speichert aber nur mit „Speichern“ oder Strg/⌘ + S und fragt beim Verlassen nach, weil jede Änderung sofort für neue Unterseiten gilt. „Als Vorlage speichern“ im Menü einer Unterseite kopiert ihre Blocks.
+
 ## Block-Liste
 
 `src/components/blocks/` ist der Tab „Inhalt“ einer Page. `BlockList` hält, was offen ist und gezogen wird; `block-tree.ts` ändert die Blocks (Page und Spalten) mit reinen Funktionen, `block-drag.ts` findet die Einfügestelle. Formulare ordnen ihre Felder nach der eigenen Breite an (`@container`), nicht nach dem Fenster.

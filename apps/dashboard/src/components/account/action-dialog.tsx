@@ -32,7 +32,7 @@ export function ActionDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
+  description?: string;
   action: string;
   destructive?: boolean;
   busy?: boolean;
@@ -62,7 +62,7 @@ export function ActionDialog({
         >
           <DialogHeader>
             <DialogTitle className="type-card-title">{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
           {children}
           <DialogFooter>

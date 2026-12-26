@@ -469,7 +469,8 @@
     "tabs": {
       "general": "General",
       "properties": "Properties",
-      "list": "List"
+      "list": "List",
+      "templates": "Templates"
     },
     "description": "Description",
     "descriptionText": "Intro of the overview, Markdown.",
@@ -776,6 +777,36 @@
       "restoreLater": "The website changes only when you publish.",
       "restored": "Version of {{date}} restored"
     }
+  },
+  "templates": {
+    "text": "What a new subpage begins with. Changes apply to new subpages, existing ones stay as they are.",
+    "add": "Template",
+    "create": "Create template",
+    "emptyTitle": "No templates yet",
+    "emptyText": "A template fills new subpages with blocks. You can also save a subpage as a template.",
+    "changedOn": "changed on {{date}}",
+    "actionsFor": "Actions for {{name}}",
+    "name": "Name",
+    "nameMissing": "Give the template a name.",
+    "rename": "Rename",
+    "renameTitle": "Rename template",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} (copy)",
+    "duplicated": "“{{name}}” created",
+    "delete": "Delete",
+    "deleteQuestion": "Delete “{{name}}”?",
+    "deleteText": "Subpages made from it stay. This cannot be undone.",
+    "deleted": "“{{name}}” deleted",
+    "open": "Open",
+    "back": "Back to the templates",
+    "save": "Save",
+    "saveAs": "Save as template",
+    "saveAsText_one": "Copies the block of this page. Later changes to the page do not change the template.",
+    "saveAsText_other": "Copies the {{count}} blocks of this page. Later changes to the page do not change the template.",
+    "saveAsAction": "Save template",
+    "savedAs": "Template saved",
+    "leaveQuestion": "Leave the template?",
+    "leaveText": "The changes to “{{name}}” are not saved and will be lost."
   },
   "markdownField": {
     "insertImage": "Insert image",

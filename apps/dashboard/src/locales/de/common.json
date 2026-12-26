@@ -469,7 +469,8 @@
     "tabs": {
       "general": "Allgemein",
       "properties": "Eigenschaften",
-      "list": "Liste"
+      "list": "Liste",
+      "templates": "Vorlagen"
     },
     "description": "Beschreibung",
     "descriptionText": "Intro der Übersicht, Markdown.",
@@ -776,6 +777,36 @@
       "restoreLater": "Die Website ändert sich erst mit dem Veröffentlichen.",
       "restored": "Version vom {{date}} wiederhergestellt"
     }
+  },
+  "templates": {
+    "text": "Womit eine neue Unterseite beginnt. Änderungen gelten für neue Unterseiten, bestehende bleiben, wie sie sind.",
+    "add": "Vorlage",
+    "create": "Vorlage anlegen",
+    "emptyTitle": "Noch keine Vorlagen",
+    "emptyText": "Eine Vorlage füllt neue Unterseiten mit Blocks. Du kannst auch eine Unterseite als Vorlage speichern.",
+    "changedOn": "geändert am {{date}}",
+    "actionsFor": "Aktionen für {{name}}",
+    "name": "Name",
+    "nameMissing": "Gib der Vorlage einen Namen.",
+    "rename": "Umbenennen",
+    "renameTitle": "Vorlage umbenennen",
+    "duplicate": "Duplizieren",
+    "copyName": "{{name}} (Kopie)",
+    "duplicated": "„{{name}}“ angelegt",
+    "delete": "Löschen",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "Unterseiten, die daraus entstanden sind, bleiben. Das lässt sich nicht rückgängig machen.",
+    "deleted": "„{{name}}“ gelöscht",
+    "open": "Öffnen",
+    "back": "Zurück zu den Vorlagen",
+    "save": "Speichern",
+    "saveAs": "Als Vorlage speichern",
+    "saveAsText_one": "Kopiert den Block dieser Seite. Spätere Änderungen an der Seite ändern die Vorlage nicht.",
+    "saveAsText_other": "Kopiert die {{count}} Blocks dieser Seite. Spätere Änderungen an der Seite ändern die Vorlage nicht.",
+    "saveAsAction": "Vorlage speichern",
+    "savedAs": "Vorlage gespeichert",
+    "leaveQuestion": "Vorlage verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
   },
   "markdownField": {
     "insertImage": "Bild einfügen",
