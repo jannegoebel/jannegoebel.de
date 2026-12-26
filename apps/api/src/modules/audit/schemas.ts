@@ -29,6 +29,9 @@ export const AUDIT_EVENT_TYPES = [
   "page.unpublished",
   "page.deleted",
   "page.restored",
+  "resume_entry.deleted",
+  "contact_method.deleted",
+  "profile_image.deleted",
 ] as const;
 
 /** How someone signed in, or tried to. */

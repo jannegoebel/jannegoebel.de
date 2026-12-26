@@ -57,5 +57,10 @@
   "page_is_singleton": "Die Seite eines Singletons gehört zu ihrer Collection.",
   "pages_outdated": "Die Unterseiten haben sich inzwischen geändert. Lade neu und sortiere noch einmal.",
   "page_incomplete": "Zum Veröffentlichen fehlt noch etwas.",
-  "property_not_found": "Ein Block nutzt eine Eigenschaft, die es nicht gibt."
+  "property_not_found": "Ein Block nutzt eine Eigenschaft, die es nicht gibt.",
+  "resume_entry_not_found": "Diese Station gibt es nicht (mehr).",
+  "contact_method_not_found": "Diese Kontaktmethode gibt es nicht (mehr).",
+  "contact_methods_outdated": "Die Kontaktmethoden haben sich inzwischen geändert. Lade neu und sortiere noch einmal.",
+  "profile_image_not_found": "Dieses Profilbild gibt es nicht mehr.",
+  "icon_not_found": "Dieses Icon gibt es nicht (mehr). Wähle ein anderes."
 }

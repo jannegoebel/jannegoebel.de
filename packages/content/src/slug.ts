@@ -1,7 +1,6 @@
 import { z } from "zod";
 import type { Language } from "./localized.ts";
-import { MODULE_KEYS, MODULES, type ModuleKey } from "./modules.ts";
-
+import { type ModuleKey, moduleOf } from "./modules.ts";
 import { SLUG_MAX_LENGTH } from "./slugify.ts";
 
 export { SLUG_MAX_LENGTH, slugify } from "./slugify.ts";
@@ -28,6 +27,6 @@ export type SlugConflict = { kind: "reserved" } | { kind: "module"; module: Modu
  */
 export function slugConflict(slug: string, language: Language): SlugConflict | null {
   if ((RESERVED_SLUGS as readonly string[]).includes(slug)) return { kind: "reserved" };
-  const module = MODULE_KEYS.find((key) => MODULES[key].slug[language] === slug);
+  const module = moduleOf(slug, language);
   return module ? { kind: "module", module } : null;
 }

@@ -379,6 +379,18 @@
       "page_restored": {
         "succeeded": "Version restored",
         "failed": "Version not restored"
+      },
+      "resume_entry_deleted": {
+        "succeeded": "Resume entry deleted",
+        "failed": "Resume entry not deleted"
+      },
+      "contact_method_deleted": {
+        "succeeded": "Contact method deleted",
+        "failed": "Contact method not deleted"
+      },
+      "profile_image_deleted": {
+        "succeeded": "Profile image deleted",
+        "failed": "Profile image not deleted"
       }
     }
   },

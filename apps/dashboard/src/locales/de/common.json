@@ -379,6 +379,18 @@
       "page_restored": {
         "succeeded": "Version wiederhergestellt",
         "failed": "Version nicht wiederhergestellt"
+      },
+      "resume_entry_deleted": {
+        "succeeded": "Station gelöscht",
+        "failed": "Station nicht gelöscht"
+      },
+      "contact_method_deleted": {
+        "succeeded": "Kontaktmethode gelöscht",
+        "failed": "Kontaktmethode nicht gelöscht"
+      },
+      "profile_image_deleted": {
+        "succeeded": "Profilbild gelöscht",
+        "failed": "Profilbild nicht gelöscht"
       }
     }
   },

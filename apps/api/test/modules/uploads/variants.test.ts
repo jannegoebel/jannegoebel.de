@@ -198,3 +198,13 @@ t.test("rejects images that are too large", async (t) => {
     "too long for WebP, with the real limits",
   );
 });
+
+t.test("logos and profile images get small variants and no link preview", async (t) => {
+  for (const purpose of ["logo", "profile-image"] as const) {
+    const { widths, og, types, maxBytes } = UPLOAD_PURPOSES[purpose];
+    t.ok(widths.at(-1)! < 1000, purpose);
+    t.equal(og, false);
+    // The dashboard names one limit for every image.
+    t.same([types, maxBytes], [UPLOAD_PURPOSES.image.types, UPLOAD_PURPOSES.image.maxBytes]);
+  }
+});

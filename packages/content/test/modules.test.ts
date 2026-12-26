@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { both } from "../src/localized.ts";
-import { MODULES, modulePath, pathOf, SORTABLE_MODULES } from "../src/modules.ts";
+import { moduleOf, MODULES, modulePath, pathOf, SORTABLE_MODULES } from "../src/modules.ts";
 import { SlugSchema } from "../src/slug.ts";
 
 test("module paths: German without prefix, English under /en", () => {
@@ -38,4 +38,11 @@ test("every module has a name in both languages", () => {
   for (const module of Object.values(MODULES)) {
     assert.ok(module.label.de && module.label.en);
   }
+});
+
+test("a module is found by its slug in that language only", () => {
+  assert.equal(moduleOf("lebenslauf", "de"), "resume");
+  assert.equal(moduleOf("resume", "en"), "resume");
+  assert.equal(moduleOf("resume", "de"), null);
+  assert.equal(moduleOf("", "de"), null, "Home is no slug");
 });

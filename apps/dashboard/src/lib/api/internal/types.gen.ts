@@ -493,6 +493,72 @@ export type TemplateFieldsInput = {
     }>;
 };
 
+/**
+ * An icon by its set and name, e.g. lucide and mail
+ */
+export type IconRefInput = {
+    set: 'simple-icons' | 'lucide' | 'custom';
+    name: string;
+};
+
+export type ContactMethodFieldsInput = {
+    type: 'link' | 'email' | 'phone';
+    /**
+     * The name of the icon, which stands alone on the website
+     */
+    label: {
+        de: string;
+        en: string;
+    };
+    /**
+     * `https://…`, `mailto:` with an address or `tel:` with a number
+     */
+    url: string;
+    icon: IconRefInput;
+};
+
+export type ContactMethodOrderInput = {
+    /**
+     * Every contact method, in order
+     */
+    contactMethods: Array<string>;
+};
+
+export type ProfileImageFieldsInput = {
+    /**
+     * A ready upload with the purpose `profile-image`
+     */
+    upload: string;
+};
+
+export type ResumeEntryFieldsInput = {
+    kind: 'education' | 'profession' | 'hobby';
+    organization: {
+        name: string;
+        url: string | null;
+    };
+    /**
+     * An upload with the purpose `logo`
+     */
+    logo: string | null;
+    /**
+     * In both languages or null: then the organization stands alone
+     */
+    title: {
+        de: string;
+        en: string;
+    } | null;
+    /**
+     * The same in both languages, without `#`
+     */
+    tags: Array<string>;
+    start: string;
+    /**
+     * Null while it goes on
+     */
+    end: string | null;
+};
+
 export type DevImageFieldsInput = {
     /**
      * A ready upload, or null for none
@@ -503,7 +569,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -579,7 +645,7 @@ export type SetupInput = {
     language: LanguageInput;
 };
 
-export type UploadPurposeInput = 'image';
+export type UploadPurposeInput = 'image' | 'logo' | 'profile-image';
 
 export type UploadFieldsInput = {
     purpose: UploadPurposeInput;
@@ -1288,15 +1354,34 @@ export type Template = {
     updatedAt: string;
 };
 
-export type ErrorIssue = {
+export type Icon = {
+    set: 'simple-icons' | 'lucide' | 'custom';
+    name: string;
     /**
-     * Dot-separated path of the invalid field
+     * How the set calls it, for tooltips and screen readers
      */
-    path: string;
+    title: string;
     /**
-     * Stable code the dashboard translates
+     * `fill`: areas; `line`: strokes of width 2 with round caps and joins
      */
-    code: string;
+    style: 'fill' | 'line';
+    /**
+     * The `d` of each path, on a grid of 24 × 24
+     */
+    paths: Array<string>;
+};
+
+export type ContactMethod = {
+    id: string;
+    type: 'link' | 'email' | 'phone';
+    label: {
+        de: string;
+        en: string;
+    };
+    url: string;
+    icon: Icon;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type Image = {
@@ -1331,6 +1416,48 @@ export type Image = {
     og: string | null;
 };
 
+export type ProfileImage = {
+    id: string;
+    image: Image;
+    createdAt: string;
+};
+
+export type ResumeEntry = {
+    id: string;
+    kind: 'education' | 'profession' | 'hobby';
+    organization: {
+        name: string;
+        url: string | null;
+    };
+    title: {
+        de: string;
+        en: string;
+    } | null;
+    tags: Array<string>;
+    /**
+     * The month it began, `2023-01`
+     */
+    start: string;
+    /**
+     * The month it ended; null while it goes on
+     */
+    end: string | null;
+    logo: Image | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type ErrorIssue = {
+    /**
+     * Dot-separated path of the invalid field
+     */
+    path: string;
+    /**
+     * Stable code the dashboard translates
+     */
+    code: string;
+};
+
 /**
  * Only outside production
  */
@@ -1341,7 +1468,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -1557,7 +1684,7 @@ export type InternalStatus = {
     redis: ServiceState;
 };
 
-export type UploadPurpose = 'image';
+export type UploadPurpose = 'image' | 'logo' | 'profile-image';
 
 export type Upload = {
     id: string;
@@ -2980,6 +3107,408 @@ export type RemoveCollectionPreviousSlugResponses = {
 };
 
 export type RemoveCollectionPreviousSlugResponse = RemoveCollectionPreviousSlugResponses[keyof RemoveCollectionPreviousSlugResponses];
+
+export type ListContactMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/contact-methods';
+};
+
+export type ListContactMethodsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListContactMethodsError = ListContactMethodsErrors[keyof ListContactMethodsErrors];
+
+export type ListContactMethodsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<ContactMethod>;
+    };
+};
+
+export type ListContactMethodsResponse = ListContactMethodsResponses[keyof ListContactMethodsResponses];
+
+export type CreateContactMethodData = {
+    body: ContactMethodFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/contact-methods';
+};
+
+export type CreateContactMethodErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'icon_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateContactMethodError = CreateContactMethodErrors[keyof CreateContactMethodErrors];
+
+export type CreateContactMethodResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: ContactMethod;
+    };
+};
+
+export type CreateContactMethodResponse = CreateContactMethodResponses[keyof CreateContactMethodResponses];
+
+export type SetContactMethodOrderData = {
+    body: ContactMethodOrderInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/contact-methods/order';
+};
+
+export type SetContactMethodOrderErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'contact_methods_outdated';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SetContactMethodOrderError = SetContactMethodOrderErrors[keyof SetContactMethodOrderErrors];
+
+export type SetContactMethodOrderResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<ContactMethod>;
+    };
+};
+
+export type SetContactMethodOrderResponse = SetContactMethodOrderResponses[keyof SetContactMethodOrderResponses];
+
+export type DeleteContactMethodData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/contact-methods/{id}';
+};
+
+export type DeleteContactMethodErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'contact_method_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteContactMethodError = DeleteContactMethodErrors[keyof DeleteContactMethodErrors];
+
+export type DeleteContactMethodResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteContactMethodResponse = DeleteContactMethodResponses[keyof DeleteContactMethodResponses];
+
+export type UpdateContactMethodData = {
+    body: ContactMethodFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/contact-methods/{id}';
+};
+
+export type UpdateContactMethodErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'contact_method_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'icon_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateContactMethodError = UpdateContactMethodErrors[keyof UpdateContactMethodErrors];
+
+export type UpdateContactMethodResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: ContactMethod;
+    };
+};
+
+export type UpdateContactMethodResponse = UpdateContactMethodResponses[keyof UpdateContactMethodResponses];
+
+export type SearchIconsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * At least 2 characters; with fewer, the icons contacts usually need
+         */
+        search?: string;
+    };
+    url: '/internal/v1/icons';
+};
+
+export type SearchIconsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SearchIconsError = SearchIconsErrors[keyof SearchIconsErrors];
+
+export type SearchIconsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Icon>;
+    };
+};
+
+export type SearchIconsResponse = SearchIconsResponses[keyof SearchIconsResponses];
 
 export type GetNavigationData = {
     body?: never;
@@ -4480,6 +5009,493 @@ export type CreatePreviewTokenResponses = {
 };
 
 export type CreatePreviewTokenResponse = CreatePreviewTokenResponses[keyof CreatePreviewTokenResponses];
+
+export type ListProfileImagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/profile-images';
+};
+
+export type ListProfileImagesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListProfileImagesError = ListProfileImagesErrors[keyof ListProfileImagesErrors];
+
+export type ListProfileImagesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<ProfileImage>;
+    };
+};
+
+export type ListProfileImagesResponse = ListProfileImagesResponses[keyof ListProfileImagesResponses];
+
+export type AddProfileImageData = {
+    body: ProfileImageFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/profile-images';
+};
+
+export type AddProfileImageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type AddProfileImageError = AddProfileImageErrors[keyof AddProfileImageErrors];
+
+export type AddProfileImageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: ProfileImage;
+    };
+};
+
+export type AddProfileImageResponse = AddProfileImageResponses[keyof AddProfileImageResponses];
+
+export type DeleteProfileImageData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/profile-images/{id}';
+};
+
+export type DeleteProfileImageErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'profile_image_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteProfileImageError = DeleteProfileImageErrors[keyof DeleteProfileImageErrors];
+
+export type DeleteProfileImageResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteProfileImageResponse = DeleteProfileImageResponses[keyof DeleteProfileImageResponses];
+
+export type ListResumeEntriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/resume';
+};
+
+export type ListResumeEntriesErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListResumeEntriesError = ListResumeEntriesErrors[keyof ListResumeEntriesErrors];
+
+export type ListResumeEntriesResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<ResumeEntry>;
+    };
+};
+
+export type ListResumeEntriesResponse = ListResumeEntriesResponses[keyof ListResumeEntriesResponses];
+
+export type CreateResumeEntryData = {
+    body: ResumeEntryFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/resume';
+};
+
+export type CreateResumeEntryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateResumeEntryError = CreateResumeEntryErrors[keyof CreateResumeEntryErrors];
+
+export type CreateResumeEntryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: ResumeEntry;
+    };
+};
+
+export type CreateResumeEntryResponse = CreateResumeEntryResponses[keyof CreateResumeEntryResponses];
+
+export type DeleteResumeEntryData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/resume/{id}';
+};
+
+export type DeleteResumeEntryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'resume_entry_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteResumeEntryError = DeleteResumeEntryErrors[keyof DeleteResumeEntryErrors];
+
+export type DeleteResumeEntryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteResumeEntryResponse = DeleteResumeEntryResponses[keyof DeleteResumeEntryResponses];
+
+export type UpdateResumeEntryData = {
+    body: ResumeEntryFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/resume/{id}';
+};
+
+export type UpdateResumeEntryErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'resume_entry_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateResumeEntryError = UpdateResumeEntryErrors[keyof UpdateResumeEntryErrors];
+
+export type UpdateResumeEntryResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: ResumeEntry;
+    };
+};
+
+export type UpdateResumeEntryResponse = UpdateResumeEntryResponses[keyof UpdateResumeEntryResponses];
 
 export type GetSetupStateData = {
     body?: never;

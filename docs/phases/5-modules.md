@@ -166,8 +166,8 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 
 | Route (`/internal/v1`) | Zweck |
 | --- | --- |
-| `/resume`, `/contact-methods`, `/profile-images`, `/landmarks`, `/quiz/questions` | Liste, Anlegen, Ändern, Löschen (Profilbilder ohne Ändern); Kontaktmethoden dazu `PUT …/order` |
-| `GET /icons?search=` | Icons aller Sätze |
+| `/resume`, `/contact-methods`, `/profile-images`, `/landmarks`, `/quiz/questions` | Liste, Anlegen, Ändern, Löschen (Profilbilder ohne Ändern); Kontaktmethoden dazu `PUT …/order` mit allen IDs. `PUT` ersetzt den ganzen Eintrag |
+| `GET /icons?search=` | Höchstens 24 Icons pro Satz; unter zwei Zeichen die vorgeschlagenen |
 | `GET /legal-pages/{key}`, `PUT …/draft`, `POST …/publish`, `POST …/discard`, `GET …/versions`, `POST …/versions/{id}/restore` | Wie bei Pages; `publish` nimmt `{ revision, effectiveDate }` |
 | `GET /locations?search=` | Photon-Suche |
 | `POST /quiz/import/preview`, `POST /quiz/import`, `GET /quiz/export?format=` | Import und Export |
@@ -184,6 +184,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | Code | Status | Wann |
 | --- | --- | --- |
 | `resume_entry_not_found`, `contact_method_not_found`, `profile_image_not_found`, `landmark_not_found`, `quiz_question_not_found`, `song_not_found` | 404 | Unbekannter Eintrag |
+| `contact_methods_outdated` | 409 | Die gesendete Reihenfolge enthält nicht genau die vorhandenen Kontaktmethoden |
 | `icon_not_found` | 422 | Icon, das es in seinem Satz nicht gibt |
 | `legal_page_conflict` | 409 | `revision` des Entwurfs ist veraltet |
 | `legal_page_incomplete` | 422 | Veröffentlichen ohne beide Sprachen |
@@ -247,6 +248,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A1 – Grundlage und einfache Module**
 - Ansichten für Module, Sichtbarkeit, Sitemap; Zwecke `logo` und `profile-image`; Lebenslauf, Kontaktmethoden mit Icons, Profilbilder
 - Tests: jede Pflichtangabe, Ende vor Beginn, unbekanntes Icon, verbotene Adressen (`javascript:`), Reihenfolge, Uploads werden mit dem Eintrag frei, ausgeblendetes Modul fehlt in Sitemap und `hreflang`
+- Umgesetzt. Dabei entschieden:
+  - `resolve` antwortet für Module mit `kind: "module"`: sichtbare und das Quiz immer, ausgeblendete nur im Draft-Modus, Rechtstexte erst mit A2
+  - Die Website zeigt ein Modul erst, wenn es in `MODULE_VIEWS` (`apps/web/src/lib/modules.ts`) steht; bis dahin 404 und kein Eintrag in der Sitemap. **W1 trägt `resume` und `contact` ein**, spätere Slices ihre Module
+  - Beginn und Ende dürfen im selben Monat liegen. Daten in der Zukunft sind erlaubt; W1 begrenzt die Balken auf die Achse
+  - Adressen je Typ: `link` nur `https:`, `email` nur `mailto:` mit einer Adresse ohne Zusätze, `phone` nur `tel:` mit 3–15 Ziffern. Der Link einer Organisation darf auch `http:` sein
+  - Verschwindet ein gespeichertes Icon mit einem Update aus seinem Satz, erscheint das Ersatz-Icon seines Typs (`globe`, `mail`, `phone`); beim nächsten Speichern muss ein vorhandenes gewählt werden
+  - Ein Eintrag nimmt nur Uploads, die für seinen Zweck hochgeladen wurden; sonst `upload_not_found`
 
 **A2 – Rechtstexte**
 - Entwurf, Veröffentlichen mit Stand-Datum, Versionen ohne Grenze, Wiederherstellen

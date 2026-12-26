@@ -260,7 +260,7 @@ t.test("paths that lead nowhere are not_found, with the navigation", async (t) =
     "/projekte/unbekannt",
     "/projekte/personal-v2/mehr",
     "/ueber-mich/etwas",
-    "/lebenslauf",
+    "/lebenslauf/mehr",
   ]) {
     const resolved = await resolve(path);
     t.match(resolved, { kind: "not_found", preview: null }, path);
@@ -581,3 +581,54 @@ t.test("a description's images are kept while it uses them", async (t) => {
   await data("DELETE", `/collections/${projects.id}`);
   t.match(await storedUpload(app, second), { refs: [], usage: "released" });
 });
+
+t.test("a module tab answers while it is visible, and in draft mode", async (t) => {
+  const { data, resolve, token } = await setUp(t);
+  const setVisible = async (key: string, visible: boolean) => {
+    const { entries } = await data("GET", "/navigation");
+    await data("PUT", "/navigation", {
+      entries: entries.map(
+        (entry: { kind: string; key: string; id: string; visible: boolean }) => ({
+          kind: entry.kind,
+          ...(entry.kind === "module" ? { key: entry.key } : { id: entry.id }),
+          visible: entry.key === key ? visible : entry.visible,
+        }),
+      ),
+    });
+  };
+  const shown = await resolve("/lebenslauf");
+  t.match(shown, {
+    kind: "module",
+    module: "resume",
+    language: "de",
+    alternates: { de: "/lebenslauf", en: "/en/resume" },
+    preview: null,
+  });
+  t.match(await resolve("/en/contact/"), { kind: "module", module: "contact", language: "en" });
+  t.equal((await resolve("/resume")).kind, "not_found", "the English slug needs its prefix");
+
+  await setVisible("resume", false);
+  const hidden = await resolve("/en/resume");
+  t.equal(hidden.kind, "not_found");
+  t.notOk("alternates" in hidden, "so nothing links it as a translation");
+  t.notOk(hidden.navigation.entries.some(({ key }: { key: string }) => key === "resume"));
+  t.match(await resolve("/en/resume", { token: await token() }), {
+    kind: "module",
+    module: "resume",
+    preview: { expiresAt: String },
+  });
+  await setVisible("resume", true);
+  t.equal((await resolve("/lebenslauf")).kind, "module");
+});
+
+t.test(
+  "the quiz answers without being linked, the legal texts not before their time",
+  async (t) => {
+    const { resolve, token } = await setUp(t);
+    const quiz = await resolve("/wer-hat-gefragt");
+    t.match(quiz, { kind: "module", module: "quiz" });
+    t.notOk(quiz.navigation.entries.some(({ key }: { key: string }) => key === "quiz"));
+    t.equal((await resolve("/impressum")).kind, "not_found");
+    t.equal((await resolve("/en/privacy", { token: await token() })).kind, "not_found");
+  },
+);

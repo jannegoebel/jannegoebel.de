@@ -3,6 +3,10 @@ import {
   type Language,
   type ListSettings,
   markdownUploads,
+  moduleOf,
+  modulePath,
+  MODULES,
+  type ModuleKey,
   pathOf,
   type PropertyDefinition,
   pruneValues,
@@ -11,12 +15,13 @@ import {
 } from "@jg/content";
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
+import type { PublicNavigation } from "../navigation/schemas.ts";
 import type { NavigationService } from "../navigation/service.ts";
 import type { PagesRepository } from "../pages/repository.ts";
 import type { PageContent, PageDocument } from "../pages/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
 import type { UploadsService } from "../uploads/service.ts";
-import type { PublicImage } from "../../schemas/image.ts";
+import { type PublicImage, toPublicImage } from "../../schemas/image.ts";
 import type {
   Card,
   OverviewFilter,
@@ -54,6 +59,17 @@ function parsePath(path: string): { language: Language; segments: string[] } {
   return segments[0] === "en"
     ? { language: "en", segments: segments.slice(1) }
     : { language: "de", segments };
+}
+
+/**
+ * Whether a module answers at its address: a tab while it is visible, in draft mode always; a
+ * hidden one such as the quiz always. The legal texts follow once they can be published.
+ */
+function isModuleShown(key: ModuleKey, navigation: PublicNavigation, draft: boolean): boolean {
+  const { placement } = MODULES[key];
+  if (placement === "hidden") return true;
+  if (placement !== "sortable") return false;
+  return draft || navigation.entries.some((entry) => entry.kind === "module" && entry.key === key);
 }
 
 /** Subpages in the overview's order; values that are missing come last either way. */
@@ -97,7 +113,7 @@ export function createWebsiteService({
 }: WebsiteDependencies) {
   async function imagesOf(ids: string[]): Promise<Images> {
     const found = await uploads.images(ids);
-    return Object.fromEntries([...found].map(([id, { id: _id, ...image }]) => [id, image]));
+    return Object.fromEntries([...found].map(([id, image]) => [id, toPublicImage(image)]));
   }
 
   const imageOf = (images: Images, id: unknown) => (typeof id === "string" && images[id]) || null;
@@ -242,6 +258,16 @@ export function createWebsiteService({
 
       const [collectionSlug, pageSlug] = segments;
       if (segments.length === 0 || segments.length > 2) return notFound;
+      const module = pageSlug === undefined ? moduleOf(collectionSlug!, language) : null;
+      if (module) {
+        if (!isModuleShown(module, common.navigation, draft)) return notFound;
+        return {
+          kind: "module",
+          ...common,
+          alternates: { de: modulePath(module, "de"), en: modulePath(module, "en") },
+          module,
+        };
+      }
       const found = await findCollection(language, collectionSlug!, draft);
       if (!found) return notFound;
       const { collection, moved } = found;

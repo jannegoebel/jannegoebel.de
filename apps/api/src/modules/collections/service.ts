@@ -19,6 +19,7 @@ import {
 import { type ClientSession, type MongoClient, MongoServerError, ObjectId } from "mongodb";
 import type { ErrorIssue } from "../../errors/app-error.ts";
 import { CoreError } from "../../errors/core-errors.ts";
+import { createTransaction } from "../../infrastructure/transaction.ts";
 import { removeCollectionContent } from "../pages/cleanup.ts";
 import type {
   PagesRepository,
@@ -93,14 +94,7 @@ function slugTaken(languages: Language[], cause?: unknown) {
 
 export function createCollectionsService(dependencies: CollectionsDependencies) {
   const { client, collections, pages, slugHistory, uploads } = dependencies;
-  async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
-    const session = client.startSession();
-    try {
-      return await session.withTransaction(() => work(session));
-    } finally {
-      await session.endSession();
-    }
-  }
+  const transaction = createTransaction(client);
 
   async function find(id: string, session?: ClientSession): Promise<CollectionDocument> {
     const document = await collections.findById(parseId(id), session);

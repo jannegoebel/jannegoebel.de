@@ -2,18 +2,18 @@
 
 Was API, Dashboard und Website über Inhalte gleich wissen müssen: `Localized<T>`, die Prüfung vor dem Veröffentlichen, Slugs, die Modul-Tabs und die Schemas von Metadaten, Eigenschaften und Listen-Einstellungen. Abhängig von zod und unified (Markdown), ohne React und ohne Astro. Die Blocks liegen in `@jg/blocks`. Siehe [Phase 3](../../docs/phases/3-collections-pages.md).
 
-| Modul              | Inhalt                                                                                                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `localized.ts`     | `LANGUAGES`, `Localized<T>`, `localized(schema, { required })`, `localizedText(max)`, `required(schema)`, `both(value)`                                                      |
-| `completeness.ts`  | `missingFields(schema, value)`: fehlende Übersetzungen und leere Pflichtfelder mit Pfad, Sprache und Grund; `formatPath` → `blocks.3.alt.en`                                 |
-| `slug.ts`          | `SlugSchema`, `DraftSlugSchema`, `slugify("Über mich")` → `ueber-mich`, `slugConflict(slug, language)` gegen Modul-Tabs und reservierte Pfade                                |
-| `modules.ts`       | `MODULES`: Slug pro Sprache und Platz (`fixed`, `sortable`, `footer`, `hidden`) von Home, Jannegram, Lebenslauf, Kontakt, Quiz und den Rechtstexten; `modulePath(key, lang)` |
-| `page.ts`          | `SubpageMetaSchema`, `SingletonMetaSchema`, `metaUploads`                                                                                                                    |
-| `properties.ts`    | `PropertyDefinitionSchema` (7 Typen, Optionen mit Signalfarbe), `propertyValuesSchema(definitions)`, `pruneValues`, `propertyUploads`                                        |
-| `list-settings.ts` | `ListSettingsSchema`, `DEFAULT_LIST_SETTINGS`, `listSettingsProblems`, `pruneListSettings`                                                                                   |
-| `markdown.ts`      | `renderMarkdown(source, options)` → sicheres HTML, `markdownImages`, `markdownUploads`, `localizedMarkdown()`                                                                |
-| `anchors.ts`       | `createAnchors(language)`: eindeutige Ids für die Überschriften einer Page                                                                                                   |
-| `ids.ts`           | `UploadIdSchema`, `LocalIdSchema`, `CollectionKeySchema`, `DaySchema`                                                                                                        |
+| Modul              | Inhalt                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `localized.ts`     | `LANGUAGES`, `Localized<T>`, `localized(schema, { required })`, `localizedText(max)`, `required(schema)`, `both(value)`                                                                                  |
+| `completeness.ts`  | `missingFields(schema, value)`: fehlende Übersetzungen und leere Pflichtfelder mit Pfad, Sprache und Grund; `formatPath` → `blocks.3.alt.en`                                                             |
+| `slug.ts`          | `SlugSchema`, `DraftSlugSchema`, `slugify("Über mich")` → `ueber-mich`, `slugConflict(slug, language)` gegen Modul-Tabs und reservierte Pfade                                                            |
+| `modules.ts`       | `MODULES`: Slug pro Sprache und Platz (`fixed`, `sortable`, `footer`, `hidden`) von Home, Jannegram, Lebenslauf, Kontakt, Quiz und den Rechtstexten; `modulePath(key, lang)`, `moduleOf(slug, language)` |
+| `page.ts`          | `SubpageMetaSchema`, `SingletonMetaSchema`, `metaUploads`                                                                                                                                                |
+| `properties.ts`    | `PropertyDefinitionSchema` (7 Typen, Optionen mit Signalfarbe), `propertyValuesSchema(definitions)`, `pruneValues`, `propertyUploads`                                                                    |
+| `list-settings.ts` | `ListSettingsSchema`, `DEFAULT_LIST_SETTINGS`, `listSettingsProblems`, `pruneListSettings`                                                                                                               |
+| `markdown.ts`      | `renderMarkdown(source, options)` → sicheres HTML, `markdownImages`, `markdownUploads`, `localizedMarkdown()`                                                                                            |
+| `anchors.ts`       | `createAnchors(language)`: eindeutige Ids für die Überschriften einer Page                                                                                                                               |
+| `ids.ts`           | `UploadIdSchema`, `LocalIdSchema`, `CollectionKeySchema`, `DaySchema`                                                                                                                                    |
 
 ## Entwurf und Veröffentlichen
 

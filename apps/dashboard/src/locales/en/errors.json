@@ -57,5 +57,10 @@
   "page_is_singleton": "A singleton's page belongs to its collection.",
   "pages_outdated": "The subpages have changed meanwhile. Reload and sort again.",
   "page_incomplete": "Something is still missing before publishing.",
-  "property_not_found": "A block uses a property that does not exist."
+  "property_not_found": "A block uses a property that does not exist.",
+  "resume_entry_not_found": "This resume entry does not exist (any more).",
+  "contact_method_not_found": "This contact method does not exist (any more).",
+  "contact_methods_outdated": "The contact methods have changed in the meantime. Reload and sort them again.",
+  "profile_image_not_found": "This profile image no longer exists.",
+  "icon_not_found": "This icon does not exist (any more). Choose another one."
 }

@@ -1,4 +1,5 @@
-/** What a path of the collections shows, through the cache, or with drafts in draft mode. */
+/** What a path of the modules and collections shows, through the cache, or with drafts in draft mode. */
+import { withViews } from "../modules.ts";
 import { pagePath, resolveKey } from "../pages.ts";
 import { apiCache, dataOf, PublicApiError, type PublicResolved, resolvePath } from "./client.ts";
 
@@ -26,12 +27,12 @@ export async function resolveUrl(
       const resolved = await dataOf(
         resolvePath({ query, headers: { "x-preview-token": token }, throwOnError: true }),
       );
-      return { resolved, previewEnded: false };
+      return { resolved: withViews(resolved), previewEnded: false };
     }
     const resolved = await apiCache.get(resolveKey(path, filter), () =>
       dataOf(resolvePath({ query, throwOnError: true })),
     );
-    return { resolved, previewEnded: false };
+    return { resolved: withViews(resolved), previewEnded: false };
   } catch (error) {
     if (token && error instanceof PublicApiError && error.code === "preview_token_invalid") {
       return { resolved: (await resolveUrl(url)).resolved, previewEnded: true };

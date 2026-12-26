@@ -29,3 +29,8 @@ export type Image = z.infer<typeof ImageSchema>;
 export const PublicImageSchema = ImageSchema.omit({ id: true }).meta({ id: "PublicImage" });
 
 export type PublicImage = z.infer<typeof PublicImageSchema>;
+
+/** An image as Consumers see it. */
+export function toPublicImage({ id: _id, ...image }: Image): PublicImage {
+  return image;
+}

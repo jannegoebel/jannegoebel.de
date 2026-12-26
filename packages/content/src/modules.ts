@@ -19,8 +19,8 @@ export type ModuleDefinition = {
 
 /**
  * The modules with a page of their own: defined in code, not in the dashboard. The navigation
- * stores only order and visibility of the `sortable` ones. Until phase 5 builds them, their
- * entries lead to the 404 page.
+ * stores only order and visibility of the `sortable` ones. The website shows those it has a view
+ * for (`apps/web/src/lib/modules.ts`); the others lead to the 404 page.
  */
 export const MODULES = {
   home: { label: { de: "Home", en: "Home" }, slug: { de: "", en: "" }, placement: "fixed" },
@@ -75,4 +75,9 @@ export function pathOf(language: Language, ...segments: string[]): string {
 /** A module's path: `/lebenslauf`, `/en/resume`, `/` and `/en` for Home. */
 export function modulePath(key: ModuleKey, language: Language): string {
   return pathOf(language, MODULES[key].slug[language]);
+}
+
+/** The module whose first path segment is `slug` in `language`; Home has none. */
+export function moduleOf(slug: string, language: Language): ModuleKey | null {
+  return MODULE_KEYS.find((key) => slug !== "" && MODULES[key].slug[language] === slug) ?? null;
 }

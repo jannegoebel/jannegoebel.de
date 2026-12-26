@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
+import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -28,11 +28,38 @@ export const getDevImage = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
+ * The contact methods in their order, with icons to draw as inline SVG
+ */
+export const getContact = <ThrowOnError extends boolean = false>(options?: Options<GetContactData, ThrowOnError>): RequestResult<GetContactResponses, GetContactErrors, ThrowOnError> => (options?.client ?? client).get<GetContactResponses, GetContactErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/contact',
+    ...options
+});
+
+/**
  * The visible entries of the navigation with their paths in both languages
  */
 export const getNavigation = <ThrowOnError extends boolean = false>(options?: Options<GetNavigationData, ThrowOnError>): RequestResult<GetNavigationResponses, GetNavigationErrors, ThrowOnError> => (options?.client ?? client).get<GetNavigationResponses, GetNavigationErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/navigation',
+    ...options
+});
+
+/**
+ * The profile images the contact page picks one of
+ */
+export const getProfileImages = <ThrowOnError extends boolean = false>(options?: Options<GetProfileImagesData, ThrowOnError>): RequestResult<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError> => (options?.client ?? client).get<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/profile-images',
+    ...options
+});
+
+/**
+ * Education, profession and hobbies in both languages, newest first
+ */
+export const getResume = <ThrowOnError extends boolean = false>(options?: Options<GetResumeData, ThrowOnError>): RequestResult<GetResumeResponses, GetResumeErrors, ThrowOnError> => (options?.client ?? client).get<GetResumeResponses, GetResumeErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/resume',
     ...options
 });
 
