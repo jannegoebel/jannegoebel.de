@@ -2,6 +2,7 @@ import { LANGUAGES, type Language, type Localized } from "@jg/content/plain";
 import { ImageIcon, RefreshCw } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { Textarea } from "@/components/_shadcn/ui/textarea.tsx";
 import { useEditLanguage } from "@/components/content/edit-language-context.ts";
@@ -14,6 +15,10 @@ import { useStartUpload } from "@/lib/uploads/use-uploads.ts";
 
 // CodeMirror, 107 kB: only for pages that show such a field.
 const useEditorCode = onDemand(() => import("@/components/markdown-editor/markdown-editor.tsx"));
+
+/** The editor as high as its place, so a click anywhere in it leads into the text. */
+const FILL =
+  "flex flex-1 flex-col [&_.cm-content]:self-stretch [&_.cm-editor]:flex-1 [&_.cm-scroller]:flex-1";
 
 const TEXT = "max-md:type-input-mobile md:type-ui md:leading-normal";
 
@@ -35,6 +40,8 @@ export function MarkdownField({
   warnings,
   required = false,
   checked = false,
+  images = true,
+  fill = false,
 }: {
   id: string;
   label: string;
@@ -45,6 +52,10 @@ export function MarkdownField({
   warnings?: Partial<Record<Language, string>>;
   required?: boolean;
   checked?: boolean;
+  /** Whether the text can have images; without, one pasted or dropped is refused. */
+  images?: boolean;
+  /** Takes the height its column has to give, for a text that is the whole page. */
+  fill?: boolean;
 }) {
   const { t } = useTranslation();
   const upload = useStartUpload();
@@ -63,6 +74,7 @@ export function MarkdownField({
       warnings={warnings}
       required={required}
       checked={checked}
+      className={cn(fill && "flex-1")}
       onLabelClick={() =>
         code ? editors.current[language]?.focus() : document.getElementById(id)?.focus()
       }
@@ -83,7 +95,7 @@ export function MarkdownField({
               {t("onDemand.retry")}
             </Button>
           </div>
-        ) : (
+        ) : !images ? undefined : (
           // Not red with an invalid field: these are actions, not the problem.
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-foreground">
             <Button
@@ -119,7 +131,11 @@ export function MarkdownField({
         code ? (
           // Both stay: each keeps its undo and its uploads while the other one shows.
           LANGUAGES.map((each) => (
-            <div key={each} hidden={each !== language}>
+            <div
+              key={each}
+              hidden={each !== language}
+              className={cn(fill && "flex flex-1 flex-col")}
+            >
               <code.MarkdownEditor
                 ref={(handle) => {
                   editors.current[each] = handle;
@@ -127,11 +143,13 @@ export function MarkdownField({
                 id={each === language ? id : undefined}
                 value={value[each]}
                 onChange={(text) => onChange((current) => ({ ...current, [each]: text }))}
-                upload={upload}
+                upload={images ? upload : undefined}
+                onImagesRefused={() => toast.error(t("markdownField.noImages"))}
                 labelledBy={`${id}-label`}
                 describedBy={each === language ? describedBy : undefined}
                 invalid={each === language && invalid}
                 lang={each}
+                className={cn(fill && FILL)}
               />
             </div>
           ))
@@ -147,10 +165,10 @@ export function MarkdownField({
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
             lang={language}
-            className={cn("min-h-40 font-mono", TEXT)}
+            className={cn("min-h-40 font-mono", fill && "flex-1", TEXT)}
           />
         ) : (
-          <Loading text={value[language]} />
+          <Loading text={value[language]} fill={fill} />
         )
       }
     </LocalizedFrame>
@@ -158,13 +176,14 @@ export function MarkdownField({
 }
 
 /** The text in the same place and size until the editor is there. */
-function Loading({ text }: { text: string }) {
+function Loading({ text, fill }: { text: string; fill: boolean }) {
   return (
     <div
       aria-busy
       data-slot="field-loading"
       className={cn(
         "min-h-40 border border-input px-2.5 py-2 font-mono wrap-break-word whitespace-pre-wrap",
+        fill && "flex-1",
         TEXT,
       )}
     >

@@ -286,6 +286,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **D2 – Rechtstexte im Dashboard**
 - Editor mit Autosave und Vorschau, Veröffentlichen mit Stand-Datum, Versionen
+- Umgesetzt. Dabei entschieden:
+  - Der Hinweis am Textfeld nennt Überschriften „ab #“, nicht „ab ##“ wie im Design: Auf der Website wird `#` zu `<h2>`
+  - Der Dialog zum Veröffentlichen ist mit dem heutigen Tag in Berlin vorbelegt. Erlaubt ist jeder Tag vom Stand der letzten Version bis heute, auch derselbe noch einmal
+  - Bis zum Veröffentlichen steht in der Vorschau „Stand: beim Veröffentlichen“, eine alte Version zeigt ihren eigenen Stand
+  - Ein Bild lässt sich weder einfügen noch hineinziehen. Steht trotzdem eines im Markdown, sagt es das Feld, und Veröffentlichen geht nicht
+  - Fehlt ein Text auf der Website, steht das in der Übersicht, auf der Seite Rechtstexte und in der Modul-Liste
+  - Prüfregeln (`missingLegalTexts` in `@jg/content`) und Ansicht (`LegalView` in `@jg/blocks`) sind geteilt; W2 nutzt `LegalView` auf der Website
+  - „Im Web ansehen“ gibt es ab der ersten Version. Bis W2 führt es auf die 404-Seite
+  - Autosave, Sicherung, Verlassen und Versionen kommen aus denselben Bausteinen wie im Seiteneditor
+  - Versionen sind im API nicht löschbar, deshalb setzen die E2E-Tests die Rechtstexte direkt in ihrer Datenbank zurück
 
 **W1 – Home, Lebenslauf, Kontakt**
 - Tests: Alter am Tag vor, am und nach dem Geburtstag; `sameAs`; Lebenslauf ohne JavaScript

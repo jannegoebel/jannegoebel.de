@@ -3,6 +3,7 @@
  * the server and by the dashboard's preview (phase 4) in its iframe. They get a resolved page.
  */
 export { Blocks } from "./blocks.tsx";
+export { LegalView } from "./legal/render.tsx";
 export { LinkButton } from "./link-button/render.tsx";
 export { PageView, type ShownPage } from "./page/render.tsx";
 export { PropertyValue, SIGNAL_DOT } from "./property/render.tsx";

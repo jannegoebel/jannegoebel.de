@@ -846,7 +846,8 @@
     "insertImage": "Insert image",
     "hint": "Drag-and-drop and paste work, too",
     "cancelUpload": "Cancel the upload of {{name}}",
-    "dismiss": "Dismiss the note on {{name}}"
+    "dismiss": "Dismiss the note on {{name}}",
+    "noImages": "This text shows no images."
   },
   "blocks": {
     "add": "Block",
@@ -1097,5 +1098,43 @@
     "deleteQuestion": "Delete the profile image?",
     "deleteText": "The image and its sizes are deleted. This cannot be undone.",
     "deleted": "Profile image deleted"
+  },
+  "legalPages": {
+    "loadError": "The legal texts could not be loaded",
+    "never": "Never published",
+    "asOf": "As of {{date}}",
+    "open": "Open legal texts",
+    "complete": "Imprint and privacy policy",
+    "missing": {
+      "imprint": "The imprint is missing on the website",
+      "privacy": "The privacy policy is missing on the website",
+      "both": "Imprint and privacy policy are missing on the website"
+    },
+    "missingText": {
+      "imprint": "Until it is published, the footer has no link to it and its address shows the 404 page.",
+      "privacy": "Until it is published, the footer has no link to it and its address shows the 404 page.",
+      "both": "Until they are published, the footer has no links to them and their addresses show the 404 page."
+    },
+    "back": "Back to the legal texts",
+    "text": "Text",
+    "textHint": "Markdown with headings from #, lists, links and tables, without images. The website adds title and date itself.",
+    "noImages": "Legal texts show no images. Remove the image from the text.",
+    "incompleteText": "Publishing needs both languages and no images. Missing:",
+    "place": "Text ({{language}})",
+    "imagePlace": "Text ({{language}}, has an image)",
+    "publishQuestion": "Publish {{name}}?",
+    "publishText": "The version applies on the website at once and can no longer be changed or deleted.",
+    "effectiveDate": "As of",
+    "lastVersion": "Last version: {{date}}",
+    "beforeLast": "The date is before the last version of {{date}}.",
+    "inFuture": "The date is in the future.",
+    "discard": "Discard draft",
+    "discardText": "The draft goes back to the version as of {{date}}. All changes since then are lost.",
+    "versionsText": "Every published version is kept. Choose one to see it in the preview.",
+    "publishedAt": "Published {{date}}",
+    "applies": "As of {{date}}, applies now",
+    "appliedUntil": "As of {{date}}, applied until {{until}}",
+    "restoreReplaces": "The draft is replaced by the version as of {{date}}.",
+    "restored": "Version as of {{date}} restored"
   }
 }

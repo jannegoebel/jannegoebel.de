@@ -1,5 +1,6 @@
 import type { Language } from "@jg/content";
 import { Blocks } from "../blocks.tsx";
+import { formatDate } from "../date.ts";
 import { IMAGE_SIZES, Image } from "../image.tsx";
 import { PropertyValue } from "../property/render.tsx";
 import type { ResolvedPageContent, ShownProperty } from "./resolve.ts";
@@ -8,18 +9,6 @@ type Context = { language: Language; siteUrl: string };
 
 /** What the view shows of a page; `date` is a subpage's day, `2026-12-19`. */
 export type ShownPage = Omit<ResolvedPageContent, "teaser" | "seo"> & { date: string | null };
-
-const DATE_FORMATS: Record<Language, Intl.DateTimeFormat> = {
-  de: new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" }),
-  en: new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }),
-};
-
-/** A day (`2026-12-19`) as the page's language writes it: `19.12.2026`, `Dec 19, 2026`. */
-function formatDate(day: string, language: Language) {
-  const date = new Date(`${day}T00:00:00Z`);
-  // A year still being typed in the dashboard; the API stores only days that exist.
-  return Number.isNaN(date.getTime()) ? day : DATE_FORMATS[language].format(date);
-}
 
 /**
  * The card properties in a subpage's head. A URL links the first status, as a project's live

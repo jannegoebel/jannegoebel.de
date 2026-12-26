@@ -1,15 +1,13 @@
-import { DaySchema, LANGUAGES, LEGAL_PAGE_KEYS, type LegalPageKey, localized } from "@jg/content";
+import {
+  DaySchema,
+  LANGUAGES,
+  LEGAL_PAGE_KEYS,
+  type LegalContent,
+  LegalContentSchema,
+  type LegalPageKey,
+} from "@jg/content";
 import type { ObjectId } from "mongodb";
 import { z } from "zod";
-
-/** Longer than a page's Markdown: a privacy policy is one text, not many blocks. */
-export const LEGAL_TEXT_MAX_LENGTH = 50_000;
-
-/** Markdown per language. A draft may hold anything; publishing needs both and no images. */
-export const LegalContentSchema = localized(z.string().max(LEGAL_TEXT_MAX_LENGTH), {
-  required: true,
-});
-export type LegalContent = z.infer<typeof LegalContentSchema>;
 
 export const LegalPageKeySchema = z.enum(LEGAL_PAGE_KEYS);
 
@@ -43,7 +41,6 @@ const MissingTextSchema = z
     }),
   })
   .meta({ id: "MissingLegalText", description: "What keeps the draft from being published" });
-export type MissingText = z.infer<typeof MissingTextSchema>;
 
 export const LegalVersionSummarySchema = z
   .object({

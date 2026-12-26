@@ -1,10 +1,10 @@
 import {
   dayOf,
-  hasMarkdownImages,
   LANGUAGES,
   LEGAL_PAGE_KEYS,
+  type LegalContent,
   type LegalPageKey,
-  missingFields,
+  missingLegalTexts,
   renderMarkdown,
 } from "@jg/content";
 import { ObjectId } from "mongodb";
@@ -12,8 +12,6 @@ import type { Transaction } from "../../infrastructure/transaction.ts";
 import { LegalPageError } from "./errors.ts";
 import type { LegalPagesRepository, LegalVersionsRepository } from "./repository.ts";
 import {
-  type LegalContent,
-  LegalContentSchema,
   type LegalDraftInput,
   type LegalPage,
   type LegalPageDocument,
@@ -23,7 +21,6 @@ import {
   type LegalVersion,
   type LegalVersionDocument,
   type LegalVersionSummary,
-  type MissingText,
   type PublicLegalPage,
 } from "./schemas.ts";
 
@@ -40,20 +37,6 @@ const sameText = (a: LegalContent, b: LegalContent) =>
 function stateOf(page: LegalPageDocument, latest: LegalVersionDocument | null): LegalPageState {
   if (!latest) return "draft";
   return sameText(page.draft, latest.content) ? "published" : "changed";
-}
-
-/** Empty languages, then languages with an image. */
-function missingOf(draft: LegalContent): MissingText[] {
-  return [
-    ...missingFields(LegalContentSchema, draft).map(({ language, reason }) => ({
-      language: language!,
-      reason: reason as "required" | "translation",
-    })),
-    ...LANGUAGES.filter((language) => hasMarkdownImages(draft[language])).map((language) => ({
-      language,
-      reason: "image" as const,
-    })),
-  ];
 }
 
 const toSummary = (version: LegalVersionDocument): LegalVersionSummary => ({
@@ -75,7 +58,7 @@ function toPage(page: LegalPageDocument, latest: LegalVersionDocument | null): L
     revision: page.revision,
     draft: page.draft,
     published: latest && toVersion(latest),
-    missing: missingOf(page.draft),
+    missing: missingLegalTexts(page.draft),
     updatedAt: page.updatedAt.toISOString(),
   };
 }
@@ -137,7 +120,7 @@ export function createLegalPagesService({
     ): Promise<{ page: LegalPage; changed: boolean }> {
       const page = await pages.get(key);
       if (page.revision !== revision) throw LegalPageError("legal_page_conflict");
-      const missing = missingOf(page.draft);
+      const missing = missingLegalTexts(page.draft);
       if (missing.length > 0) {
         throw LegalPageError("legal_page_incomplete", {
           issues: missing.map(({ language, reason }) => ({

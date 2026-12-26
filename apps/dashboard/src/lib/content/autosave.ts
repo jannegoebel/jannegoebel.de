@@ -32,10 +32,14 @@ type Failure =
   | { kind: "failed"; code: string }
   | { kind: "conflict" };
 
+/** The draft was saved elsewhere since the revision it builds on. */
+export const isConflict = (code: string): boolean =>
+  code === "page_conflict" || code === "legal_page_conflict";
+
 /** What a failed save means for the next one. */
 export function failureOf(error: unknown): Failure {
   if (!(error instanceof ApiError)) return { kind: "failed", code: "unknown" };
-  if (error.code === "page_conflict") return { kind: "conflict" };
+  if (isConflict(error.code)) return { kind: "conflict" };
   const problems = error.issues.flatMap(({ path, code }) =>
     path.startsWith("content.") ? [{ path: path.slice("content.".length), code }] : [],
   );
@@ -53,7 +57,7 @@ export function failureOf(error: unknown): Failure {
   return { kind: "failed", code: error.code };
 }
 
-type Handlers<Content, Saved> = {
+export type AutosaveHandlers<Content, Saved> = {
   /** What the API would refuse; a draft with problems is not sent. */
   check: (content: Content) => SaveProblem[];
   send: (content: Content, revision: number) => Promise<Saved>;
@@ -65,7 +69,7 @@ type Handlers<Content, Saved> = {
   onInvalid: (problems: SaveProblem[]) => void;
 };
 
-type Options<Content, Saved> = Handlers<Content, Saved> & {
+type Options<Content, Saved> = AutosaveHandlers<Content, Saved> & {
   /** What the API last answered. */
   saved: Saved;
   content: Content;
@@ -89,7 +93,7 @@ export function createAutosave<Content, Saved extends { revision: number; draft:
 ) {
   const { same } = options;
   let { content, saved } = options;
-  let handlers: Handlers<Content, Saved> = options;
+  let handlers: AutosaveHandlers<Content, Saved> = options;
   /** What the API has, as it was sent. */
   let sent = content;
   /** What the API may have as well: sent without an answer, or left by something else that was. */
@@ -243,7 +247,7 @@ export function createAutosave<Content, Saved extends { revision: number; draft:
     state: () => state,
 
     /** The handlers as they are now, e.g. after a render. */
-    use(next: Handlers<Content, Saved>) {
+    use(next: AutosaveHandlers<Content, Saved>) {
       handlers = next;
     },
 

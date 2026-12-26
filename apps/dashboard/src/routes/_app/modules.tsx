@@ -1,8 +1,9 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { CircleUserRound, ListOrdered, User } from "lucide-react";
+import { CircleUserRound, ListOrdered, Scale, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LinkList } from "@/components/content/link-list.tsx";
+import { useLegalPages, useUnpublished } from "@/components/legal-pages/use-legal-pages.ts";
 import { Page } from "@/components/page.tsx";
 import { selectData } from "@/lib/api/client.ts";
 import {
@@ -21,6 +22,8 @@ function ModulesPage() {
   const resume = useQuery({ ...listResumeEntriesOptions(), select: selectData });
   const contact = useQuery({ ...listContactMethodsOptions(), select: selectData });
   const images = useQuery({ ...listProfileImagesOptions(), select: selectData });
+  const legal = useLegalPages();
+  const unpublished = useUnpublished();
 
   /** How much there is, and whether the website hides the tab. */
   const text = (
@@ -59,6 +62,16 @@ function ModulesPage() {
             icon: <CircleUserRound />,
             title: t("nav.profileImages"),
             text: text(images, (count) => t("profileImages.count", { count })),
+          },
+          {
+            key: "legal-pages",
+            link: { to: "/legal-pages" },
+            icon: <Scale />,
+            title: t("nav.legal"),
+            text: text(legal, () =>
+              t(unpublished ? `legalPages.missing.${unpublished}` : "legalPages.complete"),
+            ),
+            wrap: true,
           },
         ]}
       />

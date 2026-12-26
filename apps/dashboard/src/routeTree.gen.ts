@@ -33,6 +33,8 @@ import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
+import { Route as AppLegalPagesIndexRouteImport } from './routes/_app/legal-pages/index'
+import { Route as AppLegalPagesKeyRouteImport } from './routes/_app/legal-pages/$key'
 import { Route as AppResumeIndexRouteImport } from './routes/_app/resume/index'
 import { Route as AppResumeIdRouteImport } from './routes/_app/resume/$id'
 import { Route as AppResumeNewRouteImport } from './routes/_app/resume/new'
@@ -160,6 +162,16 @@ const AppDevTokensRoute = AppDevTokensRouteImport.update({
   path: '/dev/tokens',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLegalPagesIndexRoute = AppLegalPagesIndexRouteImport.update({
+  id: '/legal-pages/',
+  path: '/legal-pages/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLegalPagesKeyRoute = AppLegalPagesKeyRouteImport.update({
+  id: '/legal-pages/$key',
+  path: '/legal-pages/$key',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppResumeIndexRoute = AppResumeIndexRouteImport.update({
   id: '/resume/',
   path: '/resume/',
@@ -223,8 +235,10 @@ export interface FileRoutesByFullPath {
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
+  '/legal-pages/': typeof AppLegalPagesIndexRoute
   '/resume/': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
@@ -255,8 +269,10 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
+  '/legal-pages': typeof AppLegalPagesIndexRoute
   '/resume': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
@@ -289,8 +305,10 @@ export interface FileRoutesById {
   '/sign-in/': typeof SignInIndexRoute
   '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
+  '/_app/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/_app/resume/$id': typeof AppResumeIdRoute
   '/_app/resume/new': typeof AppResumeNewRoute
+  '/_app/legal-pages/': typeof AppLegalPagesIndexRoute
   '/_app/resume/': typeof AppResumeIndexRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
@@ -323,8 +341,10 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/legal-pages/$key'
     | '/resume/$id'
     | '/resume/new'
+    | '/legal-pages/'
     | '/resume/'
     | '/collections/$id/settings'
     | '/collections/$id/'
@@ -355,8 +375,10 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/legal-pages/$key'
     | '/resume/$id'
     | '/resume/new'
+    | '/legal-pages'
     | '/resume'
     | '/collections/$id/settings'
     | '/collections/$id'
@@ -388,8 +410,10 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/_app/dev/image-field'
     | '/_app/dev/tokens'
+    | '/_app/legal-pages/$key'
     | '/_app/resume/$id'
     | '/_app/resume/new'
+    | '/_app/legal-pages/'
     | '/_app/resume/'
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
@@ -582,6 +606,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevTokensRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/legal-pages/': {
+      id: '/_app/legal-pages/'
+      path: '/legal-pages'
+      fullPath: '/legal-pages/'
+      preLoaderRoute: typeof AppLegalPagesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/legal-pages/$key': {
+      id: '/_app/legal-pages/$key'
+      path: '/legal-pages/$key'
+      fullPath: '/legal-pages/$key'
+      preLoaderRoute: typeof AppLegalPagesKeyRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/resume/': {
       id: '/_app/resume/'
       path: '/resume'
@@ -647,8 +685,10 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
+  AppLegalPagesKeyRoute: typeof AppLegalPagesKeyRoute
   AppResumeIdRoute: typeof AppResumeIdRoute
   AppResumeNewRoute: typeof AppResumeNewRoute
+  AppLegalPagesIndexRoute: typeof AppLegalPagesIndexRoute
   AppResumeIndexRoute: typeof AppResumeIndexRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
@@ -669,8 +709,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
+  AppLegalPagesKeyRoute: AppLegalPagesKeyRoute,
   AppResumeIdRoute: AppResumeIdRoute,
   AppResumeNewRoute: AppResumeNewRoute,
+  AppLegalPagesIndexRoute: AppLegalPagesIndexRoute,
   AppResumeIndexRoute: AppResumeIndexRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,

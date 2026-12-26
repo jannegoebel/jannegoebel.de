@@ -13,20 +13,20 @@ function canonical(value: unknown): string {
 export const sameContent = <T>(a: T, b: T): boolean => canonical(a) === canonical(b);
 
 /** A draft that was never saved, kept in this browser until the page is saved. */
-export type DraftBackup = { revision: number; at: string; content: PageContent };
+export type DraftBackup<Content = PageContent> = { revision: number; at: string; content: Content };
 
 const keyOf = (pageId: string) => `jg:page-backup:${pageId}`;
 
 export const draftBackup = {
-  read(pageId: string): DraftBackup | null {
+  read<Content>(pageId: string): DraftBackup<Content> | null {
     try {
       const stored = localStorage.getItem(keyOf(pageId));
-      return stored ? (JSON.parse(stored) as DraftBackup) : null;
+      return stored ? (JSON.parse(stored) as DraftBackup<Content>) : null;
     } catch {
       return null;
     }
   },
-  write(pageId: string, backup: DraftBackup): void {
+  write(pageId: string, backup: DraftBackup<unknown>): void {
     try {
       localStorage.setItem(keyOf(pageId), JSON.stringify(backup));
     } catch {

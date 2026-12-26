@@ -5,11 +5,8 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
-import {
-  type EditorTab,
-  type OpenVersions,
-  PageEditor,
-} from "@/components/pages/editor/page-editor.tsx";
+import type { OpenVersions } from "@/components/pages/editor/layout.ts";
+import { type EditorTab, PageEditor } from "@/components/pages/editor/page-editor.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
 import {
   getCollectionOptions,

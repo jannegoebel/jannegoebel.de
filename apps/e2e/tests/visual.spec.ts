@@ -44,6 +44,16 @@ const PAGES = [
     ready: "Noch keine Bilder. Die Kontaktseite zeigt nur die Icons.",
   },
   {
+    name: "dashboard-legal-pages-de",
+    url: `${DASHBOARD_URL}/legal-pages`,
+    ready: "Nie veröffentlicht",
+  },
+  {
+    name: "dashboard-legal-editor-de",
+    url: `${DASHBOARD_URL}/legal-pages/imprint`,
+    ready: "Impressum",
+  },
+  {
     name: "dashboard-api-keys-de",
     url: `${DASHBOARD_URL}/api-keys`,
     ready: "Zugriff auf das Public-API",

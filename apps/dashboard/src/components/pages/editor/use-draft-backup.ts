@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { Page, PageContent } from "@/lib/api/internal/types.gen.ts";
 import { type DraftBackup, draftBackup, sameContent } from "@/lib/content/page-draft.ts";
 
 /**
  * The copy in this browser of what is not saved: without network, invalid, after a conflict, or
  * because the tab was closed too soon. The next visit offers it.
  */
-export function useDraftBackup({
+export function useDraftBackup<Content>({
   page,
   draft,
   dirty,
@@ -14,22 +13,22 @@ export function useDraftBackup({
   asStored,
 }: {
   /** As it was when the editor opened. */
-  page: Page;
-  draft: PageContent;
+  page: { id: string; revision: number; draft: Content };
+  draft: Content;
   dirty: boolean;
   /** The revision the draft builds on. */
   revision: number;
-  asStored: (content: PageContent) => PageContent;
+  asStored: (content: Content) => Content;
 }) {
   const [opened] = useState(page.revision);
-  const [offer, setOffer] = useState<DraftBackup | null>(() => {
-    const backup = draftBackup.read(page.id);
+  const [offer, setOffer] = useState<DraftBackup<Content> | null>(() => {
+    const backup = draftBackup.read<Content>(page.id);
     // One that was saved after all, and only trimmed, is nothing to offer.
     return backup && !sameContent(asStored(backup.content), page.draft) ? backup : null;
   });
 
   // Written shortly after each change, and at once on leaving.
-  const latest = useRef<DraftBackup | null>(null);
+  const latest = useRef<DraftBackup<Content> | null>(null);
   useEffect(() => {
     if (!dirty) {
       latest.current = null;

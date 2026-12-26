@@ -7,6 +7,7 @@ import {
   Lock,
   type LucideIcon,
   PanelLeft,
+  Scale,
   ScrollText,
   User,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export type NavigationEntry = {
     | "cv"
     | "contact"
     | "profileImages"
+    | "legal"
     | "navigation"
     | "apiKeys"
     | "auditLog";
@@ -37,7 +39,8 @@ export type NavigationEntry = {
     | "/modules"
     | "/resume"
     | "/contact"
-    | "/profile-images";
+    | "/profile-images"
+    | "/legal-pages";
   /** Further pages the entry stands for, with what lies below them, e.g. `/collections`. */
   also?: string[];
 };
@@ -58,6 +61,7 @@ export const SIDEBAR: NavigationGroup[] = [
       { label: "cv", icon: ListOrdered, to: "/resume" },
       { label: "contact", icon: User, to: "/contact" },
       { label: "profileImages", icon: CircleUserRound, to: "/profile-images" },
+      { label: "legal", icon: Scale, to: "/legal-pages" },
     ],
   },
   {
@@ -80,7 +84,7 @@ export const BOTTOM_BAR: NavigationEntry[] = [
     label: "modules",
     icon: ListOrdered,
     to: "/modules",
-    also: ["/resume", "/contact", "/profile-images"],
+    also: ["/resume", "/contact", "/profile-images", "/legal-pages"],
   },
   { label: "settings", icon: PanelLeft, to: "/settings", also: ["/navigation", "/api-keys"] },
   // Below md the audit log is reached from the account page.

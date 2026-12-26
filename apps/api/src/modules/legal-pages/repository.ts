@@ -1,6 +1,6 @@
-import { LEGAL_PAGE_KEYS, type LegalPageKey } from "@jg/content";
+import { LEGAL_PAGE_KEYS, type LegalContent, type LegalPageKey } from "@jg/content";
 import type { ClientSession, Db, ObjectId } from "mongodb";
-import type { LegalContent, LegalPageDocument, LegalVersionDocument } from "./schemas.ts";
+import type { LegalPageDocument, LegalVersionDocument } from "./schemas.ts";
 
 export function createLegalPagesRepository(database: Db) {
   const collection = database.collection<LegalPageDocument>("legal-pages");

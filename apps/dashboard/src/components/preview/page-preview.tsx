@@ -1,7 +1,7 @@
 import { type PageContext, pageUploads, resolvePageContent, subpageDay } from "@jg/blocks/page";
-import { Blocks, PageView } from "@jg/blocks/render";
+import { Blocks, LegalView, PageView } from "@jg/blocks/render";
 import { type Block, blocksUploads, resolveBlocks } from "@jg/blocks/schema";
-import { createAnchors } from "@jg/content";
+import { createAnchors, type LegalContent, type LegalPageKey, renderMarkdown } from "@jg/content";
 import type { Language } from "@jg/content/plain";
 import { ExternalLink, Laptop, Monitor, Smartphone, Tablet } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -190,6 +190,56 @@ export function TemplatePreview({
     <PreviewPane content={blocks} uploads={blocksUploads(blocks)} marked={[]} {...pane}>
       {(shown) => <ResolvedBlocks blocks={blocks} definitions={collection.properties} {...shown} />}
     </PreviewPane>
+  );
+}
+
+/** A legal text, from the draft in memory or a version. */
+export function LegalPreview({
+  page,
+  content,
+  effectiveDate,
+  ...pane
+}: Pick<PaneProps, "marked" | "onView" | "strip"> & {
+  page: LegalPageKey;
+  /** Null while it loads. */
+  content: LegalContent | null;
+  /** The day of the version that shows; null for a draft. */
+  effectiveDate: string | null;
+}) {
+  return (
+    <PreviewPane content={content} uploads={[]} selected={null} onSelect={() => {}} {...pane}>
+      {(shown) =>
+        content && (
+          <RenderedLegalText
+            page={page}
+            content={content}
+            effectiveDate={effectiveDate}
+            {...shown}
+          />
+        )
+      }
+    </PreviewPane>
+  );
+}
+
+function RenderedLegalText({
+  page,
+  content,
+  effectiveDate,
+  ...context
+}: Pick<PageContext, "images" | "language" | "siteUrl"> & {
+  page: LegalPageKey;
+  content: LegalContent;
+  effectiveDate: string | null;
+}) {
+  const { language } = context;
+  return (
+    <LegalView
+      page={page}
+      effectiveDate={effectiveDate}
+      html={renderMarkdown(content[language], context)}
+      language={language}
+    />
   );
 }
 

@@ -73,7 +73,7 @@ TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler
 
 ## Speichern im Seiteneditor
 
-Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Ein Konflikt ist es nur, wenn das API einen fremden Entwurf hat: Nach `page_conflict` vergleicht der Editor ihn mit dem, was er selbst gesendet hat. Veröffentlichen, Verwerfen und Wiederherstellen laufen mit `revision` über `autosave.perform`; geht ihre Antwort verloren, speichert der Editor noch einmal, was er zeigt. Die Page im Editor wechselt nur mit „Neu laden“, ein fehlgeschlagener Abruf im Hintergrund schließt ihn nicht. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
+Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useDraftAutosave` daneben verbindet ihn mit React, `useAutosave` in `src/components/pages/editor/` mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Ein Konflikt ist es nur, wenn das API einen fremden Entwurf hat: Nach `page_conflict` vergleicht der Editor ihn mit dem, was er selbst gesendet hat. Veröffentlichen, Verwerfen und Wiederherstellen laufen mit `revision` über `autosave.perform`; geht ihre Antwort verloren, speichert der Editor noch einmal, was er zeigt. Die Page im Editor wechselt nur mit „Neu laden“, ein fehlgeschlagener Abruf im Hintergrund schließt ihn nicht. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
 
 ## Live-Vorschau
 
@@ -95,6 +95,14 @@ Lebenslauf (`/resume`), Kontakt (`/contact`) und Profilbilder (`/profile-images`
 - `useFormProblems` zeigt eigene Prüfungen und die des API am selben Feld und setzt den Fokus auf das erste. Eine Meldung verschwindet, wenn sich der Wert ändert.
 - `IconPicker` sucht im API und zeigt ohne Suche die häufigen Icons. `IconGraphic` zeichnet, was das API liefert; das Dashboard enthält selbst keinen Icon-Satz.
 - Uploads nennen ihren Zweck (`purpose`), etwa `logo` oder `profile-image`. Ein Eintrag nimmt nur Bilder mit seinem Zweck.
+
+## Rechtstexte
+
+Impressum und Datenschutz (`/legal-pages/imprint`, `/legal-pages/privacy`) haben einen Entwurf wie eine Page. `LegalEditor` in `src/components/legal-pages/` speichert mit `useDraftAutosave` und nutzt aus dem Seiteneditor `useDraftBackup`, `useLeaveSaved`, `useHeldQuestion`, `useVersionsFocus` und die Hinweise aus `editor-alerts.tsx`. `LegalPreview` rendert mit `LegalView` aus `@jg/blocks`.
+
+- Veröffentlichen fragt nach dem Stand-Datum; `dayProblem` in `src/lib/modules/effective-date.ts` prüft es vorab, das API noch einmal. Eine Version lässt sich danach weder ändern noch löschen.
+- Texte zeigen keine Bilder: `MarkdownField` bekommt `images={false}` und lehnt hineingezogene mit einem Hinweis ab.
+- `UnpublishedHint` steht in der Übersicht und über der Liste, solange ein Text nie veröffentlicht wurde.
 
 ## Block-Liste
 

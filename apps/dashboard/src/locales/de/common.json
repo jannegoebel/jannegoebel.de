@@ -846,7 +846,8 @@
     "insertImage": "Bild einfügen",
     "hint": "Auch per Drag-and-drop oder Einfügen",
     "cancelUpload": "Upload von {{name}} abbrechen",
-    "dismiss": "Hinweis zu {{name}} schließen"
+    "dismiss": "Hinweis zu {{name}} schließen",
+    "noImages": "Dieser Text zeigt keine Bilder."
   },
   "blocks": {
     "add": "Block",
@@ -1097,5 +1098,43 @@
     "deleteQuestion": "Profilbild löschen?",
     "deleteText": "Das Bild und seine Varianten werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleted": "Profilbild gelöscht"
+  },
+  "legalPages": {
+    "loadError": "Die Rechtstexte ließen sich nicht laden",
+    "never": "Nie veröffentlicht",
+    "asOf": "Stand {{date}}",
+    "open": "Rechtstexte öffnen",
+    "complete": "Impressum und Datenschutz",
+    "missing": {
+      "imprint": "Das Impressum fehlt auf der Website",
+      "privacy": "Die Datenschutzerklärung fehlt auf der Website",
+      "both": "Impressum und Datenschutz fehlen auf der Website"
+    },
+    "missingText": {
+      "imprint": "Solange es nie veröffentlicht wurde, fehlt der Link im Footer, und die Adresse zeigt die 404-Seite.",
+      "privacy": "Solange sie nie veröffentlicht wurde, fehlt der Link im Footer, und die Adresse zeigt die 404-Seite.",
+      "both": "Solange sie nie veröffentlicht wurden, fehlen die Links im Footer, und die Adressen zeigen die 404-Seite."
+    },
+    "back": "Zurück zu den Rechtstexten",
+    "text": "Text",
+    "textHint": "Markdown mit Überschriften ab #, Listen, Links und Tabellen, ohne Bilder. Titel und Stand setzt die Website selbst.",
+    "noImages": "Rechtstexte zeigen keine Bilder. Entferne das Bild aus dem Text.",
+    "incompleteText": "Veröffentlichen geht erst mit beiden Sprachen und ohne Bilder. Es fehlt:",
+    "place": "Text ({{language}})",
+    "imagePlace": "Text ({{language}}, enthält ein Bild)",
+    "publishQuestion": "{{name}} veröffentlichen?",
+    "publishText": "Die Version gilt sofort auf der Website und lässt sich danach nicht mehr ändern oder löschen.",
+    "effectiveDate": "Stand",
+    "lastVersion": "Letzte Version: {{date}}",
+    "beforeLast": "Das Datum liegt vor der letzten Version vom {{date}}.",
+    "inFuture": "Das Datum liegt in der Zukunft.",
+    "discard": "Entwurf verwerfen",
+    "discardText": "Der Entwurf wird auf die Version mit Stand {{date}} zurückgesetzt. Alle Änderungen seitdem gehen verloren.",
+    "versionsText": "Jede veröffentlichte Version bleibt erhalten. Eine wählen, um sie in der Vorschau zu sehen.",
+    "publishedAt": "Veröffentlicht am {{date}}",
+    "applies": "Stand {{date}}, gilt aktuell",
+    "appliedUntil": "Stand {{date}}, galt bis {{until}}",
+    "restoreReplaces": "Der Entwurf wird durch die Version mit Stand {{date}} ersetzt.",
+    "restored": "Version mit Stand {{date}} wiederhergestellt"
   }
 }

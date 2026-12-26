@@ -46,12 +46,14 @@ export function LocalizedFrame({
   onLabelClick,
   children,
   below,
+  className,
 }: FrameProps & {
   /** For an input a `<label>` cannot focus; it is named by `<id>-label` then. */
   onLabelClick?: () => void;
   children: (input: { language: Language; invalid: boolean; describedBy?: string }) => ReactNode;
   /** Actions that belong to the input. */
   below?: ReactNode;
+  className?: string;
 }) {
   const { t } = useTranslation();
   const { language } = useEditLanguage();
@@ -68,7 +70,7 @@ export function LocalizedFrame({
   const invalid = own !== undefined;
 
   return (
-    <Field data-invalid={invalid || undefined}>
+    <Field data-invalid={invalid || undefined} className={className}>
       <div className={FIELD_HEAD}>
         {onLabelClick ? (
           <span id={`${id}-label`} className="font-medium" onClick={onLabelClick}>

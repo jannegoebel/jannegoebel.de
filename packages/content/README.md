@@ -12,6 +12,7 @@ Was API, Dashboard und Website über Inhalte gleich wissen müssen: `Localized<T
 | `properties.ts`    | `PropertyDefinitionSchema` (7 Typen, Optionen mit Signalfarbe), `propertyValuesSchema(definitions)`, `pruneValues`, `propertyUploads`                                                                    |
 | `list-settings.ts` | `ListSettingsSchema`, `DEFAULT_LIST_SETTINGS`, `listSettingsProblems`, `pruneListSettings`                                                                                                               |
 | `markdown.ts`      | `renderMarkdown(source, options)` → sicheres HTML, `markdownImages`, `markdownUploads`, `localizedMarkdown()`                                                                                            |
+| `legal.ts`         | `LegalContentSchema`, `missingLegalTexts(content)`: was einem Rechtstext zum Veröffentlichen fehlt, auch ein Bild, das er nicht zeigen darf                                                              |
 | `anchors.ts`       | `createAnchors(language)`: eindeutige Ids für die Überschriften einer Page                                                                                                                               |
 | `ids.ts`           | `UploadIdSchema`, `LocalIdSchema`, `CollectionKeySchema`, `DaySchema`                                                                                                                                    |
 
