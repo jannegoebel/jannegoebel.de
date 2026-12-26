@@ -77,6 +77,8 @@ export default defineConfig({
     timezoneId: "Europe/Berlin",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Shorter than a test's 30 s: one that hangs still deletes what it made, for the tests after it.
+    actionTimeout: 10_000,
   },
   projects: [
     // Sets the User up through the API and signs in on the page, once for every project.

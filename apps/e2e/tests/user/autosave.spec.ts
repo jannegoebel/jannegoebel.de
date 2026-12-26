@@ -212,14 +212,17 @@ test("a save whose answer got lost is no conflict", async ({ page }) => {
 });
 
 test("closing the tab right after typing keeps the text", async ({ page }) => {
-  await withEditor(page, async ({ list, pageId }) => {
+  await withEditor(page, async ({ draft, list, pageId }) => {
     await settings(page);
-    // The API is slow, so nothing is saved when the tab closes.
-    await page.route("**/draft", () => new Promise(() => {}));
+    // Nothing reaches the API when the tab closes. Not by holding the request in a route: the
+    // browser lets it go when the tab closes, and the draft is saved after all.
+    await page.context().setOffline(true);
     page.on("dialog", (dialog) => void dialog.accept());
     await field(page, "Teaser").fill("Noch schnell.");
     await page.close({ runBeforeUnload: true });
     await expect.poll(() => page.isClosed()).toBe(true);
+    await page.context().setOffline(false);
+    expect((await draft()).meta.teaser.de).toBe("");
     const next = await page.context().newPage();
     await next.goto(`${list}/pages/${pageId}?tab=settings`);
     await offer(next).getByRole("button", { name: "Wiederherstellen" }).click();
