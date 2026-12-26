@@ -44,6 +44,17 @@ export const NewUploadSchema = z
 
 export type NewUpload = z.infer<typeof NewUploadSchema>;
 
+/** How many uploads one request may ask for; the ids still fit into a URL. */
+export const MAX_LISTED_UPLOADS = 200;
+
+export const UploadQuerySchema = z.object({
+  ids: z
+    .string()
+    .transform((ids) => ids.split(","))
+    .pipe(z.array(z.string()).max(MAX_LISTED_UPLOADS))
+    .meta({ description: `Up to ${MAX_LISTED_UPLOADS} ids, separated by commas` }),
+});
+
 export const UploadParamsSchema = z.object({ id: z.string() });
 
 export type StoredVariant = { width: number; height: number };

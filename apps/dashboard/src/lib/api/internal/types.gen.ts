@@ -323,6 +323,13 @@ export type PageDraftInput = {
     content: PageContentInput;
 };
 
+export type PageDraftRevisionInput = {
+    /**
+     * Of the draft as it was last seen
+     */
+    revision: number;
+};
+
 export type NewSubpageInput = {
     title: {
         de: string;
@@ -1066,7 +1073,7 @@ export type Page = {
      */
     state: 'draft' | 'published' | 'changed';
     /**
-     * Send it with the next draft
+     * Send it with the next draft, and to publish, discard or restore; grows with every change
      */
     revision: number;
     draft: PageContent;
@@ -1111,6 +1118,14 @@ export type VersionSummary = {
         de: string;
         en: string;
     };
+    /**
+     * How many blocks it has; those in columns do not count
+     */
+    blocks: number;
+    /**
+     * What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept
+     */
+    changes: Array<'title' | 'blocks' | 'properties' | 'settings'> | null;
 };
 
 export type Version = {
@@ -3566,7 +3581,7 @@ export type SaveDraftResponses = {
 export type SaveDraftResponse = SaveDraftResponses[keyof SaveDraftResponses];
 
 export type PublishPageData = {
-    body?: never;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
     };
@@ -3616,7 +3631,7 @@ export type PublishPageErrors = {
      */
     409: {
         ok: false;
-        message: 'slug_taken';
+        message: 'page_conflict' | 'slug_taken';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -3656,7 +3671,7 @@ export type PublishPageResponses = {
 export type PublishPageResponse = PublishPageResponses[keyof PublishPageResponses];
 
 export type DiscardDraftData = {
-    body?: never;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
     };
@@ -3706,7 +3721,7 @@ export type DiscardDraftErrors = {
      */
     409: {
         ok: false;
-        message: 'page_not_published';
+        message: 'page_conflict' | 'page_not_published';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -3945,7 +3960,7 @@ export type GetVersionResponses = {
 export type GetVersionResponse = GetVersionResponses[keyof GetVersionResponses];
 
 export type RestoreVersionData = {
-    body?: never;
+    body: PageDraftRevisionInput;
     path: {
         id: string;
         versionId: string;
@@ -3996,7 +4011,7 @@ export type RestoreVersionErrors = {
      */
     409: {
         ok: false;
-        message: 'upload_not_ready';
+        message: 'page_conflict' | 'upload_not_ready';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -4229,15 +4244,6 @@ export type CreateTemplateErrors = {
     /**
      * Default Response
      */
-    422: {
-        ok: false;
-        message: 'property_not_found';
-        data: null;
-        issues?: Array<ErrorIssue>;
-    };
-    /**
-     * Default Response
-     */
     500: {
         ok: false;
         message: 'internal_server_error';
@@ -4385,15 +4391,6 @@ export type UpdateTemplateErrors = {
     409: {
         ok: false;
         message: 'upload_not_ready';
-        data: null;
-        issues?: Array<ErrorIssue>;
-    };
-    /**
-     * Default Response
-     */
-    422: {
-        ok: false;
-        message: 'property_not_found';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -4709,6 +4706,63 @@ export type GetStatusResponses = {
 };
 
 export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
+
+export type ListUploadsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Up to 200 ids, separated by commas
+         */
+        ids: string;
+    };
+    url: '/internal/v1/uploads';
+};
+
+export type ListUploadsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListUploadsError = ListUploadsErrors[keyof ListUploadsErrors];
+
+export type ListUploadsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Upload>;
+    };
+};
+
+export type ListUploadsResponse = ListUploadsResponses[keyof ListUploadsResponses];
 
 export type CreateUploadData = {
     body: UploadFieldsInput;

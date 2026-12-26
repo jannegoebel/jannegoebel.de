@@ -394,6 +394,10 @@ export const zPageDraftInput = z.object({
     content: zPageContentInput
 });
 
+export const zPageDraftRevisionInput = z.object({
+    revision: z.int().gte(0).lte(9007199254740991)
+});
+
 export const zNewSubpageInput = z.object({
     title: z.object({
         de: z.string().min(1).max(120),
@@ -1352,7 +1356,14 @@ export const zVersionSummary = z.object({
     title: z.object({
         de: z.string(),
         en: z.string()
-    })
+    }),
+    blocks: z.int().gte(-9007199254740991).lte(9007199254740991),
+    changes: z.array(z.enum([
+        'title',
+        'blocks',
+        'properties',
+        'settings'
+    ])).nullable()
 });
 
 export const zVersion = z.object({
@@ -2171,6 +2182,8 @@ export const zSaveDraftResponse = z.object({
     data: zPage
 });
 
+export const zPublishPageBody = zPageDraftRevisionInput;
+
 export const zPublishPagePath = z.object({
     id: z.string()
 });
@@ -2183,6 +2196,8 @@ export const zPublishPageResponse = z.object({
     message: z.string().min(1),
     data: zPage
 });
+
+export const zDiscardDraftBody = zPageDraftRevisionInput;
 
 export const zDiscardDraftPath = z.object({
     id: z.string()
@@ -2236,6 +2251,8 @@ export const zGetVersionResponse = z.object({
     message: z.string().min(1),
     data: zVersion
 });
+
+export const zRestoreVersionBody = zPageDraftRevisionInput;
 
 export const zRestoreVersionPath = z.object({
     id: z.string(),
@@ -2370,6 +2387,19 @@ export const zGetStatusResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zInternalStatus
+});
+
+export const zListUploadsQuery = z.object({
+    ids: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zListUploadsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zUpload)
 });
 
 export const zCreateUploadBody = zUploadFieldsInput;

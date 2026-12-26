@@ -1,5 +1,4 @@
-import type { Block, BlockType, InnerBlock } from "@jg/blocks/schema";
-import type { Language } from "@jg/content/plain";
+import type { Block, BlockType } from "@jg/blocks/schema";
 import {
   Columns2,
   FileText,
@@ -42,46 +41,4 @@ export function copyBlock<T extends Block>(block: T): T {
     for (const column of copy.columns) for (const inner of column) inner.id = newBlockId();
   }
   return copy;
-}
-
-/** A line about what a block holds, for the list of a column; empty when it holds nothing yet. */
-export function blockSummary(block: InnerBlock, language: Language): string {
-  switch (block.type) {
-    case "markdown":
-      return block.source[language]
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-        .replace(/[#>*_`-]/g, "")
-        .trim();
-    case "heading":
-      return block.text[language];
-    case "image":
-      return block.alt[language];
-    case "gallery":
-      return block.items.length > 0 ? String(block.items.length) : "";
-    case "table":
-      return (
-        block.rows[0]
-          ?.map((cell) => cell[language])
-          .filter(Boolean)
-          .join(" · ") ?? ""
-      );
-    case "link-button":
-      return block.label[language];
-    case "property":
-      return "";
-    case "divider":
-      return "";
-  }
-}
-
-/** Icon buttons in a card's head: touch size below md. */
-export const ICON_ACTION = "size-control-touch md:size-control-sm";
-
-/** Moves an item of a list by one; the same list if it is at the edge. */
-export function moved<T>(items: T[], index: number, by: -1 | 1): T[] {
-  const to = index + by;
-  if (to < 0 || to >= items.length) return items;
-  const next = [...items];
-  [next[index], next[to]] = [next[to]!, next[index]!];
-  return next;
 }

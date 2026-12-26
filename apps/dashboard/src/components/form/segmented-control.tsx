@@ -20,7 +20,7 @@ export function SegmentedControl<T extends string>({
   id?: string;
   labelledBy: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; disabled?: boolean }[];
   onChange: (value: T) => void;
   invalid?: boolean;
   disabled?: boolean;
@@ -52,6 +52,7 @@ export function SegmentedControl<T extends string>({
         <ToggleGroupItem
           key={option.value}
           value={option.value}
+          disabled={option.disabled}
           className={cn(
             "h-full border border-transparent px-3 text-foreground/60 hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground dark:text-muted-foreground dark:aria-pressed:border-input dark:aria-pressed:bg-input/30",
             fill && "flex-auto",

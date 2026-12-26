@@ -19,8 +19,11 @@ export type ResolveContext = {
   anchors: (text: string) => string;
   /** The website, to tell own links from others. */
   siteUrl: string;
-  /** The collection's properties and the page's values; absent outside multitons. */
-  properties?: { definitions: PropertyDefinition[]; values: Record<string, unknown> };
+  /**
+   * The collection's properties and the page's values; absent outside multitons. A template has
+   * no values (null): its property blocks show the property's name.
+   */
+  properties?: { definitions: PropertyDefinition[]; values: Record<string, unknown> | null };
 };
 
 /** Whether a link leaves the website: then it opens in a new tab. */

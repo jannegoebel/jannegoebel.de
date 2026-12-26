@@ -1656,6 +1656,21 @@
         ],
         "additionalProperties": false
       },
+      "PageDraftRevisionInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Of the draft as it was last seen"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
       "NewSubpageInput": {
         "type": "object",
         "properties": {
@@ -5567,7 +5582,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Send it with the next draft"
+            "description": "Send it with the next draft, and to publish, discard or restore; grows with every change"
           },
           "draft": {
             "$ref": "#/components/schemas/PageContent"
@@ -5754,13 +5769,41 @@
               "en"
             ],
             "additionalProperties": false
+          },
+          "blocks": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many blocks it has; those in columns do not count"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "title",
+                    "blocks",
+                    "properties",
+                    "settings"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept"
           }
         },
         "required": [
           "id",
           "number",
           "at",
-          "title"
+          "title",
+          "blocks",
+          "changes"
         ],
         "additionalProperties": false
       },
@@ -14510,6 +14553,16 @@
         "tags": [
           "Pages"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -14726,6 +14779,7 @@
                     "message": {
                       "type": "string",
                       "enum": [
+                        "page_conflict",
                         "slug_taken"
                       ]
                     },
@@ -14837,6 +14891,16 @@
         "tags": [
           "Pages"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -15053,6 +15117,7 @@
                     "message": {
                       "type": "string",
                       "enum": [
+                        "page_conflict",
                         "page_not_published"
                       ]
                     },
@@ -15410,7 +15475,7 @@
     "/internal/v1/pages/{id}/versions": {
       "get": {
         "operationId": "listVersions",
-        "summary": "The page's last 20 publications, newest first",
+        "summary": "The page's last 20 publications with what each changed, newest first",
         "tags": [
           "Pages"
         ],
@@ -15842,10 +15907,20 @@
     "/internal/v1/pages/{id}/versions/{versionId}/restore": {
       "post": {
         "operationId": "restoreVersion",
-        "summary": "Make a version the draft; the website changes with the next publication",
+        "summary": "Make a version the draft, all but its slug; the website changes when it is published",
         "tags": [
           "Pages"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageDraftRevisionInput"
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {
@@ -16072,6 +16147,7 @@
                     "message": {
                       "type": "string",
                       "enum": [
+                        "page_conflict",
                         "upload_not_ready"
                       ]
                     },
@@ -16903,45 +16979,6 @@
               }
             }
           },
-          "422": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string",
-                      "enum": [
-                        "property_not_found"
-                      ]
-                    },
-                    "data": {
-                      "type": "null"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ErrorIssue"
-                      }
-                    }
-                  },
-                  "required": [
-                    "ok",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
           "500": {
             "description": "Default Response",
             "content": {
@@ -17219,45 +17256,6 @@
                       "type": "string",
                       "enum": [
                         "upload_not_ready"
-                      ]
-                    },
-                    "data": {
-                      "type": "null"
-                    },
-                    "issues": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/ErrorIssue"
-                      }
-                    }
-                  },
-                  "required": [
-                    "ok",
-                    "message",
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        false
-                      ]
-                    },
-                    "message": {
-                      "type": "string",
-                      "enum": [
-                        "property_not_found"
                       ]
                     },
                     "data": {
@@ -18822,6 +18820,179 @@
                       "type": "string",
                       "enum": [
                         "storage_unavailable"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listUploads",
+        "summary": "Several uploads at once, e.g. all of a page; unknown ones are left out",
+        "tags": [
+          "Uploads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "description": "Up to 200 ids, separated by commas"
+          }
+        ],
+        "x-access": "user",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Upload"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "validation_failed",
+                        "bad_request"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "internal_server_error"
                       ]
                     },
                     "data": {

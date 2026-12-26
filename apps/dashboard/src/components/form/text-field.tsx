@@ -11,7 +11,13 @@ import { clearServerError, fieldErrors } from "@/lib/form/server-errors.ts";
 
 type InputProps = Pick<
   ComponentProps<"input">,
-  "type" | "autoComplete" | "inputMode" | "autoCapitalize" | "spellCheck" | "autoFocus"
+  | "type"
+  | "autoComplete"
+  | "inputMode"
+  | "autoCapitalize"
+  | "spellCheck"
+  | "autoFocus"
+  | "maxLength"
 >;
 
 /**

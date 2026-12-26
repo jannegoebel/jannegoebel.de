@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
+import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListUploadsData, ListUploadsErrors, ListUploadsResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -256,12 +256,26 @@ export const saveDraft = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Publish the draft and keep it as a version; needs both languages
  */
-export const publishPage = <ThrowOnError extends boolean = false>(options: Options<PublishPageData, ThrowOnError>): RequestResult<PublishPageResponses, PublishPageErrors, ThrowOnError> => (options.client ?? client).post<PublishPageResponses, PublishPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/publish', ...options });
+export const publishPage = <ThrowOnError extends boolean = false>(options: Options<PublishPageData, ThrowOnError>): RequestResult<PublishPageResponses, PublishPageErrors, ThrowOnError> => (options.client ?? client).post<PublishPageResponses, PublishPageErrors, ThrowOnError>({
+    url: '/internal/v1/pages/{id}/publish',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Set the draft back to what the website shows
  */
-export const discardDraft = <ThrowOnError extends boolean = false>(options: Options<DiscardDraftData, ThrowOnError>): RequestResult<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError> => (options.client ?? client).post<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/discard', ...options });
+export const discardDraft = <ThrowOnError extends boolean = false>(options: Options<DiscardDraftData, ThrowOnError>): RequestResult<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError> => (options.client ?? client).post<DiscardDraftResponses, DiscardDraftErrors, ThrowOnError>({
+    url: '/internal/v1/pages/{id}/discard',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Take a subpage off the website; draft and versions stay
@@ -269,7 +283,7 @@ export const discardDraft = <ThrowOnError extends boolean = false>(options: Opti
 export const unpublishPage = <ThrowOnError extends boolean = false>(options: Options<UnpublishPageData, ThrowOnError>): RequestResult<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError> => (options.client ?? client).post<UnpublishPageResponses, UnpublishPageErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/unpublish', ...options });
 
 /**
- * The page's last 20 publications, newest first
+ * The page's last 20 publications with what each changed, newest first
  */
 export const listVersions = <ThrowOnError extends boolean = false>(options: Options<ListVersionsData, ThrowOnError>): RequestResult<ListVersionsResponses, ListVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListVersionsResponses, ListVersionsErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions', ...options });
 
@@ -279,9 +293,16 @@ export const listVersions = <ThrowOnError extends boolean = false>(options: Opti
 export const getVersion = <ThrowOnError extends boolean = false>(options: Options<GetVersionData, ThrowOnError>): RequestResult<GetVersionResponses, GetVersionErrors, ThrowOnError> => (options.client ?? client).get<GetVersionResponses, GetVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}', ...options });
 
 /**
- * Make a version the draft; the website changes with the next publication
+ * Make a version the draft, all but its slug; the website changes when it is published
  */
-export const restoreVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreVersionData, ThrowOnError>): RequestResult<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError>({ url: '/internal/v1/pages/{id}/versions/{versionId}/restore', ...options });
+export const restoreVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreVersionData, ThrowOnError>): RequestResult<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreVersionResponses, RestoreVersionErrors, ThrowOnError>({
+    url: '/internal/v1/pages/{id}/versions/{versionId}/restore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Stop an old address of a subpage from answering
@@ -369,6 +390,11 @@ export const checkSetupCode = <ThrowOnError extends boolean = false>(options: Op
  * Version, commit and whether MongoDB and Redis are reachable
  */
 export const getStatus = <ThrowOnError extends boolean = false>(options?: Options<GetStatusData, ThrowOnError>): RequestResult<GetStatusResponses, GetStatusErrors, ThrowOnError> => (options?.client ?? client).get<GetStatusResponses, GetStatusErrors, ThrowOnError>({ url: '/internal/v1/status', ...options });
+
+/**
+ * Several uploads at once, e.g. all of a page; unknown ones are left out
+ */
+export const listUploads = <ThrowOnError extends boolean = false>(options: Options<ListUploadsData, ThrowOnError>): RequestResult<ListUploadsResponses, ListUploadsErrors, ThrowOnError> => (options.client ?? client).get<ListUploadsResponses, ListUploadsErrors, ThrowOnError>({ url: '/internal/v1/uploads', ...options });
 
 /**
  * Announce a file and get a URL to upload exactly that file to

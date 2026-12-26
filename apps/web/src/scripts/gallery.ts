@@ -1,6 +1,8 @@
+import { setUpCarousels } from "@jg/blocks/carousel";
+
 /**
  * The galleries of a page: a click on an image opens the lightbox instead of the image's largest
- * variant, and carousels get their buttons. Escape closes, the arrow keys and swiping turn, the end
+ * variant, and carousels turn. Escape closes, the arrow keys and swiping turn, the end
  * is the end. The focus goes to "close" and back to the image when the lightbox closes.
  */
 const SWIPE_PX = 50;
@@ -8,8 +10,7 @@ const SWIPE_PX = 50;
 export function setUpGalleries(root: Document): void {
   const dialog = root.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
   if (dialog) setUpLightbox(dialog, root);
-  for (const gallery of root.querySelectorAll<HTMLElement>("[data-gallery]"))
-    setUpCarousel(gallery);
+  setUpCarousels(root.body);
 }
 
 function setUpLightbox(dialog: HTMLDialogElement, root: Document) {
@@ -77,29 +78,4 @@ function setUpLightbox(dialog: HTMLDialogElement, root: Document) {
     if (Math.abs(distance) >= SWIPE_PX) show(distance < 0 ? index + 1 : index - 1);
   });
   dialog.addEventListener("close", () => links[index]?.focus());
-}
-
-function setUpCarousel(gallery: HTMLElement) {
-  const track = gallery.querySelector<HTMLElement>("[data-scroll-x]");
-  const previous = gallery.querySelector<HTMLButtonElement>('[data-carousel="previous"]');
-  const next = gallery.querySelector<HTMLButtonElement>('[data-carousel="next"]');
-  if (!track || !previous || !next) return;
-  const step = () => {
-    const item = track.firstElementChild as HTMLElement | null;
-    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
-    return (item?.offsetWidth ?? track.clientWidth) + gap;
-  };
-  const update = () => {
-    previous.setAttribute("aria-disabled", String(track.scrollLeft <= 1));
-    next.setAttribute(
-      "aria-disabled",
-      String(track.scrollLeft + track.clientWidth >= track.scrollWidth - 1),
-    );
-  };
-  previous.hidden = false;
-  next.hidden = false;
-  previous.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-  next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-  track.addEventListener("scroll", update, { passive: true });
-  update();
 }

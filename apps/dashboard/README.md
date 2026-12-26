@@ -31,6 +31,8 @@ const status = useQuery({ ...getStatusOptions(), select: selectData });
 
 Das Theme (System, Hell, Dunkel) gilt pro Browser; ein Inline-Script in `index.html` setzt `.dark` vor dem ersten Zeichnen.
 
+`src/preview.css` ist das Aussehen der Website für die Vorschau einer Page: Tokens, Schrift und Base-Layer aus `@jg/tokens`, dazu die Klassen aus `packages/blocks`. Es lädt nur in das iframe von `PreviewDocument` (`src/components/preview/`); `/dev/preview` zeigt es mit einer Beispiel-Page, sofern die Umgebung Dev-Routen hat.
+
 ## Shell
 
 `src/components/shell/` enthält den Rahmen: ab `md` die Sidebar, darunter die untere Leiste mit fünf Bereichen. Nur `main` scrollt. Die Einträge stehen in `navigation.ts`; ein Eintrag ohne `to` ist ein Platzhalter für eine spätere Phase und deaktiviert. Seiten nutzen `Page` (Titel, Padding, höchstens 80ch bzw. 120rem breit) und Cards von shadcn.
@@ -41,7 +43,7 @@ In der Entwicklung zeigt `/dev/tokens` alle Farben, Schriftstile, Abstände und 
 
 Routen sind Dateien unter `src/routes/` (TanStack Router). Das Vite-Plugin erzeugt daraus `src/routeTree.gen.ts`, das committet wird, damit die Typprüfung ohne vorherigen Build läuft. Fehler und unbekannte Adressen fängt die Root-Route ab.
 
-TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt.
+TanStack Query wiederholt fehlgeschlagene Lesezugriffe höchstens zweimal, nie nach einem 4xx; Schreibzugriffe werden nie wiederholt und scheitern ohne Netz sofort, statt zu warten.
 
 ## Anmeldung
 
@@ -65,6 +67,30 @@ Seiten vor der Anmeldung (`/sign-in`, `/sign-in/code`, `/setup`, `/check-mail`, 
 
 TanStack Form mit `TextField` und `CodeField` aus `src/components/form/`. Fehler eines Felds erscheinen, sobald es verlassen oder das Formular gesendet wurde. Fehler des API kommen mit `applyIssues(form, error, useIssueText())` an ihr Feld und verschwinden, wenn sich der Wert ändert; alle anderen zeigt `FormError` über der Hauptaktion. Auf `rate_limited` zählt der Button mit `useCountdown` herunter, statt erneut zu scheitern.
 
+## Markdown-Feld
+
+`MarkdownField` ist ein Feld in beiden Sprachen mit dem Editor aus `src/components/markdown-editor/` (CodeMirror 6, eigener Chunk). Bilder kommen per Drop, Paste oder „Bild einfügen“ hinein. Bis ein Bild `ready` ist, steht an seiner Stelle ein Platzhalter, der nicht zum Text gehört; erst dann folgt `![](upload:<id>)`. Lässt sich der Code des Editors nicht laden, steht dort ein einfaches Textfeld (`onDemand` aus `src/lib/on-demand.ts`; die Vorschau nutzt es über `PreviewCode`). `/dev/markdown-editor` zeigt den Editor mit vorgetäuschten Uploads.
+
+## Speichern im Seiteneditor
+
+Der Editor speichert von selbst: 1,5 Sekunden nach der letzten Änderung, beim durchgehenden Tippen spätestens nach 10, und sofort mit Strg/⌘ + S. Den Ablauf steuert `src/lib/content/autosave.ts`, ohne React; `useAutosave` in `src/components/pages/editor/` verbindet ihn mit der Page. Was das API antwortet, ersetzt nie den Text auf dem Bildschirm. Ein ungültiger Entwurf wird nicht gesendet, ein Konflikt hält das Speichern an, bis neu geladen wird, und ohne Netz folgen neue Versuche. Ein Konflikt ist es nur, wenn das API einen fremden Entwurf hat: Nach `page_conflict` vergleicht der Editor ihn mit dem, was er selbst gesendet hat. Veröffentlichen, Verwerfen und Wiederherstellen laufen mit `revision` über `autosave.perform`; geht ihre Antwort verloren, speichert der Editor noch einmal, was er zeigt. Die Page im Editor wechselt nur mit „Neu laden“, ein fehlgeschlagener Abruf im Hintergrund schließt ihn nicht. Alles noch nicht Gespeicherte liegt mit `revision` in `localStorage` (`useDraftBackup`) und wird beim nächsten Öffnen angeboten.
+
+## Live-Vorschau
+
+`PagePreview` (`src/components/preview/`) zeigt den Entwurf im Speicher, wie ihn die Website zeigt: aufgelöst mit `resolvePageContent`, gerendert mit `PageView`, in einem iframe in der Größe eines Referenz-Geräts. Tippen braucht deshalb weder Reload noch API; nur die Bilder kommen einmal über `GET /uploads?ids=`. Ab `md` steht die Vorschau neben den Tabs, darunter ist sie der dritte. Karussells blättern wie auf der Website (`@jg/blocks/carousel`). Ein Klick auf einen Block öffnet sein Formular, der offene Block ist umrandet.
+
+## Versionen
+
+„Versionen“ in der Leiste (unter `md` im Menü) legt `VersionList` über die Tabs; in der Adresse steht `?versions=true` oder die Id der gewählten Version. `PagePreview` zeigt dann deren Inhalt statt des Entwurfs, nur zum Ansehen, mit dem `VersionStrip` darüber. Wiederherstellen ersetzt den Entwurf wie „Verwerfen“: Das Speichern wartet, solange die Rückfrage offen ist, und die Formulare beginnen neu.
+
+## Vorlagen
+
+Der Tab „Vorlagen“ in den Einstellungen eines Multitons und der Editor einer Vorlage liegen in `src/components/templates/`. `TemplateEditor` nutzt Block-Liste und Vorschau (`TemplatePreview`) des Seiteneditors, speichert aber nur mit „Speichern“ oder Strg/⌘ + S und fragt beim Verlassen nach, weil jede Änderung sofort für neue Unterseiten gilt. „Als Vorlage speichern“ im Menü einer Unterseite kopiert ihre Blocks.
+
+## Block-Liste
+
+`src/components/blocks/` ist der Tab „Inhalt“ einer Page. `BlockList` hält, was offen ist und gezogen wird; `block-tree.ts` ändert die Blocks (Page und Spalten) mit reinen Funktionen, `block-drag.ts` findet die Einfügestelle. Formulare ordnen ihre Felder nach der eigenen Breite an (`@container`), nicht nach dem Fenster.
+
 ## Sprachen
 
 Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales/<sprache>/` (`common`, `errors`). Vor der Anmeldung kommt die Sprache aus dem Browser, Fallback ist Deutsch; danach die des Kontos. Fehlt ein Key in einer Sprache oder ist ein Key in `t()` unbekannt, scheitert die Typprüfung. API-Fehlercodes zeigt `useTranslateError()` an, außerhalb von Komponenten `translateError()`.
@@ -73,12 +99,13 @@ Deutsch und Englisch über i18next, ein Namespace pro Bereich unter `src/locales
 
 Aufruf aus dem Repo mit `pnpm --filter dashboard <skript>`.
 
-| Skript                   | Was es tut                                           |
-| ------------------------ | ---------------------------------------------------- |
-| `dev`                    | Vite-Dev-Server                                      |
-| `build`                  | Typprüfung und Produktions-Build nach `dist`         |
-| `preview`                | Liefert den Build auf demselben Port aus             |
-| `check:types`            | Typprüfung von `src`, `vite.config.ts` und `plugins` |
-| `lint`                   | oxlint mit der Konfiguration an der Wurzel           |
-| `format`, `format:check` | oxfmt, schreibend oder prüfend                       |
-| `check`                  | Typen, Lint und Format                               |
+| Skript                   | Was es tut                                                               |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `dev`                    | Vite-Dev-Server                                                          |
+| `build`                  | Typprüfung und Produktions-Build nach `dist`                             |
+| `preview`                | Liefert den Build auf demselben Port aus                                 |
+| `check:types`            | Typprüfung von `src`, `vite.config.ts`, `plugins` und `test`             |
+| `lint`                   | oxlint mit der Konfiguration an der Wurzel                               |
+| `format`, `format:check` | oxfmt, schreibend oder prüfend                                           |
+| `test`                   | Unit-Tests aus `test/` mit `node --test`; dort gilt der Alias `@/` nicht |
+| `check`                  | Typen, Lint, Format und Unit-Tests                                       |

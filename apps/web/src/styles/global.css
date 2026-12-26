@@ -6,43 +6,8 @@
 @import "@jg/tokens/fonts.css";
 @import "@jg/tokens/tokens.css";
 @import "@jg/tokens/theme.css";
+@import "@jg/tokens/base.css";
 @import "@jg/blocks/blocks.css";
 
 /* The blocks are rendered here; Tailwind finds their classes only when it looks. */
 @source "../../../../packages/blocks/src";
-
-/* `.dark` on <html>, set by the inline script in Layout.astro before the first paint. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-@layer base {
-  html {
-    color-scheme: light;
-  }
-  html.dark {
-    color-scheme: dark;
-  }
-  /* The shell is lowercase; content opts out with `normal-case` and keeps its spelling. */
-  body {
-    @apply bg-background font-mono text-foreground;
-    text-transform: lowercase;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  /* Every interactive element, never removed. */
-  :focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 2px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-}

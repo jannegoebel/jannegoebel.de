@@ -71,7 +71,7 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
                   items: [...gallery.items, { image: image.id, alt: EMPTY, caption: EMPTY }],
                 },
           ),
-        onEnd: (message) => message && setFailure(`${file.name}: ${message}`),
+        onFailed: (message) => setFailure(`${file.name}: ${message}`),
       });
     }
   }
@@ -93,6 +93,8 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
         label: t("imageField.undo"),
         onClick: () =>
           onChange((gallery) => {
+            // Back already, e.g. because the draft was replaced.
+            if (gallery.items.some(({ image }) => image === removed.image)) return gallery;
             const items = [...gallery.items];
             items.splice(Math.min(index, items.length), 0, removed);
             return { ...gallery, items };
@@ -228,7 +230,7 @@ export function GalleryForm({ block, path, onChange }: FormProps<GalleryBlock>) 
 
       {item && current !== null ? (
         <div className="flex flex-col gap-4 border-l-2 border-primary pl-3">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 @min-[30rem]:grid-cols-2">
             <LocalizedField
               id={fieldId(`${itemPath}.alt`)}
               label={t("blocks.gallery.alt", { number: current + 1 })}

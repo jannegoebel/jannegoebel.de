@@ -15,14 +15,23 @@ export function useOpenOnWebsite() {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const preview = useMutation(createPreviewTokenMutation());
-  return (path: string, { live }: { live: boolean }) => {
+  return async (
+    path: string,
+    /** `prepare` runs first, e.g. saving; its path counts, and without one nothing opens. */
+    { live, prepare }: { live: boolean; prepare?: () => Promise<string | null> },
+  ) => {
     if (live) {
       window.open(`${config.websiteUrl}${path}`, "_blank", "noopener");
       return;
     }
     const tab = window.open("about:blank", "_blank");
+    const target = prepare ? await prepare() : path;
+    if (target === null) {
+      tab?.close();
+      return;
+    }
     preview.mutate(
-      { body: { path } },
+      { body: { path: target } },
       {
         onSuccess: ({ data }) => {
           if (tab) {

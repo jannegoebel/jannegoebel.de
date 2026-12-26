@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
@@ -27,11 +27,12 @@ export function ActionDialog({
   onAction,
   children,
   className,
+  finalFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description: string;
+  description?: string;
   action: string;
   destructive?: boolean;
   busy?: boolean;
@@ -40,12 +41,15 @@ export function ActionDialog({
   children?: ReactNode;
   /** E.g. a wider dialog for choices side by side. */
   className?: string;
+  /** Where the focus goes on closing, if what opened it is gone by then. */
+  finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
 }) {
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        finalFocus={finalFocus}
         className={cn("max-w-[min(24rem,calc(100%-2rem))]", className)}
       >
         <form
@@ -58,7 +62,7 @@ export function ActionDialog({
         >
           <DialogHeader>
             <DialogTitle className="type-card-title">{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
           {children}
           <DialogFooter>

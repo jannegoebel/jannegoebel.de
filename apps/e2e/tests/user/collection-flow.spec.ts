@@ -1,7 +1,10 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { addBlock, openBlock } from "../../src/blocks.ts";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
+import { save } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL, WEBSITE_URL } from "../../src/environment.ts";
+import { markdownIn } from "../../src/markdown.ts";
 
 // The whole way through the surfaces only, as the User goes it: a multiton in the dashboard, a
 // subpage with images, published, seen on the website in both languages; a draft only in draft
@@ -86,26 +89,18 @@ test("from the collection to the website, through the surfaces only", async ({ p
 
     // Markdown with an image, a gallery and the property.
     await page.getByRole("tab", { name: "Inhalt" }).click();
-    const addBlock = async (type: string) => {
-      await page.getByRole("button", { name: "Block", exact: true }).click();
-      const menu = page.getByRole("menu", { name: "Block", exact: true });
-      await menu.getByRole("menuitem", { name: type, exact: true }).click();
-      await expect(menu).toBeHidden();
-    };
-    await addBlock("Markdown");
+    await addBlock(page, "Markdown");
     const markdown = page.getByRole("group", { name: "Markdown, Block 1" });
     await language(page, "Inhalt", "DE").click();
     await textbox(markdown, "Inhalt").fill("Ein Backend, ein Dashboard und eine Website.");
     await markdown.locator('input[type="file"]').setInputFiles(photo("architektur.jpg"));
-    await expect(markdown.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
-    const source = await textbox(markdown, "Inhalt").inputValue();
+    await expect(textbox(markdown, "Inhalt")).toHaveText(/upload:/, { timeout: 20_000 });
+    const source = await markdownIn(textbox(markdown, "Inhalt"));
     await textbox(markdown, "Inhalt").fill(source.replace("![]", "![Architektur]"));
     await language(page, "Inhalt", "EN").click();
     await textbox(markdown, "Inhalt").fill("A backend, a dashboard and a website.");
     await language(page, "Inhalt", "DE").click();
-    await addBlock("Galerie");
+    await addBlock(page, "Galerie");
     const gallery = page.getByRole("group", { name: "Galerie, Block 2" });
     await gallery.locator('input[type="file"]').setInputFiles([photo("a.jpg"), photo("b.jpg")]);
     await expect(gallery.getByRole("button", { name: /^Bild [12]$/ })).toHaveCount(2, {
@@ -121,7 +116,7 @@ test("from the collection to the website, through the surfaces only", async ({ p
         `Image ${number}`,
       );
     }
-    await addBlock("Eigenschaft");
+    await addBlock(page, "Eigenschaft");
 
     // Published, it is on the website in both languages.
     await page.getByRole("button", { name: "Veröffentlichen" }).click();
@@ -153,11 +148,10 @@ test("from the collection to the website, through the surfaces only", async ({ p
     const editor = `${DASHBOARD_URL}/collections/${collectionId}`;
     await page.goto(editor);
     await page.getByRole("link", { name: "Personal v2" }).click();
+    const text = await openBlock(page, "Markdown, Block 1");
     await language(page, "Inhalt", "DE").click();
-    await textbox(page.getByRole("group", { name: "Markdown, Block 1" }), "Inhalt").fill(
-      "Jetzt auch mit Entwürfen.",
-    );
-    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await textbox(text, "Inhalt").fill("Jetzt auch mit Entwürfen.");
+    await save(page);
     await expect(page.getByRole("main").getByText("Geändert", { exact: true })).toBeVisible();
     const preview = page.waitForEvent("popup");
     await page.getByRole("button", { name: "Im Web ansehen" }).click();

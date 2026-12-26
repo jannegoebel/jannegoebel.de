@@ -1,9 +1,16 @@
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { z } from "zod";
 import { CoreError } from "../../errors/core-errors.ts";
 import { errorResponses, ResultSchemaOf, success } from "../../schemas/result.ts";
 import { StorageError } from "../../storage/errors.ts";
 import { UploadError } from "./errors.ts";
-import { NewUploadSchema, UploadInputSchema, UploadParamsSchema, UploadSchema } from "./schemas.ts";
+import {
+  NewUploadSchema,
+  UploadInputSchema,
+  UploadParamsSchema,
+  UploadQuerySchema,
+  UploadSchema,
+} from "./schemas.ts";
 
 /** File uploads: announce a file, PUT it to storage, complete it, then wait until it is ready. */
 export const uploadsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -49,6 +56,24 @@ export const uploadsInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => success(await app.uploads.complete(request.params.id)),
+  );
+
+  app.get(
+    "/uploads",
+    {
+      config: { access: "user" },
+      schema: {
+        operationId: "listUploads",
+        tags: ["Uploads"],
+        summary: "Several uploads at once, e.g. all of a page; unknown ones are left out",
+        querystring: UploadQuerySchema,
+        response: {
+          200: ResultSchemaOf(z.array(UploadSchema)),
+          ...errorResponses(CoreError.only("unauthorized")),
+        },
+      },
+    },
+    async (request) => success(await app.uploads.list(request.query.ids)),
   );
 
   app.get(

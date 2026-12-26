@@ -1,14 +1,10 @@
-import { type Block, resolveBlocks, blocksUploads } from "@jg/blocks/schema";
+import { pageUploads, resolvePageContent, shownProperties, subpageDay } from "@jg/blocks/page";
 import {
-  createAnchors,
-  displayProperty,
   type Language,
   type ListSettings,
   markdownUploads,
-  metaUploads,
   pathOf,
   type PropertyDefinition,
-  propertyUploads,
   pruneValues,
   renderMarkdown,
   type SubpageMeta,
@@ -16,7 +12,6 @@ import {
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
 import type { NavigationService } from "../navigation/service.ts";
-import { dayOf } from "../pages/day.ts";
 import type { PagesRepository } from "../pages/repository.ts";
 import type { PageContent, PageDocument } from "../pages/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
@@ -49,7 +44,7 @@ export type ResolveOptions = ResolveQuery & {
 /** A subpage as the website sees it: the content shown, and the day it carries. */
 type Shown = { page: PageDocument; content: PageContent; day: string };
 
-type Images = Map<string, PublicImage>;
+type Images = Record<string, PublicImage>;
 
 const latest = (dates: Date[]) => new Date(Math.max(...dates.map((date) => date.getTime())));
 
@@ -102,36 +97,10 @@ export function createWebsiteService({
 }: WebsiteDependencies) {
   async function imagesOf(ids: string[]): Promise<Images> {
     const found = await uploads.images(ids);
-    return new Map(
-      [...found].map(([id, { id: _id, ...image }]) => [id, image] satisfies [string, PublicImage]),
-    );
+    return Object.fromEntries([...found].map(([id, { id: _id, ...image }]) => [id, image]));
   }
 
-  const imageOf = (images: Images, id: unknown) =>
-    (typeof id === "string" && images.get(id)) || null;
-
-  /** The card properties with a value, in the order the list settings give them. */
-  function cardProperties(
-    collection: CollectionDocument,
-    content: PageContent,
-    language: Language,
-  ) {
-    // Only subpages have card properties, and their multiton always has list settings.
-    const ids = collection.listSettings!.cardProperties;
-    return ids.flatMap((id) => {
-      const definition = collection.properties.find((property) => property.id === id);
-      const display = definition && displayProperty(definition, content.properties[id], language);
-      return display ? [{ id, name: definition.name[language], display }] : [];
-    });
-  }
-
-  function uploadsOf(content: PageContent, definitions: PropertyDefinition[]) {
-    return [
-      ...metaUploads(content.meta),
-      ...blocksUploads(content.blocks as Block[]),
-      ...propertyUploads(content.properties, definitions),
-    ];
-  }
+  const imageOf = (images: Images, id: unknown) => (typeof id === "string" && images[id]) || null;
 
   async function resolvePage(
     collection: CollectionDocument,
@@ -139,34 +108,24 @@ export function createWebsiteService({
     language: Language,
     preview: boolean,
   ): Promise<ResolvedPage> {
-    const subpage = page.kind === "subpage";
-    const definitions = collection.properties;
-    const images = await imagesOf(uploadsOf(content, definitions));
-    const meta = content.meta as SubpageMeta;
-    const teaser = (subpage && meta.teaser[language]) || null;
-    const cover = subpage ? imageOf(images, meta.cover) : null;
-    const cardImage = collection.listSettings?.cardImage;
+    const { properties, listSettings } = collection;
+    const { title, teaser, cover, logo, ...rest } = resolvePageContent(content, {
+      kind: page.kind,
+      language,
+      images: await imagesOf(pageUploads(content, properties)),
+      siteUrl,
+      properties,
+      listSettings,
+    });
     return {
       id: page._id.toHexString(),
-      title: meta.title[language],
+      title,
       teaser,
       cover,
-      logo: subpage && cardImage ? imageOf(images, content.properties[cardImage]) : null,
+      logo,
       date: day,
       modifiedAt: (preview ? page.updatedAt : page.published!.at).toISOString(),
-      properties: subpage ? cardProperties(collection, content, language) : [],
-      blocks: resolveBlocks(content.blocks, {
-        language,
-        images: Object.fromEntries(images),
-        anchors: createAnchors(language),
-        siteUrl,
-        ...(subpage && { properties: { definitions, values: content.properties } }),
-      }),
-      seo: {
-        title: meta.seoTitle[language] || meta.title[language],
-        description: meta.seoDescription[language] || teaser,
-        image: imageOf(images, meta.ogImage) ?? cover,
-      },
+      ...rest,
     };
   }
 
@@ -179,13 +138,10 @@ export function createWebsiteService({
     language: Language,
     preview: boolean,
   ): Promise<Shown[]> {
-    const today = dayOf(new Date());
     return (await pages.listSubpages(collection._id)).flatMap((page) => {
       const content = preview ? page.draft : page.published;
       if (!content || !(content.meta as SubpageMeta).slug[language]) return [];
-      const day =
-        (content.meta as SubpageMeta).publishedAt ??
-        (page.firstPublishedAt ? dayOf(page.firstPublishedAt) : today);
+      const day = subpageDay(content.meta as SubpageMeta, page.firstPublishedAt);
       const properties = pruneValues(content.properties, collection.properties);
       return [{ page, content: { ...content, properties }, day }];
     });
@@ -220,7 +176,7 @@ export function createWebsiteService({
     const description = collection.description![language];
     const images = await imagesOf([
       ...markdownUploads(description),
-      ...list.flatMap(({ content }) => uploadsOf(content, definitions)),
+      ...list.flatMap(({ content }) => pageUploads(content, definitions)),
     ]);
     const cardImage = settings.cardImage;
     const subpages: Card[] = list.map(({ page, content, day }) => {
@@ -236,12 +192,17 @@ export function createWebsiteService({
         cover,
         logo,
         date: day,
-        properties: cardProperties(collection, content, language),
+        properties: shownProperties(
+          settings.cardProperties,
+          definitions,
+          content.properties,
+          language,
+        ),
       };
     });
     return {
       description: description.trim()
-        ? renderMarkdown(description, { language, images: Object.fromEntries(images), siteUrl })
+        ? renderMarkdown(description, { language, images, siteUrl })
         : null,
       filter: overviewFilter,
       subpages,

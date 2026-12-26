@@ -82,7 +82,7 @@ function HeadingForm({ block, path, onChange }: FormProps<HeadingBlock>) {
   const levelId = fieldId(`${path}.level`);
   const anchor = slugify(block.text[language]) || t(`blocks.anchorFallback.${language}`);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 @min-[30rem]:grid-cols-2">
       <LocalizedField
         id={fieldId(`${path}.text`)}
         label={t("blocks.fields.text")}
@@ -121,7 +121,7 @@ function ImageForm({ block, path, onChange }: FormProps<ImageBlock>) {
   const problems = useFieldProblems();
   const widthId = fieldId(`${path}.width`);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 @min-[30rem]:grid-cols-2">
       <UploadImageField
         id={fieldId(`${path}.image`)}
         label={t("blocks.fields.image")}
@@ -172,7 +172,7 @@ function LinkButtonForm({ block, path, onChange }: FormProps<LinkButtonBlock>) {
   const styleId = fieldId(`${path}.style`);
   const urlError = problems.plain(`${path}.url`);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 @min-[30rem]:grid-cols-2">
       <LocalizedField
         id={fieldId(`${path}.label`)}
         label={t("blocks.fields.label")}
@@ -201,7 +201,7 @@ function LinkButtonForm({ block, path, onChange }: FormProps<LinkButtonBlock>) {
           }
         />
       </PlainField>
-      <div className="md:col-span-2">
+      <div className="@min-[30rem]:col-span-2">
         <PlainField
           id={styleId}
           label={t("blocks.fields.style")}
@@ -275,7 +275,7 @@ function DividerForm({ block, path, onChange }: FormProps<DividerBlock>) {
   const kindId = fieldId(`${path}.kind`);
   const sizeId = fieldId(`${path}.size`);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 @min-[30rem]:grid-cols-2">
       <PlainField id={kindId} label={t("blocks.fields.kind")}>
         <RadioGroup
           id={kindId}

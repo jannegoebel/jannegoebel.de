@@ -16,15 +16,19 @@ type PageRef = { id: string; title: string };
 type DialogProps = {
   /** The page asked about; the dialog is open while there is one. */
   page: PageRef | null;
+  /** Something has to finish first, e.g. saving. */
+  waiting?: boolean;
   onClose: () => void;
 };
 
 /** "Unpublish": the page leaves the website; draft and versions stay. */
 export function UnpublishPageDialog({
   page,
+  waiting = false,
   onClose,
   onDone,
-}: DialogProps & { onDone: (page: Page) => void }) {
+  onFailed,
+}: DialogProps & { onDone: (page: Page) => void; onFailed?: (failure: unknown) => void }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const unpublish = useMutation(unpublishPageMutation());
@@ -36,7 +40,7 @@ export function UnpublishPageDialog({
       description={t("pages.unpublishText")}
       action={t("pages.unpublish")}
       destructive
-      busy={unpublish.isPending}
+      busy={waiting || unpublish.isPending}
       onAction={() =>
         page &&
         unpublish.mutate(
@@ -48,6 +52,7 @@ export function UnpublishPageDialog({
             },
             onError: (failure) => {
               onClose();
+              onFailed?.(failure);
               toast.error(translateError(errorCode(failure)));
             },
           },
@@ -58,7 +63,12 @@ export function UnpublishPageDialog({
 }
 
 /** "Delete": names what goes, with the number of versions. */
-export function DeletePageDialog({ page, onClose, onDone }: DialogProps & { onDone: () => void }) {
+export function DeletePageDialog({
+  page,
+  waiting = false,
+  onClose,
+  onDone,
+}: DialogProps & { onDone: () => void }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const remove = useMutation(deletePageMutation());
@@ -75,7 +85,7 @@ export function DeletePageDialog({ page, onClose, onDone }: DialogProps & { onDo
       description={t("pages.deleteText", { count: versions.data ?? 0 })}
       action={t("pages.delete")}
       destructive
-      busy={remove.isPending || versions.isPending}
+      busy={waiting || remove.isPending || versions.isPending}
       onAction={() =>
         page &&
         remove.mutate(

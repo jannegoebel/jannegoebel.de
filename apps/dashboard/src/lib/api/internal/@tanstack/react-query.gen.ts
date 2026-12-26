@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createPreviewToken, createSubpage, createTemplate, createUpload, deleteCollection, deletePage, deleteTemplate, discardDraft, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listMySessions, listSubpages, listTemplates, listVersions, type Options, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreVersion, revokeApiKey, runSetup, saveDraft, setCollectionListSettings, setCollectionProperties, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateMe, updateTemplate } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
+import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createPreviewToken, createSubpage, createTemplate, createUpload, deleteCollection, deletePage, deleteTemplate, discardDraft, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listMySessions, listSubpages, listTemplates, listUploads, listVersions, type Options, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreVersion, revokeApiKey, runSetup, saveDraft, setCollectionListSettings, setCollectionProperties, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateMe, updateTemplate } from '../sdk.gen';
+import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListUploadsData, ListUploadsError, ListUploadsResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -662,7 +662,7 @@ export const unpublishPageMutation = (options?: Partial<Options<UnpublishPageDat
 export const listVersionsQueryKey = (options: Options<ListVersionsData>) => createQueryKey('listVersions', options);
 
 /**
- * The page's last 20 publications, newest first
+ * The page's last 20 publications with what each changed, newest first
  */
 export const listVersionsOptions = (options: Options<ListVersionsData>) => queryOptions<ListVersionsResponse, ListVersionsError, ListVersionsResponse, ReturnType<typeof listVersionsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -696,7 +696,7 @@ export const getVersionOptions = (options: Options<GetVersionData>) => queryOpti
 });
 
 /**
- * Make a version the draft; the website changes with the next publication
+ * Make a version the draft, all but its slug; the website changes when it is published
  */
 export const restoreVersionMutation = (options?: Partial<Options<RestoreVersionData>>): UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> => {
     const mutationOptions: UseMutationOptions<RestoreVersionResponse, RestoreVersionError, Options<RestoreVersionData>> = {
@@ -885,6 +885,24 @@ export const getStatusOptions = (options?: Options<GetStatusData>) => queryOptio
         return data;
     },
     queryKey: getStatusQueryKey(options)
+});
+
+export const listUploadsQueryKey = (options: Options<ListUploadsData>) => createQueryKey('listUploads', options);
+
+/**
+ * Several uploads at once, e.g. all of a page; unknown ones are left out
+ */
+export const listUploadsOptions = (options: Options<ListUploadsData>) => queryOptions<ListUploadsResponse, ListUploadsError, ListUploadsResponse, ReturnType<typeof listUploadsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listUploads({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listUploadsQueryKey(options)
 });
 
 /**

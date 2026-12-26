@@ -19,8 +19,8 @@ async function api(page: Page, method: "post" | "put" | "patch", path: string, d
 
 /** Saves the draft and publishes it. */
 async function publish(page: Page, id: string, revision: number, content: object) {
-  await api(page, "put", `/pages/${id}/draft`, { revision, content });
-  await api(page, "post", `/pages/${id}/publish`);
+  const saved = await api(page, "put", `/pages/${id}/draft`, { revision, content });
+  await api(page, "post", `/pages/${id}/publish`, { revision: saved.revision });
 }
 
 test("website: a singleton, an overview with filter and strips, a subpage with its blocks", async ({

@@ -4,6 +4,12 @@
     "description": "Reload the page. If that does not help, try again later.",
     "retry": "Reload"
   },
+  "onDemand": {
+    "dialog": "The dialog could not be opened. Check the connection or reload the page.",
+    "editor": "The editor could not be loaded. The text can be edited all the same.",
+    "preview": "The preview could not be loaded. Check the connection or reload the page.",
+    "retry": "Try again"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This address does not exist (any more).",
@@ -156,6 +162,8 @@
       "invalid_value": "That choice does not exist.",
       "other": "Please check this entry.",
       "key_invalid": "The German label makes no key. It has to start with a letter.",
+      "invalid_url": "The address is incomplete.",
+      "invalid_slug": "Only lowercase letters, digits and single hyphens.",
       "image_alt_missing": "An image in the text has no alt text."
     }
   },
@@ -467,7 +475,8 @@
     "tabs": {
       "general": "General",
       "properties": "Properties",
-      "list": "List"
+      "list": "List",
+      "templates": "Templates"
     },
     "description": "Description",
     "descriptionText": "Intro of the overview, Markdown.",
@@ -650,18 +659,27 @@
     "editor": {
       "tabs": {
         "content": "Content",
-        "settings": "Settings"
+        "settings": "Settings",
+        "preview": "Preview"
       },
       "unsaved": "Not saved",
+      "reasonOffline": "No network",
+      "reasonServer": "Error",
+      "reasonInvalid_one": "{{count}} field invalid",
+      "reasonInvalid_other": "{{count}} fields invalid",
+      "offlineTitle": "No connection",
+      "failedTitle": "Saving does not work right now",
+      "keptHere": "Your changes are kept in this browser.",
+      "nextAttempt": "Next attempt in {{seconds}} s.",
+      "tryNow": "Try now",
+      "invalidTitle_one": "A field does not fit yet",
+      "invalidTitle_other": "{{count}} fields do not fit yet",
+      "invalidText": "It is saved as soon as everything fits.",
       "saved": "Saved",
-      "saving": "Saving",
-      "save": "Save",
+      "saving": "Saving …",
       "publish": "Publish",
       "more": "More actions",
       "collectionSettings": "Collection settings",
-      "savedToast": "Saved",
-      "savedText": "The draft is kept. The website still shows the published version.",
-      "savedTextDraft": "The draft is kept. It appears on the website once published.",
       "publishedToast": "Published",
       "publishedText": "{{title}} is online now.",
       "discard": "Discard",
@@ -669,11 +687,11 @@
       "discardText": "The draft goes back to the version published on {{date}}. Unsaved and saved changes are lost.",
       "discarded": "Draft discarded",
       "conflictTitle": "Changed elsewhere",
-      "conflictText": "This page was saved in another tab. Your version is not saved; copy what you want to keep, then reload.",
+      "conflictText": "This page was saved in another tab. Your last changes are not saved; copy what you want to keep, then reload.",
       "reload": "Reload",
-      "backupTitle": "Unsaved changes from {{time}}",
+      "backupTitle": "Unsaved changes · {{time}}",
       "backupText": "This browser holds a version that was never saved.",
-      "backupOutdated": "This browser holds a version that was never saved. The page has been saved elsewhere since; restoring and saving it replaces that version.",
+      "backupOutdated": "This browser holds a version that was never saved. The page has been saved elsewhere since; restoring it replaces that version.",
       "restore": "Restore",
       "dropBackup": "Discard",
       "leaveQuestion": "Leave the page?",
@@ -701,8 +719,7 @@
         "image_alt": "image without alt text"
       },
       "noBlocks": "No blocks yet",
-      "noBlocksText": "A block is a section of the page: text, image, gallery and more.",
-      "blockOf": "Block {{number}} of {{count}}"
+      "noBlocksText": "A block is a section of the page: text, image, gallery and more."
     },
     "settings": {
       "meta": "Metadata",
@@ -729,24 +746,89 @@
       "ogImage": "OG image",
       "ogImageText": "Empty: the cover image. Cropped to 1200 × 630.",
       "ogImageTextSingleton": "Cropped to 1200 × 630."
+    },
+    "preview": {
+      "title": "Preview",
+      "device": "Device",
+      "frame": "Preview of the page on {{device}}",
+      "failed": "This state cannot be shown right now. The editor keeps working."
+    },
+    "versions": {
+      "title": "Versions",
+      "close": "Close versions",
+      "backToList": "Back to the list",
+      "text": "The last 20 publications. Choose one to see it in the preview.",
+      "draft": "Draft",
+      "draftUnpublished": "{{time}} · not published",
+      "draftSame": "{{time}} · as published",
+      "blocks_one": "{{count}} block",
+      "blocks_other": "{{count}} blocks",
+      "first": "First version",
+      "unchanged": "no change",
+      "changes": {
+        "title": "Title",
+        "blocks": "Blocks",
+        "properties": "Properties",
+        "settings": "Settings"
+      },
+      "emptyTitle": "No version yet",
+      "emptyText": "Every publication is kept here as a version.",
+      "viewing": "Version of {{date}}",
+      "restore": "Restore as draft",
+      "back": "Back to the draft",
+      "restoreQuestion": "Restore this version?",
+      "restoreReplaces": "The draft is replaced by the version of {{date}}.",
+      "restoreLoses": "Unpublished changes are lost.",
+      "restoreAddress": "The address stays {{path}}, and the website changes only when you publish.",
+      "restoreLater": "The website changes only when you publish.",
+      "restored": "Version of {{date}} restored"
     }
+  },
+  "templates": {
+    "text": "What a new subpage begins with. Changes apply to new subpages, existing ones stay as they are.",
+    "add": "Template",
+    "create": "Create template",
+    "emptyTitle": "No templates yet",
+    "emptyText": "A template fills new subpages with blocks. You can also save a subpage as a template.",
+    "changedOn": "changed on {{date}}",
+    "actionsFor": "Actions for {{name}}",
+    "name": "Name",
+    "nameMissing": "Give the template a name.",
+    "rename": "Rename",
+    "renameTitle": "Rename template",
+    "duplicate": "Duplicate",
+    "copyName": "{{name}} (copy)",
+    "duplicated": "“{{name}}” created",
+    "delete": "Delete",
+    "deleteQuestion": "Delete “{{name}}”?",
+    "deleteText": "Subpages made from it stay. This cannot be undone.",
+    "deleted": "“{{name}}” deleted",
+    "open": "Open",
+    "back": "Back to the templates",
+    "save": "Save",
+    "saveAs": "Save as template",
+    "saveAsText_one": "Copies the block of this page. Later changes to the page do not change the template.",
+    "saveAsText_other": "Copies the {{count}} blocks of this page. Later changes to the page do not change the template.",
+    "saveAsAction": "Save template",
+    "savedAs": "Template saved",
+    "leaveQuestion": "Leave the template?",
+    "leaveText": "The changes to “{{name}}” are not saved and will be lost."
   },
   "markdownField": {
     "insertImage": "Insert image",
-    "hint": "Markdown · alt text goes in the square brackets",
-    "atCursor": "placeholder at the cursor"
+    "hint": "Drag-and-drop and paste work, too",
+    "cancelUpload": "Cancel the upload of {{name}}",
+    "dismiss": "Dismiss the note on {{name}}"
   },
   "blocks": {
     "add": "Block",
     "addTo": "Block in {{column}}",
     "named": "{{type}}, block {{number}}",
     "inColumn": "{{type}}, block {{number}} in {{column}}",
-    "up": "Move up: {{name}}",
-    "down": "Move down: {{name}}",
-    "duplicate": "Duplicate: {{name}}",
-    "remove": "Delete: {{name}}",
+    "duplicate": "Duplicate",
+    "remove": "Delete",
     "removed": "{{type}} deleted",
-    "imageAltMissing": "An image has no alt text",
+    "imageAltMissing": "An image has no alt text. Write it in the square brackets.",
     "images_one": "{{count}} image",
     "images_other": "{{count}} images",
     "fields": {
@@ -827,7 +909,25 @@
       "removeHead": "Remove head row"
     },
     "column": "Column {{number}}",
-    "emptyColumn": "Empty so far.",
-    "columnsText": "A block of a column opens its form below it. There are no columns in columns."
+    "emptyColumn": "Empty. Drag a block here",
+    "actions": "Actions for {{name}}",
+    "duplicated": "{{type}} duplicated",
+    "moveInto": "Move into {{column}}",
+    "moveIntoOf": "Into block {{number}}, {{column}}",
+    "moveOut": "Out of the columns",
+    "count_one": "{{count}} block",
+    "count_other": "{{count}} blocks",
+    "tooMany": "At most {{count}} blocks.",
+    "columnCount_one": "{{count}} column",
+    "columnCount_other": "{{count}} columns",
+    "rowCount_one": "{{count}} row",
+    "rowCount_other": "{{count}} rows",
+    "propertyMissing": "Property deleted",
+    "dropHere": "Drop here",
+    "columnFull": "{{column}} · full",
+    "page": "the page",
+    "over": "{{name}} in {{list}} at position {{position}} of {{count}}.",
+    "dropped": "Dropped {{name}} in {{list}} at position {{position}} of {{count}}.",
+    "tooManyToMerge": "Two columns need the second and third to have at most {{count}} blocks together."
   }
 }

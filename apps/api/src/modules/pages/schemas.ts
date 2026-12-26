@@ -28,7 +28,7 @@ export type PageDocument = {
   published: (PageContent & { at: Date }) | null;
   /** The day without `publishedAt` stands for. */
   firstPublishedAt: Date | null;
-  /** Grows with every saved draft, so two tabs cannot overwrite each other unseen. */
+  /** Grows with every change, so two tabs cannot overwrite or publish each other unseen. */
   revision: number;
   /** The place in a multiton sorted by hand. */
   order: number;
@@ -112,7 +112,10 @@ export const PageSchema = z
     state: z.enum(PAGE_STATES).meta({
       description: "draft: never published; changed: the draft differs from what is published",
     }),
-    revision: z.int().meta({ description: "Send it with the next draft" }),
+    revision: z.int().meta({
+      description:
+        "Send it with the next draft, and to publish, discard or restore; grows with every change",
+    }),
     draft: PageContentSchema,
     published: PublishedContentSchema.nullable(),
     firstPublishedAt: z.iso.datetime().nullable(),
@@ -146,6 +149,13 @@ export const DraftInputSchema = z
   .meta({ id: "PageDraft" });
 export type DraftInput = z.infer<typeof DraftInputSchema>;
 
+/** What publishes or replaces the draft says which one it means. */
+export const DraftRevisionSchema = z
+  .strictObject({
+    revision: z.int().min(0).meta({ description: "Of the draft as it was last seen" }),
+  })
+  .meta({ id: "PageDraftRevision" });
+
 export const NewSubpageSchema = z
   .strictObject({
     title: z.object({
@@ -161,16 +171,25 @@ export const PageOrderSchema = z
   .strictObject({ pages: z.array(z.string()).meta({ description: "Every subpage, in order" }) })
   .meta({ id: "PageOrder" });
 
-export const VersionSummarySchema = z
-  .object({
-    id: z.string(),
-    number: z.int(),
-    at: z.iso.datetime(),
-    title: z.object({ de: z.string(), en: z.string() }),
-  })
-  .meta({ id: "VersionSummary" });
+const PublishedVersionSchema = z.object({
+  id: z.string(),
+  number: z.int(),
+  at: z.iso.datetime(),
+  title: z.object({ de: z.string(), en: z.string() }),
+});
 
-export const VersionSchema = VersionSummarySchema.extend({ content: PageContentSchema }).meta({
+export const VERSION_CHANGES = ["title", "blocks", "properties", "settings"] as const;
+export type VersionChange = (typeof VERSION_CHANGES)[number];
+
+export const VersionSummarySchema = PublishedVersionSchema.extend({
+  blocks: z.int().meta({ description: "How many blocks it has; those in columns do not count" }),
+  changes: z.array(z.enum(VERSION_CHANGES)).nullable().meta({
+    description:
+      "What differs from the version before; `settings` is the rest of the meta. Null for the oldest one kept",
+  }),
+}).meta({ id: "VersionSummary" });
+
+export const VersionSchema = PublishedVersionSchema.extend({ content: PageContentSchema }).meta({
   id: "Version",
 });
 

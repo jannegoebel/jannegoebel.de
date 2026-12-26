@@ -9,8 +9,9 @@ function canonical(value: unknown): string {
   );
 }
 
-/** Whether two drafts hold the same content. */
-export const sameContent = (a: PageContent, b: PageContent) => canonical(a) === canonical(b);
+/** Whether two drafts, or parts of them, hold the same content. */
+export const sameContent = <T extends PageContent | PageContent["blocks"]>(a: T, b: T) =>
+  canonical(a) === canonical(b);
 
 /** A draft that was never saved, kept in this browser until the page is saved. */
 export type DraftBackup = { revision: number; at: string; content: PageContent };

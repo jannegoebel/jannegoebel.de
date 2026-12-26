@@ -1,14 +1,13 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { StartUpload } from "@/components/markdown-editor/markdown-editor.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
-import {
-  getUploadOptions,
-  getUploadQueryKey,
-} from "@/lib/api/internal/@tanstack/react-query.gen.ts";
-import type { GetUploadResponse, Image } from "@/lib/api/internal/types.gen.ts";
+import { listUploads } from "@/lib/api/internal/sdk.gen.ts";
+import type { Image } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
-import { checkImage, uploadImage } from "./upload-image.ts";
+import { batched } from "./batched.ts";
+import { checkImage, uploadImage, type UploadProgress } from "./upload-image.ts";
 
 export type RunningUpload = {
   key: string;
@@ -17,117 +16,122 @@ export type RunningUpload = {
   share: number;
 };
 
-type Callbacks = {
-  /** The id, before the file is sent. */
-  onCreated?: (id: string) => void;
-  onReady?: (image: Image) => void;
-  /** Refused, failed or cancelled; `message` is null when cancelled. */
-  onEnd?: (message: string | null, id: string | null) => void;
-};
+/** The API answers for this many uploads at once. */
+const LIST_LIMIT = 200;
 
-/** The image of an upload id, as pages keep their images: asked once, then remembered. */
-export function useUploadedImage(id: string | null) {
-  return useQuery({
-    ...getUploadOptions({ path: { id: id ?? "" } }),
-    enabled: id !== null,
+const loadUpload = batched(async (ids) => {
+  const { data } = await listUploads({ query: { ids: ids.join(",") }, throwOnError: true });
+  return data.data;
+}, LIST_LIMIT);
+
+/** An upload's image, or `null` when it is gone or not ready: asked once, then remembered. */
+const imageOptions = (id: string) =>
+  queryOptions({
+    queryKey: ["uploaded-image", id],
+    queryFn: async () => (await loadUpload(id))?.image ?? null,
     staleTime: Number.POSITIVE_INFINITY,
-    select: (result) => result.data.image,
+  });
+
+/** The image of an upload id, as pages keep their images. */
+export function useUploadedImage(id: string | null) {
+  return useQuery({ ...imageOptions(id ?? ""), enabled: id !== null });
+}
+
+/** The images of many upload ids, by id. `loading` until the first answer, or that there is none. */
+export function useUploadedImages(ids: string[]) {
+  return useQueries({
+    queries: ids.map(imageOptions),
+    combine: (results) => ({
+      images: Object.fromEntries(
+        results.flatMap(({ data }) => (data ? [[data.id, data] as const] : [])),
+      ),
+      loading: results.some(
+        ({ isPending, fetchStatus, failureCount }) =>
+          isPending && fetchStatus === "fetching" && failureCount === 0,
+      ),
+    }),
   });
 }
 
 /** Remembers a new image, so whoever shows it by its id need not ask the API. */
 export function useRememberImage() {
   const queryClient = useQueryClient();
-  return (image: Image) =>
-    queryClient.setQueryData<GetUploadResponse>(getUploadQueryKey({ path: { id: image.id } }), {
-      ok: true,
-      message: "",
-      data: { id: image.id, purpose: "image", state: "ready", failure: null, image },
-    });
+  return (image: Image) => queryClient.setQueryData(imageOptions(image.id).queryKey, image);
 }
 
-/**
- * Several image uploads at once, e.g. into a gallery or a Markdown text, each with its progress.
- * Unmounting cancels those still running; the API deletes what was never completed.
- */
-export function useUploads() {
+/** Uploads one image and tells how it ended: the image, or why there is none; `null` if aborted. */
+function useImageUpload() {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const remember = useRememberImage();
+  return async (
+    file: File,
+    options: { signal: AbortSignal; onProgress: (progress: UploadProgress) => void },
+  ): Promise<{ image: Image } | { message: string } | null> => {
+    const refused = checkImage(file);
+    if (refused) return { message: translateError(refused) };
+    try {
+      const { image, failure } = await uploadImage(file, options);
+      if (options.signal.aborted) return null;
+      if (!image) return { message: t(`imageField.failure.${failure ?? "processing_failed"}`) };
+      remember(image);
+      return { image };
+    } catch (error) {
+      return options.signal.aborted ? null : { message: translateError(errorCode(error)) };
+    }
+  };
+}
+
+/** Image uploads for the Markdown editor, which shows and cancels them itself. */
+export function useStartUpload(): StartUpload {
+  const upload = useImageUpload();
+  return (file, { signal, onProgress, onReady, onFailed }) => {
+    void upload(file, { signal, onProgress }).then((result) => {
+      if (!result) return;
+      if ("image" in result) onReady(result.image.id);
+      else onFailed(result.message);
+    });
+  };
+}
+
+/**
+ * Several image uploads at once into a gallery, each with its progress. Unmounting cancels those
+ * still running; the API deletes what was never completed.
+ */
+export function useUploads() {
+  const upload = useImageUpload();
   const [running, setRunning] = useState<RunningUpload[]>([]);
   const controllers = useRef(new Map<string, AbortController>());
-  const ends = useRef(new Map<string, () => void>());
 
   useEffect(() => {
     const all = controllers.current;
-    const endAll = ends.current;
     return () => {
-      for (const end of endAll.values()) end();
       for (const controller of all.values()) controller.abort();
     };
   }, []);
 
-  const update = (key: string, change: Partial<RunningUpload>) =>
-    setRunning((current) =>
-      current.map((each) => (each.key === key ? { ...each, ...change } : each)),
-    );
-
-  /** Starts an upload; a refused file ends at once with its message. */
-  function start(file: File, { onCreated, onReady, onEnd }: Callbacks = {}) {
-    const refused = checkImage(file);
-    if (refused) {
-      onEnd?.(translateError(refused), null);
-      return;
-    }
+  function start(
+    file: File,
+    { onReady, onFailed }: { onReady: (image: Image) => void; onFailed: (message: string) => void },
+  ) {
     const key = crypto.randomUUID();
     const controller = new AbortController();
-    let id: string | null = null;
     controllers.current.set(key, controller);
-    // A cancel, also by unmounting, ends it as cancelled.
-    ends.current.set(key, () => onEnd?.(null, id));
     setRunning((current) => [...current, { key, file, step: "uploading", share: 0 }]);
-    const finish = () => {
-      controllers.current.delete(key);
-      ends.current.delete(key);
-      setRunning((current) => current.filter((each) => each.key !== key));
-    };
-    void uploadImage(file, {
+    void upload(file, {
       signal: controller.signal,
-      onCreated: (created) => {
-        id = created;
-        onCreated?.(created);
-      },
       onProgress: (progress) =>
-        update(
-          key,
-          progress.step === "uploading"
-            ? { step: "uploading", share: progress.share }
-            : { step: "processing" },
+        setRunning((current) =>
+          current.map((each) => (each.key === key ? { ...each, ...progress } : each)),
         ),
-    })
-      .then((upload) => {
-        finish();
-        if (upload.image) {
-          remember(upload.image);
-          onReady?.(upload.image);
-        } else {
-          onEnd?.(t(`imageField.failure.${upload.failure ?? "processing_failed"}`), id);
-        }
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        finish();
-        onEnd?.(translateError(errorCode(error)), id);
-      });
+    }).then((result) => {
+      if (!result) return;
+      controllers.current.delete(key);
+      setRunning((current) => current.filter((each) => each.key !== key));
+      if ("image" in result) onReady(result.image);
+      else onFailed(result.message);
+    });
   }
 
-  function cancel(key: string) {
-    ends.current.get(key)?.();
-    ends.current.delete(key);
-    controllers.current.get(key)?.abort();
-    controllers.current.delete(key);
-    setRunning((current) => current.filter((each) => each.key !== key));
-  }
-
-  return { running, start, cancel };
+  return { running, start };
 }

@@ -1,6 +1,5 @@
-import type { PropertyDefinition } from "@jg/content";
+import { dayOf, type PropertyDefinition } from "@jg/content";
 import t from "tap";
-import { dayOf } from "../../../src/modules/pages/day.ts";
 import { buildTestApp } from "../../helpers/app.ts";
 import { consumerHeaders } from "../../helpers/api-key.ts";
 import { DASHBOARD_ORIGIN, signedIn } from "../../helpers/auth.ts";
@@ -69,6 +68,10 @@ async function setUp(test: Test) {
     properties: [STATUS, HOURS, LOGO],
   });
 
+  const publishPage = async (id: string) => {
+    const { revision } = await data("GET", `/pages/${id}`);
+    await data("POST", `/pages/${id}/publish`, { revision });
+  };
   /** A subpage, saved with the content given and published unless told otherwise. */
   const subpage = async (
     title: string,
@@ -82,7 +85,7 @@ async function setUp(test: Test) {
       revision: page.revision,
       content: { meta: { ...page.draft.meta, ...meta }, blocks: [], properties: {}, ...rest },
     });
-    if (publish) await data("POST", `/pages/${page.id}/publish`);
+    if (publish) await publishPage(page.id);
     return saved;
   };
   /** A new draft of a page, published unless told otherwise. */
@@ -94,7 +97,7 @@ async function setUp(test: Test) {
     const page = await data("GET", `/pages/${id}`);
     update(page.draft);
     await data("PUT", `/pages/${id}/draft`, { revision: page.revision, content: page.draft });
-    if (publish) await data("POST", `/pages/${id}/publish`);
+    if (publish) await publishPage(id);
   };
   const token = async () => {
     const { url } = await data("POST", "/preview-tokens", {});
@@ -104,6 +107,7 @@ async function setUp(test: Test) {
     app,
     storage,
     call,
+    publishPage,
     data,
     resolve,
     resolveResponse,
@@ -119,7 +123,7 @@ async function setUp(test: Test) {
 const titles = (list: { title: string }[]) => list.map(({ title }) => title);
 
 t.test("an overview, a subpage and a singleton resolve in both languages", async (t) => {
-  const { data, resolve, image, projects, subpage } = await setUp(t);
+  const { data, resolve, image, projects, subpage, publishPage } = await setUp(t);
   const cover = await image();
   const logo = await image();
   const og = await image();
@@ -228,7 +232,7 @@ t.test("an overview, a subpage and a singleton resolve in both languages", async
   });
   await data("PATCH", `/collections/${about.id}`, { visible: true });
   t.match(await resolve("/ueber-mich"), { kind: "not_found" }, "the singleton is not published");
-  await data("POST", `/pages/${about.pageId}/publish`);
+  await publishPage(about.pageId);
   t.match(await resolve("/en/about"), {
     kind: "singleton",
     alternates: { de: "/ueber-mich", en: "/en/about" },
@@ -238,7 +242,7 @@ t.test("an overview, a subpage and a singleton resolve in both languages", async
 });
 
 t.test("paths that lead nowhere are not_found, with the navigation", async (t) => {
-  const { data, resolve, resolveResponse, projects, subpage } = await setUp(t);
+  const { data, resolve, resolveResponse, projects, subpage, publishPage } = await setUp(t);
   await subpage("Personal v2");
   const about = await data("POST", "/collections", {
     type: "singleton",
@@ -246,7 +250,7 @@ t.test("paths that lead nowhere are not_found, with the navigation", async (t) =
     slug: both("ueber-mich", "about"),
   });
   await data("PATCH", `/collections/${about.id}`, { visible: true });
-  await data("POST", `/pages/${about.pageId}/publish`);
+  await publishPage(about.pageId);
   for (const path of [
     "/",
     "/en",
@@ -270,7 +274,7 @@ t.test("paths that lead nowhere are not_found, with the navigation", async (t) =
 });
 
 t.test("old slugs redirect straight to where a page is now", async (t) => {
-  const { data, resolve, projects, subpage, change } = await setUp(t);
+  const { data, resolve, projects, subpage, change, publishPage } = await setUp(t);
   const page = await subpage("Alt");
   await change(page.id, (content) => (content.meta.slug = both("mitte", "middle")));
   await change(page.id, (content) => (content.meta.slug = both("neu", "new")));
@@ -303,7 +307,7 @@ t.test("old slugs redirect straight to where a page is now", async (t) => {
     slug: both("ueber-mich", "about"),
   });
   await data("PATCH", `/collections/${about.id}`, { visible: true });
-  await data("POST", `/pages/${about.pageId}/publish`);
+  await publishPage(about.pageId);
   await data("PATCH", `/collections/${about.id}`, { slug: both("ich", "me") });
   t.same(await resolve("/ueber-mich"), { kind: "redirect", location: "/ich" });
   t.match(await resolve("/ueber-mich/etwas"), { kind: "not_found" });
@@ -347,7 +351,7 @@ t.test(
 );
 
 t.test("the sitemap lists published singletons", async (t) => {
-  const { app, data, consumer, projects } = await setUp(t);
+  const { app, data, consumer, projects, publishPage } = await setUp(t);
   await data("PATCH", `/collections/${projects.id}`, { visible: false });
   const about = await data("POST", "/collections", {
     type: "singleton",
@@ -358,7 +362,7 @@ t.test("the sitemap lists published singletons", async (t) => {
   const sitemap = async () =>
     (await app.inject({ url: "/public/v1/sitemap", headers: consumer })).json().data.entries;
   t.same(await sitemap(), []);
-  await data("POST", `/pages/${about.pageId}/publish`);
+  await publishPage(about.pageId);
   t.match(await sitemap(), [{ alternates: both("/ueber-mich", "/en/about") }]);
 });
 
@@ -535,7 +539,9 @@ t.test("a preview token links the website and expires with Redis", async (t) => 
   t.equal(new URL((await data("POST", "/preview-tokens", {})).url).searchParams.get("path"), "/");
   t.equal((await call("POST", "/preview-tokens", { path: "https://evil.test" })).statusCode, 400);
 
-  const keys = await app.redis.keys("*preview-token:*");
+  // Only this test's: the development API may have tokens in the same Redis.
+  const stored = () => app.redis.keys(`${app.redis.options.keyPrefix}preview-token:*`);
+  const keys = await stored();
   t.equal(keys.length, 2, "only hashes are stored");
   t.notOk(keys.some((key) => key.includes(url.searchParams.get("token")!)));
   const ttl = await app.redis.ttl(keys[0]!.slice(keys[0]!.indexOf("preview-token:")));
@@ -544,7 +550,7 @@ t.test("a preview token links the website and expires with Redis", async (t) => 
   const expiring = await token();
   t.match(await app.preview.verify(expiring), { expiresAt: Date });
   t.equal(await app.preview.verify(undefined), null);
-  for (const key of await app.redis.keys("*preview-token:*")) {
+  for (const key of await stored()) {
     await app.redis.del(key.slice(key.indexOf("preview-token:")));
   }
   await t.rejects(app.preview.verify(expiring), { code: "preview_token_invalid" });

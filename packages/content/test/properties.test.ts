@@ -5,7 +5,9 @@ import {
   type PropertyDefinition,
   PropertyDefinitionSchema,
   PropertyDefinitionsSchema,
+  dayOf,
   displayProperty,
+  formatDay,
   propertyUploads,
   propertyValuesSchema,
   pruneValues,
@@ -163,4 +165,12 @@ test("values appear in the page's language", () => {
   assert.equal(displayProperty(logo, UPLOAD, "de"), null);
   assert.equal(displayProperty(note, null, "de"), null);
   assert.equal(displayProperty(note, undefined, "de"), null);
+});
+
+test("a day is the German one, and a year still being typed stays as it is", () => {
+  assert.equal(dayOf(new Date("2026-12-24T23:16:00Z")), "2026-12-25", "00:16 in winter");
+  assert.equal(dayOf(new Date("2026-12-24T22:59:00Z")), "2026-12-24", "23:59 in winter");
+  assert.equal(dayOf(new Date("2026-07-01T22:30:00Z")), "2026-07-02", "00:30 in summer");
+  assert.equal(formatDay("2026-12-25", "de"), "25.12.2026");
+  assert.equal(formatDay("20266-12-25", "de"), "20266-12-25");
 });

@@ -37,7 +37,8 @@ export function createQueryClient({ onUnauthorized }: { onUnauthorized: () => vo
         staleTime: 30_000,
       },
       // Writes are not idempotent: repeating one could, for example, create a record twice.
-      mutations: { retry: false },
+      // Without network they fail at once; by default they would wait and run much later.
+      mutations: { retry: false, networkMode: "always" },
     },
   });
 }

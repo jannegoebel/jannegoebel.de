@@ -189,6 +189,17 @@ export function createUploadsService({
       return toUpload(await find(id));
     },
 
+    /** The uploads with these ids, each once and in their order; unknown ones are left out. */
+    async list(ids: readonly string[]): Promise<Upload[]> {
+      const objectIds = [...new Set(ids)].flatMap((id) => parseId(id) ?? []);
+      const uploads = objectIds.length > 0 ? await repository.findByIds(objectIds) : [];
+      const byId = new Map(uploads.map((upload) => [upload._id.toHexString(), upload]));
+      return objectIds.flatMap((id) => {
+        const upload = byId.get(id.toHexString());
+        return upload ? [toUpload(upload)] : [];
+      });
+    },
+
     /** Checks that the announced file arrived and queues it; completing again changes nothing. */
     async complete(id: string): Promise<Upload> {
       const upload = await find(id);

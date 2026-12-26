@@ -4,6 +4,12 @@
     "description": "Lade die Seite neu. Hilft das nicht, versuch es später noch einmal.",
     "retry": "Neu laden"
   },
+  "onDemand": {
+    "dialog": "Der Dialog ließ sich nicht öffnen. Prüfe die Verbindung oder lade die Seite neu.",
+    "editor": "Der Editor ließ sich nicht laden. Der Text lässt sich trotzdem bearbeiten.",
+    "preview": "Die Vorschau ließ sich nicht laden. Prüfe die Verbindung oder lade die Seite neu.",
+    "retry": "Erneut versuchen"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr).",
@@ -156,6 +162,8 @@
       "invalid_value": "Diese Auswahl gibt es nicht.",
       "other": "Bitte prüfe diese Eingabe.",
       "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen.",
+      "invalid_url": "Die Adresse ist unvollständig.",
+      "invalid_slug": "Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
       "image_alt_missing": "Ein Bild im Text hat keinen Alt-Text."
     }
   },
@@ -467,7 +475,8 @@
     "tabs": {
       "general": "Allgemein",
       "properties": "Eigenschaften",
-      "list": "Liste"
+      "list": "Liste",
+      "templates": "Vorlagen"
     },
     "description": "Beschreibung",
     "descriptionText": "Intro der Übersicht, Markdown.",
@@ -650,18 +659,27 @@
     "editor": {
       "tabs": {
         "content": "Inhalt",
-        "settings": "Einstellungen"
+        "settings": "Einstellungen",
+        "preview": "Vorschau"
       },
       "unsaved": "Nicht gespeichert",
+      "reasonOffline": "Kein Netz",
+      "reasonServer": "Fehler",
+      "reasonInvalid_one": "{{count}} Feld ungültig",
+      "reasonInvalid_other": "{{count}} Felder ungültig",
+      "offlineTitle": "Keine Verbindung",
+      "failedTitle": "Speichern klappt gerade nicht",
+      "keptHere": "Deine Änderungen sind in diesem Browser gesichert.",
+      "nextAttempt": "Nächster Versuch in {{seconds}} s.",
+      "tryNow": "Jetzt versuchen",
+      "invalidTitle_one": "Ein Feld passt noch nicht",
+      "invalidTitle_other": "{{count}} Felder passen noch nicht",
+      "invalidText": "Gespeichert wird, sobald alles passt.",
       "saved": "Gespeichert",
-      "saving": "Wird gespeichert",
-      "save": "Speichern",
+      "saving": "Speichert …",
       "publish": "Veröffentlichen",
       "more": "Weitere Aktionen",
       "collectionSettings": "Einstellungen der Collection",
-      "savedToast": "Gespeichert",
-      "savedText": "Der Entwurf ist gesichert. Die Website zeigt weiter den veröffentlichten Stand.",
-      "savedTextDraft": "Der Entwurf ist gesichert. Auf der Website erscheint er erst nach dem Veröffentlichen.",
       "publishedToast": "Veröffentlicht",
       "publishedText": "{{title}} ist jetzt online.",
       "discard": "Verwerfen",
@@ -669,11 +687,11 @@
       "discardText": "Der Entwurf wird auf den veröffentlichten Stand vom {{date}} zurückgesetzt. Ungespeicherte und gespeicherte Änderungen gehen verloren.",
       "discarded": "Entwurf verworfen",
       "conflictTitle": "Woanders geändert",
-      "conflictText": "Diese Seite wurde in einem anderen Tab gespeichert. Dein Stand ist nicht gespeichert; kopiere, was du behalten willst, und lade dann neu.",
+      "conflictText": "Diese Seite wurde in einem anderen Tab gespeichert. Deine letzten Änderungen sind nicht gespeichert; kopiere, was du behalten willst, und lade dann neu.",
       "reload": "Neu laden",
-      "backupTitle": "Ungespeicherte Änderungen von {{time}}",
+      "backupTitle": "Ungespeicherte Änderungen · {{time}}",
       "backupText": "Dieser Browser hat einen Stand, der nicht gespeichert wurde.",
-      "backupOutdated": "Dieser Browser hat einen Stand, der nicht gespeichert wurde. Die Seite wurde seitdem woanders gespeichert; wer ihn wiederherstellt und speichert, ersetzt diesen Stand.",
+      "backupOutdated": "Dieser Browser hat einen Stand, der nicht gespeichert wurde. Die Seite wurde seitdem woanders gespeichert; wer ihn wiederherstellt, ersetzt diesen Stand.",
       "restore": "Wiederherstellen",
       "dropBackup": "Verwerfen",
       "leaveQuestion": "Seite verlassen?",
@@ -701,8 +719,7 @@
         "image_alt": "Bild ohne Alt-Text"
       },
       "noBlocks": "Noch keine Blocks",
-      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr.",
-      "blockOf": "Block {{number}} von {{count}}"
+      "noBlocksText": "Ein Block ist ein Abschnitt der Seite: Text, Bild, Galerie und mehr."
     },
     "settings": {
       "meta": "Metadaten",
@@ -729,24 +746,89 @@
       "ogImage": "OG-Bild",
       "ogImageText": "Leer: Titelbild. Wird auf 1200 × 630 zugeschnitten.",
       "ogImageTextSingleton": "Wird auf 1200 × 630 zugeschnitten."
+    },
+    "preview": {
+      "title": "Vorschau",
+      "device": "Gerät",
+      "frame": "Vorschau der Seite auf {{device}}",
+      "failed": "Dieser Stand lässt sich gerade nicht anzeigen. Der Editor funktioniert weiter."
+    },
+    "versions": {
+      "title": "Versionen",
+      "close": "Versionen schließen",
+      "backToList": "Zurück zur Liste",
+      "text": "Die letzten 20 Veröffentlichungen. Eine wählen, um sie in der Vorschau zu sehen.",
+      "draft": "Entwurf",
+      "draftUnpublished": "{{time}} · nicht veröffentlicht",
+      "draftSame": "{{time}} · wie veröffentlicht",
+      "blocks_one": "{{count}} Block",
+      "blocks_other": "{{count}} Blocks",
+      "first": "Erste Version",
+      "unchanged": "ohne Änderung",
+      "changes": {
+        "title": "Titel",
+        "blocks": "Blocks",
+        "properties": "Eigenschaften",
+        "settings": "Einstellungen"
+      },
+      "emptyTitle": "Noch keine Version",
+      "emptyText": "Jede Veröffentlichung kommt als Version hierher.",
+      "viewing": "Version vom {{date}}",
+      "restore": "Als Entwurf wiederherstellen",
+      "back": "Zurück zum Entwurf",
+      "restoreQuestion": "Version wiederherstellen?",
+      "restoreReplaces": "Der Entwurf wird durch die Version vom {{date}} ersetzt.",
+      "restoreLoses": "Unveröffentlichte Änderungen gehen verloren.",
+      "restoreAddress": "Die Adresse bleibt {{path}}, und die Website ändert sich erst mit dem Veröffentlichen.",
+      "restoreLater": "Die Website ändert sich erst mit dem Veröffentlichen.",
+      "restored": "Version vom {{date}} wiederhergestellt"
     }
+  },
+  "templates": {
+    "text": "Womit eine neue Unterseite beginnt. Änderungen gelten für neue Unterseiten, bestehende bleiben, wie sie sind.",
+    "add": "Vorlage",
+    "create": "Vorlage anlegen",
+    "emptyTitle": "Noch keine Vorlagen",
+    "emptyText": "Eine Vorlage füllt neue Unterseiten mit Blocks. Du kannst auch eine Unterseite als Vorlage speichern.",
+    "changedOn": "geändert am {{date}}",
+    "actionsFor": "Aktionen für {{name}}",
+    "name": "Name",
+    "nameMissing": "Gib der Vorlage einen Namen.",
+    "rename": "Umbenennen",
+    "renameTitle": "Vorlage umbenennen",
+    "duplicate": "Duplizieren",
+    "copyName": "{{name}} (Kopie)",
+    "duplicated": "„{{name}}“ angelegt",
+    "delete": "Löschen",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "Unterseiten, die daraus entstanden sind, bleiben. Das lässt sich nicht rückgängig machen.",
+    "deleted": "„{{name}}“ gelöscht",
+    "open": "Öffnen",
+    "back": "Zurück zu den Vorlagen",
+    "save": "Speichern",
+    "saveAs": "Als Vorlage speichern",
+    "saveAsText_one": "Kopiert den Block dieser Seite. Spätere Änderungen an der Seite ändern die Vorlage nicht.",
+    "saveAsText_other": "Kopiert die {{count}} Blocks dieser Seite. Spätere Änderungen an der Seite ändern die Vorlage nicht.",
+    "saveAsAction": "Vorlage speichern",
+    "savedAs": "Vorlage gespeichert",
+    "leaveQuestion": "Vorlage verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
   },
   "markdownField": {
     "insertImage": "Bild einfügen",
-    "hint": "Markdown · Alt-Text in die eckigen Klammern",
-    "atCursor": "Platzhalter an der Cursor-Position"
+    "hint": "Auch per Drag-and-drop oder Einfügen",
+    "cancelUpload": "Upload von {{name}} abbrechen",
+    "dismiss": "Hinweis zu {{name}} schließen"
   },
   "blocks": {
     "add": "Block",
     "addTo": "Block in {{column}}",
     "named": "{{type}}, Block {{number}}",
     "inColumn": "{{type}}, Block {{number}} in {{column}}",
-    "up": "Nach oben: {{name}}",
-    "down": "Nach unten: {{name}}",
-    "duplicate": "Duplizieren: {{name}}",
-    "remove": "Löschen: {{name}}",
+    "duplicate": "Duplizieren",
+    "remove": "Löschen",
     "removed": "{{type}} gelöscht",
-    "imageAltMissing": "Ein Bild hat keinen Alt-Text",
+    "imageAltMissing": "Ein Bild hat keinen Alt-Text. Schreib ihn in die eckigen Klammern.",
     "images_one": "{{count}} Bild",
     "images_other": "{{count}} Bilder",
     "fields": {
@@ -827,7 +909,25 @@
       "removeHead": "Kopfzeile entfernen"
     },
     "column": "Spalte {{number}}",
-    "emptyColumn": "Noch leer.",
-    "columnsText": "Ein Block einer Spalte öffnet sein Formular darunter. Spalten in Spalten gibt es nicht."
+    "emptyColumn": "Leer. Block hierher ziehen",
+    "actions": "Aktionen für {{name}}",
+    "duplicated": "{{type}} dupliziert",
+    "moveInto": "In {{column}} verschieben",
+    "moveIntoOf": "In Block {{number}}, {{column}}",
+    "moveOut": "Aus den Spalten",
+    "count_one": "{{count}} Block",
+    "count_other": "{{count}} Blocks",
+    "tooMany": "Höchstens {{count}} Blocks.",
+    "columnCount_one": "{{count}} Spalte",
+    "columnCount_other": "{{count}} Spalten",
+    "rowCount_one": "{{count}} Zeile",
+    "rowCount_other": "{{count}} Zeilen",
+    "propertyMissing": "Eigenschaft gelöscht",
+    "dropHere": "Hier ablegen",
+    "columnFull": "{{column}} · voll",
+    "page": "der Seite",
+    "over": "{{name}} in {{list}} auf Position {{position}} von {{count}}.",
+    "dropped": "{{name}} in {{list}} abgelegt auf Position {{position}} von {{count}}.",
+    "tooManyToMerge": "Zwei Spalten gehen erst, wenn die zweite und dritte zusammen höchstens {{count}} Blocks haben."
   }
 }

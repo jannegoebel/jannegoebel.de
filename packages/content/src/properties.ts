@@ -149,14 +149,25 @@ export type PropertyDisplay = z.infer<typeof PropertyDisplaySchema>;
 const LOCALES: Record<Language, string> = { de: "de-DE", en: "en-US" };
 const YES_NO: Record<Language, [string, string]> = { de: ["ja", "nein"], en: ["yes", "no"] };
 
-/** A day in the page's language: `19.12.2026`, `12/19/2026`. */
+/** Days are German ones: a page published at 00:30 in Berlin carries that day, not the one before. */
+const DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" });
+
+/** `2026-12-25` for a moment of that day in Berlin. */
+export const dayOf = (date: Date): string => DAY.format(date);
+
+/**
+ * A day in the page's language: `19.12.2026`, `12/19/2026`. A draft being typed may hold a year
+ * that is none (`20266-12-19`): it stays as it is.
+ */
 export function formatDay(day: string, language: Language): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return day;
   return new Intl.DateTimeFormat(LOCALES[language], {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${day}T00:00:00Z`));
+  }).format(date);
 }
 
 /**

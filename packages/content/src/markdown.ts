@@ -7,7 +7,7 @@ import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
-import { unified } from "unified";
+import { type Processor, unified } from "unified";
 import { SKIP, visit } from "unist-util-visit";
 import { z } from "zod";
 import { createAnchors } from "./anchors.ts";
@@ -58,7 +58,16 @@ export function localizedMarkdown(options: { required?: boolean } = {}) {
 }
 
 function parser() {
-  return unified().use(remarkParse).use(remarkGfm);
+  return unified().use(remarkParse).use(remarkGfm).use(remarkNoIndentedCode);
+}
+
+/**
+ * Four spaces do not make code, only fences do: pasted text often has them by accident, and a table
+ * would lose its header to a code block. The editor in the dashboard leaves it out as well.
+ */
+function remarkNoIndentedCode(this: Processor) {
+  const data = this.data();
+  (data.micromarkExtensions ??= []).push({ disable: { null: ["codeIndented"] } });
 }
 
 /**
@@ -95,9 +104,7 @@ export function markdownUploads(source: string): string[] {
 export function renderMarkdown(source: string, options: RenderOptions): string {
   const footnotes = FOOTNOTES[options.language];
   const idPrefix = options.idPrefix ?? "user-content-";
-  const file = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
+  const file = parser()
     .use(remarkDemoteHeadings)
     .use(remarkRehype, {
       clobberPrefix: idPrefix,

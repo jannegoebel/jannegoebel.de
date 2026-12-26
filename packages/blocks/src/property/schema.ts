@@ -1,4 +1,9 @@
-import { displayProperty, LocalIdSchema, PropertyDisplaySchema } from "@jg/content";
+import {
+  displayProperty,
+  LocalIdSchema,
+  type PropertyDisplay,
+  PropertyDisplaySchema,
+} from "@jg/content";
 import { z } from "zod";
 import type { ResolveContext } from "../common.ts";
 
@@ -18,15 +23,17 @@ export const ResolvedPropertyBlockSchema = z.object({
 });
 export type ResolvedPropertyBlock = z.infer<typeof ResolvedPropertyBlockSchema>;
 
-/** Nothing when the property is gone, has no value, or is an image. */
+/** Nothing when the property is gone, has no value, or is an image; in a template its name. */
 export function resolveProperty(
   block: PropertyBlock,
   context: ResolveContext,
 ): ResolvedPropertyBlock | null {
   const definition = context.properties?.definitions.find(({ id }) => id === block.property);
-  if (!definition) return null;
-  const value = context.properties!.values[definition.id];
-  const display = displayProperty(definition, value, context.language);
+  if (!definition || definition.type === "image") return null;
+  const { values } = context.properties!;
+  const display: PropertyDisplay | null = values
+    ? displayProperty(definition, values[definition.id], context.language)
+    : { kind: "text", text: "" };
   if (!display) return null;
   return { id: block.id, type: "property", name: definition.name[context.language], display };
 }

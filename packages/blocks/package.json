@@ -10,7 +10,9 @@
     "./button": "./src/button.ts",
     "./schema": "./src/schema.ts",
     "./registry": "./src/registry.ts",
+    "./page": "./src/page/resolve.ts",
     "./render": "./src/render.tsx",
+    "./carousel": "./src/gallery/carousel.ts",
     "./blocks.css": "./src/blocks.css"
   },
   "scripts": {

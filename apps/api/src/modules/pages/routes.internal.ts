@@ -7,6 +7,7 @@ import { UploadError } from "../uploads/errors.ts";
 import { PageError } from "./errors.ts";
 import {
   DraftInputSchema,
+  DraftRevisionSchema,
   IdParamsSchema,
   NewSubpageSchema,
   PageOrderSchema,
@@ -146,14 +147,19 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Pages"],
         summary: "Publish the draft and keep it as a version; needs both languages",
         params: IdParamsSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("page_incomplete", "slug_taken")),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "page_incomplete", "slug_taken"),
+          ),
         },
       },
     },
     async (request) => {
-      const { page, changed } = await app.pages.publish(request.params.id);
+      const { page, changed } = await app.pages.publish(request.params.id, request.body.revision);
       if (changed) await audit("page.published")(request);
       return success(page, changed ? "page_published" : "page_unchanged");
     },
@@ -168,13 +174,19 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Pages"],
         summary: "Set the draft back to what the website shows",
         params: IdParamsSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("page_not_published")),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "page_not_published"),
+          ),
         },
       },
     },
-    async (request) => success(await app.pages.discard(request.params.id), "draft_discarded"),
+    async (request) =>
+      success(await app.pages.discard(request.params.id, request.body.revision), "draft_discarded"),
   );
 
   app.post(
@@ -232,7 +244,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         operationId: "listVersions",
         tags: ["Pages"],
-        summary: "The page's last 20 publications, newest first",
+        summary: "The page's last 20 publications with what each changed, newest first",
         params: IdParamsSchema,
         response: {
           200: ResultSchemaOf(z.array(VersionSummarySchema)),
@@ -269,16 +281,24 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         operationId: "restoreVersion",
         tags: ["Pages"],
-        summary: "Make a version the draft; the website changes with the next publication",
+        summary:
+          "Make a version the draft, all but its slug; the website changes when it is published",
         params: VersionParamsSchema,
+        body: DraftRevisionSchema,
         response: {
           200: ResultSchemaOf(PageSchema),
-          ...errorResponses(write, pageNotFound, PageError.only("version_not_found"), uploadErrors),
+          ...errorResponses(
+            write,
+            pageNotFound,
+            PageError.only("page_conflict", "version_not_found"),
+            uploadErrors,
+          ),
         },
       },
     },
     async (request) => {
-      const page = await app.pages.restore(request.params.id, request.params.versionId);
+      const { id, versionId } = request.params;
+      const page = await app.pages.restore(id, versionId, request.body.revision);
       await audit("page.restored")(request);
       return success(page, "version_restored");
     },
@@ -333,12 +353,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         body: TemplateInputSchema,
         response: {
           200: ResultSchemaOf(TemplateSchema),
-          ...errorResponses(
-            write,
-            collectionErrors,
-            PageError.only("property_not_found"),
-            uploadErrors,
-          ),
+          ...errorResponses(write, collectionErrors, uploadErrors),
         },
       },
     },
@@ -358,11 +373,7 @@ export const pagesInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         body: TemplateInputSchema,
         response: {
           200: ResultSchemaOf(TemplateSchema),
-          ...errorResponses(
-            write,
-            PageError.only("template_not_found", "property_not_found"),
-            uploadErrors,
-          ),
+          ...errorResponses(write, PageError.only("template_not_found"), uploadErrors),
         },
       },
     },

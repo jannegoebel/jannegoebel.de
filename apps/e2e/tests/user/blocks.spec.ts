@@ -1,7 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { addBlock, block, blockAction, openBlock, pickUp } from "../../src/blocks.ts";
 import { PHOTO } from "../../src/dev-image.ts";
 import { onEveryDevice } from "../../src/devices.ts";
+import { save } from "../../src/editor.ts";
 import { API_URL, DASHBOARD_URL } from "../../src/environment.ts";
+import { markdownIn } from "../../src/markdown.ts";
 
 // The block forms of a page: each of the nine types, moving, duplicating, deleting with undo,
 // images in Markdown, and missing translations inside blocks, down to a column's block and a
@@ -18,7 +21,6 @@ async function api(page: Page, method: "post" | "put", path: string, data?: obje
 }
 
 const photo = (name: string) => ({ name, mimeType: "image/jpeg", buffer: PHOTO });
-const block = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
 const textbox = (scope: Page | ReturnType<Page["locator"]>, name: string) =>
   scope.getByRole("textbox", { name, exact: true });
 const languageTab = (page: Page, name: string, language: "DE" | "EN") =>
@@ -26,14 +28,6 @@ const languageTab = (page: Page, name: string, language: "DE" | "EN") =>
     .getByRole("tablist", { name: `${name}: Sprache` })
     .first()
     .getByRole("tab", { name: language });
-
-async function addBlock(page: Page, type: string) {
-  await page.getByRole("button", { name: "Block", exact: true }).click();
-  const menu = page.getByRole("menu", { name: "Block", exact: true });
-  await menu.getByRole("menuitem", { name: type, exact: true }).click();
-  // Closed for good: while it fades out, its items would answer for the next menu's too.
-  await expect(menu).toBeHidden();
-}
 
 test("blocks: the nine forms, moving and deleting, missing translations inside blocks", async ({
   page,
@@ -70,13 +64,10 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await expect(markdown).toBeFocused();
     await textbox(markdown, "Inhalt").fill("Personal v2 ist die zweite Version meiner Website.");
     await markdown.locator('input[type="file"]').setInputFiles(photo("architektur.jpg"));
-    await expect(textbox(markdown, "Inhalt")).toHaveValue(UPLOAD_IN_TEXT);
-    await expect(textbox(markdown, "Inhalt")).toHaveValue(
+    await expect(textbox(markdown, "Inhalt")).toHaveText(UPLOAD_IN_TEXT, { timeout: 20_000 });
+    expect(await markdownIn(textbox(markdown, "Inhalt"))).toMatch(
       /^Personal v2 ist die zweite Version meiner Website\.\n\n!\[\]\(upload:/,
     );
-    await expect(markdown.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
     const warning = page.getByRole("alert").filter({ hasText: "Englische Fassung unvollständig" });
     await expect(warning).toContainText("1 Feld fehlt: Block 1.");
 
@@ -179,34 +170,31 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await divider.getByRole("button", { name: "L", exact: true }).click();
 
     // Duplicate, move, delete and bring back.
-    await divider.getByRole("button", { name: "Duplizieren: Trenner/Abstand, Block 8" }).click();
+    await blockAction(page, "Trenner/Abstand, Block 8", "Duplizieren");
     await expect(block(page, "Trenner/Abstand, Block 9")).toBeFocused();
-    await block(page, "Trenner/Abstand, Block 9")
-      .getByRole("button", { name: "Löschen: Trenner/Abstand, Block 9" })
-      .click();
+    await blockAction(page, "Trenner/Abstand, Block 9", "Löschen");
     await expect(block(page, "Trenner/Abstand, Block 9")).toHaveCount(0);
-    await table.getByRole("button", { name: "Löschen: Tabelle, Block 5" }).click();
+    await expect(divider).toBeFocused();
+    await blockAction(page, "Tabelle, Block 5", "Löschen");
     await expect(page.getByRole("group", { name: /^Tabelle/ })).toHaveCount(0);
     await page
       .getByRole("listitem")
       .filter({ hasText: "Tabelle gelöscht" })
       .getByRole("button", { name: "Rückgängig" })
       .click();
-    await expect(textbox(block(page, "Tabelle, Block 5"), "Kopf, Spalte 1")).toHaveValue("Bereich");
-    await heading.getByRole("button", { name: "Nach oben: Überschrift, Block 2" }).click();
+    await openBlock(page, "Tabelle, Block 5");
+    await expect(textbox(table, "Kopf, Spalte 1")).toHaveValue("Bereich");
+    await pickUp(page, "Überschrift, Block 2");
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByText("Überschrift, Block 2 auf Position 1 von 8.")).toBeAttached();
+    await page.keyboard.press("Space");
     await expect(block(page, "Überschrift, Block 1")).toBeVisible();
     await expect(block(page, "Markdown, Block 2")).toBeVisible();
-    await expect(
-      block(page, "Überschrift, Block 1").getByRole("button", {
-        name: "Nach oben: Überschrift, Block 1",
-      }),
-    ).toBeDisabled();
 
     // Saved; publishing names what is missing inside the blocks.
-    await page.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(page.locator('[data-slot="save-status"]')).toHaveText("Gespeichert");
+    await save(page);
     await expect(warning).toContainText("2 Felder fehlen: Block 2, Block 3.");
-    await onEveryDevice(page, "dashboard-page-blocks", "Block 1 von 8");
+    await onEveryDevice(page, "dashboard-page-blocks", "8 Blocks");
     await page.getByRole("button", { name: "Veröffentlichen" }).click();
     const incomplete = page.getByRole("dialog", { name: "Noch nicht vollständig" });
     await expect(incomplete).toContainText("Block 2 · Markdown (EN)");
@@ -231,10 +219,10 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     await textbox(gallery, "Alt-Text von Bild 1").fill("Forest path");
 
     // The image in Markdown gets its alt text; English gets its text.
-    const markdownNow = block(page, "Markdown, Block 2");
+    const markdownNow = await openBlock(page, "Markdown, Block 2");
     await languageTab(page, "Inhalt", "DE").click();
     await expect(markdownNow).toContainText("Ein Bild hat keinen Alt-Text");
-    const source = await textbox(markdownNow, "Inhalt").inputValue();
+    const source = await markdownIn(textbox(markdownNow, "Inhalt"));
     await textbox(markdownNow, "Inhalt").fill(source.replace("![]", "![Architektur]"));
     await expect(markdownNow).not.toContainText("Ein Bild hat keinen Alt-Text");
     await languageTab(page, "Inhalt", "EN").click();
@@ -265,16 +253,13 @@ test("blocks: the nine forms, moving and deleting, missing translations inside b
     const description = textbox(page, "Beschreibung");
     await description.fill("Was ich baue.");
     await page.locator('input[type="file"]').last().setInputFiles(photo("cover.jpg"));
-    await expect(description).toHaveValue(UPLOAD_IN_TEXT);
-    await expect(page.getByText("Platzhalter an der Cursor-Position")).toBeHidden({
-      timeout: 20_000,
-    });
+    await expect(description).toHaveText(UPLOAD_IN_TEXT, { timeout: 20_000 });
     await languageTab(page, "Beschreibung", "EN").click();
     await description.fill("What I build.");
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Ein Bild im Text hat keinen Alt-Text.")).toBeVisible();
     await languageTab(page, "Beschreibung", "DE").click();
-    await description.fill((await description.inputValue()).replace("![]", "![Werkstatt]"));
+    await description.fill((await markdownIn(description)).replace("![]", "![Werkstatt]"));
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByText("Gespeichert").first()).toBeVisible();
   } finally {

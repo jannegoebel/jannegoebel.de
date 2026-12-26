@@ -190,7 +190,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Pflicht zum Veröffentlichen: das Bild eines Bild-Blocks, dazu die Felder aus den Entscheidungen. `required()` in `packages/content` gilt dafür für jedes Feld, nicht nur für Text, und auch innerhalb von `.optional()`
   - Link-Buttons erlauben `https`, `http`, `mailto` und Pfade der Website (`/kontakt`); `//host`, `javascript:` und relative Pfade ohne `/` nicht
   - Eigenschaften zeigt `displayProperty` (in `packages/content`): Auswahl als Status, URL als Link, Datum, Zahl, Ja/Nein und Text als `name wert` in der Seitensprache. `PropertyValue` rendert das, auch für Kacheln und Kopf der Unterseite
-  - Die Galerie verlinkt jedes Bild auf seine größte Variante (`data-lightbox`); die Buttons des Karussells sind `hidden`, bis das Skript der Website sie zeigt (W3)
+  - Die Galerie verlinkt jedes Bild auf seine größte Variante (`data-lightbox`); das Karussell blättert mit einem Skript (W3; seit [Phase 4](4-page-editor.md) `@jg/blocks/carousel`)
   - Das HTML aus Markdown bekommt sein Aussehen aus `@jg/blocks/blocks.css` (`.jg-prose`). Die Button-Klassen liegen jetzt in `@jg/blocks/button`; `apps/web/src/lib/button.ts` reicht sie durch
   - `/dev/blocks` gibt es nur in `astro dev`, mit `?lang=en` auf Englisch; das Beispielbild ist das Avatar der Website
 
@@ -311,7 +311,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Karten zeigen Status und Text, aber keine URL-Eigenschaft: Ein Link in der Kachel, die selbst ein Link ist, ist kein gültiges HTML. Kacheln und Logos zeigen beim Laden keine Farbe, weil sie bei `contain` neben dem Bild stünde
   - Streifen: 5 pro Seite, ab 2xl 10; leere Streifen füllen die letzte Seite. Die Box ist so breit wie eine Seite eingeklappter Streifen und wächst mit dem aufgeklappten mit, damit die Reihe zentriert bleibt. `src/scripts/strips.ts` zeigt die Chevrons, blättert um eine Seite und sagt „Seite 2 von 2“; ohne JavaScript scrollt die Box
   - Dafür liefert `PublicCard` jetzt auch `cover` und `logo` einzeln (die Streifen zeigen beide); `image` bleibt das Bild der Kachel
-  - Galerie: `src/scripts/gallery.ts` öffnet die Lightbox (`<dialog>`, nur auf Seiten mit Galerie) mit Zähler, Bildunterschrift, Pfeiltasten, Wischen und ohne Umlauf; Escape, „Schließen“ oder ein Klick neben das Bild schließt, der Fokus geht zurück aufs Bild. Karussells bekommen ihre Buttons
+  - Galerie: `src/scripts/gallery.ts` öffnet die Lightbox (`<dialog>`, nur auf Seiten mit Galerie) mit Zähler, Bildunterschrift, Pfeiltasten, Wischen und ohne Umlauf; Escape, „Schließen“ oder ein Klick neben das Bild schließt, der Fokus geht zurück aufs Bild. Karussells blättern
   - Titel aus dem Inhalt behalten im Kopf der Unterseite und beim Singleton ihre Schreibweise; Kacheln und Streifen sind wie im Design klein
   - `SIGNAL_DOT` kommt aus `@jg/blocks/render`, damit Filter und Status dieselben Farben haben
   - Behoben aus W2: Das versteckte Label „Home“ (`sr-only`, also absolut positioniert) bezog sich auf den Viewport und verbreiterte auf dem Telefon die Seite, sobald die Navigation scrollte; der Header ist jetzt `relative`
@@ -327,7 +327,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - `/sitemap.xml`: Home und die Einträge von `GET /public/v1/sitemap` über den Cache, jede Seite einmal pro Sprache mit beiden Sprachen und `x-default` als `xhtml:link`. Modul-Tabs kommen mit ihren Modulen dazu, solange sie 404 antworten, fehlen sie. Ohne API und Cache 503. `/robots.txt` sperrt `/preview` und `/dev/` und nennt die Sitemap
   - Bewusst nicht: ein Vorschaubild für Home und Übersichten (es gibt keins in 1200 × 630), JSON-LD für Singletons, `sameAs` vor dem Kontakt-Modul (Phase 5). `og:title` ist der Seitentitel ohne „· janne göbel“, der steht in `og:site_name`
   - 301 für alte Slugs, 404 und 503 kamen mit W3; der E2E prüft sie hier mit
-  - Behoben aus A5: Der Tag einer Unterseite (Datum im Kopf, Sortierung, `datePublished`) und das Datum der Liste im Dashboard sind jetzt der Tag in Berlin (`dayOf` in `apps/api/src/modules/pages/day.ts`). Vorher war es der Tag in UTC: Was um 00:30 Uhr veröffentlicht wurde, trug den Vortag
+  - Behoben aus A5: Der Tag einer Unterseite (Datum im Kopf, Sortierung, `datePublished`) und das Datum der Liste im Dashboard sind jetzt der Tag in Berlin (`dayOf`, seit Phase 4 in `@jg/content`). Vorher war es der Tag in UTC: Was um 00:30 Uhr veröffentlicht wurde, trug den Vortag
   - E2E in `tests/user/website-pages.spec.ts`: Canonical, `hreflang`, Beschreibung, OG und Twitter einer Unterseite, JSON-LD als JSON gelesen und mit der Page verglichen, Canonical einer gefilterten Übersicht, `Person` auf Home, 301 nach einem neuen Slug (mit Query), 404 mit `noindex`, die Sitemap mit genau den veröffentlichten Pfaden beider Collections in beiden Sprachen, `robots.txt`
 
 **W5 – Draft-Modus**

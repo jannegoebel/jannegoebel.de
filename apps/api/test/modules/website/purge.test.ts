@@ -94,13 +94,16 @@ t.test("changes queue one purge after the last of them; reads and refusals none"
   const { id } = created.json().data;
   await call("GET", `/collections/${id}`);
   t.equal((await call("PATCH", `/collections/${id}`, { slug: both("en") })).statusCode, 409);
-  t.equal((await call("POST", "/pages/0123456789abcdef01234567/publish")).statusCode, 404);
+  t.equal(
+    (await call("POST", "/pages/0123456789abcdef01234567/publish", { revision: 0 })).statusCode,
+    404,
+  );
   t.same(await jobs(), [], "a hidden new collection, a read and refusals change nothing");
 
   await call("PATCH", `/collections/${id}`, { visible: true });
   const page = (await call("POST", `/collections/${id}/pages`, { title: both("Seite") })).json()
     .data;
-  await call("POST", `/pages/${page.id}/publish`);
+  await call("POST", `/pages/${page.id}/publish`, { revision: 0 });
   await call("POST", `/pages/${page.id}/unpublish`);
   const queued = await jobs();
   t.equal(queued.length, 1, "three changes, one purge");

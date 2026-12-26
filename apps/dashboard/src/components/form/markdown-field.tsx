@@ -1,25 +1,27 @@
-import type { Language, Localized } from "@jg/content/plain";
-import { ImageIcon, LoaderCircle } from "lucide-react";
-import { type ReactNode, useRef, useState } from "react";
+import { LANGUAGES, type Language, type Localized } from "@jg/content/plain";
+import { ImageIcon, RefreshCw } from "lucide-react";
+import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
+import { Textarea } from "@/components/_shadcn/ui/textarea.tsx";
 import { useEditLanguage } from "@/components/content/edit-language-context.ts";
-import { LocalizedField } from "@/components/content/localized-field.tsx";
+import { LocalizedFrame } from "@/components/content/localized-field.tsx";
+import type { MarkdownEditorHandle } from "@/components/markdown-editor/markdown-editor.tsx";
+import { onDemand } from "@/lib/on-demand.ts";
 import { IMAGE_TYPES } from "@/lib/uploads/upload-image.ts";
-import { useUploads } from "@/lib/uploads/use-uploads.ts";
-import { LocalPreview } from "./image-field.tsx";
+import { cn } from "@/lib/_shadcn/utils.ts";
+import { useStartUpload } from "@/lib/uploads/use-uploads.ts";
 
-/** Touch height below md, as every control of the design system. */
-const ACTION = "h-control-touch md:h-control-sm";
+// CodeMirror, 107 kB: only for pages that show such a field.
+const useEditorCode = onDemand(() => import("@/components/markdown-editor/markdown-editor.tsx"));
 
-/** `![…](upload:<id>)`, whatever its alt text became meanwhile. */
-const snippetOf = (id: string) => new RegExp(String.raw`!\[[^\]]*\]\(upload:${id}\)`);
+const TEXT = "type-input-mobile md:type-ui md:leading-normal";
 
 /**
- * Markdown in both languages (design system: MarkdownField): a monospace text area, below it
- * "Bild einfügen". The image goes in as `![](upload:<id>)` at the cursor as soon as the API knows
- * its id, and leaves again if the upload fails or is cancelled. Its alt text goes into the
- * brackets; without one, the language is not ready.
+ * Markdown in both languages (design system: MarkdownField): the editor, below it "Bild einfügen".
+ * An image goes into the text as `![](upload:<id>)` once it is ready. Its alt text goes into the
+ * brackets; without one, the language is not ready. If the editor's code does not load, a plain
+ * text area takes its place: only images have to wait.
  *
  * `onChange` gets an update, because an upload lands after the text may have changed.
  */
@@ -33,7 +35,6 @@ export function MarkdownField({
   warnings,
   required = false,
   checked = false,
-  rows = 8,
 }: {
   id: string;
   label: string;
@@ -44,80 +45,52 @@ export function MarkdownField({
   warnings?: Partial<Record<Language, string>>;
   required?: boolean;
   checked?: boolean;
-  rows?: number;
 }) {
   const { t } = useTranslation();
-  const { language } = useEditLanguage();
-  const area = useRef<HTMLTextAreaElement>(null);
+  const upload = useStartUpload();
+  const { code, failed, retry } = useEditorCode();
+  const editors = useRef<Partial<Record<Language, MarkdownEditorHandle | null>>>({});
   const input = useRef<HTMLInputElement>(null);
-  const uploads = useUploads();
-  const [failure, setFailure] = useState<string | null>(null);
-
-  function insert(file: File) {
-    setFailure(null);
-    // Where the cursor was when the file was chosen, in the language shown then.
-    const into = language;
-    const at = area.current?.selectionEnd ?? value[into].length;
-    uploads.start(file, {
-      onCreated: (upload) =>
-        onChange((current) => {
-          const text = current[into];
-          const cursor = Math.min(at, text.length);
-          const before = text.slice(0, cursor);
-          const after = text.slice(cursor);
-          // An image of its own paragraph, unless the text around it is empty.
-          const lead =
-            before === ""
-              ? ""
-              : before.endsWith("\n\n")
-                ? ""
-                : before.endsWith("\n")
-                  ? "\n"
-                  : "\n\n";
-          const trail =
-            after === ""
-              ? ""
-              : after.startsWith("\n\n")
-                ? ""
-                : after.startsWith("\n")
-                  ? "\n"
-                  : "\n\n";
-          return { ...current, [into]: `${before}${lead}![](upload:${upload})${trail}${after}` };
-        }),
-      onEnd: (message, upload) => {
-        if (message) setFailure(message);
-        if (upload) {
-          onChange((current) => ({
-            ...current,
-            [into]: current[into].replace(snippetOf(upload), ""),
-          }));
-        }
-      },
-    });
-  }
+  const { language } = useEditLanguage();
 
   return (
-    <LocalizedField
+    <LocalizedFrame
       id={id}
       label={label}
       value={value}
-      onChange={(next) => onChange(() => next)}
       description={description}
       errors={errors}
       warnings={warnings}
       required={required}
       checked={checked}
-      rows={rows}
-      inputRef={area}
+      onLabelClick={() =>
+        code ? editors.current[language]?.focus() : document.getElementById(id)?.focus()
+      }
       below={
-        // Not red with an invalid field: these are actions, not the problem.
-        <div className="flex flex-col gap-2 text-foreground">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        failed ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-foreground">
+            <p role="status" className="flex-[1_1_14rem] text-warning">
+              {t("onDemand.editor")}
+            </p>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className={ACTION}
+              className="h-control-touch md:h-control-sm"
+              onClick={retry}
+            >
+              <RefreshCw aria-hidden />
+              {t("onDemand.retry")}
+            </Button>
+          </div>
+        ) : (
+          // Not red with an invalid field: these are actions, not the problem.
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-foreground">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-control-touch md:h-control-sm"
               onClick={() => input.current?.click()}
             >
               <ImageIcon aria-hidden />
@@ -127,61 +100,75 @@ export function MarkdownField({
             <input
               ref={input}
               type="file"
+              multiple
               accept={IMAGE_TYPES.join(",")}
               className="sr-only"
               tabIndex={-1}
               aria-hidden
               onChange={(event) => {
-                const file = event.target.files?.[0];
+                const files = [...(event.target.files ?? [])];
                 event.target.value = "";
-                if (file) insert(file);
+                editors.current[language]?.insertImages(files);
               }}
             />
           </div>
-          {failure && (
-            <p role="alert" className="text-destructive">
-              {failure}
-            </p>
-          )}
-          {uploads.running.map((upload) => (
-            <div
-              key={upload.key}
-              className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3"
-            >
-              <div className="relative aspect-square overflow-hidden bg-muted ring-1 ring-card-ring">
-                <LocalPreview file={upload.file} />
-                {upload.step === "processing" && (
-                  <span className="absolute inset-0 grid place-items-center bg-background/60">
-                    <LoaderCircle
-                      aria-hidden
-                      className="size-4 animate-spin motion-reduce:animate-none"
-                    />
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className="font-medium">
-                  {upload.step === "uploading"
-                    ? t("imageField.uploadingShare", { share: Math.round(upload.share * 100) })
-                    : t("imageField.processing")}
-                </p>
-                <p className="truncate text-muted-foreground">
-                  {upload.file.name} · {t("markdownField.atCursor")}
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className={ACTION}
-                onClick={() => uploads.cancel(upload.key)}
-              >
-                {t("imageField.cancel")}
-              </Button>
-            </div>
-          ))}
-        </div>
+        )
       }
-    />
+    >
+      {({ invalid, describedBy }) =>
+        code ? (
+          // Both stay: each keeps its undo and its uploads while the other one shows.
+          LANGUAGES.map((each) => (
+            <div key={each} hidden={each !== language}>
+              <code.MarkdownEditor
+                ref={(handle) => {
+                  editors.current[each] = handle;
+                }}
+                id={each === language ? id : undefined}
+                value={value[each]}
+                onChange={(text) => onChange((current) => ({ ...current, [each]: text }))}
+                upload={upload}
+                labelledBy={`${id}-label`}
+                describedBy={each === language ? describedBy : undefined}
+                invalid={each === language && invalid}
+                lang={each}
+              />
+            </div>
+          ))
+        ) : failed ? (
+          <Textarea
+            key={language}
+            id={id}
+            value={value[language]}
+            onChange={({ target }) =>
+              onChange((current) => ({ ...current, [language]: target.value }))
+            }
+            aria-labelledby={`${id}-label`}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            lang={language}
+            className={cn("min-h-40 font-mono", TEXT)}
+          />
+        ) : (
+          <Loading text={value[language]} />
+        )
+      }
+    </LocalizedFrame>
+  );
+}
+
+/** The text in the same place and size until the editor is there. */
+function Loading({ text }: { text: string }) {
+  return (
+    <div
+      aria-busy
+      data-slot="field-loading"
+      className={cn(
+        "min-h-40 border border-input px-2.5 py-2 font-mono wrap-break-word whitespace-pre-wrap",
+        TEXT,
+      )}
+    >
+      {text}
+    </div>
   );
 }

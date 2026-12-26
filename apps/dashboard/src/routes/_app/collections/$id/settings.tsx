@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
@@ -11,13 +12,14 @@ import { CollectionProperties } from "@/components/collections/collection-proper
 import { EditLanguageProvider } from "@/components/content/edit-language.tsx";
 import { FormError } from "@/components/form/form-error.tsx";
 import { Page } from "@/components/page.tsx";
+import { CollectionTemplates } from "@/components/templates/collection-templates.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
 import { getCollectionOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
-const TABS = ["general", "properties", "list"] as const;
+const TABS = ["general", "properties", "list", "templates"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_app/collections/$id/settings")({
@@ -44,7 +46,10 @@ function CollectionSettingsPage() {
     staleTime: 0,
   });
   const data = collection.data;
-  const fresh = collection.isFetchedAfterMount;
+  // Once open they stay, with what is not saved, also when a later answer fails.
+  const [opened, setOpened] = useState<string | null>(null);
+  const fresh = opened === id;
+  if (!fresh && collection.isSuccess && collection.isFetchedAfterMount) setOpened(id);
 
   return (
     <EditLanguageProvider>
@@ -70,7 +75,7 @@ function CollectionSettingsPage() {
         <FormError
           message={collection.isError ? translateError(errorCode(collection.error)) : null}
         />
-        {!fresh && <Skeleton className="h-96 w-full" />}
+        {!fresh && !collection.isError && <Skeleton className="h-96 w-full" />}
         {data &&
           fresh &&
           (data.type === "singleton" ? (
@@ -101,6 +106,9 @@ function CollectionSettingsPage() {
               </TabsContent>
               <TabsContent value="list" className="flex flex-col gap-4">
                 <CollectionListSettings key={`${data.id}-${data.updatedAt}`} collection={data} />
+              </TabsContent>
+              <TabsContent value="templates" className="flex flex-col gap-4">
+                <CollectionTemplates collection={data} />
               </TabsContent>
             </Tabs>
           ))}

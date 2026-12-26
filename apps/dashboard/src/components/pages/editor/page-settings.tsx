@@ -34,12 +34,9 @@ import type {
   PropertyDefinition,
 } from "@/lib/api/internal/types.gen.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
-import { fieldId } from "./fields.ts";
+import { type FieldErrors, fieldId } from "./fields.ts";
 
 export type SubpageMeta = Extract<PageMeta, { slug: unknown }>;
-
-/** The API's problems by path with language, e.g. `meta.slug.en`, as texts. */
-export type FieldErrors = Record<string, string>;
 
 /** "No value" in a select; option ids are slugs, which never have an underscore. */
 const NONE = "_none";
@@ -51,7 +48,8 @@ const errorsOf = (errors: FieldErrors, path: string): Partial<Record<Language, s
 
 /**
  * The Settings tab (design system: PageSubpageSettings): metadata, properties and SEO as cards.
- * Everything belongs to the draft. A singleton has only title and SEO.
+ * Everything belongs to the draft. A singleton has only title and SEO. Two columns by the width
+ * of the pane it stands in, not the window's.
  */
 export function PageSettings({
   collection,
@@ -93,7 +91,7 @@ export function PageSettings({
         <CardHeader>
           <CardTitle>{t("pages.settings.meta")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid gap-4 @lg:grid-cols-2">
           <LocalizedField
             id={fieldId("meta.title")}
             label={t("pages.settings.title")}
@@ -129,11 +127,11 @@ export function PageSettings({
                 }
               />
               {previousSlugs.length > 0 && (
-                <div className="md:col-span-2">
+                <div className="@lg:col-span-2">
                   <PreviousSlugs previousSlugs={previousSlugs} onRemove={onRemovePreviousSlug} />
                 </div>
               )}
-              <div className="md:col-span-2">
+              <div className="@lg:col-span-2">
                 <LocalizedField
                   id={fieldId("meta.teaser")}
                   label={t("pages.settings.teaser")}
@@ -175,7 +173,7 @@ export function PageSettings({
             <CardTitle>{t("pages.settings.properties")}</CardTitle>
             <CardDescription>{t("pages.settings.propertiesText")}</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
+          <CardContent className="grid gap-4 @lg:grid-cols-2">
             {collection.properties.map((definition) => (
               <PropertyField
                 key={definition.id}
@@ -194,7 +192,7 @@ export function PageSettings({
         <CardHeader>
           <CardTitle>{t("pages.settings.seo")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="grid gap-4 @lg:grid-cols-2">
           <LocalizedField
             id={fieldId("meta.seoTitle")}
             label={t("pages.settings.seoTitle")}

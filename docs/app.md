@@ -69,7 +69,7 @@ apps/
   e2e/          Playwright
 packages/
   tokens/       Design-Tokens der Website (CSS-Variablen), genutzt von web, blocks und Dashboard-Vorschau
-  blocks/       Block-Registry: zod-Schema, Editor-Formular, React-Renderer
+  blocks/       Block-Registry: zod-Schema, Auflösung, React-Renderer
   content/      Localized<T>, Seiten-Metadaten, Eigenschaften, Markdown-Pipeline
   config/       tsconfig, oxlint, oxfmt
 infrastructure/ Compose (prod, e2e), Traefik, Backup, Deploy-Skript
@@ -118,7 +118,7 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
   - „Veröffentlichen" kopiert den Entwurf in den veröffentlichten Stand und legt einen Snapshot an
   - „Verwerfen" setzt den Entwurf auf den veröffentlichten Stand zurück
   - „Veröffentlichung zurücknehmen" (nur Unterseiten) entfernt den veröffentlichten Stand; Entwurf und Versionen bleiben, die Website antwortet 404. Ein Singleton nimmt man über die Sichtbarkeit seiner Collection zurück
-- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen". Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei
+- **Versionshistorie:** die letzten 20 Snapshots pro Page, mit Vorschau und „als Entwurf wiederherstellen"; der Slug bleibt dabei der heutige. Die 21. löscht das Veröffentlichen in derselben Transaktion und gibt ihre Uploads frei
 - **Alte Slugs:** Ändert sich der veröffentlichte Slug einer Page oder der Slug einer erreichbaren Collection, leitet der alte Pfad mit 301 direkt auf den heutigen weiter. Nimmt eine andere Seite den alten Slug, gewinnt sie
 - Keine geplante Veröffentlichung
 
@@ -144,15 +144,15 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 | Spalten | 2–3 Spalten mit Blocks, eine Ebene tief, auf dem Smartphone untereinander |
 | Trenner/Abstand | Linie oder Leerraum |
 
-Jeder Block-Typ liegt in `packages/blocks/<typ>/` und besteht aus `schema.ts`, `editor.tsx` und `render.tsx`. Renderer sind **reine React-Komponenten**: kein Fetching, keine Astro-APIs.
+Jeder Block-Typ liegt in `packages/blocks/src/<typ>/` und besteht aus `schema.ts` und `render.tsx`; sein Formular liegt im Dashboard (`src/components/blocks/`), weil es dessen Komponenten braucht. Renderer sind **reine React-Komponenten**: kein Fetching, keine Astro-APIs.
 
 ### Seiteneditor und Vorschau
 
-- Block-Liste mit Drag-and-drop (dnd-kit); das Formular jedes Blocks wird aus seinem Schema erzeugt
+- Block-Liste mit Drag-and-drop (dnd-kit), auch in Spalten hinein und heraus; das Formular eines Blocks öffnet sich unter seiner Zeile
 - **Live-Vorschau** ohne Reload: Die gemeinsamen Renderer werden per React-Portal in ein iframe auf derselben Origin gerendert, das das CSS der Website lädt. Das CSS ist dadurch isoliert. Die Vorschau rendert in den vier [Referenz-Geräten](#referenz-geräte) (Breite des Geräts, in die freie Fläche skaliert, höchstens 1:1), die Sprache ist umschaltbar
 - **„Im Web ansehen":** Die echte Website zeigt den Entwurf über ein kurzlebiges, signiertes Preview-Token
-- **Ein Datenpfad:** Das API liefert eine **aufgelöste Page** (Bild-Varianten, Eigenschaften, gerendertes Markdown, Listeneinträge). Website und Vorschau rendern nur noch
-- **Markdown:** Gespeichert wird Markdown, Bilder darin als `upload:<id>`. Die Editor-Bibliothek entscheidet ein Spike (Milkdown/Crepe oder CodeMirror plus Vorschau)
+- **Ein Datenpfad:** Aus dem gespeicherten Stand wird eine **aufgelöste Page** (Bild-Varianten, Eigenschaften, gerendertes Markdown). Der Code dafür liegt in `packages/blocks`: Für die Website ruft ihn das API auf, für die Vorschau der Browser mit dem Entwurf im Speicher. Gerendert wird beides mit denselben Komponenten
+- **Markdown:** Gespeichert wird Markdown, Bilder darin als `upload:<id>`. Der Editor ist CodeMirror 6 mit der Vorschau daneben (abgenommen in [Phase 4, S1](./phases/4-page-editor.md#design-und-spike))
 
 ### Navigation
 

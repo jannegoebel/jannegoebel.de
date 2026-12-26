@@ -24,7 +24,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <CreateCollectionProvider>
       <div className="grid h-dvh w-full grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[auto_minmax(0,1fr)] md:grid-rows-1">
         <Sidebar />
-        <main className="min-h-0 min-w-0 overflow-y-auto">{children}</main>
+        {/* `relative`: hidden inputs inside, such as file inputs, must not make the document scroll. */}
+        <main className="relative min-h-0 min-w-0 overflow-y-auto">{children}</main>
         <BottomBar />
       </div>
     </CreateCollectionProvider>

@@ -24,6 +24,8 @@ import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
 import { Route as AppContentsRouteImport } from './routes/_app/contents'
 import { Route as AppNavigationRouteImport } from './routes/_app/navigation'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as DevMarkdownEditorRouteImport } from './routes/dev/markdown-editor'
+import { Route as DevPreviewRouteImport } from './routes/dev/preview'
 import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
@@ -31,6 +33,7 @@ import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
 import { Route as AppCollectionsIdIndexRouteImport } from './routes/_app/collections/$id/index'
 import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
 import { Route as AppCollectionsIdPagesPageIdRouteImport } from './routes/_app/collections/$id/pages/$pageId'
+import { Route as AppCollectionsIdTemplatesTemplateIdRouteImport } from './routes/_app/collections/$id/templates/$templateId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -106,6 +109,16 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const DevMarkdownEditorRoute = DevMarkdownEditorRouteImport.update({
+  id: '/dev/markdown-editor',
+  path: '/dev/markdown-editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevPreviewRoute = DevPreviewRouteImport.update({
+  id: '/dev/preview',
+  path: '/dev/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInIndexRoute = SignInIndexRouteImport.update({
   id: '/sign-in/',
   path: '/sign-in/',
@@ -143,6 +156,12 @@ const AppCollectionsIdPagesPageIdRoute =
     path: '/collections/$id/pages/$pageId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppCollectionsIdTemplatesTemplateIdRoute =
+  AppCollectionsIdTemplatesTemplateIdRouteImport.update({
+    id: '/collections/$id/templates/$templateId',
+    path: '/collections/$id/templates/$templateId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -159,6 +178,8 @@ export interface FileRoutesByFullPath {
   '/contents': typeof AppContentsRoute
   '/navigation': typeof AppNavigationRoute
   '/settings': typeof AppSettingsRoute
+  '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
@@ -166,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRoutesByTo {
   '/check-mail': typeof CheckMailRoute
@@ -181,6 +203,8 @@ export interface FileRoutesByTo {
   '/contents': typeof AppContentsRoute
   '/navigation': typeof AppNavigationRoute
   '/settings': typeof AppSettingsRoute
+  '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/': typeof AppIndexRoute
   '/sign-in': typeof SignInIndexRoute
@@ -189,6 +213,7 @@ export interface FileRoutesByTo {
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +231,8 @@ export interface FileRoutesById {
   '/_app/contents': typeof AppContentsRoute
   '/_app/navigation': typeof AppNavigationRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/dev/markdown-editor': typeof DevMarkdownEditorRoute
+  '/dev/preview': typeof DevPreviewRoute
   '/sign-in/code': typeof SignInCodeRoute
   '/_app/': typeof AppIndexRoute
   '/sign-in/': typeof SignInIndexRoute
@@ -214,6 +241,7 @@ export interface FileRoutesById {
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/_app/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
+  '/_app/collections/$id/templates/$templateId': typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -232,6 +260,8 @@ export interface FileRouteTypes {
     | '/contents'
     | '/navigation'
     | '/settings'
+    | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/sign-in/'
     | '/dev/image-field'
@@ -239,6 +269,7 @@ export interface FileRouteTypes {
     | '/collections/$id/settings'
     | '/collections/$id/'
     | '/collections/$id/pages/$pageId'
+    | '/collections/$id/templates/$templateId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/check-mail'
@@ -254,6 +285,8 @@ export interface FileRouteTypes {
     | '/contents'
     | '/navigation'
     | '/settings'
+    | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/'
     | '/sign-in'
@@ -262,6 +295,7 @@ export interface FileRouteTypes {
     | '/collections/$id/settings'
     | '/collections/$id'
     | '/collections/$id/pages/$pageId'
+    | '/collections/$id/templates/$templateId'
   id:
     | '__root__'
     | '/_app'
@@ -278,6 +312,8 @@ export interface FileRouteTypes {
     | '/_app/contents'
     | '/_app/navigation'
     | '/_app/settings'
+    | '/dev/markdown-editor'
+    | '/dev/preview'
     | '/sign-in/code'
     | '/_app/'
     | '/sign-in/'
@@ -286,6 +322,7 @@ export interface FileRouteTypes {
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
     | '/_app/collections/$id/pages/$pageId'
+    | '/_app/collections/$id/templates/$templateId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -297,6 +334,8 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupRoute: typeof SetupRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  DevMarkdownEditorRoute: typeof DevMarkdownEditorRoute
+  DevPreviewRoute: typeof DevPreviewRoute
   SignInCodeRoute: typeof SignInCodeRoute
   SignInIndexRoute: typeof SignInIndexRoute
 }
@@ -408,6 +447,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/dev/markdown-editor': {
+      id: '/dev/markdown-editor'
+      path: '/dev/markdown-editor'
+      fullPath: '/dev/markdown-editor'
+      preLoaderRoute: typeof DevMarkdownEditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/preview': {
+      id: '/dev/preview'
+      path: '/dev/preview'
+      fullPath: '/dev/preview'
+      preLoaderRoute: typeof DevPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in/': {
       id: '/sign-in/'
       path: '/sign-in'
@@ -457,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCollectionsIdPagesPageIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/collections/$id/templates/$templateId': {
+      id: '/_app/collections/$id/templates/$templateId'
+      path: '/collections/$id/templates/$templateId'
+      fullPath: '/collections/$id/templates/$templateId'
+      preLoaderRoute: typeof AppCollectionsIdTemplatesTemplateIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -473,6 +533,7 @@ interface AppRouteChildren {
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
   AppCollectionsIdPagesPageIdRoute: typeof AppCollectionsIdPagesPageIdRoute
+  AppCollectionsIdTemplatesTemplateIdRoute: typeof AppCollectionsIdTemplatesTemplateIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -488,6 +549,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,
   AppCollectionsIdPagesPageIdRoute: AppCollectionsIdPagesPageIdRoute,
+  AppCollectionsIdTemplatesTemplateIdRoute:
+    AppCollectionsIdTemplatesTemplateIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -501,6 +564,8 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SetupRoute: SetupRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  DevMarkdownEditorRoute: DevMarkdownEditorRoute,
+  DevPreviewRoute: DevPreviewRoute,
   SignInCodeRoute: SignInCodeRoute,
   SignInIndexRoute: SignInIndexRoute,
 }
