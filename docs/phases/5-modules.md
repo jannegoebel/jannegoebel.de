@@ -68,11 +68,11 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Ort ohne Stadt | In der `Location` sind nur `label` und `coordinates` Pflicht | Berge, Seen und Strände haben keine Stadt. holzhacker verwirft solche Treffer |
 | Globus | **three.js direkt**, ohne `@react-three/fiber` und `drei` | Gemessen am 26.12.2026 (esbuild, minifiziert, gzip, ohne React): 142 kB statt 258 kB, bei einer Kugel und ein paar Markern |
 | Laden | Island mit `client:visible`, Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
-| Bedienung | Der Globus füllt die Seite, und sie scrollt nicht. Ziehen dreht in jede Richtung, zwei Finger oder das Mausrad zoomen. Marker mit Trefferfläche von mindestens 44 px, nahe Marker werden gebündelt | S1: Auf einer Seite, die scrollt, kommen sich Drehen und Scrollen auf dem iPhone in die Quere |
-| Landmark öffnen | Karte neben dem Globus ab `md`, Bottom-Sheet darunter; Bilder in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
-| Ohne WebGL und mit Tastatur | Unter dem Globus steht die Liste aller Landmarks als HTML mit Links; sie öffnet dieselbe Karte. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
-| Bewegung | Dreht sich langsam, bis man ihn anfasst; bei `prefers-reduced-motion` gar nicht, und Sprünge zu einem Ort sind sofort | |
-| Quelle der Textur | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Dezember 2004, ohne Relief. Unter dem Globus steht „NASA Earth Observatory“ | Die Datei aus v2 ist Byte für Byte die der NASA. Die NASA bittet um genau diese Nennung; ihre [Regeln](https://www.nasa.gov/nasa-brand-center/images-and-media/) erlauben Websites, solange nichts nach einer Empfehlung der NASA aussieht |
+| Bedienung | Wie in v2 steht der Globus **zur Hälfte auf dem unteren Rand**, die obere Hälfte ist für den geöffneten Ort frei. Die Seite scrollt nicht. Ziehen dreht in jede Richtung, zwei Finger oder das Mausrad zoomen. Getippt wird auf den nächsten Marker im Umkreis von 22 px; Marker, die sich überlagern, werden einer mit Anzahl | S1: Auf einer Seite, die scrollt, kommen sich Drehen und Scrollen auf dem iPhone in die Quere |
+| Landmark öffnen | Popup in der freien oberen Hälfte, auf allen Geräten, mit einem Bild und Pfeilen wie in v2; der Globus dreht den Ort in die Mitte der Kuppel; Bilder groß in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
+| Ohne WebGL und mit Tastatur | „Orte“ blendet die Liste aller Landmarks ein, die als HTML mit Links schon in der Seite steht: ab `lg` links neben dem Globus, darunter in der freien Hälfte. Ein Klick zentriert den Ort auf dem Globus und öffnet das Popup. Ohne WebGL oder JavaScript ist die Liste die Seite. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
+| Bewegung | Der Globus dreht sich nicht von selbst, wie in v2. Die Marker pulsieren in CSS über dem Canvas; bei `prefers-reduced-motion` stehen sie still, und Sprünge zu einem Ort sind sofort | Von selbst gedreht wandern die Orte aus der sichtbaren Hälfte. Ein Puls im Canvas würde ihn ständig neu zeichnen |
+| Quelle der Textur | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Dezember 2004, ohne Relief. In der untersten Zeile steht klein und gedämpft immer „NASA Earth Observatory“ | Die Datei aus v2 ist Byte für Byte die der NASA. Die NASA bittet um genau diese Nennung; ihre [Regeln](https://www.nasa.gov/nasa-brand-center/images-and-media/) erlauben Websites, solange nichts nach einer Empfehlung der NASA aussieht |
 
 ### Quiz: Spielregeln
 
@@ -85,21 +85,21 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Sicherheitsstufen | Level 5 und 10. Falsch geantwortet fällt man auf die letzte geschaffte zurück, davor auf Level 0 | Vorher fragt man sich, ob man es riskiert |
 | Aufhören | Jederzeit vor dem Einloggen, mit Rückfrage; das zuletzt geschaffte Level bleibt | Ohne Aufhören hätten Sicherheitsstufen keine Bedeutung |
 | Antworten | Zwei Schritte: auswählen (änderbar), dann **„Einloggen“**. Danach ist sie endgültig | Der Kern jeder Quizshow, und auf dem Telefon kostet ein Fehltipp nicht die Runde |
-| Auflösung | Nach dem Einloggen 2,5 Sekunden Spannung, dann die richtige Antwort; weiter geht es mit „Nächste Frage“ | v2 springt nach 2 Sekunden von selbst weiter, da liest niemand die Auflösung |
+| Auflösung | Nach dem Einloggen 2,5 Sekunden Spannung, dann die richtige Antwort; weiter geht es mit „Weiter“ | v2 springt nach 2 Sekunden von selbst weiter, da liest niemand die Auflösung |
 | Zeitlimit | Keins | Niemand hat gefragt, also hat es auch niemand eilig. Ein Limit wäre zudem eine Hürde bei der Barrierefreiheit |
 | Schwierigkeit | Keine; die 15 Fragen werden zufällig gezogen | Wie v2, und nichts zusätzlich zu pflegen |
 | Arten | `normal` mit **genau einer** richtigen Antwort, `obligatory` mit vier richtigen | v2 erlaubt bei `normal` auch null richtige; so eine Frage verliert man immer |
 | Joker | Vier, jeder einmal pro Runde, mehrere pro Frage erlaubt, nur vor dem Einloggen. Ergebnisse verschwinden mit der Frage | v2 zeigt sie bei der nächsten Frage weiter an |
-| Zu wenige Fragen | Unter 15 Fragen zeigt die Seite einen freundlichen Hinweis statt eines Spiels | |
+| Zu wenige Fragen | Unter 15 Fragen zeigt die Seite „Hier ist noch nichts.“ statt eines Spiels | Der Text, den die Website für leere Seiten schon hat |
 
 Die Joker beziehen sich auf die noch wählbaren Antworten. Die Werte sind Startwerte und stehen an einer Stelle im Code:
 
 | Joker | Wirkung | Liegt richtig |
 | --- | --- | --- |
 | **50:50** | Streicht zwei falsche Antworten; bei `obligatory` zwei beliebige | – |
-| **Publikum** | Balken mit Prozenten; in so vielen Runden liegt die richtige Antwort vorn. In v2 sind die Zahlen reiner Zufall | 75 % |
-| **Telefon** | Jemand nennt eine Antwort und sagt, wie sicher er sich ist | 60 % |
-| **Experte** | Nennt eine Antwort mit Begründung aus festen Sprüchen | 80 % |
+| **Publikum** | Prozente an jeder Antwort; in so vielen Runden liegt die richtige Antwort vorn. In v2 sind die Zahlen reiner Zufall | 75 % |
+| **Telefon** | Hörer an einer Antwort und in Prozent, wie sicher sich die Person ist | 60 % |
+| **Experte** | Zeichen an einer Antwort, wie in v2 ohne Spruch | 80 % |
 
 Bei `obligatory` ist jede Antwort richtig: Publikum, Telefon und Experte wählen beliebig, ohne die Art der Frage zu verraten.
 
@@ -119,10 +119,10 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 | Richtige Antworten | Gehen mit den 15 Fragen in den Browser, wie in v2 | Es gibt weder Preise noch Rangliste. Prüfen auf dem Server bräuchte Sitzungen, Ablauf und Drosselung |
 | Neue Runde | Die Website holt alle Fragen vom Public-API (gecacht, Purge beim Speichern) und zieht daraus eine Runde. „Nochmal“ lädt über `/quiz/round?lang=` ohne Cache und ohne Neuladen; Fragen der letzten Runde kommen möglichst nicht wieder | Kein Aufruf des API pro Runde |
 | Tastatur | Antworten sind eine Radio-Gruppe; dazu `A`–`D` oder `1`–`4` zum Auswählen, Enter auf „Einloggen“ | |
-| Screenreader | Frage, Stufe, Ergebnis eines Jokers und Auflösung werden angesagt, der Fokus folgt der neuen Frage. Richtig und falsch tragen Icon und Text, nicht nur Farbe | |
+| Screenreader | Frage, Stufe, Ergebnis eines Jokers und Auflösung werden angesagt, der Fokus folgt der neuen Frage. Richtig und falsch tragen Haken und Kreuz mit Text für Screenreader, nicht nur Farbe | |
 | `prefers-reduced-motion` | Keine Funken und Einblendungen, die Spannung dauert eine halbe Sekunde | |
 | Ton | Keiner | v2 hat auch keinen |
-| Logo | `quiz-logo.png` (1,6 MB) als WebP in passenden Breiten | |
+| Logo | `quiz-logo.png` (1,6 MB) als WebP in passenden Breiten, dazu eine englische Fassung | Das Wortspiel steht nur im Logo |
 
 ### Quiz: Import und Export
 
@@ -240,13 +240,18 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - Beide fehlen im Design-System ganz. Jannegram: Globus, Karte, Bottom-Sheet, Liste, ohne WebGL, ohne Landmarks
 - Quiz: Intro, Frage, ausgewählt, eingeloggt, richtig, falsch, jeder Joker, Anzeige der 15 Level mit beiden Sicherheitsstufen (auf dem iPhone eingeklappt), Aufhören, alle drei Enden, zu wenige Fragen
 - **Du gibst sie frei, bevor W3 und W4 beginnen**
+- Umgesetzt im [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX) und am 27.12.2026 freigegeben. Der erste Entwurf wich zu weit von v2 ab und erfand Texte; der zweite geht von den Screens aus v2 aus. Jannegram: `PageJannegram`, `PageJannegramPlace`, `PageJannegramPlaces`, `PageJannegramPhone`, `PageJannegramPhonePlaces`, `GlobeMarker`, `GlobeStates`, `PlacePopup`. Quiz: `PageQuizStart`, `PageQuizStartPhone`, `QuizLogo`, `PageQuizLevel`, `PageQuizQuestion`, `PageQuizPhone`, `PageQuizPhoneLevels`, `PageQuizRight`, `PageQuizWrong`, `PageQuizEnd`, `QuizAnswer`, `QuizJokers`, `QuizNotices`:
+  - **Wie v2:** halber Globus, Popup mit einem Bild und Pfeilen, Glasperlen als Marker, Start mit Schleier und Hover, Level vor jeder Frage, Joker nur als Zeichen, Ende mit Level und einem Knopf
+  - **Neu in Jannegram:** pulsierende Marker mit Anzahl, die Liste „Orte“, das Kreuz am Popup; Quelle und Zoom-Knöpfe klein und gedämpft; auf dem iPhone der Globus statt der Karte
+  - **Neu im Quiz:** Flächen mit der Plastizität der Show und abgerundet (Tokens `quiz`, `quiz-deep`, `on-quiz`, `radius-quiz`); „Einloggen“, „Weiter“ und „Aufhören“ mit Rückfrage; die Liste der Level in Orange, mit 5, 10 und 15 in der Textfarbe und dem aktuellen auf einem Balken; ohne Hover ein Knopf unter dem Logo, der erst das Logo zeigt und dann startet
+  - Das englische Logo heißt „Who asked“; der Name des Quiz bleibt „Cause nobody asked“
 
 **S1 – Spike Globus**
 - three.js direkt unter `/dev/globe`: Textur, Marker, Drehen, Zoomen, Tippen, Bottom-Sheet
 - Fällt durch, wenn eins davon auf deinem iPhone nicht geht: flüssig drehen, einen Marker sicher treffen, an der Seite vorbeiscrollen, nach dem Wechsel der App weiterlaufen
 - Dazu Herkunft und Lizenz der Textur klären. Rückfall: r3f und drei wie in v2; Ergebnis hier festhalten
 - Umgesetzt und am 27.12.2026 auf deinem iPhone ausprobiert: **three.js direkt bleibt, der Rückfall auf r3f ist nicht nötig.** Dein Befund: Weil die Seite scrollt, lässt sich der Globus nur schwer drehen. Die echte Seite scrollt deshalb nicht:
-  - **Für X3 und W3:** Jannegram füllt die Fläche zwischen Navigation und Footer. Jeder Finger auf dem Globus dreht ihn, auch nach oben und unten (`touch-action: none` statt `pan-y`), und das Mausrad zoomt ohne Strg. Die Liste der Orte steht dann nicht mehr unter dem Globus
+  - **Für X3 und W3:** Die Bühne füllt die Fläche zwischen Navigation und Footer, der Globus steht seit X3 zur Hälfte darauf. Jeder Finger auf dem Globus dreht ihn, auch nach oben und unten (`touch-action: none` statt `pan-y`), und das Mausrad zoomt ohne Strg. Die Liste der Orte steht dann nicht mehr unter dem Globus
   - `src/components/globe/` in der Website, gerechnet wird in `src/lib/globe/` ohne three.js. `/dev/globe` zeigt 15 bekannte Orte, Liste, Bottom-Sheet und Messwerte; wie `/dev/image` antwortet es im Build nur mit `DEV_ROUTES`
   - Globus samt three.js: 140 kB gzip, dazu React mit 66 kB. Texturen als WebP: 117 kB (2048) und 380 kB (4096). Das iPhone lädt zuerst die kleine und erst beim Heranzoomen die große
   - Ein Finger seitwärts dreht, danach in jede Richtung; nach oben oder unten scrollt er die Seite. Wer den Globus nach Norden kippen will, beginnt also seitwärts oder nimmt zwei Finger
@@ -437,6 +442,6 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 - [x] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2 (Teil 1)
 - [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
 - [x] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
-- [ ] **Vor W3 und W4:** Freigabe der Designs aus X3
+- [x] **Vor W3 und W4:** Freigabe der Designs aus X3
 - **Zurückgestellt bis zum Release (Phase 6, am 27.12.2026 entschieden):** sämtliche Inhalte, auch Impressum und Datenschutzerklärung. Die Entwürfe der Rechtstexte liegen außerhalb des Repos
 - [ ] **Vor E3:** Spotify-App mit der Redirect-URI `http://127.0.0.1:5110/settings/connectors/spotify`. Spotify erlaubt pro Entwickler nur **eine** Client-ID und verlangt ein Premium-Konto: Prüfe, ob v2 oder holzhacker sie schon belegt. Die App von v2 kann v2.1 mitbenutzen, wenn du die neue Adresse dort ergänzt. Die Bedingungen von Spotify nimmst du selbst an
