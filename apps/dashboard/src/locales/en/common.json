@@ -176,6 +176,7 @@
       "tag_too_long": "A tag has at most 40 characters.",
       "tags_too_many": "At most 20 tags.",
       "icon_missing": "Choose an icon.",
+      "images_too_many": "At most 60 images.",
       "other": "Please check this entry."
     }
   },
@@ -483,6 +484,31 @@
       "image_too_large": "The image has too many pixels. Up to 100 megapixels and 16383 pixels per side are allowed.",
       "processing_failed": "The sizes could not be created. Try again later."
     }
+  },
+  "imageSet": {
+    "drop": "Drag images here or",
+    "image": "Image {{number}}",
+    "alt": "Alt text of image {{number}}",
+    "chooseText": "Choose an image to edit its alt text. Dragging changes the order.",
+    "earlier": "Earlier",
+    "later": "Later",
+    "remove": "Remove",
+    "removed": "Image removed"
+  },
+  "tagsField": {
+    "label": "Tags",
+    "text": "Enter or a comma adds a tag. The same in both languages.",
+    "add": "Add tag",
+    "remove": "Remove {{tag}}"
+  },
+  "locationField": {
+    "search": "Search places",
+    "noHits": "No place found",
+    "byHand": "Enter coordinates",
+    "errorTitle": "The search does not work right now",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "source": "© OpenStreetMap"
   },
   "collections": {
     "create": "Create collection",
@@ -920,16 +946,9 @@
       "carousel": "Carousel"
     },
     "gallery": {
-      "drop": "Drag images here or",
       "images": "Images of the gallery",
-      "image": "Image {{number}}",
-      "alt": "Alt text of image {{number}}",
       "caption": "Caption of image {{number}}",
-      "chooseText": "Choose an image to edit its alt text and caption. Dragging changes the order.",
-      "earlier": "Earlier",
-      "later": "Later",
-      "remove": "Remove",
-      "removed": "Image removed"
+      "chooseText": "Choose an image to edit its alt text and caption. Dragging changes the order."
     },
     "table": {
       "headCell": "Head, column {{column}}",
@@ -1023,10 +1042,6 @@
     "yearOf": "{{field}}: year",
     "year": "Year",
     "logo": "Logo",
-    "tags": "Tags",
-    "tagsText": "Enter or a comma adds a tag. The same in both languages.",
-    "addTag": "Add tag",
-    "removeTag": "Remove {{tag}}",
     "deleteQuestion": "Delete “{{name}}”?",
     "deleteText": "The entry disappears from the website at once and its logo is deleted. This cannot be undone.",
     "leaveQuestion": "Leave the entry?",
@@ -1110,6 +1125,29 @@
     "deleteQuestion": "Delete the profile image?",
     "deleteText": "The image and its sizes are deleted. This cannot be undone.",
     "deleted": "Profile image deleted"
+  },
+  "jannegram": {
+    "count_zero": "No landmarks yet",
+    "count_one": "{{count}} landmark",
+    "count_other": "{{count}} landmarks",
+    "imageCount_one": "{{count}} image",
+    "imageCount_other": "{{count}} images",
+    "create": "Create landmark",
+    "new": "New landmark",
+    "emptyTitle": "No landmarks yet",
+    "loadError": "The landmarks could not be loaded",
+    "back": "Back to Jannegram",
+    "save": "Save",
+    "created": "“{{name}}” created",
+    "deleted": "“{{name}}” deleted",
+    "location": "Place",
+    "name": "Name",
+    "date": "Date",
+    "images": "Images",
+    "deleteQuestion": "Delete “{{name}}”?",
+    "deleteText": "“{{name}}” disappears from the website at once and its images are deleted. This cannot be undone.",
+    "leaveQuestion": "Leave the landmark?",
+    "leaveText": "The changes to “{{name}}” are not saved and will be lost."
   },
   "legalPages": {
     "loadError": "The legal texts could not be loaded",

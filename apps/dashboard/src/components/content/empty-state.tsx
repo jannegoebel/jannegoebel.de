@@ -10,7 +10,7 @@ export function EmptyState({
 }: {
   icon: ReactNode;
   title: string;
-  text: string;
+  text?: string;
   action?: ReactNode;
 }) {
   return (
@@ -21,7 +21,7 @@ export function EmptyState({
         </span>
         <div className="flex flex-col gap-1">
           <h2 className="type-card-title">{title}</h2>
-          <p className="text-muted-foreground">{text}</p>
+          {text && <p className="text-muted-foreground">{text}</p>}
         </div>
         {action}
       </CardContent>

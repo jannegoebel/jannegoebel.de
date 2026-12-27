@@ -33,6 +33,9 @@ import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
+import { Route as AppJannegramIndexRouteImport } from './routes/_app/jannegram/index'
+import { Route as AppJannegramIdRouteImport } from './routes/_app/jannegram/$id'
+import { Route as AppJannegramNewRouteImport } from './routes/_app/jannegram/new'
 import { Route as AppLegalPagesIndexRouteImport } from './routes/_app/legal-pages/index'
 import { Route as AppLegalPagesKeyRouteImport } from './routes/_app/legal-pages/$key'
 import { Route as AppResumeIndexRouteImport } from './routes/_app/resume/index'
@@ -162,6 +165,21 @@ const AppDevTokensRoute = AppDevTokensRouteImport.update({
   path: '/dev/tokens',
   getParentRoute: () => AppRoute,
 } as any)
+const AppJannegramIndexRoute = AppJannegramIndexRouteImport.update({
+  id: '/jannegram/',
+  path: '/jannegram/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJannegramIdRoute = AppJannegramIdRouteImport.update({
+  id: '/jannegram/$id',
+  path: '/jannegram/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJannegramNewRoute = AppJannegramNewRouteImport.update({
+  id: '/jannegram/new',
+  path: '/jannegram/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLegalPagesIndexRoute = AppLegalPagesIndexRouteImport.update({
   id: '/legal-pages/',
   path: '/legal-pages/',
@@ -235,9 +253,12 @@ export interface FileRoutesByFullPath {
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/jannegram/$id': typeof AppJannegramIdRoute
+  '/jannegram/new': typeof AppJannegramNewRoute
   '/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
+  '/jannegram/': typeof AppJannegramIndexRoute
   '/legal-pages/': typeof AppLegalPagesIndexRoute
   '/resume/': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
@@ -269,9 +290,12 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/jannegram/$id': typeof AppJannegramIdRoute
+  '/jannegram/new': typeof AppJannegramNewRoute
   '/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
+  '/jannegram': typeof AppJannegramIndexRoute
   '/legal-pages': typeof AppLegalPagesIndexRoute
   '/resume': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
@@ -305,9 +329,12 @@ export interface FileRoutesById {
   '/sign-in/': typeof SignInIndexRoute
   '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
+  '/_app/jannegram/$id': typeof AppJannegramIdRoute
+  '/_app/jannegram/new': typeof AppJannegramNewRoute
   '/_app/legal-pages/$key': typeof AppLegalPagesKeyRoute
   '/_app/resume/$id': typeof AppResumeIdRoute
   '/_app/resume/new': typeof AppResumeNewRoute
+  '/_app/jannegram/': typeof AppJannegramIndexRoute
   '/_app/legal-pages/': typeof AppLegalPagesIndexRoute
   '/_app/resume/': typeof AppResumeIndexRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
@@ -341,9 +368,12 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/jannegram/$id'
+    | '/jannegram/new'
     | '/legal-pages/$key'
     | '/resume/$id'
     | '/resume/new'
+    | '/jannegram/'
     | '/legal-pages/'
     | '/resume/'
     | '/collections/$id/settings'
@@ -375,9 +405,12 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/jannegram/$id'
+    | '/jannegram/new'
     | '/legal-pages/$key'
     | '/resume/$id'
     | '/resume/new'
+    | '/jannegram'
     | '/legal-pages'
     | '/resume'
     | '/collections/$id/settings'
@@ -410,9 +443,12 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/_app/dev/image-field'
     | '/_app/dev/tokens'
+    | '/_app/jannegram/$id'
+    | '/_app/jannegram/new'
     | '/_app/legal-pages/$key'
     | '/_app/resume/$id'
     | '/_app/resume/new'
+    | '/_app/jannegram/'
     | '/_app/legal-pages/'
     | '/_app/resume/'
     | '/_app/collections/$id/settings'
@@ -606,6 +642,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevTokensRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/jannegram/': {
+      id: '/_app/jannegram/'
+      path: '/jannegram'
+      fullPath: '/jannegram/'
+      preLoaderRoute: typeof AppJannegramIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jannegram/$id': {
+      id: '/_app/jannegram/$id'
+      path: '/jannegram/$id'
+      fullPath: '/jannegram/$id'
+      preLoaderRoute: typeof AppJannegramIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/jannegram/new': {
+      id: '/_app/jannegram/new'
+      path: '/jannegram/new'
+      fullPath: '/jannegram/new'
+      preLoaderRoute: typeof AppJannegramNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/legal-pages/': {
       id: '/_app/legal-pages/'
       path: '/legal-pages'
@@ -685,9 +742,12 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
+  AppJannegramIdRoute: typeof AppJannegramIdRoute
+  AppJannegramNewRoute: typeof AppJannegramNewRoute
   AppLegalPagesKeyRoute: typeof AppLegalPagesKeyRoute
   AppResumeIdRoute: typeof AppResumeIdRoute
   AppResumeNewRoute: typeof AppResumeNewRoute
+  AppJannegramIndexRoute: typeof AppJannegramIndexRoute
   AppLegalPagesIndexRoute: typeof AppLegalPagesIndexRoute
   AppResumeIndexRoute: typeof AppResumeIndexRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
@@ -709,9 +769,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
+  AppJannegramIdRoute: AppJannegramIdRoute,
+  AppJannegramNewRoute: AppJannegramNewRoute,
   AppLegalPagesKeyRoute: AppLegalPagesKeyRoute,
   AppResumeIdRoute: AppResumeIdRoute,
   AppResumeNewRoute: AppResumeNewRoute,
+  AppJannegramIndexRoute: AppJannegramIndexRoute,
   AppLegalPagesIndexRoute: AppLegalPagesIndexRoute,
   AppResumeIndexRoute: AppResumeIndexRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,

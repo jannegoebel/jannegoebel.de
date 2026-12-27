@@ -56,6 +56,16 @@ const PAGES = [
     ready: "Noch keine Bilder. Die Kontaktseite zeigt nur die Icons.",
   },
   {
+    name: "dashboard-jannegram-de",
+    url: `${DASHBOARD_URL}/jannegram`,
+    ready: "Noch keine Landmarks",
+  },
+  {
+    name: "dashboard-jannegram-new-de",
+    url: `${DASHBOARD_URL}/jannegram/new`,
+    ready: "JPG, PNG, WebP oder AVIF · bis 30 MB",
+  },
+  {
     name: "dashboard-legal-pages-de",
     url: `${DASHBOARD_URL}/legal-pages`,
     ready: "Nie veröffentlicht",

@@ -88,6 +88,7 @@ async function cleanUp(page: Page) {
   await emptyModule(page, "/resume");
   await emptyModule(page, "/contact-methods");
   await emptyModule(page, "/profile-images");
+  await emptyModule(page, "/landmarks");
   await resetLegalPages();
 }
 
@@ -342,6 +343,21 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     end: null,
   });
   await internalApi(page, "post", "/profile-images", { upload });
+  const landmark = await internalApi(page, "post", "/landmarks", {
+    name: both("Beispielsee", "Example lake"),
+    location: {
+      label: "Beispielsee",
+      street: null,
+      postcode: null,
+      city: null,
+      countryCode: "CH",
+      coordinates: { latitude: 47.6, longitude: 9.4 },
+      providerId: "osm:N2",
+    },
+    date: "2026-09-14",
+    tags: ["see"],
+    images: [{ image: await uploadPhoto(page.request), alt: both("Ufer", "Shore") }],
+  });
   await internalApi(page, "post", "/contact-methods", {
     type: "email",
     label: both("E-Mail", "Email"),
@@ -368,6 +384,8 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     await open("/resume", "resume", "Work and education");
     await open(`/resume/${id}`, "resume-entry", "Upper timeline");
     await open("/profile-images", "profile-images", IMAGES_TEXT);
+    await open("/jannegram", "jannegram", "14 Sept 2026 · 1 image");
+    await open(`/jannegram/${landmark.id}`, "landmark", "Beispielsee, Switzerland");
     await open("/navigation", "navigation", "Module · fixed");
     await open("/legal-pages", "legal-pages", "Never published");
     await open("/legal-pages/privacy?versions", "legal-versions", "Privacy");

@@ -2,15 +2,13 @@ import type { Localized } from "@jg/content/plain";
 import type { Image, ResumeEntry, ResumeEntryFieldsInput } from "../api/internal/types.gen.ts";
 import type { SaveProblem } from "../content/autosave.ts";
 import { isLink, localizedProblems } from "./problems.ts";
-
-export const MAX_TAGS = 20;
-export const MAX_TAG_LENGTH = 40;
+import { type TagsForm, tagsProblems } from "./tags.ts";
 
 /** A month as the form holds it: `01` to `12` and a year, either empty until it is chosen. */
 export type MonthValue = { month: string; year: string };
 
 /** A resume entry as the form holds it. */
-export type ResumeForm = {
+export type ResumeForm = TagsForm & {
   kind: ResumeEntry["kind"];
   title: Localized<string>;
   organization: string;
@@ -20,9 +18,6 @@ export type ResumeForm = {
   end: MonthValue;
   ongoing: boolean;
   logo: Image | null;
-  tags: string[];
-  /** What is typed but not a tag yet; saving makes it one. */
-  tagText: string;
 };
 
 const monthOf = (value: string | null): MonthValue => ({
@@ -46,24 +41,6 @@ export function resumeForm(entry: ResumeEntry | null): ResumeForm {
     tagText: "",
   };
 }
-
-/**
- * `tags` with those in `text`, separated by commas and without a leading `#`. One that is there
- * already, however it is written, is not added again.
- */
-export function withTags(tags: string[], text: string): string[] {
-  const next = [...tags];
-  for (const part of text.split(",")) {
-    const tag = part.trim().replace(/^#+\s*/, "");
-    const known = next.some((each) => each.toLowerCase() === tag.toLowerCase());
-    if (tag && !known) next.push(tag);
-  }
-  return next;
-}
-
-/** The form with what was typed as a tag among the tags, as it is saved. */
-export const withTypedTags = (form: ResumeForm): ResumeForm =>
-  form.tagText === "" ? form : { ...form, tags: withTags(form.tags, form.tagText), tagText: "" };
 
 export function resumeInput(form: ResumeForm): ResumeEntryFieldsInput {
   const title = { de: form.title.de.trim(), en: form.title.en.trim() };
@@ -101,9 +78,6 @@ export function resumeProblems(form: ResumeForm): SaveProblem[] {
     monthText(form.end) < monthText(form.start)
       ? [{ path: "end", code: "end_before_start" }]
       : []),
-    ...(form.tags.length > MAX_TAGS ? [{ path: "tags", code: "tags_too_many" }] : []),
-    ...(form.tags.some((tag) => tag.length > MAX_TAG_LENGTH)
-      ? [{ path: "tags", code: "tag_too_long" }]
-      : []),
+    ...tagsProblems(form),
   ];
 }

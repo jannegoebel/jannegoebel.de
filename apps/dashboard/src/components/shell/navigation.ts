@@ -1,5 +1,6 @@
 import {
   CircleUserRound,
+  Earth,
   FileText,
   House,
   KeyRound,
@@ -23,6 +24,7 @@ export type NavigationEntry = {
     | "cv"
     | "contact"
     | "profileImages"
+    | "jannegram"
     | "legal"
     | "navigation"
     | "apiKeys"
@@ -40,6 +42,7 @@ export type NavigationEntry = {
     | "/resume"
     | "/contact"
     | "/profile-images"
+    | "/jannegram"
     | "/legal-pages";
   /** Further pages the entry stands for, with what lies below them, e.g. `/collections`. */
   also?: string[];
@@ -61,6 +64,7 @@ export const SIDEBAR: NavigationGroup[] = [
       { label: "cv", icon: ListOrdered, to: "/resume" },
       { label: "contact", icon: User, to: "/contact" },
       { label: "profileImages", icon: CircleUserRound, to: "/profile-images" },
+      { label: "jannegram", icon: Earth, to: "/jannegram" },
       { label: "legal", icon: Scale, to: "/legal-pages" },
     ],
   },
@@ -84,7 +88,7 @@ export const BOTTOM_BAR: NavigationEntry[] = [
     label: "modules",
     icon: ListOrdered,
     to: "/modules",
-    also: ["/resume", "/contact", "/profile-images", "/legal-pages"],
+    also: ["/resume", "/contact", "/profile-images", "/jannegram", "/legal-pages"],
   },
   { label: "settings", icon: PanelLeft, to: "/settings", also: ["/navigation", "/api-keys"] },
   // Below md the audit log is reached from the account page.

@@ -208,7 +208,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `CONNECTOR_KEYS` | API, Worker | `1:<base64>,…`, 32 Byte pro Schlüssel |
 | `SPOTIFY_ACCOUNTS_URL`, `SPOTIFY_API_URL` | API, Worker (nur Tests und E2E) | Ziel des Ersatz-Servers; in Produktion abgelehnt |
 
-E2E bekommt einen kleinen Ersatz-Server für Spotify und Photon auf Port `4112`. Kein Test spricht mit den echten Diensten.
+E2E bekommt einen kleinen Ersatz-Server für Spotify und Photon auf Port `4114` (`4112` gehört dem Worker der Entwicklung). Kein Test spricht mit den echten Diensten.
 
 ## Slices
 
@@ -388,6 +388,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Im Audit-Log stehen das Löschen einer Frage und jeder Import, nicht der Modus
 
 **D3 – Jannegram im Dashboard** · Liste, Formular, Ortssuche, mehrere Bilder
+- Umgesetzt. Dabei entschieden:
+  - Galerie und Landmark teilen sich ein Feld für mehrere Bilder (`ImageSet`), Lebenslauf und Landmark das für Tags (`TagsField`)
+  - Ein Treffer füllt den Namen, solange niemand ihn geändert hat: Auch ein zweiter Treffer ersetzt den Namen des ersten. Ein getippter Name bleibt, in beiden Sprachen
+  - Ein Bild ohne vollständigen Alt-Text trägt den Punkt sofort, nicht erst nach „Speichern“
+  - Solange Bilder hochladen, lässt sich nicht speichern, und Verlassen fragt nach, wie beim Logo im Lebenslauf
+  - Koordinaten gehen mit Punkt oder Komma. Die Felder öffnen die normale Tastatur, weil der Ziffernblock des iPhones kein Minus hat
+  - Ein Ort von Hand hat keine Adresse. Ohne `providerId`, aber mit Adresse, zeigt das Formular ihn als gewählten Ort, damit beim Speichern nichts verloren geht
+  - Fällt die Suche aus, versucht das Dashboard es nicht von selbst noch einmal. Der gewählte Ort bleibt, bis Koordinaten eingetippt sind
+  - Der Ersatz-Server (`apps/e2e/src/substitute-server.ts`) kennt vorerst nur Photon; Spotify kommt mit Teil 3 dazu
 
 **D4 – Quiz im Dashboard** · Liste mit Suche und Filter, Formular, Import und Export; ein Hinweis bei weniger als 15 Fragen
 

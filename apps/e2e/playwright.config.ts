@@ -11,6 +11,7 @@ import {
   REDIS_URL,
   S3_URL,
   SIGNED_IN,
+  SUBSTITUTE_URL,
   WEBSITE_URL,
   WORKER_URL,
 } from "./src/environment.ts";
@@ -50,6 +51,7 @@ const backend = {
   S3_PUBLIC_URL: `${S3_URL}/jannegoebel`,
   S3_PREFIX: "e2e",
   S3_FORCE_PATH_STYLE: "true",
+  PHOTON_URL: `${SUBSTITUTE_URL}/photon`,
   // The /dev pages of dashboard and website, which the e2e tests use; never in real production.
   DEV_ROUTES: "true",
   // Only allowed with the dev routes.
@@ -108,6 +110,12 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      ...server,
+      name: "substitute",
+      command: "node src/substitute-server.ts",
+      url: `${SUBSTITUTE_URL}/health`,
+    },
     {
       ...server,
       name: "api",

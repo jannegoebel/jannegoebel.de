@@ -41,10 +41,10 @@ export function usePlaces(definitions: PropertyDefinition[], content: PageConten
         words.push(t("blocks.column", { number: Number(rest[1]) + 1 }));
         if (inner) words.push(localized(BLOCK_TYPES[inner.type].label));
         if (inner?.type === "gallery" && rest[4] === "items") {
-          words.push(t("blocks.gallery.image", { number: Number(rest[5]) + 1 }));
+          words.push(t("imageSet.image", { number: Number(rest[5]) + 1 }));
         }
       } else if (block?.type === "gallery" && rest[0] === "items") {
-        words.push(t("blocks.gallery.image", { number: Number(rest[1]) + 1 }));
+        words.push(t("imageSet.image", { number: Number(rest[1]) + 1 }));
       }
       return { block: { number, type: words.join(" · ") } };
     }

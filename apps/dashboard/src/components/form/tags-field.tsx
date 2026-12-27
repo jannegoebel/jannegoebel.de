@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { PlainField } from "@/components/form/plain-field.tsx";
-import { withTags } from "@/lib/modules/resume-entry.ts";
+import { withTags } from "@/lib/modules/tags.ts";
+import { PlainField } from "./plain-field.tsx";
 
 /**
  * Tags as chips with an input behind them. Enter, a comma or leaving the field makes a tag of
@@ -28,9 +28,9 @@ export function TagsField({
   return (
     <PlainField
       id={id}
-      label={t("resume.tags")}
+      label={t("tagsField.label")}
       optional
-      description={t("resume.tagsText")}
+      description={t("tagsField.text")}
       error={error}
     >
       <div
@@ -45,7 +45,7 @@ export function TagsField({
             <span className="truncate">{tag}</span>
             <button
               type="button"
-              aria-label={t("resume.removeTag", { tag })}
+              aria-label={t("tagsField.remove", { tag })}
               onClick={() => {
                 onChange(
                   tags.filter((each) => each !== tag),
@@ -82,7 +82,7 @@ export function TagsField({
           onBlur={add}
           autoCapitalize="none"
           autoComplete="off"
-          placeholder={t("resume.addTag")}
+          placeholder={t("tagsField.add")}
           aria-invalid={error === undefined ? undefined : true}
           aria-describedby={error === undefined ? undefined : `${id}-error`}
           className="h-9 min-w-0 flex-[1_1_8rem] bg-transparent px-1.5 type-input-mobile outline-none placeholder:text-muted-foreground md:h-control-xs md:type-ui md:font-normal"

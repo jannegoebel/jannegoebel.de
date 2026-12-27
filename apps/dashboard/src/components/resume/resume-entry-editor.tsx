@@ -23,6 +23,7 @@ import { ImageField } from "@/components/form/image-field.tsx";
 import { LeaveDialog } from "@/components/form/leave-dialog.tsx";
 import { PlainField } from "@/components/form/plain-field.tsx";
 import { SaveState } from "@/components/form/save-state.tsx";
+import { TagsField } from "@/components/form/tags-field.tsx";
 import { fieldId } from "@/components/pages/editor/fields.ts";
 import { BAR_BUTTON, BAR_ICON } from "@/components/pages/editor/layout.ts";
 import { cn } from "@/lib/_shadcn/utils.ts";
@@ -41,11 +42,10 @@ import {
   resumeForm,
   resumeInput,
   resumeProblems,
-  withTypedTags,
 } from "@/lib/modules/resume-entry.ts";
+import { withTypedTags } from "@/lib/modules/tags.ts";
 import { MonthField } from "./month-field.tsx";
 import { RESUME_KINDS } from "./resume-kinds.ts";
-import { TagsField } from "./tags-field.tsx";
 
 const LIST = { to: "/resume" } as const;
 

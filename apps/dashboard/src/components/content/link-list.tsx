@@ -8,6 +8,8 @@ export type LinkListItem = {
   link: LinkProps;
   /** An icon, or an image that shows as a whole, such as a logo. */
   icon: ReactNode;
+  /** The image is a photo: larger, and it fills its box. */
+  photo?: boolean;
   title: string;
   text: string;
   /** Shows a long text as a whole, on more than one line. */
@@ -20,7 +22,7 @@ export type LinkListItem = {
 export function LinkList({ items }: { items: LinkListItem[] }) {
   return (
     <ul className="flex flex-col border">
-      {items.map(({ key, link, icon, title, text, wrap, badge }) => (
+      {items.map(({ key, link, icon, photo, title, text, wrap, badge }) => (
         <li key={key} className="border-t first:border-t-0">
           <Link
             {...link}
@@ -28,7 +30,10 @@ export function LinkList({ items }: { items: LinkListItem[] }) {
           >
             <span
               aria-hidden
-              className="grid size-8 place-items-center bg-muted [&_img]:size-8 [&_img]:object-contain [&_svg]:size-4"
+              className={cn(
+                "grid place-items-center bg-muted [&_img]:size-full [&_svg]:size-4",
+                photo ? "size-11 [&_img]:object-cover" : "size-8 [&_img]:object-contain",
+              )}
             >
               {icon}
             </span>

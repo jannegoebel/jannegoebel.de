@@ -176,6 +176,7 @@
       "tag_too_long": "Ein Tag hat höchstens 40 Zeichen.",
       "tags_too_many": "Höchstens 20 Tags.",
       "icon_missing": "Wähle ein Icon.",
+      "images_too_many": "Höchstens 60 Bilder.",
       "other": "Bitte prüfe diese Eingabe."
     }
   },
@@ -483,6 +484,31 @@
       "image_too_large": "Das Bild hat zu viele Pixel. Erlaubt sind 100 Megapixel und 16383 Pixel pro Seite.",
       "processing_failed": "Die Varianten ließen sich nicht erstellen. Versuch es später noch einmal."
     }
+  },
+  "imageSet": {
+    "drop": "Bilder hierher ziehen oder",
+    "image": "Bild {{number}}",
+    "alt": "Alt-Text von Bild {{number}}",
+    "chooseText": "Ein Bild wählen, um den Alt-Text zu pflegen. Ziehen ändert die Reihenfolge.",
+    "earlier": "Nach vorn",
+    "later": "Nach hinten",
+    "remove": "Entfernen",
+    "removed": "Bild entfernt"
+  },
+  "tagsField": {
+    "label": "Tags",
+    "text": "Enter oder Komma übernimmt ein Tag. In beiden Sprachen gleich.",
+    "add": "Tag hinzufügen",
+    "remove": "{{tag}} entfernen"
+  },
+  "locationField": {
+    "search": "Ort suchen",
+    "noHits": "Kein Ort gefunden",
+    "byHand": "Koordinaten eingeben",
+    "errorTitle": "Die Suche geht gerade nicht",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "source": "© OpenStreetMap"
   },
   "collections": {
     "create": "Collection anlegen",
@@ -920,16 +946,9 @@
       "carousel": "Karussell"
     },
     "gallery": {
-      "drop": "Bilder hierher ziehen oder",
       "images": "Bilder der Galerie",
-      "image": "Bild {{number}}",
-      "alt": "Alt-Text von Bild {{number}}",
       "caption": "Bildunterschrift von Bild {{number}}",
-      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge.",
-      "earlier": "Nach vorn",
-      "later": "Nach hinten",
-      "remove": "Entfernen",
-      "removed": "Bild entfernt"
+      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge."
     },
     "table": {
       "headCell": "Kopf, Spalte {{column}}",
@@ -1023,10 +1042,6 @@
     "yearOf": "{{field}}: Jahr",
     "year": "Jahr",
     "logo": "Logo",
-    "tags": "Tags",
-    "tagsText": "Enter oder Komma übernimmt ein Tag. In beiden Sprachen gleich.",
-    "addTag": "Tag hinzufügen",
-    "removeTag": "{{tag}} entfernen",
     "deleteQuestion": "„{{name}}“ löschen?",
     "deleteText": "Die Station verschwindet sofort von der Website, ihr Logo wird gelöscht. Das lässt sich nicht rückgängig machen.",
     "leaveQuestion": "Station verlassen?",
@@ -1110,6 +1125,29 @@
     "deleteQuestion": "Profilbild löschen?",
     "deleteText": "Das Bild und seine Varianten werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleted": "Profilbild gelöscht"
+  },
+  "jannegram": {
+    "count_zero": "Noch keine Landmarks",
+    "count_one": "{{count}} Landmark",
+    "count_other": "{{count}} Landmarks",
+    "imageCount_one": "{{count}} Bild",
+    "imageCount_other": "{{count}} Bilder",
+    "create": "Landmark anlegen",
+    "new": "Neues Landmark",
+    "emptyTitle": "Noch keine Landmarks",
+    "loadError": "Die Landmarks ließen sich nicht laden",
+    "back": "Zurück zu Jannegram",
+    "save": "Speichern",
+    "created": "„{{name}}“ angelegt",
+    "deleted": "„{{name}}“ gelöscht",
+    "location": "Ort",
+    "name": "Name",
+    "date": "Datum",
+    "images": "Bilder",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "„{{name}}“ verschwindet sofort von der Website, die Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "leaveQuestion": "Landmark verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
   },
   "legalPages": {
     "loadError": "Die Rechtstexte ließen sich nicht laden",
