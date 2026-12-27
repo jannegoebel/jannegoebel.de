@@ -29,7 +29,7 @@ function ModulesPage() {
   const text = (
     list: UseQueryResult<unknown[], unknown>,
     count: (count: number) => string,
-    module?: "resume" | "contact",
+    module?: "resume",
   ) => {
     const hidden = navigation.data?.entries.some(
       (entry) => entry.kind === "module" && entry.key === module && !entry.visible,
@@ -54,7 +54,7 @@ function ModulesPage() {
             link: { to: "/contact" },
             icon: <User />,
             title: t("nav.contact"),
-            text: text(contact, (count) => t("contact.count", { count }), "contact"),
+            text: text(contact, (count) => t("contact.count", { count })),
           },
           {
             key: "profile-images",

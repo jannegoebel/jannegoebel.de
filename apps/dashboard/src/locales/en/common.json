@@ -545,7 +545,7 @@
   },
   "navigation": {
     "summary": "Order and visibility of the entries",
-    "fixedTitle": "Home always stays at the edge, legal texts always in the footer.",
+    "fixedTitle": "Home always stays at the edge, contact and legal texts always in the footer.",
     "fixedText": "Hidden module tabs answer 404. New collections appear hidden at the end.",
     "fixed": "Module · fixed",
     "module": "Module",

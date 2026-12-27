@@ -28,6 +28,10 @@
     "description": "So erreichst du Janne Göbel.",
     "portrait": "Porträt von Janne Göbel"
   },
+  "legal": {
+    "imprint": "Wer für diese Website verantwortlich ist.",
+    "privacy": "Welche personenbezogenen Daten diese Website verarbeitet, wofür und wie lange."
+  },
   "empty": "Hier ist noch nichts.",
   "newTab": "öffnet in einem neuen Tab",
   "notFound": {

@@ -1719,7 +1719,7 @@ export type NewApiKey = {
 
 export type NavigationEntry = {
     kind: 'module';
-    key: 'jannegram' | 'resume' | 'contact';
+    key: 'jannegram' | 'resume';
     label: {
         de: string;
         en: string;

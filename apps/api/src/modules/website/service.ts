@@ -3,6 +3,7 @@ import {
   type Language,
   type ListSettings,
   markdownUploads,
+  isLegalPage,
   moduleOf,
   modulePath,
   MODULES,
@@ -63,15 +64,13 @@ function parsePath(path: string): { language: Language; segments: string[] } {
 
 /**
  * Whether a module answers at its address: a tab while it is visible, in draft mode always; a
- * hidden one such as the quiz always; a legal text once it is published. Its draft shows only in
- * the dashboard.
+ * hidden one such as the quiz and the contact page in the footer always; a legal text once it is
+ * published. Its draft shows only in the dashboard.
  */
 function isModuleShown(key: ModuleKey, navigation: PublicNavigation, draft: boolean): boolean {
   const { placement } = MODULES[key];
-  if (placement === "hidden") return true;
-  if (placement !== "sortable") {
-    return (navigation.legalPages as readonly ModuleKey[]).includes(key);
-  }
+  if (isLegalPage(key)) return navigation.legalPages.includes(key);
+  if (placement !== "sortable") return true;
   return draft || navigation.entries.some((entry) => entry.kind === "module" && entry.key === key);
 }
 

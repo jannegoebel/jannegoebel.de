@@ -3,13 +3,13 @@ import { expect, type Page, test } from "@playwright/test";
 import { collectBrowserErrors } from "../../src/browser-errors.ts";
 import { DEVICES, onEveryDevice } from "../../src/devices.ts";
 import { autosaved, notSaved, save, saveStatus } from "../../src/editor.ts";
-import { DASHBOARD_URL } from "../../src/environment.ts";
+import { DASHBOARD_URL, WEBSITE_URL } from "../../src/environment.ts";
 import { expectNoZoomingFields } from "../../src/field-size.ts";
 import { internalApi } from "../../src/internal-api.ts";
 import { resetLegalPages } from "../../src/legal-pages.ts";
 import { give, markdownIn } from "../../src/markdown.ts";
 
-// Imprint and privacy policy in the dashboard. In the user project, alone: there are only these
+// Imprint and privacy policy in the dashboard and on the website. In the user project, alone: there are only these
 // two. Every text here is made up; the real ones are never in the repository.
 
 const LIST = `${DASHBOARD_URL}/legal-pages`;
@@ -271,6 +271,109 @@ test("saved elsewhere, without network, and an address that is none", async ({ p
 
   await page.goto(`${LIST}/quiz`);
   await expect(page.getByText("Seite nicht gefunden")).toBeVisible();
+});
+
+test("on the website: no page before the first version, then the last one", async ({ page }) => {
+  test.setTimeout(120_000);
+  const footer = page.locator("footer");
+  const missing = await page.goto(`${WEBSITE_URL}/impressum`);
+  expect(missing?.status()).toBe(404);
+  await expect(footer.locator("[data-entry]")).toHaveText(["Kontakt"]);
+
+  await publishTwo(page);
+  // The worker's purge brings the link, on every page.
+  await expect(async () => {
+    await page.goto(WEBSITE_URL);
+    await expect(footer.locator("[data-entry]")).toHaveText(["Datenschutz", "Kontakt"], {
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 20_000 });
+  await footer.getByRole("link", { name: "Datenschutz" }).click();
+  await expect(page).toHaveURL(`${WEBSITE_URL}/datenschutz`);
+  await expect(page).toHaveTitle("Datenschutz · janne göbel");
+  await expect(footer.getByRole("link", { name: "Datenschutz" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Datenschutz");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("Zweite Fassung");
+  await expect(page.getByText("Stand: 01.11.2026")).toBeVisible();
+
+  // Published once more, with the imprint, which has its place before the privacy policy.
+  const { revision } = await internalApi(page, "get", "/legal-pages/privacy");
+  const draft = await internalApi(page, "put", "/legal-pages/privacy/draft", {
+    revision,
+    content: TEXT,
+  });
+  await internalApi(page, "post", "/legal-pages/privacy/publish", {
+    revision: draft.revision,
+    effectiveDate: "2026-12-01",
+  });
+  const imprint = await internalApi(page, "put", "/legal-pages/imprint/draft", {
+    revision: 0,
+    content: { de: "Erika Beispiel\\\nMusterstraße 1", en: "Erika Beispiel" },
+  });
+  await internalApi(page, "post", "/legal-pages/imprint/publish", {
+    revision: imprint.revision,
+    effectiveDate: "2026-12-01",
+  });
+  await expect(async () => {
+    await page.reload();
+    await expect(footer.locator("[data-entry]")).toHaveText(
+      ["Impressum", "Datenschutz", "Kontakt"],
+      {
+        timeout: 1_000,
+      },
+    );
+    await expect(page.getByText("Stand: 01.12.2026")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.getByRole("cell", { name: "Auslieferung" })).toBeVisible();
+  await onEveryDevice(page, "website-legal", "1. Verantwortlich");
+  // All five in one row, even on a phone.
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize(DEVICES.iphone);
+  const bottoms = await footer
+    .locator("a, button")
+    .evaluateAll((entries) => entries.map((entry) => entry.getBoundingClientRect().bottom));
+  expect(bottoms).toHaveLength(5);
+  // Language and theme are only icons there, but as easy to hit as the others.
+  for (const entry of await footer.locator("a, button").all()) {
+    const box = (await entry.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(28);
+  }
+  expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThan(8);
+  await page.setViewportSize(desktop);
+
+  // A draft stays in the dashboard.
+  const after = await internalApi(page, "get", "/legal-pages/privacy");
+  await internalApi(page, "put", "/legal-pages/privacy/draft", {
+    revision: after.revision,
+    content: only("Nur ein Entwurf"),
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("1. Verantwortlich");
+
+  await page.goto(`${WEBSITE_URL}/en/privacy`);
+  await expect(page.getByText(/^As of: /)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText("1. Controller");
+  await footer.getByRole("link", { name: "Imprint" }).click();
+  await expect(page).toHaveURL(`${WEBSITE_URL}/en/imprint`);
+  // Search engines get a sentence of the code, not the address.
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Who is responsible for this website.",
+  );
+  const sitemap = await (await page.request.get(`${WEBSITE_URL}/sitemap.xml`)).text();
+  for (const path of ["/impressum", "/en/imprint", "/datenschutz", "/en/privacy"])
+    expect(sitemap).toContain(`<loc>${WEBSITE_URL}${path}</loc>`);
+
+  // The dashboard leads there.
+  await page.goto(PRIVACY);
+  const opening = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Im Web ansehen" }).click();
+  const popup = await opening;
+  await expect(popup).toHaveURL(`${WEBSITE_URL}/datenschutz`);
+  await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Datenschutz");
 });
 
 test("on every device: list, editor, versions and questions", async ({ page }) => {

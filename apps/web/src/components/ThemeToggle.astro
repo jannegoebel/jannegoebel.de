@@ -1,8 +1,8 @@
 ---
 import { Moon, Sun } from "lucide-react";
-import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import { BUTTON, ICON_ON_PHONE, LABEL_SM } from "../lib/button.ts";
 
-// Shows the current theme (sun "light", moon "dark") and switches to the other one. Both variants
+// Shows the current theme (sun "light", moon "dark"; only the icon on a phone) and switches to the other one. Both variants
 // are rendered and CSS shows the right one, so the server needs to know nothing about the theme.
 // A plain script instead of a React island: an island would load React (66 kB gzip) on every page.
 interface Props {
@@ -12,11 +12,11 @@ interface Props {
 const { labels } = Astro.props;
 ---
 
-<button type="button" class={BUTTON} data-theme-toggle>
+<button type="button" class:list={[BUTTON, ICON_ON_PHONE]} data-theme-toggle>
   <Sun aria-hidden className="size-4 dark:hidden" />
   <Moon aria-hidden className="hidden size-4 dark:block" />
-  <span class:list={[LABEL_SM, "dark:hidden"]}>{labels.light}</span>
-  <span class:list={[LABEL_SM, "hidden dark:inline"]}>{labels.dark}</span>
+  <span class:list={[LABEL_SM, "max-md:sr-only dark:hidden"]}>{labels.light}</span>
+  <span class:list={[LABEL_SM, "hidden max-md:sr-only dark:inline"]}>{labels.dark}</span>
 </button>
 
 <script>

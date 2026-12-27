@@ -4,7 +4,7 @@ import type { Language, Localized } from "./localized.ts";
  * Where a module appears:
  * - `fixed`: always in the navigation, at its edge (Home)
  * - `sortable`: in the navigation, ordered and shown or hidden in the dashboard
- * - `footer`: in the footer as soon as it is published (the legal texts)
+ * - `footer`: always in the footer (contact), the legal texts as soon as they are published
  * - `hidden`: never linked, only reachable by its address (Quiz)
  */
 export type ModulePlacement = "fixed" | "sortable" | "footer" | "hidden";
@@ -34,11 +34,6 @@ export const MODULES = {
     slug: { de: "lebenslauf", en: "resume" },
     placement: "sortable",
   },
-  contact: {
-    label: { de: "Kontakt", en: "Contact" },
-    slug: { de: "kontakt", en: "contact" },
-    placement: "sortable",
-  },
   quiz: {
     label: { de: "Wer hat gefragt?", en: "Cause nobody asked" },
     slug: { de: "wer-hat-gefragt", en: "cause-nobody-asked" },
@@ -54,6 +49,11 @@ export const MODULES = {
     slug: { de: "datenschutz", en: "privacy" },
     placement: "footer",
   },
+  contact: {
+    label: { de: "Kontakt", en: "Contact" },
+    slug: { de: "kontakt", en: "contact" },
+    placement: "footer",
+  },
 } as const satisfies Record<string, ModuleDefinition>;
 
 export type ModuleKey = keyof typeof MODULES;
@@ -63,9 +63,16 @@ export const MODULE_KEYS = Object.keys(MODULES) as ModuleKey[];
 /** The modules the dashboard lists in the navigation settings, in their default order. */
 export const SORTABLE_MODULES = MODULE_KEYS.filter((key) => MODULES[key].placement === "sortable");
 
+/** What the footer links, in its order; a legal text only once it is published. */
+export const FOOTER_MODULES = MODULE_KEYS.filter((key) => MODULES[key].placement === "footer");
+
 /** The legal texts in the footer's order; they cannot be hidden, but show only once published. */
 export const LEGAL_PAGE_KEYS = ["imprint", "privacy"] as const satisfies readonly ModuleKey[];
 export type LegalPageKey = (typeof LEGAL_PAGE_KEYS)[number];
+
+export function isLegalPage(key: ModuleKey): key is LegalPageKey {
+  return (LEGAL_PAGE_KEYS as readonly ModuleKey[]).includes(key);
+}
 
 /**
  * A path of the website: German without a prefix, English under `/en`.

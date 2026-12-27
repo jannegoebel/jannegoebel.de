@@ -8078,8 +8078,7 @@
                 "type": "string",
                 "enum": [
                   "jannegram",
-                  "resume",
-                  "contact"
+                  "resume"
                 ]
               },
               "label": {

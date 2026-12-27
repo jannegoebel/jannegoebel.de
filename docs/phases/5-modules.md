@@ -311,6 +311,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **W2 – Rechtstexte auf der Website**
 - Dazu der Entwurf der Texte, außerhalb des Repos
+- Umgesetzt. Dabei entschieden:
+  - Die Website zeigt die letzte Version mit ihrem Stand; ältere gibt es nur im Dashboard
+  - Die Beschreibung für Suchmaschinen steht im Code und zitiert den Text nicht: Im Impressum stünde dort die Anschrift
+  - Der Entwurf der Texte beschreibt, was die App heute tut. Was erst mit Teil 2 und 3 oder Phase 6 dazukommt, steht als Baustein daneben und kommt mit dem jeweiligen Teil in eine neue Version
+
+**W3 – Kontakt im Footer**
+- Am 27.12.2026 gewünscht: Der Kontakt steht wie in v2 im Footer und nicht in der Navigation
+- Umgesetzt. Dabei entschieden:
+  - `contact` hat in `MODULES` den Platz `footer`, hinter den Rechtstexten. Im Dashboard ist er damit nicht mehr sortierbar und nicht ausblendbar; die Seite antwortet immer. Eine gespeicherte Navigation mit dem Kontakt braucht keine Migration
+  - Sprache und Theme zeigen auf dem Smartphone nur ihr Icon (mit Text für Screenreader): Mit ihren Texten passen die fünf Einträge auf 402 px nicht in eine Zeile
 
 **E1 – Ablauf Teil 1**
 - Alles über die Oberflächen gepflegt und auf der Website gesehen, vier Geräte, beide Themes, beide Sprachen; danach PR nach `main`

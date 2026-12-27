@@ -1,0 +1,30 @@
+---
+import { LegalView } from "@jg/blocks/render";
+import { type LegalPageKey, MODULES } from "@jg/content";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { ModulePage } from "../lib/api/modules.ts";
+
+// Imprint or privacy policy (design system: PageLegal): the last version, in the LegalView the
+// dashboard's preview shows, too. The description never quotes the text, which has an address.
+interface Props {
+  page: Extract<ModulePage, { module: LegalPageKey }>;
+}
+
+const { module: key, language, alternates, navigation, preview, legal } = Astro.props.page;
+---
+
+<Layout
+  title={MODULES[key].label[language]}
+  alternates={alternates}
+  navigation={navigation}
+  preview={preview}
+  description={textsFor(language).legal[key]}
+>
+  <LegalView
+    page={key}
+    effectiveDate={legal.effectiveDate}
+    html={legal.html[language]}
+    language={language}
+  />
+</Layout>

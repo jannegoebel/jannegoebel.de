@@ -129,7 +129,7 @@ export type PublicDevImage = {
 };
 
 /**
- * The visible entries in their order, and what the footer links; Home is the website's
+ * The visible entries in their order, and the published legal texts; Home and the contact page in the footer are the website's
  */
 export type PublicNavigation = {
     entries: Array<{
@@ -515,7 +515,7 @@ export type PublicResolved = {
     /**
      * Whose view the website shows; its content has a route of its own
      */
-    module: 'home' | 'jannegram' | 'resume' | 'contact' | 'quiz' | 'imprint' | 'privacy';
+    module: 'home' | 'jannegram' | 'resume' | 'quiz' | 'imprint' | 'privacy' | 'contact';
 } | {
     kind: 'redirect';
     /**

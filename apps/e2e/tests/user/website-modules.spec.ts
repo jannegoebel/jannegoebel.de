@@ -337,6 +337,9 @@ test("contact: a profile image above the contact methods, which are sameAs", asy
   });
 
   await expect(page).toHaveTitle("Kontakt · janne göbel");
+  await expect(
+    page.locator("footer").getByRole("link", { name: "Kontakt", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   const mail = links.first();
   await expect(mail).toHaveAccessibleName("E-Mail");
   await expect(mail).toHaveAttribute("href", "mailto:info@example.com");

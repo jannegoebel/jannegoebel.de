@@ -1,6 +1,7 @@
 ---
 import type { Resolved } from "../lib/api/resolve.ts";
 import Contact from "./Contact.astro";
+import Legal from "./Legal.astro";
 import NotFound from "./NotFound.astro";
 import Overview from "./Overview.astro";
 import Resume from "./Resume.astro";
@@ -25,8 +26,10 @@ const { resolved } = Astro.props;
 ) : resolved.kind === "module" ? (
   resolved.module === "resume" ? (
     <Resume page={resolved} />
-  ) : (
+  ) : resolved.module === "contact" ? (
     <Contact page={resolved} />
+  ) : (
+    <Legal page={resolved} />
   )
 ) : resolved.kind === "unavailable" ? (
   <Unavailable />

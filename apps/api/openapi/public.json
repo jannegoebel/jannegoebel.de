@@ -450,7 +450,7 @@
           "legalPages"
         ],
         "additionalProperties": false,
-        "description": "The visible entries in their order, and what the footer links; Home is the website's"
+        "description": "The visible entries in their order, and the published legal texts; Home and the contact page in the footer are the website's"
       },
       "PublicStatus": {
         "type": "object",
@@ -2040,10 +2040,10 @@
                   "home",
                   "jannegram",
                   "resume",
-                  "contact",
                   "quiz",
                   "imprint",
-                  "privacy"
+                  "privacy",
+                  "contact"
                 ],
                 "description": "Whose view the website shows; its content has a route of its own"
               }

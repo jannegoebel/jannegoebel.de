@@ -1,13 +1,16 @@
 /** The content of the modules, which `resolve` does not bring along. */
+import type { LegalPageKey } from "@jg/content";
 import { withoutView } from "../modules.ts";
 import {
   apiCache,
   dataOf,
   getContact,
+  getLegalPage,
   getProfileImages,
   getResume,
   type PublicContact,
   type PublicImage,
+  type PublicLegalPage,
   type PublicResolved,
   type PublicResume,
 } from "./client.ts";
@@ -19,6 +22,7 @@ export type ModulePage = Omit<Module, "module"> &
   (
     | { module: "resume"; resume: PublicResume }
     | { module: "contact"; contact: PublicContact; images: PublicImage[] }
+    | { module: LegalPageKey; legal: PublicLegalPage }
   );
 
 /**
@@ -40,6 +44,15 @@ export async function withContent(
         apiCache.get("profile-images", () => dataOf(getProfileImages({ throwOnError: true }))),
       ]);
       return { ...resolved, module: "contact", contact, images };
+    }
+    // Resolved only once it is published, so there is a version.
+    case "imprint":
+    case "privacy": {
+      const key = resolved.module;
+      const legal = await apiCache.get(`legal-page:${key}`, () =>
+        dataOf(getLegalPage({ path: { key }, throwOnError: true })),
+      );
+      return { ...resolved, module: key, legal };
     }
     default:
       return withoutView(resolved);

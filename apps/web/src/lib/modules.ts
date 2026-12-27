@@ -1,5 +1,5 @@
 /** Which modules the website can show, without Astro. */
-import type { ModuleKey } from "@jg/content";
+import { FOOTER_MODULES, isLegalPage, type ModuleKey } from "@jg/content";
 import { type Locale, moduleAlternates } from "../i18n/routes.ts";
 import type { PublicNavigation, PublicResolved } from "./api/public/types.gen.ts";
 import type { SitemapEntry } from "./seo.ts";
@@ -8,7 +8,13 @@ import type { SitemapEntry } from "./seo.ts";
  * The modules with a view in `src/views/`. Any other is a 404 and in no sitemap, even when the
  * navigation shows it, until its slice of phase 5 adds it here.
  */
-export const MODULE_VIEWS: readonly ModuleKey[] = ["home", "resume", "contact"];
+export const MODULE_VIEWS: readonly ModuleKey[] = [
+  "home",
+  "resume",
+  "contact",
+  "imprint",
+  "privacy",
+];
 
 /** A module's path as if nothing were there; the navigation stays. */
 export function withoutView({
@@ -36,16 +42,18 @@ export function quizPath(
   return views.includes("quiz") ? moduleAlternates("quiz")[locale] : null;
 }
 
-/** The legal texts the footer links: published ones, as long as they have a view. */
+/** What the footer links, as long as it has a view: the published legal texts, then contact. */
 export function footerModules(
   navigation: PublicNavigation,
   views: readonly ModuleKey[] = MODULE_VIEWS,
-): PublicNavigation["legalPages"] {
-  return navigation.legalPages.filter((key) => views.includes(key));
+): ModuleKey[] {
+  return FOOTER_MODULES.filter(
+    (key) => views.includes(key) && (!isLegalPage(key) || navigation.legalPages.includes(key)),
+  );
 }
 
 /**
- * Home, the visible module tabs and the published legal texts for the sitemap. A hidden tab is not
+ * Home, the visible module tabs and what the footer links, for the sitemap. A hidden tab is not
  * in the navigation, and neither is the quiz, which search engines should not find.
  */
 export function moduleSitemap(
@@ -54,7 +62,7 @@ export function moduleSitemap(
 ): SitemapEntry[] {
   const shown = new Set<string>([
     ...navigation.entries.filter(({ kind }) => kind === "module").map(({ key }) => key),
-    ...navigation.legalPages,
+    ...footerModules(navigation, views),
   ]);
   return views
     .filter((key) => key === "home" || shown.has(key))

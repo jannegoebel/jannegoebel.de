@@ -13,8 +13,8 @@ Begriffe in **fett** sind in [CONTEXT.md](./CONTEXT.md) definiert. Die Bauphasen
 
 **Enthalten:**
 
-- Modul-Tabs: **Home**, **Lebenslauf**, **Kontakt**, **Jannegram**, **Quiz** (versteckt)
-- Weitere Module: **Profilbilder**, **Rechtstexte**, **Song of the Day** (Karte auf Home, keine eigene Seite)
+- Modul-Tabs: **Home**, **Lebenslauf**, **Jannegram**, **Quiz** (versteckt)
+- Weitere Module: **Kontakt** (eigene Seite, immer im Footer verlinkt), **Profilbilder**, **Rechtstexte**, **Song of the Day** (Karte auf Home, keine eigene Seite)
 - **Collections** mit **Pages** aus **Blocks**; „Projekte" wird die erste **Multiton**-Collection
 
 **Später:**
@@ -158,7 +158,7 @@ Jeder Block-Typ liegt in `packages/blocks/src/<typ>/` und besteht aus `schema.ts
 - Ausgeblendete Modul-Tabs liefern 404
 - Fest im Code:
   - Home ist fest und steht wie in v2 als letzter Eintrag am rechten Rand; auf schmalen Geräten als Icon
-  - Die Rechtstexte stehen immer im Footer
+  - Der Footer enthält die Rechtstexte und wie in v2 den Kontakt; der Kontakt lässt sich nicht ausblenden
   - Versteckte Routen (Quiz) erscheinen nie in der Navigation
 
 ## Module

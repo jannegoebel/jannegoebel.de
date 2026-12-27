@@ -97,7 +97,6 @@ t.test("a subpage from its collection to the website and out again", async (t) =
   t.match((await resolve("/projekte")).navigation.entries, [
     { kind: "module" },
     { kind: "module" },
-    { kind: "module" },
     { kind: "collection", key: "projekte", path: both("/projekte", "/en/projects") },
   ]);
 

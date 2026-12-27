@@ -604,7 +604,12 @@ t.test("a module tab answers while it is visible, and in draft mode", async (t) 
     alternates: { de: "/lebenslauf", en: "/en/resume" },
     preview: null,
   });
-  t.match(await resolve("/en/contact/"), { kind: "module", module: "contact", language: "en" });
+  const contact = await resolve("/en/contact/");
+  t.match(contact, { kind: "module", module: "contact", language: "en" });
+  t.notOk(
+    contact.navigation.entries.some(({ key }: { key: string }) => key === "contact"),
+    "in the footer, not in the navigation",
+  );
   t.equal((await resolve("/resume")).kind, "not_found", "the English slug needs its prefix");
 
   await setVisible("resume", false);

@@ -28,6 +28,10 @@
     "description": "How to reach Janne Göbel.",
     "portrait": "Portrait of Janne Göbel"
   },
+  "legal": {
+    "imprint": "Who is responsible for this website.",
+    "privacy": "Which personal data this website processes, what for and for how long."
+  },
   "empty": "Nothing here yet.",
   "newTab": "opens in a new tab",
   "notFound": {

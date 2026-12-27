@@ -11,11 +11,12 @@ import {
 } from "../i18n/routes.ts";
 import { textsFor } from "../i18n/texts.ts";
 import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
-import { BUTTON, LABEL_SM } from "../lib/button.ts";
+import { BUTTON, ICON_ON_PHONE, LABEL_SM } from "../lib/button.ts";
 import { footerModules } from "../lib/modules.ts";
 import ThemeToggle from "./ThemeToggle.astro";
 
-// Language, theme, then the published legal texts, always in this order.
+// Language, theme, the published legal texts and contact, always in this order. On a phone the
+// first two are only icons, so that everything fits in one row.
 interface Props {
   locale: Locale;
   /** The same page in both languages; without them the switch leads home. */
@@ -28,7 +29,7 @@ const t = textsFor(locale).footer;
 const other = otherLocale(locale);
 const Flag = locale === "de" ? FlagDe : FlagUs;
 const counterpart = (alternates ?? moduleAlternates("home"))[other];
-const legal = footerModules(navigation).map((key) => ({
+const entries = footerModules(navigation).map((key) => ({
   key,
   label: MODULES[key].label[locale],
   path: moduleAlternates(key)[locale],
@@ -37,17 +38,17 @@ const legal = footerModules(navigation).map((key) => ({
 
 <footer class="flex w-full flex-wrap items-center justify-between gap-1 px-4 py-1 md:justify-end md:gap-4 md:px-8 md:py-2 print:hidden">
   <!-- Shows the current language and leads to the same page in the other one; without a counterpart, home. -->
-  <a href={counterpart} hreflang={other} class={BUTTON}>
+  <a href={counterpart} hreflang={other} class:list={[BUTTON, ICON_ON_PHONE]}>
     <Flag class="h-auto w-4 shrink-0" />
-    <span class={LABEL_SM}>{t.language}</span>
+    <span class:list={[LABEL_SM, "max-md:sr-only"]}>{t.language}</span>
     <span class="sr-only">{t.switchLanguage}</span>
   </a>
   <ThemeToggle labels={t} />
-  {legal.map(({ key, label, path }) => (
+  {entries.map(({ key, label, path }) => (
     <a
       href={path}
       class={BUTTON}
-      data-legal={key}
+      data-entry={key}
       aria-current={isCurrent(path, Astro.url.pathname) ? "page" : undefined}
     >
       <span class={LABEL_SM}>{label}</span>

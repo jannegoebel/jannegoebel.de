@@ -545,7 +545,7 @@
   },
   "navigation": {
     "summary": "Reihenfolge und Sichtbarkeit der Einträge",
-    "fixedTitle": "Home steht immer am Rand, Rechtstexte immer im Footer.",
+    "fixedTitle": "Home steht immer am Rand, Kontakt und Rechtstexte immer im Footer.",
     "fixedText": "Ausgeblendete Modul-Tabs liefern 404. Neue Collections erscheinen ausgeblendet am Ende.",
     "fixed": "Modul · fest",
     "module": "Modul",

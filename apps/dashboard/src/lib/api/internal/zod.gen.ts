@@ -1946,11 +1946,7 @@ export const zNewApiKey = z.object({
 export const zNavigationEntry = z.union([
     z.object({
         kind: z.literal('module'),
-        key: z.enum([
-            'jannegram',
-            'resume',
-            'contact'
-        ]),
+        key: z.enum(['jannegram', 'resume']),
         label: z.object({
             de: z.string(),
             en: z.string()

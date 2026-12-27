@@ -54,6 +54,7 @@ const { version } = await dataOf(getStatus({ throwOnError: true }));
 - **Home:** Das Alter kommt bei jedem Aufruf aus `BIRTH_DATE`, in Berliner Zeit (`src/lib/age.ts`).
 - **Lebenslauf:** Im HTML steht die Liste aller Stationen. Auf dem Bildschirm und mit JavaScript macht die Tailwind-Variante `axes` (`global.css`) daraus zwei Achsen; `src/scripts/resume.ts` wählt eine Station aus. Beginn, Länge und Spur jedes Balkens rechnet `src/lib/resume.ts` auf dem Server aus.
 - **Kontakt:** Der Server wählt bei jedem Aufruf eins der Profilbilder. Nur `https:`-Links tragen `rel="me"` und stehen als `sameAs` im JSON-LD.
+- **Impressum und Datenschutz:** Die letzte veröffentlichte Version, gerendert mit `LegalView` aus `@jg/blocks` wie in der Vorschau des Dashboards. Vor der ersten Version gibt es weder Seite noch Link im Footer.
 
 Beim Drucken fallen auf jeder Seite Navigation und Footer weg, und der Inhalt ist so lang, wie er ist.
 
