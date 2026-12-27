@@ -524,6 +524,57 @@ export type ContactMethodOrderInput = {
     contactMethods: Array<string>;
 };
 
+export type LocationInput = {
+    /**
+     * The name alone, or the street with its number: `Zugspitze`
+     */
+    label: string;
+    /**
+     * With house number
+     */
+    street: string | null;
+    postcode: string | null;
+    city: string | null;
+    /**
+     * ISO 3166-1 alpha-2, `DE`
+     */
+    countryCode: string | null;
+    coordinates: {
+        latitude: number;
+        longitude: number;
+    };
+    /**
+     * The hit it came from, `osm:N27384190`; null when entered by hand
+     */
+    providerId: string | null;
+};
+
+export type LandmarkFieldsInput = {
+    name: {
+        de: string;
+        en: string;
+    };
+    location: LocationInput;
+    date: string | null;
+    /**
+     * The same in both languages, without `#`
+     */
+    tags: Array<string>;
+    /**
+     * In the order they are shown; the first stands for the landmark
+     */
+    images: Array<{
+        /**
+         * An upload with the purpose `image`
+         */
+        image: string;
+        alt: {
+            de: string;
+            en: string;
+        };
+    }>;
+};
+
 export type LegalPageDraftInput = {
     /**
      * Of the draft as it was last seen
@@ -598,7 +649,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'legal_page.published';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'legal_page.published';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -1413,6 +1464,86 @@ export type ContactMethod = {
     updatedAt: string;
 };
 
+export type Image = {
+    /**
+     * The upload's id, as documents store it
+     */
+    id: string;
+    /**
+     * The largest variant
+     */
+    url: string;
+    /**
+     * Of the largest variant, in pixels
+     */
+    width: number;
+    height: number;
+    /**
+     * The dominant color, shown while the image loads; null with transparency
+     */
+    color: string | null;
+    /**
+     * Every size, smallest first; for `srcset`
+     */
+    variants: Array<{
+        width: number;
+        height: number;
+        url: string;
+    }>;
+    /**
+     * A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed
+     */
+    og: string | null;
+};
+
+export type Location = {
+    /**
+     * The name alone, or the street with its number: `Zugspitze`
+     */
+    label: string;
+    /**
+     * With house number
+     */
+    street: string | null;
+    postcode: string | null;
+    city: string | null;
+    /**
+     * ISO 3166-1 alpha-2, `DE`
+     */
+    countryCode: string | null;
+    coordinates: {
+        latitude: number;
+        longitude: number;
+    };
+    /**
+     * The hit it came from, `osm:N27384190`; null when entered by hand
+     */
+    providerId: string | null;
+};
+
+export type Landmark = {
+    id: string;
+    name: {
+        de: string;
+        en: string;
+    };
+    /**
+     * The day of the visit, `2026-09-14`
+     */
+    date: string | null;
+    tags: Array<string>;
+    location: Location;
+    images: Array<{
+        image: Image;
+        alt: {
+            de: string;
+            en: string;
+        };
+    }>;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export type LegalPageSummary = {
     key: 'imprint' | 'privacy';
     /**
@@ -1489,38 +1620,6 @@ export type LegalPage = {
     updatedAt: string;
 };
 
-export type Image = {
-    /**
-     * The upload's id, as documents store it
-     */
-    id: string;
-    /**
-     * The largest variant
-     */
-    url: string;
-    /**
-     * Of the largest variant, in pixels
-     */
-    width: number;
-    height: number;
-    /**
-     * The dominant color, shown while the image loads; null with transparency
-     */
-    color: string | null;
-    /**
-     * Every size, smallest first; for `srcset`
-     */
-    variants: Array<{
-        width: number;
-        height: number;
-        url: string;
-    }>;
-    /**
-     * A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed
-     */
-    og: string | null;
-};
-
 export type ProfileImage = {
     id: string;
     image: Image;
@@ -1573,7 +1672,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'legal_page.published';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'legal_page.published';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -3615,6 +3714,290 @@ export type SearchIconsResponses = {
 
 export type SearchIconsResponse = SearchIconsResponses[keyof SearchIconsResponses];
 
+export type ListLandmarksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/landmarks';
+};
+
+export type ListLandmarksErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListLandmarksError = ListLandmarksErrors[keyof ListLandmarksErrors];
+
+export type ListLandmarksResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Landmark>;
+    };
+};
+
+export type ListLandmarksResponse = ListLandmarksResponses[keyof ListLandmarksResponses];
+
+export type CreateLandmarkData = {
+    body: LandmarkFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/landmarks';
+};
+
+export type CreateLandmarkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateLandmarkError = CreateLandmarkErrors[keyof CreateLandmarkErrors];
+
+export type CreateLandmarkResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Landmark;
+    };
+};
+
+export type CreateLandmarkResponse = CreateLandmarkResponses[keyof CreateLandmarkResponses];
+
+export type DeleteLandmarkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/landmarks/{id}';
+};
+
+export type DeleteLandmarkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'landmark_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteLandmarkError = DeleteLandmarkErrors[keyof DeleteLandmarkErrors];
+
+export type DeleteLandmarkResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteLandmarkResponse = DeleteLandmarkResponses[keyof DeleteLandmarkResponses];
+
+export type UpdateLandmarkData = {
+    body: LandmarkFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/landmarks/{id}';
+};
+
+export type UpdateLandmarkErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'landmark_not_found' | 'upload_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'upload_not_ready';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateLandmarkError = UpdateLandmarkErrors[keyof UpdateLandmarkErrors];
+
+export type UpdateLandmarkResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Landmark;
+    };
+};
+
+export type UpdateLandmarkResponse = UpdateLandmarkResponses[keyof UpdateLandmarkResponses];
+
 export type ListLegalPagesData = {
     body?: never;
     path?: never;
@@ -4145,6 +4528,81 @@ export type RestoreLegalPageVersionResponses = {
 };
 
 export type RestoreLegalPageVersionResponse = RestoreLegalPageVersionResponses[keyof RestoreLegalPageVersionResponses];
+
+export type SearchLocationsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * A name or an address
+         */
+        search: string;
+    };
+    url: '/internal/v1/locations';
+};
+
+export type SearchLocationsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    503: {
+        ok: false;
+        message: 'location_search_unavailable';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type SearchLocationsError = SearchLocationsErrors[keyof SearchLocationsErrors];
+
+export type SearchLocationsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: Array<Location>;
+    };
+};
+
+export type SearchLocationsResponse = SearchLocationsResponses[keyof SearchLocationsResponses];
 
 export type GetNavigationData = {
     body?: never;

@@ -45,6 +45,7 @@ t.test("parses a valid environment with defaults", async (t) => {
     MAIL_SECURE: false,
     MAIL_FROM: "info@example.test",
     S3_FORCE_PATH_STYLE: false,
+    PHOTON_URL: "https://photon.komoot.io",
   });
   t.notOk("GIT_COMMIT" in result.environment);
   t.ok(Object.isFrozen(result.environment));

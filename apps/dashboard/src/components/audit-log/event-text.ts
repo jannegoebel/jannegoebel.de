@@ -37,6 +37,7 @@ const KNOWN_TYPES: Record<AuditEventType, true> = {
   "resume_entry.deleted": true,
   "contact_method.deleted": true,
   "profile_image.deleted": true,
+  "landmark.deleted": true,
   "legal_page.published": true,
 };
 

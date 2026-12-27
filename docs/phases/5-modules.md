@@ -366,6 +366,13 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **A3 – Ortssuche und Landmarks**
 - Tests: Cache, Drosselung, Ausfall, Treffer ohne Stadt, Reihenfolge der Bilder
+- Umgesetzt. Dabei entschieden:
+  - `label` ist nur der Name („Zugspitze“), die Adresse steht in den übrigen Feldern; ohne Namen ist es die Straße mit Hausnummer. Das Land ist ein Code (`DE`), Dashboard und Website zeigen es in ihrer Sprache
+  - Gesucht wird in der Sprache des Nutzers, höchstens 8 Treffer. Eine Suche pro Sekunde geht an Photon, weitere warten bis zu 2 Sekunden; danach und nach 3 Sekunden ohne Antwort `location_search_unavailable`. Dazu höchstens 30 Suchen pro Minute
+  - Auch „nichts gefunden“ bleibt 24 Stunden im Cache, ein Ausfall nie. Der Suchtext steht weder in Redis noch im Log
+  - Lesen sich zwei Treffer gleich, bleibt der bessere. Ohne Stadt bleiben beide, weil es zwei Seen sein können; die Koordinaten nach der Wahl unterscheiden sie
+  - Von Hand und aus der Suche ist dieselbe `Location`; von Hand hat sie keine `providerId`. Das Public-API lässt die `providerId` weg
+  - 1 bis 60 Bilder wie in der Galerie, Alt-Text höchstens 200, Name höchstens 120 Zeichen. Ein Datum in der Zukunft ist erlaubt, wie beim Lebenslauf
 
 **A4 – Quizfragen**
 - Verwaltung, Vorschau, Übernahme, Export

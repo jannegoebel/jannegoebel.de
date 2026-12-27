@@ -638,6 +638,36 @@ export const zContactMethodOrderInput = z.object({
     contactMethods: z.array(z.string())
 });
 
+export const zLocationInput = z.object({
+    label: z.string().min(1).max(300),
+    street: z.string().min(1).max(300).nullable(),
+    postcode: z.string().min(1).max(100).nullable(),
+    city: z.string().min(1).max(300).nullable(),
+    countryCode: z.string().regex(/^[A-Z]{2}$/).nullable(),
+    coordinates: z.object({
+        latitude: z.number().gte(-90).lte(90),
+        longitude: z.number().gte(-180).lte(180)
+    }),
+    providerId: z.string().regex(/^osm:[NWR]\d{1,20}$/).nullable()
+});
+
+export const zLandmarkFieldsInput = z.object({
+    name: z.object({
+        de: z.string().min(1).max(120),
+        en: z.string().min(1).max(120)
+    }),
+    location: zLocationInput,
+    date: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+    tags: z.array(z.string().min(1).max(40)).max(20),
+    images: z.array(z.object({
+        image: z.string().regex(/^[0-9a-f]{24}$/),
+        alt: z.object({
+            de: z.string().min(1).max(200),
+            en: z.string().min(1).max(200)
+        })
+    })).min(1).max(60)
+});
+
 export const zLegalPageDraftInput = z.object({
     revision: z.int().gte(0).lte(9007199254740991),
     content: z.object({
@@ -715,6 +745,7 @@ export const zAuditEventTypeInput = z.enum([
     'resume_entry.deleted',
     'contact_method.deleted',
     'profile_image.deleted',
+    'landmark.deleted',
     'legal_page.published'
 ]);
 
@@ -1687,6 +1718,53 @@ export const zContactMethod = z.object({
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
+export const zImage = z.object({
+    id: z.string(),
+    url: z.string(),
+    width: z.int().gte(-9007199254740991).lte(9007199254740991),
+    height: z.int().gte(-9007199254740991).lte(9007199254740991),
+    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
+    variants: z.array(z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991),
+        url: z.string()
+    })),
+    og: z.string().nullable()
+});
+
+export const zLocation = z.object({
+    label: z.string().min(1).max(300),
+    street: z.string().min(1).max(300).nullable(),
+    postcode: z.string().min(1).max(100).nullable(),
+    city: z.string().min(1).max(300).nullable(),
+    countryCode: z.string().regex(/^[A-Z]{2}$/).nullable(),
+    coordinates: z.object({
+        latitude: z.number().gte(-90).lte(90),
+        longitude: z.number().gte(-180).lte(180)
+    }),
+    providerId: z.string().regex(/^osm:[NWR]\d{1,20}$/).nullable()
+});
+
+export const zLandmark = z.object({
+    id: z.string(),
+    name: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    date: z.string().nullable(),
+    tags: z.array(z.string()),
+    location: zLocation,
+    images: z.array(z.object({
+        image: zImage,
+        alt: z.object({
+            de: z.string(),
+            en: z.string()
+        })
+    })),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
 export const zLegalPageSummary = z.object({
     key: z.enum(['imprint', 'privacy']),
     state: z.enum([
@@ -1743,20 +1821,6 @@ export const zLegalPage = z.object({
     published: zLegalVersion.nullable(),
     missing: z.array(zMissingLegalText),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
-});
-
-export const zImage = z.object({
-    id: z.string(),
-    url: z.string(),
-    width: z.int().gte(-9007199254740991).lte(9007199254740991),
-    height: z.int().gte(-9007199254740991).lte(9007199254740991),
-    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
-    variants: z.array(z.object({
-        width: z.int().gte(-9007199254740991).lte(9007199254740991),
-        height: z.int().gte(-9007199254740991).lte(9007199254740991),
-        url: z.string()
-    })),
-    og: z.string().nullable()
 });
 
 export const zProfileImage = z.object({
@@ -1832,6 +1896,7 @@ export const zAuditEventType = z.enum([
     'resume_entry.deleted',
     'contact_method.deleted',
     'profile_image.deleted',
+    'landmark.deleted',
     'legal_page.published'
 ]);
 
@@ -2352,6 +2417,54 @@ export const zSearchIconsResponse = z.object({
 /**
  * Default Response
  */
+export const zListLandmarksResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLandmark)
+});
+
+export const zCreateLandmarkBody = zLandmarkFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLandmark
+});
+
+export const zDeleteLandmarkPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zUpdateLandmarkBody = zLandmarkFieldsInput;
+
+export const zUpdateLandmarkPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLandmark
+});
+
+/**
+ * Default Response
+ */
 export const zListLegalPagesResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
@@ -2457,6 +2570,19 @@ export const zRestoreLegalPageVersionResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zLegalPage
+});
+
+export const zSearchLocationsQuery = z.object({
+    search: z.string().min(3).max(100)
+});
+
+/**
+ * Default Response
+ */
+export const zSearchLocationsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLocation)
 });
 
 /**

@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
+import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLandmarksData, GetLandmarksErrors, GetLandmarksResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -33,6 +33,15 @@ export const getDevImage = <ThrowOnError extends boolean = false>(options?: Opti
 export const getContact = <ThrowOnError extends boolean = false>(options?: Options<GetContactData, ThrowOnError>): RequestResult<GetContactResponses, GetContactErrors, ThrowOnError> => (options?.client ?? client).get<GetContactResponses, GetContactErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/contact',
+    ...options
+});
+
+/**
+ * The places of Jannegram in both languages, newest first
+ */
+export const getLandmarks = <ThrowOnError extends boolean = false>(options?: Options<GetLandmarksData, ThrowOnError>): RequestResult<GetLandmarksResponses, GetLandmarksErrors, ThrowOnError> => (options?.client ?? client).get<GetLandmarksResponses, GetLandmarksErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/landmarks',
     ...options
 });
 

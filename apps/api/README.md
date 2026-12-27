@@ -82,6 +82,10 @@ Solange es keinen Nutzer gibt, schreibt das API bei jedem Start einen Setup-Code
 
 `app.audit.record({ type, outcome, method, client })` hält ein sicherheitsrelevantes Ereignis fest (`src/modules/audit/`). Es wirft nie: Ein verlorener Eintrag steht als `audit_event_lost` im Log. MongoDB löscht Einträge nach einem Jahr. Neue Ereignisse kommen in `AUDIT_EVENT_TYPES`.
 
+## Ortssuche
+
+`GET /internal/v1/locations?search=` fragt [Photon](https://github.com/komoot/photon) (`src/modules/locations/`), ohne den Betreiber der Website zu nennen. Der öffentliche Server ist für gelegentliche Suchen gedacht: Das API schickt höchstens eine pro Sekunde und behält Antworten 24 Stunden in Redis, unter einem Hash der Anfrage. Einen eigenen Server setzt `PHOTON_URL`.
+
 ## Konfiguration
 
 Das API liest seine Konfiguration beim Start aus der Umgebung; `dev` lädt dazu `environments/.env.development`. Vorlage mit den Entwicklungswerten:
@@ -100,6 +104,8 @@ tap 21 führt TypeScript über den Loader `@oxc-node/core` aus; das TypeScript-P
 MongoDB läuft in den Tests im Speicher (`mongodb-memory-server`, lädt das Binary beim ersten Lauf). Redis kommt aus der Compose-Datei; eine andere Instanz setzt `TEST_REDIS_URL`.
 
 `buildTestApp(t)` in `test/helpers/app.ts` baut die echte App mit eigener Datenbank und eigenem Redis-Präfix; beides wird nach dem Test entfernt. `test/contract.test.ts` prüft jede dokumentierte Route (`operationId`, Tag, Summary, `x-access`, benannte Schemas, Envelope, deklarierte Fehlercodes), dass das Public-Dokument keine internen Schemas und keine Felder für Secrets enthält und dass `openapi/` aktuell ist.
+
+Kein Test fragt den echten Photon: `fakePhoton(t)` in `test/helpers/photon.ts` startet einen Ersatz, dessen Adresse in `PHOTON_URL` kommt.
 
 ## Skripte
 

@@ -404,6 +404,10 @@
         "succeeded": "Profile image deleted",
         "failed": "Profile image not deleted"
       },
+      "landmark_deleted": {
+        "succeeded": "Landmark deleted",
+        "failed": "Landmark not deleted"
+      },
       "legal_page_published": {
         "succeeded": "Legal text published",
         "failed": "Legal text not published"

@@ -28,7 +28,9 @@ import { auditPlugin } from "./modules/audit/plugin.ts";
 import { collectionsPlugin } from "./modules/collections/plugin.ts";
 import { contactPlugin } from "./modules/contact/plugin.ts";
 import { iconsPlugin } from "./modules/icons/plugin.ts";
+import { landmarksPlugin } from "./modules/landmarks/plugin.ts";
 import { legalPagesPlugin } from "./modules/legal-pages/plugin.ts";
+import { locationsPlugin } from "./modules/locations/plugin.ts";
 import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { pagesPlugin } from "./modules/pages/plugin.ts";
 import { previewPlugin } from "./modules/preview/plugin.ts";
@@ -138,6 +140,8 @@ export async function createApplication({
     await app.register(contactPlugin);
     await app.register(resumePlugin);
     await app.register(profileImagesPlugin);
+    await app.register(landmarksPlugin);
+    await app.register(locationsPlugin, { photonUrl: environment.PHOTON_URL });
     await app.register(previewPlugin, { websiteUrl: environment.WEBSITE_URL });
     await app.register(websitePlugin, { siteUrl: environment.WEBSITE_URL });
     await app.register(websitePurgePlugin);

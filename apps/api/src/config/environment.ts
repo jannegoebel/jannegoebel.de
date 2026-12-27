@@ -85,6 +85,8 @@ const baseSchema = z.object({
     .optional(),
   /** Bucket in the path instead of the host name; local S3 needs it. */
   S3_FORCE_PATH_STYLE: booleanString.default(false),
+  /** The location search of landmarks: the public server unless there is an own one. */
+  PHOTON_URL: httpUrl.default("https://photon.komoot.io"),
   /**
    * The routes of the dashboard's and website's `/dev` pages. On outside production unless set;
    * the end-to-end tests turn them on in their production build.

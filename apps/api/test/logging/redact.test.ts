@@ -90,6 +90,8 @@ t.test("redactUrl", async (t) => {
       "/internal/v1/auth/callback/apple/?code=c&lang=de",
       `/internal/v1/auth/callback/apple/?code=${REDACTED}&lang=de`,
     ],
+    ["/internal/v1/locations?search=Weg+5&x=1", `/internal/v1/locations?search=${REDACTED}&x=1`],
+    ["/internal/v1/icons?search=map", "/internal/v1/icons?search=map"],
     ["/internal/v1/pages?code=quiz&state=draft", "/internal/v1/pages?code=quiz&state=draft"],
   ];
   for (const [input, expected] of cases) t.equal(redactUrl(input), expected, input);
