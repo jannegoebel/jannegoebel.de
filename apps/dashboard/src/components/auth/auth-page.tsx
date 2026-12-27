@@ -57,8 +57,13 @@ export function BackToSignIn() {
   );
 }
 
-/** Height and text of controls: touch size below md, so iOS does not zoom into a field. */
-export const CONTROL = "h-control-touch type-input-mobile md:h-control md:type-ui md:font-normal";
+/**
+ * Height and text of controls: touch size below md, so iOS does not zoom into a field. It needs the
+ * `max-md:`, or the `text-xs` of the shadcn input wins. What is longer than the field ends with an
+ * ellipsis until it has the focus.
+ */
+export const CONTROL =
+  "h-control-touch max-md:type-input-mobile text-ellipsis md:h-control md:type-ui md:font-normal";
 /**
  * The same for a select trigger, whose own height (`data-[size=default]:h-8`) would otherwise win
  * and leave it shorter than the inputs beside it on the phone.

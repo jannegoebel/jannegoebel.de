@@ -1,5 +1,6 @@
-import { History } from "lucide-react";
-import type { ReactNode } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { ChevronLeft, History } from "lucide-react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { Skeleton } from "@/components/_shadcn/ui/skeleton.tsx";
@@ -10,7 +11,8 @@ import type { Page, VersionSummary } from "@/lib/api/internal/types.gen.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { type PageState, PageStateBadge } from "../page-state-badge.tsx";
-import { failureOf, type useVersion, useVersions } from "./use-versions.ts";
+import { BAR_ICON, type OpenVersions } from "./layout.ts";
+import { failureOf, useVersions } from "./use-versions.ts";
 
 /**
  * The versions of a page (design system: VersionHistory): the draft first, to come back to it, then
@@ -75,7 +77,8 @@ export function VersionList({
   );
 }
 
-function VersionRow({
+/** The draft or a version in the list; the chosen one is framed. */
+export function VersionRow({
   title,
   text,
   badge,
@@ -124,21 +127,52 @@ function Summary({ version: { blocks, changes, number } }: { version: VersionSum
   return parts.join(" · ");
 }
 
+/** The title over the versions, with the way back: to the list, or out of them. */
+export function VersionsHeader({
+  ref,
+  toList,
+  onVersions,
+}: {
+  ref: Ref<HTMLHeadingElement>;
+  toList: boolean;
+  onVersions: (versions: OpenVersions) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="col-start-1 row-start-1 flex min-h-11 items-center gap-2 border-b px-2 py-1 md:border-r">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className={BAR_ICON}
+        aria-label={t(toList ? "pages.versions.backToList" : "pages.versions.close")}
+        onClick={() => onVersions(toList ? { id: null } : null)}
+      >
+        <ChevronLeft aria-hidden />
+      </Button>
+      <h2 ref={ref} tabIndex={-1} className="type-card-title outline-none">
+        {t("pages.versions.title")}
+      </h2>
+    </div>
+  );
+}
+
 /** Above the preview while it shows a version: which one, and the two ways on. */
 export function VersionStrip({
   version,
+  label,
   busy,
   onRestore,
   onBack,
 }: {
-  version: ReturnType<typeof useVersion>;
+  version: UseQueryResult<unknown, unknown>;
+  /** Which one it is; null while it loads. */
+  label: string | null;
   busy: boolean;
   onRestore: () => void;
   onBack: () => void;
 }) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
-  const { dateTime } = useDateFormat();
   const { data } = version;
   const failure = failureOf(version);
   return (
@@ -155,7 +189,7 @@ export function VersionStrip({
       >
         <History aria-hidden className="size-4 shrink-0" />
         {failure && translateError(failure)}
-        {data && t("pages.versions.viewing", { date: dateTime(data.at) })}
+        {!failure && label}
       </p>
       <div className="flex flex-wrap gap-2">
         {!failure && (

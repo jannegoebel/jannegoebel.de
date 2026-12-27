@@ -52,7 +52,11 @@ const ogKey = ({ _id, variantToken }: Pick<UploadDocument, "_id" | "variantToken
 const parseId = (id: string) =>
   ObjectId.isValid(id) && /^[0-9a-f]{24}$/.test(id) ? new ObjectId(id) : null;
 
-export type SyncOptions = { session?: ClientSession };
+export type SyncOptions = {
+  session?: ClientSession;
+  /** Only uploads made for this use; any other counts as not found, since its variants do not fit. */
+  purpose?: UploadPurpose;
+};
 
 export function createUploadsService({
   repository,
@@ -127,7 +131,7 @@ export function createUploadsService({
   async function sync(
     ref: string,
     ids: readonly string[],
-    { session }: SyncOptions = {},
+    { session, purpose }: SyncOptions = {},
   ): Promise<void> {
     if (!REF.test(ref)) throw new Error(`Invalid upload reference: ${JSON.stringify(ref)}`);
     const unique = [...new Set(ids)];
@@ -138,7 +142,10 @@ export function createUploadsService({
     await repository.claimRef(ref, session);
     // Checked before anything is written, so a refused call changes nothing.
     const found = keep.length > 0 ? await repository.findByIds(keep, session) : [];
-    if (found.filter((upload) => !upload.disposing).length < keep.length) {
+    const usable = found.filter(
+      (upload) => !upload.disposing && (!purpose || upload.purpose === purpose),
+    );
+    if (usable.length < keep.length) {
       throw UploadError("upload_not_found");
     }
     if (found.some((upload) => upload.state !== "ready")) throw UploadError("upload_not_ready");

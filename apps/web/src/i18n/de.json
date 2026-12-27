@@ -10,13 +10,30 @@
     "dark": "Dunkel"
   },
   "home": {
-    "name": "Janne Göbel.",
-    "age": "26 Jahre.",
+    "firstName": "Janne",
+    "lastName": "Göbel.",
+    "age": "{age} Jahre.",
     "role": "Softwareentwickler.",
     "place": "Schwarzwald, Deutschland.",
     "description": "Janne Göbel, Softwareentwickler aus dem Schwarzwald.",
     "jobTitle": "Softwareentwickler"
   },
+  "resume": {
+    "description": "Beruf, Ausbildung und Hobbys von Janne Göbel.",
+    "work": "Beruf und Ausbildung",
+    "hobbies": "Hobbys",
+    "today": "heute"
+  },
+  "contact": {
+    "description": "So erreichst du Janne Göbel.",
+    "portrait": "Porträt von Janne Göbel"
+  },
+  "legal": {
+    "imprint": "Wer für diese Website verantwortlich ist.",
+    "privacy": "Welche personenbezogenen Daten diese Website verarbeitet, wofür und wie lange."
+  },
+  "empty": "Hier ist noch nichts.",
+  "newTab": "öffnet in einem neuen Tab",
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Diese Adresse gibt es nicht (mehr).",
@@ -25,7 +42,6 @@
   "overview": {
     "filter": "Nach {name} filtern",
     "all": "Alle",
-    "empty": "Hier ist noch nichts.",
     "emptyFiltered": "Keine {collection} mit diesem Filter.",
     "showAll": "Alle zeigen",
     "previous": "Vorherige {collection}",

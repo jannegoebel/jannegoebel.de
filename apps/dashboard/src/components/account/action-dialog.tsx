@@ -21,6 +21,7 @@ export function ActionDialog({
   onOpenChange,
   title,
   description,
+  cancel,
   action,
   destructive = false,
   busy = false,
@@ -33,6 +34,8 @@ export function ActionDialog({
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** What not doing it means, if "Cancel" does not say it. */
+  cancel?: string;
   action: string;
   destructive?: boolean;
   busy?: boolean;
@@ -67,7 +70,7 @@ export function ActionDialog({
           {children}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t("account.cancel")}
+              {cancel ?? t("account.cancel")}
             </Button>
             <Button type="submit" variant={destructive ? "destructive" : "default"} disabled={busy}>
               {action}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Earth, House, ListOrdered, Lock, TriangleAlert, User } from "lucide-react";
+import { Earth, House, ListOrdered, Lock, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
@@ -28,7 +28,6 @@ export const Route = createFileRoute("/_app/navigation")({ component: Navigation
 const MODULE_ICONS: Record<string, ReactNode> = {
   jannegram: <Earth aria-hidden />,
   resume: <ListOrdered aria-hidden />,
-  contact: <User aria-hidden />,
 };
 
 const idOf = (entry: NavigationEntry) => (entry.kind === "module" ? entry.key : entry.id);

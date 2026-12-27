@@ -1,0 +1,95 @@
+---
+import type { Locale } from "../../i18n/routes.ts";
+import { textsFor } from "../../i18n/texts.ts";
+import { type Axis, type PerLayout, periodOf } from "../../lib/resume.ts";
+import Station from "./Station.astro";
+
+// One axis of the resume (design system: PageResume): its stations as a list and, with the script,
+// the bars that select one of them (`src/scripts/resume.ts`). Below md the axis stands at the left
+// or right edge and `contents` puts both parts into the grid of the page; from md on they share
+// one half of it.
+interface Props {
+  axis: Axis;
+  label: string;
+  locale: Locale;
+  /** Above the line and at the left edge, or below it and at the right one. */
+  side: "first" | "second";
+}
+
+const { axis, label, locale, side } = Astro.props;
+const t = textsFor(locale).resume;
+const first = side === "first";
+/** `name` with its value in every layout; the classes choose the one that applies. */
+const vars = (name: string, { base, md, xl }: PerLayout) =>
+  `--${name}-base:${base};--${name}-md:${md};--${name}-xl:${xl}`;
+const selected = axis.stations[0]?.id;
+const styles = first
+  ? {
+      half: "axes:md:flex-col",
+      stations: "axes:row-start-1",
+      track: "axes:col-start-1 axes:border-l",
+      bar: "left-[calc(100%/var(--lanes)*var(--lane))] md:top-auto md:bottom-[calc(1.5rem*var(--lane))]",
+    }
+  : {
+      half: "axes:md:flex-col-reverse",
+      stations: "axes:row-start-2",
+      track: "axes:col-start-3 axes:border-r",
+      bar: "right-[calc(100%/var(--lanes)*var(--lane))] md:top-[calc(1.5rem*var(--lane))] md:right-auto",
+    };
+---
+
+<section
+  data-axis
+  class:list={[
+    "flex-col gap-4 axes:contents axes:md:flex axes:md:min-w-0",
+    axis.stations.length > 0 ? "flex" : "hidden",
+    styles.half,
+  ]}
+>
+  <h2 class="border-b border-orange-600 pb-2 text-xl/7 axes:sr-only">{label}</h2>
+  <ol
+    aria-live="polite"
+    class:list={[
+      "flex flex-col gap-8 axes:col-start-2 axes:grid axes:grid-cols-[minmax(0,1fr)] axes:place-items-center axes:md:flex-1",
+      styles.stations,
+    ]}
+  >
+    {axis.stations.map((station) => (
+      <li
+        data-station={station.id}
+        data-selected={station.id === selected ? "" : undefined}
+        class="break-inside-avoid axes:max-w-full axes:transition-opacity axes:duration-(--duration-reveal) axes:not-data-selected:hidden axes:md:w-full axes:md:max-w-[50rem] axes:starting:opacity-0"
+      >
+        <Station station={station} locale={locale} selected={station.id === selected} />
+      </li>
+    ))}
+  </ol>
+  <div
+    role="group"
+    aria-label={label}
+    style={vars("lanes", axis.lanes)}
+    class:list={[
+      "relative hidden [--lanes:var(--lanes-base)] md:[--lanes:var(--lanes-md)] xl:[--lanes:var(--lanes-xl)] axes:row-span-2 axes:row-start-1 axes:block axes:w-[calc(max(3rem,1.5rem*var(--lanes))+1px)] axes:md:h-[calc(1.5rem*var(--lanes))] axes:md:w-full axes:md:border-x-0",
+      styles.track,
+    ]}
+  >
+    {axis.bars.map(({ station, lane, start, size }) => {
+      const name = station.title?.[locale] ?? station.organization.name;
+      const period = periodOf(station, t.today);
+      return (
+        <button
+          type="button"
+          data-bar={station.id}
+          aria-pressed={station.id === selected ? "true" : "false"}
+          aria-label={`${name}, ${period}`}
+          title={`${name} · ${period}`}
+          style={`--start:${start}%;--size:${size}%;${vars("lane", lane)}`}
+          class:list={[
+            "absolute [--lane:var(--lane-base)] md:[--lane:var(--lane-md)] xl:[--lane:var(--lane-xl)] top-[min(var(--start),100%-1.5rem)] h-[max(var(--size),1.5rem)] w-[calc(100%/var(--lanes))] cursor-pointer border-y border-foreground bg-orange-500/25 hover:bg-orange-500/50 focus-visible:z-10 aria-pressed:bg-accent md:left-[min(var(--start),100%-1.5rem)] md:h-6 md:w-[max(var(--size),1.5rem)] md:border-x md:border-y-0",
+            styles.bar,
+          ]}
+        />
+      );
+    })}
+  </div>
+</section>

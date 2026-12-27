@@ -1,14 +1,19 @@
 ---
-import { WEBSITE_URL } from "astro:env/server";
+import { dayOf } from "@jg/content";
+import { BIRTH_DATE, WEBSITE_URL } from "astro:env/server";
 import { moduleAlternates, toLocale } from "../i18n/routes.ts";
-import { textsFor } from "../i18n/texts.ts";
+import { fill, textsFor } from "../i18n/texts.ts";
 import Layout from "../layouts/Layout.astro";
+import { ageOn } from "../lib/age.ts";
+import { quizPath } from "../lib/modules.ts";
 import { absolute, homeJsonLd } from "../lib/seo.ts";
 
-// A placeholder until the home module (phase 5) brings the song card and the link to the quiz. The
-// grid already keeps the card's place, so the statement stays where the design system has it.
+// The statement in the middle (design system: PageHome). The grid keeps the place of the song card,
+// so the statement stays where it is with or without one.
 const locale = toLocale(Astro.currentLocale);
 const t = textsFor(locale).home;
+const age = ageOn(dayOf(new Date()), BIRTH_DATE);
+const quiz = quizPath(locale);
 const alternates = moduleAlternates("home");
 const jsonLd = homeJsonLd({
   url: absolute(alternates[locale], WEBSITE_URL),
@@ -24,8 +29,10 @@ const LINE =
   <div class="grid min-h-full grid-rows-[11rem_1fr_11rem] lg:grid-cols-[12rem_1fr_12rem] lg:grid-rows-1 lg:gap-x-8">
     <div class="row-start-2 grid place-items-center lg:col-start-2 lg:row-start-1">
       <div>
-        <h1 class={LINE}>{t.name}</h1>
-        <p class={LINE}>{t.age}</p>
+        <h1 class={LINE}>
+          {quiz ? <a href={quiz}>{t.firstName}</a> : t.firstName} {t.lastName}
+        </h1>
+        <p class={LINE}>{fill(t.age, { age })}</p>
         <p class={LINE}>{t.role}</p>
         <p class={LINE}>{t.place}</p>
       </div>

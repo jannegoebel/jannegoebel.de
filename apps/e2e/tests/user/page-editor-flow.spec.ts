@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { addBlock, block, holdBlock, openBlock } from "../../src/blocks.ts";
+import { addBlock, block, dropBlock, holdBlock, openBlock } from "../../src/blocks.ts";
 import { onEveryDevice } from "../../src/devices.ts";
 import { PHOTO } from "../../src/dev-image.ts";
 import { save, saveStatus } from "../../src/editor.ts";
@@ -136,7 +136,7 @@ test("template, subpage, preview, publish, and back to the first version", async
 
     // The text goes before the heading, by mouse; the preview follows at once.
     await holdBlock(page, "Markdown, Block 2", block(page, "Überschrift, Block 1"), 0.2);
-    await page.mouse.up();
+    await dropBlock(page);
     await expect(block(page, "Markdown, Block 1")).toBeVisible();
     const first = ["Ein Tag am Wasser.", "[Der See]", "Worum geht es?"];
     await expect.poll(() => outline(preview(page))).toEqual(first);

@@ -1,0 +1,50 @@
+---
+import { dayOf, MODULES } from "@jg/content";
+import Empty from "../components/Empty.astro";
+import Axis from "../components/resume/Axis.astro";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { ModulePage } from "../lib/api/modules.ts";
+import { resumeAxes } from "../lib/resume.ts";
+
+// The resume (design system: PageResume, PageResumeList). In the HTML it is the list of all
+// stations, which also shows without JavaScript and on paper; the variant `axes` turns it into two
+// axes with the selected station of each. It fills `main` but for 0.5rem and grows with its text.
+interface Props {
+  page: Extract<ModulePage, { module: "resume" }>;
+}
+
+const { language, alternates, navigation, preview, resume } = Astro.props.page;
+const texts = textsFor(language);
+const t = texts.resume;
+const title = MODULES.resume.label[language];
+const { work, hobbies } = resumeAxes(resume.entries, dayOf(new Date()).slice(0, 7));
+---
+
+<Layout
+  title={title}
+  alternates={alternates}
+  navigation={navigation}
+  preview={preview}
+  description={t.description}
+>
+  {resume.entries.length > 0 ? (
+    <div class="mx-auto flex w-full max-w-[80ch] flex-col gap-8 axes:-m-2 axes:grid axes:min-h-[calc(100%+1rem)] axes:w-auto axes:max-w-none axes:grid-cols-[auto_minmax(0,1fr)_auto] axes:grid-rows-[1fr_1fr] axes:gap-2 axes:md:-m-6 axes:md:min-h-[calc(100%+3rem)] axes:md:grid-cols-1 axes:md:grid-rows-[1fr_auto_1fr] axes:md:gap-0">
+      <h1 class="text-3xl/9 axes:sr-only">{title}</h1>
+      <Axis axis={work} label={t.work} locale={language} side="first" />
+      <span aria-hidden="true" class="hidden h-1 bg-foreground axes:md:block" />
+      <Axis axis={hobbies} label={t.hobbies} locale={language} side="second" />
+    </div>
+  ) : (
+    <div class="grid min-h-full place-items-center">
+      <h1 class="sr-only">{title}</h1>
+      <Empty text={texts.empty} />
+    </div>
+  )}
+</Layout>
+
+<script>
+  import { setUpAxis } from "../scripts/resume.ts";
+
+  for (const axis of document.querySelectorAll<HTMLElement>("[data-axis]")) setUpAxis(axis);
+</script>

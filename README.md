@@ -37,7 +37,7 @@ pnpm --filter api api-keys:create website
 pnpm dev
 ```
 
-Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. Startet eine App nach einem Update nicht und nennt eine Variable, fehlt sie in deiner Datei; der Wert steht in der `.env.example`. Nur die Secrets und den API-Key erzeugst du selbst, wie oben. `pnpm dev` startet API (http://127.0.0.1:4110) mit Worker, Dashboard (http://127.0.0.1:5110) und Website (http://127.0.0.1:4310). Solange es keinen Nutzer gibt, steht im Log des API bei jedem Start ein Setup-Code (`setup_open`); mit ihm richtest du im Dashboard das Konto ein.
+Die Env-Dateien der Apps sind nie im Repo, nur ihre `.env.example`. Startet eine App nach einem Update nicht und nennt eine Variable, fehlt sie in deiner Datei; der Wert steht in der `.env.example`. Nur die Secrets und den API-Key erzeugst du selbst, wie oben; `BIRTH_DATE` der Website ist dort erfunden. `pnpm dev` startet API (http://127.0.0.1:4110) mit Worker, Dashboard (http://127.0.0.1:5110) und Website (http://127.0.0.1:4310). Solange es keinen Nutzer gibt, steht im Log des API bei jedem Start ein Setup-Code (`setup_open`); mit ihm richtest du im Dashboard das Konto ein.
 
 ## Lokale Dienste
 

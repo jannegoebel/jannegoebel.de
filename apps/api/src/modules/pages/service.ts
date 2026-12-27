@@ -16,6 +16,7 @@ import { type ClientSession, type MongoClient, ObjectId } from "mongodb";
 import { randomBytes } from "node:crypto";
 import type { ErrorIssue } from "../../errors/app-error.ts";
 import { CoreError } from "../../errors/core-errors.ts";
+import { createTransaction } from "../../infrastructure/transaction.ts";
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
 import type { SlugHistoryRepository } from "../slug-history/repository.ts";
@@ -123,14 +124,7 @@ function issueOf(field: MissingField): ErrorIssue {
 export function createPagesService(dependencies: PagesDependencies) {
   const { client, pages, versions, templates, collections, slugHistory, uploads } = dependencies;
 
-  async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
-    const session = client.startSession();
-    try {
-      return await session.withTransaction(() => work(session));
-    } finally {
-      await session.endSession();
-    }
-  }
+  const transaction = createTransaction(client);
 
   async function findPage(id: string, session?: ClientSession): Promise<PageDocument> {
     const page = await pages.findById(parseId(id, "page_not_found"), session);

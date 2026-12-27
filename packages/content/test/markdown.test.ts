@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createAnchors } from "../src/anchors.ts";
 import { formatPath, missingFields } from "../src/completeness.ts";
 import {
+  hasMarkdownImages,
   localizedMarkdown,
   markdownImages,
   markdownUploads,
@@ -158,4 +159,18 @@ test("publishing needs alt text for every image, per language", () => {
     "source.en",
   ]);
   assert.deepEqual(missingFields(schema, { source: { de: "", en: "" } }), []);
+});
+
+test("any image is found, not only uploads, and nothing that only looks like one", () => {
+  for (const source of [
+    `Text ![See](upload:${LAKE})`,
+    "- ![x](https://example.com/x.png)",
+    "![x][logo]\n\n[logo]: https://example.com/x.png",
+    "a ![one](a.png) b ![two](b.png)",
+  ]) {
+    assert.equal(hasMarkdownImages(source), true, source);
+  }
+  for (const source of ["", "Hallo! [Link](/a)", "`![x](y.png)`", "![x][nowhere]"]) {
+    assert.equal(hasMarkdownImages(source), false, source);
+  }
 });

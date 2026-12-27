@@ -26,9 +26,14 @@ import { mailPlugin } from "./mail/queue.ts";
 import { apiKeysPlugin } from "./modules/api-keys/plugin.ts";
 import { auditPlugin } from "./modules/audit/plugin.ts";
 import { collectionsPlugin } from "./modules/collections/plugin.ts";
+import { contactPlugin } from "./modules/contact/plugin.ts";
+import { iconsPlugin } from "./modules/icons/plugin.ts";
+import { legalPagesPlugin } from "./modules/legal-pages/plugin.ts";
 import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { pagesPlugin } from "./modules/pages/plugin.ts";
 import { previewPlugin } from "./modules/preview/plugin.ts";
+import { profileImagesPlugin } from "./modules/profile-images/plugin.ts";
+import { resumePlugin } from "./modules/resume/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
 import { websitePlugin } from "./modules/website/plugin.ts";
@@ -123,8 +128,16 @@ export async function createApplication({
       e2eKey: environment.E2E_API_KEY,
     });
     await app.register(collectionsPlugin, { connect: connectInfrastructure });
+    await app.register(legalPagesPlugin, {
+      connect: connectInfrastructure,
+      siteUrl: environment.WEBSITE_URL,
+    });
     await app.register(navigationPlugin);
     await app.register(pagesPlugin);
+    await app.register(iconsPlugin);
+    await app.register(contactPlugin);
+    await app.register(resumePlugin);
+    await app.register(profileImagesPlugin);
     await app.register(previewPlugin, { websiteUrl: environment.WEBSITE_URL });
     await app.register(websitePlugin, { siteUrl: environment.WEBSITE_URL });
     await app.register(websitePurgePlugin);

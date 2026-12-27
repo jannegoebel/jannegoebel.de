@@ -608,6 +608,77 @@ export const zTemplateFieldsInput = z.object({
     ])).max(100)
 });
 
+/**
+ * An icon by its set and name, e.g. lucide and mail
+ */
+export const zIconRefInput = z.object({
+    set: z.enum([
+        'simple-icons',
+        'lucide',
+        'custom'
+    ]),
+    name: z.string().min(1).max(80)
+});
+
+export const zContactMethodFieldsInput = z.object({
+    type: z.enum([
+        'link',
+        'email',
+        'phone'
+    ]),
+    label: z.object({
+        de: z.string().min(1).max(60),
+        en: z.string().min(1).max(60)
+    }),
+    url: z.string().max(2000),
+    icon: zIconRefInput
+});
+
+export const zContactMethodOrderInput = z.object({
+    contactMethods: z.array(z.string())
+});
+
+export const zLegalPageDraftInput = z.object({
+    revision: z.int().gte(0).lte(9007199254740991),
+    content: z.object({
+        de: z.string().max(50000),
+        en: z.string().max(50000)
+    })
+});
+
+export const zLegalPageDraftRevisionInput = z.object({
+    revision: z.int().gte(0).lte(9007199254740991)
+});
+
+export const zLegalPagePublicationInput = z.object({
+    revision: z.int().gte(0).lte(9007199254740991),
+    effectiveDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/)
+});
+
+export const zProfileImageFieldsInput = z.object({
+    upload: z.string().regex(/^[0-9a-f]{24}$/)
+});
+
+export const zResumeEntryFieldsInput = z.object({
+    kind: z.enum([
+        'education',
+        'profession',
+        'hobby'
+    ]),
+    organization: z.object({
+        name: z.string().min(1).max(120),
+        url: z.url().max(2000).nullable()
+    }),
+    logo: z.string().regex(/^[0-9a-f]{24}$/).nullable(),
+    title: z.object({
+        de: z.string().min(1).max(120),
+        en: z.string().min(1).max(120)
+    }).nullable(),
+    tags: z.array(z.string().min(1).max(40)).max(20),
+    start: z.string().regex(/^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/),
+    end: z.string().regex(/^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/).nullable()
+});
+
 export const zDevImageFieldsInput = z.object({
     uploadId: z.string().nullable()
 });
@@ -640,7 +711,11 @@ export const zAuditEventTypeInput = z.enum([
     'page.published',
     'page.unpublished',
     'page.deleted',
-    'page.restored'
+    'page.restored',
+    'resume_entry.deleted',
+    'contact_method.deleted',
+    'profile_image.deleted',
+    'legal_page.published'
 ]);
 
 export const zAuditOutcomeInput = z.enum(['succeeded', 'failed']);
@@ -699,7 +774,11 @@ export const zSetupInput = z.object({
     language: zLanguageInput
 });
 
-export const zUploadPurposeInput = z.enum(['image']);
+export const zUploadPurposeInput = z.enum([
+    'image',
+    'logo',
+    'profile-image'
+]);
 
 export const zUploadFieldsInput = z.object({
     purpose: zUploadPurposeInput,
@@ -1579,9 +1658,91 @@ export const zTemplate = z.object({
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
-export const zErrorIssue = z.object({
-    path: z.string(),
-    code: z.string().min(1)
+export const zIcon = z.object({
+    set: z.enum([
+        'simple-icons',
+        'lucide',
+        'custom'
+    ]),
+    name: z.string(),
+    title: z.string(),
+    style: z.enum(['fill', 'line']),
+    paths: z.array(z.string().regex(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]+$/)).min(1)
+});
+
+export const zContactMethod = z.object({
+    id: z.string(),
+    type: z.enum([
+        'link',
+        'email',
+        'phone'
+    ]),
+    label: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    url: z.string(),
+    icon: zIcon,
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zLegalPageSummary = z.object({
+    key: z.enum(['imprint', 'privacy']),
+    state: z.enum([
+        'draft',
+        'published',
+        'changed'
+    ]),
+    effectiveDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+/**
+ * What keeps the draft from being published
+ */
+export const zMissingLegalText = z.object({
+    language: z.enum(['de', 'en']),
+    reason: z.enum([
+        'required',
+        'translation',
+        'image'
+    ])
+});
+
+export const zLegalVersionSummary = z.object({
+    id: z.string(),
+    number: z.int().gte(-9007199254740991).lte(9007199254740991),
+    effectiveDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zLegalVersion = z.object({
+    id: z.string(),
+    number: z.int().gte(-9007199254740991).lte(9007199254740991),
+    effectiveDate: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/),
+    at: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    content: z.object({
+        de: z.string().max(50000),
+        en: z.string().max(50000)
+    })
+});
+
+export const zLegalPage = z.object({
+    key: z.enum(['imprint', 'privacy']),
+    state: z.enum([
+        'draft',
+        'published',
+        'changed'
+    ]),
+    revision: z.int().gte(-9007199254740991).lte(9007199254740991),
+    draft: z.object({
+        de: z.string().max(50000),
+        en: z.string().max(50000)
+    }),
+    published: zLegalVersion.nullable(),
+    missing: z.array(zMissingLegalText),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
 export const zImage = z.object({
@@ -1596,6 +1757,40 @@ export const zImage = z.object({
         url: z.string()
     })),
     og: z.string().nullable()
+});
+
+export const zProfileImage = z.object({
+    id: z.string(),
+    image: zImage,
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zResumeEntry = z.object({
+    id: z.string(),
+    kind: z.enum([
+        'education',
+        'profession',
+        'hobby'
+    ]),
+    organization: z.object({
+        name: z.string(),
+        url: z.string().nullable()
+    }),
+    title: z.object({
+        de: z.string(),
+        en: z.string()
+    }).nullable(),
+    tags: z.array(z.string()),
+    start: z.string(),
+    end: z.string().nullable(),
+    logo: zImage.nullable(),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zErrorIssue = z.object({
+    path: z.string(),
+    code: z.string().min(1)
 });
 
 /**
@@ -1633,7 +1828,11 @@ export const zAuditEventType = z.enum([
     'page.published',
     'page.unpublished',
     'page.deleted',
-    'page.restored'
+    'page.restored',
+    'resume_entry.deleted',
+    'contact_method.deleted',
+    'profile_image.deleted',
+    'legal_page.published'
 ]);
 
 export const zAuditOutcome = z.enum(['succeeded', 'failed']);
@@ -1747,11 +1946,7 @@ export const zNewApiKey = z.object({
 export const zNavigationEntry = z.union([
     z.object({
         kind: z.literal('module'),
-        key: z.enum([
-            'jannegram',
-            'resume',
-            'contact'
-        ]),
+        key: z.enum(['jannegram', 'resume']),
         label: z.object({
             de: z.string(),
             en: z.string()
@@ -1808,7 +2003,11 @@ export const zInternalStatus = z.object({
     redis: zServiceState
 });
 
-export const zUploadPurpose = z.enum(['image']);
+export const zUploadPurpose = z.enum([
+    'image',
+    'logo',
+    'profile-image'
+]);
 
 export const zUpload = z.object({
     id: z.string(),
@@ -2081,6 +2280,188 @@ export const zRemoveCollectionPreviousSlugResponse = z.object({
 /**
  * Default Response
  */
+export const zListContactMethodsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zContactMethod)
+});
+
+export const zCreateContactMethodBody = zContactMethodFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateContactMethodResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zContactMethod
+});
+
+export const zSetContactMethodOrderBody = zContactMethodOrderInput;
+
+/**
+ * Default Response
+ */
+export const zSetContactMethodOrderResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zContactMethod)
+});
+
+export const zDeleteContactMethodPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteContactMethodResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zUpdateContactMethodBody = zContactMethodFieldsInput;
+
+export const zUpdateContactMethodPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateContactMethodResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zContactMethod
+});
+
+export const zSearchIconsQuery = z.object({
+    search: z.string().max(60).optional().default('')
+});
+
+/**
+ * Default Response
+ */
+export const zSearchIconsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zIcon)
+});
+
+/**
+ * Default Response
+ */
+export const zListLegalPagesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLegalPageSummary)
+});
+
+export const zGetLegalPagePath = z.object({
+    key: z.enum(['imprint', 'privacy'])
+});
+
+/**
+ * Default Response
+ */
+export const zGetLegalPageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalPage
+});
+
+export const zSaveLegalPageDraftBody = zLegalPageDraftInput;
+
+export const zSaveLegalPageDraftPath = z.object({
+    key: z.enum(['imprint', 'privacy'])
+});
+
+/**
+ * Default Response
+ */
+export const zSaveLegalPageDraftResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalPage
+});
+
+export const zPublishLegalPageBody = zLegalPagePublicationInput;
+
+export const zPublishLegalPagePath = z.object({
+    key: z.enum(['imprint', 'privacy'])
+});
+
+/**
+ * Default Response
+ */
+export const zPublishLegalPageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalPage
+});
+
+export const zDiscardLegalPageDraftBody = zLegalPageDraftRevisionInput;
+
+export const zDiscardLegalPageDraftPath = z.object({
+    key: z.enum(['imprint', 'privacy'])
+});
+
+/**
+ * Default Response
+ */
+export const zDiscardLegalPageDraftResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalPage
+});
+
+export const zListLegalPageVersionsPath = z.object({
+    key: z.enum(['imprint', 'privacy'])
+});
+
+/**
+ * Default Response
+ */
+export const zListLegalPageVersionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLegalVersionSummary)
+});
+
+export const zGetLegalPageVersionPath = z.object({
+    key: z.enum(['imprint', 'privacy']),
+    versionId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetLegalPageVersionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalVersion
+});
+
+export const zRestoreLegalPageVersionBody = zLegalPageDraftRevisionInput;
+
+export const zRestoreLegalPageVersionPath = z.object({
+    key: z.enum(['imprint', 'privacy']),
+    versionId: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zRestoreLegalPageVersionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLegalPage
+});
+
+/**
+ * Default Response
+ */
 export const zGetNavigationResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
@@ -2347,6 +2728,87 @@ export const zCreatePreviewTokenResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zPreviewToken
+});
+
+/**
+ * Default Response
+ */
+export const zListProfileImagesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zProfileImage)
+});
+
+export const zAddProfileImageBody = zProfileImageFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zAddProfileImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zProfileImage
+});
+
+export const zDeleteProfileImagePath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteProfileImageResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+/**
+ * Default Response
+ */
+export const zListResumeEntriesResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zResumeEntry)
+});
+
+export const zCreateResumeEntryBody = zResumeEntryFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateResumeEntryResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zResumeEntry
+});
+
+export const zDeleteResumeEntryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteResumeEntryResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zUpdateResumeEntryBody = zResumeEntryFieldsInput;
+
+export const zUpdateResumeEntryPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateResumeEntryResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zResumeEntry
 });
 
 /**

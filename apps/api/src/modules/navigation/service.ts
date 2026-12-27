@@ -2,6 +2,7 @@ import { MODULES, type ModuleKey, pathOf, SORTABLE_MODULES } from "@jg/content";
 import { type MongoClient, ObjectId } from "mongodb";
 import type { CollectionsRepository } from "../collections/repository.ts";
 import type { CollectionDocument } from "../collections/schemas.ts";
+import type { LegalPagesService } from "../legal-pages/service.ts";
 import { NavigationError } from "./errors.ts";
 import type { NavigationRepository } from "./repository.ts";
 import type {
@@ -16,6 +17,7 @@ export type NavigationDependencies = {
   client: MongoClient;
   navigation: NavigationRepository;
   collections: CollectionsRepository;
+  legalPages: Pick<LegalPagesService, "published">;
 };
 
 const isSortable = (key: string): key is ModuleKey =>
@@ -25,6 +27,7 @@ export function createNavigationService({
   client,
   navigation,
   collections,
+  legalPages,
 }: NavigationDependencies) {
   /**
    * The stored order, without what is gone, and with what is new at the end: module tabs the code
@@ -126,16 +129,19 @@ export function createNavigationService({
       return { entries: await current() };
     },
 
-    /** What the website links: the visible entries with their paths in both languages. */
+    /** What the website links: the visible entries with their paths, and the published legal texts. */
     async public(): Promise<PublicNavigation> {
-      const entries = (await current()).filter((entry) => entry.visible);
+      const [entries, published] = await Promise.all([current(), legalPages.published()]);
       return {
-        entries: entries.map((entry) => ({
-          kind: entry.kind,
-          key: entry.key,
-          label: entry.label,
-          path: { de: pathOf("de", entry.slug.de), en: pathOf("en", entry.slug.en) },
-        })),
+        entries: entries
+          .filter((entry) => entry.visible)
+          .map((entry) => ({
+            kind: entry.kind,
+            key: entry.key,
+            label: entry.label,
+            path: { de: pathOf("de", entry.slug.de), en: pathOf("en", entry.slug.en) },
+          })),
+        legalPages: published,
       };
     },
   };

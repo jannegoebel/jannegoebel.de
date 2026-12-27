@@ -35,6 +35,7 @@
     "account": "Konto",
     "cv": "Lebenslauf",
     "contact": "Kontakt",
+    "profileImages": "Profilbilder",
     "jannegram": "Jannegram",
     "songOfTheDay": "Song des Tages",
     "quiz": "Quiz",
@@ -152,6 +153,7 @@
   },
   "form": {
     "required": "Bitte ausfüllen.",
+    "optional": "optional",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen",
     "issues": {
@@ -160,11 +162,21 @@
       "too_big": "Das ist zu lang.",
       "invalid_format": "Das Format stimmt nicht.",
       "invalid_value": "Diese Auswahl gibt es nicht.",
-      "other": "Bitte prüfe diese Eingabe.",
       "key_invalid": "Aus dem deutschen Label entsteht kein Schlüssel. Es muss mit einem Buchstaben beginnen.",
       "invalid_url": "Die Adresse ist unvollständig.",
       "invalid_slug": "Nur Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
-      "image_alt_missing": "Ein Bild im Text hat keinen Alt-Text."
+      "image_alt_missing": "Ein Bild im Text hat keinen Alt-Text.",
+      "required": "Bitte ausfüllen.",
+      "missing_de": "Deutsche Fassung fehlt.",
+      "missing_en": "Englische Fassung fehlt.",
+      "url_invalid": "Ein Link beginnt mit https:// und braucht eine vollständige Adresse.",
+      "month_invalid": "Das Jahr hat vier Ziffern, etwa 2023.",
+      "end_before_start": "Das Ende liegt vor dem Beginn.",
+      "tag_duplicate": "Ein Tag steht doppelt da.",
+      "tag_too_long": "Ein Tag hat höchstens 40 Zeichen.",
+      "tags_too_many": "Höchstens 20 Tags.",
+      "icon_missing": "Wähle ein Icon.",
+      "other": "Bitte prüfe diese Eingabe."
     }
   },
   "account": {
@@ -379,6 +391,22 @@
       "page_restored": {
         "succeeded": "Version wiederhergestellt",
         "failed": "Version nicht wiederhergestellt"
+      },
+      "resume_entry_deleted": {
+        "succeeded": "Station gelöscht",
+        "failed": "Station nicht gelöscht"
+      },
+      "contact_method_deleted": {
+        "succeeded": "Kontaktmethode gelöscht",
+        "failed": "Kontaktmethode nicht gelöscht"
+      },
+      "profile_image_deleted": {
+        "succeeded": "Profilbild gelöscht",
+        "failed": "Profilbild nicht gelöscht"
+      },
+      "legal_page_published": {
+        "succeeded": "Rechtstext veröffentlicht",
+        "failed": "Rechtstext nicht veröffentlicht"
       }
     }
   },
@@ -517,7 +545,7 @@
   },
   "navigation": {
     "summary": "Reihenfolge und Sichtbarkeit der Einträge",
-    "fixedTitle": "Home steht immer am Rand, Rechtstexte immer im Footer.",
+    "fixedTitle": "Home steht immer am Rand, Kontakt und Rechtstexte immer im Footer.",
     "fixedText": "Ausgeblendete Modul-Tabs liefern 404. Neue Collections erscheinen ausgeblendet am Ende.",
     "fixed": "Modul · fest",
     "module": "Modul",
@@ -818,7 +846,8 @@
     "insertImage": "Bild einfügen",
     "hint": "Auch per Drag-and-drop oder Einfügen",
     "cancelUpload": "Upload von {{name}} abbrechen",
-    "dismiss": "Hinweis zu {{name}} schließen"
+    "dismiss": "Hinweis zu {{name}} schließen",
+    "noImages": "Dieser Text zeigt keine Bilder."
   },
   "blocks": {
     "add": "Block",
@@ -929,5 +958,183 @@
     "over": "{{name}} in {{list}} auf Position {{position}} von {{count}}.",
     "dropped": "{{name}} in {{list}} abgelegt auf Position {{position}} von {{count}}.",
     "tooManyToMerge": "Zwei Spalten gehen erst, wenn die zweite und dritte zusammen höchstens {{count}} Blocks haben."
+  },
+  "modules": {
+    "hidden": "ausgeblendet",
+    "unknown": "Ließ sich nicht laden",
+    "notSaved": "Nicht gespeichert",
+    "offline": "Keine Verbindung. Deine Eingaben bleiben im Formular.",
+    "stay": "Weiter bearbeiten",
+    "delete": "Löschen",
+    "nothingLost": "Es ist nichts verloren gegangen.",
+    "retry": "Nochmal versuchen"
+  },
+  "resume": {
+    "count_zero": "Noch keine Stationen",
+    "count_one": "{{count}} Station",
+    "count_other": "{{count}} Stationen",
+    "create": "Station anlegen",
+    "new": "Neue Station",
+    "emptyTitle": "Noch keine Stationen",
+    "emptyText": "Beruf, Ausbildung und Hobbys, jeweils mit Zeitraum. Der Tab auf der Website bleibt bis dahin leer.",
+    "loadError": "Die Stationen ließen sich nicht laden",
+    "groups": {
+      "main": "Beruf und Ausbildung",
+      "hobby": "Hobbys"
+    },
+    "period": "{{start}} – {{end}}",
+    "today": "heute",
+    "back": "Zurück zum Lebenslauf",
+    "save": "Speichern",
+    "created": "„{{name}}“ angelegt",
+    "deleted": "„{{name}}“ gelöscht",
+    "kind": "Art",
+    "kinds": {
+      "profession": "Beruf",
+      "education": "Ausbildung",
+      "hobby": "Hobby"
+    },
+    "kindText": {
+      "profession": "Obere Zeitachse",
+      "education": "Obere Zeitachse",
+      "hobby": "Untere Zeitachse"
+    },
+    "title": "Titel",
+    "titleText": "Ohne Titel zeigt die Website nur die Organisation.",
+    "organization": "Organisation",
+    "link": "Link",
+    "start": "Beginn",
+    "end": "Ende",
+    "ongoing": "bis heute",
+    "month": "Monat",
+    "monthOf": "{{field}}: Monat",
+    "yearOf": "{{field}}: Jahr",
+    "year": "Jahr",
+    "logo": "Logo",
+    "tags": "Tags",
+    "tagsText": "Enter oder Komma übernimmt ein Tag. In beiden Sprachen gleich.",
+    "addTag": "Tag hinzufügen",
+    "removeTag": "{{tag}} entfernen",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "Die Station verschwindet sofort von der Website, ihr Logo wird gelöscht. Das lässt sich nicht rückgängig machen.",
+    "leaveQuestion": "Station verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
+  },
+  "contact": {
+    "count_zero": "Noch keine Kontaktmethoden",
+    "count_one": "{{count}} Kontaktmethode",
+    "count_other": "{{count}} Kontaktmethoden",
+    "create": "Kontaktmethode anlegen",
+    "new": "Neue Kontaktmethode",
+    "text": "So stehen die Icons auf der Kontaktseite. Das Bild darüber kommt aus <images>Profilbilder</images>.",
+    "list": "Kontaktmethoden",
+    "emptyTitle": "Noch keine Kontaktmethoden",
+    "emptyText": "Jede erscheint als Icon auf der Kontaktseite.",
+    "loadError": "Die Kontaktmethoden ließen sich nicht laden",
+    "type": "Typ",
+    "types": {
+      "link": "Link",
+      "email": "E-Mail",
+      "phone": "Telefon"
+    },
+    "addresses": {
+      "link": "Adresse",
+      "email": "E-Mail-Adresse",
+      "phone": "Telefonnummer"
+    },
+    "invalid": {
+      "link": "Ein Link beginnt mit https:// und braucht eine vollständige Adresse.",
+      "email": "Das ist keine vollständige E-Mail-Adresse.",
+      "phone": "Eine Nummer hat 3 bis 15 Ziffern, davor höchstens ein Plus."
+    },
+    "label": "Label",
+    "labelText": "Name für Tooltip und Screenreader.",
+    "icon": "Icon",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saved": "„{{name}}“ gespeichert",
+    "created": "„{{name}}“ angelegt",
+    "deleteOf": "{{name}} löschen",
+    "deleted": "„{{name}}“ gelöscht",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "Die Kontaktmethode verschwindet sofort von der Website. Das lässt sich nicht rückgängig machen.",
+    "leaveQuestion": "Kontaktmethode verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
+  },
+  "iconPicker": {
+    "search": "Icon suchen",
+    "suggested": "Häufig",
+    "sets": {
+      "simple-icons": "Simple Icons",
+      "lucide": "Lucide",
+      "custom": "Eigene"
+    },
+    "groups": {
+      "simple-icons": "Marken · Simple Icons",
+      "lucide": "Allgemein · Lucide",
+      "custom": "Eigene"
+    },
+    "icon": "{{title}} ({{set}})",
+    "none": "Noch kein Icon gewählt",
+    "noHits": "Kein Icon zu „{{search}}“. Die Namen sind englisch, zum Beispiel „mail“ oder „phone“.",
+    "errorTitle": "Die Suche geht gerade nicht",
+    "errorText": "Das gewählte Icon bleibt."
+  },
+  "profileImages": {
+    "count_zero": "Noch keine Bilder",
+    "count_one": "{{count}} Bild",
+    "count_other": "{{count}} Bilder",
+    "text": "Die Kontaktseite zeigt bei jedem Aufruf zufällig eins davon, das Dashboard eins oben in der Sidebar.",
+    "drop": "Bilder hierher ziehen oder",
+    "list": "Profilbilder",
+    "empty": "Noch keine Bilder. Die Kontaktseite zeigt nur die Icons.",
+    "loadError": "Die Profilbilder ließen sich nicht laden",
+    "uploading": "Wird hochgeladen",
+    "share": "{{share}} %",
+    "cancel": "Abbrechen",
+    "remove": "Entfernen",
+    "delete": "Löschen",
+    "actionFor": "{{action}}: {{name}}",
+    "deleteQuestion": "Profilbild löschen?",
+    "deleteText": "Das Bild und seine Varianten werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleted": "Profilbild gelöscht"
+  },
+  "legalPages": {
+    "loadError": "Die Rechtstexte ließen sich nicht laden",
+    "never": "Nie veröffentlicht",
+    "asOf": "Stand {{date}}",
+    "open": "Rechtstexte öffnen",
+    "complete": "Impressum und Datenschutz",
+    "missing": {
+      "imprint": "Das Impressum fehlt auf der Website",
+      "privacy": "Die Datenschutzerklärung fehlt auf der Website",
+      "both": "Impressum und Datenschutz fehlen auf der Website"
+    },
+    "missingText": {
+      "imprint": "Solange es nie veröffentlicht wurde, fehlt der Link im Footer, und die Adresse zeigt die 404-Seite.",
+      "privacy": "Solange sie nie veröffentlicht wurde, fehlt der Link im Footer, und die Adresse zeigt die 404-Seite.",
+      "both": "Solange sie nie veröffentlicht wurden, fehlen die Links im Footer, und die Adressen zeigen die 404-Seite."
+    },
+    "back": "Zurück zu den Rechtstexten",
+    "text": "Text",
+    "textHint": "Markdown mit Überschriften ab #, Listen, Links und Tabellen, ohne Bilder. Titel und Stand setzt die Website selbst.",
+    "noImages": "Rechtstexte zeigen keine Bilder. Entferne das Bild aus dem Text.",
+    "incompleteText": "Veröffentlichen geht erst mit beiden Sprachen und ohne Bilder. Es fehlt:",
+    "place": "Text ({{language}})",
+    "imagePlace": "Text ({{language}}, enthält ein Bild)",
+    "publishQuestion": "{{name}} veröffentlichen?",
+    "publishText": "Die Version gilt sofort auf der Website und lässt sich danach nicht mehr ändern oder löschen.",
+    "effectiveDate": "Stand",
+    "lastVersion": "Letzte Version: {{date}}",
+    "beforeLast": "Das Datum liegt vor der letzten Version vom {{date}}.",
+    "inFuture": "Das Datum liegt in der Zukunft.",
+    "discard": "Entwurf verwerfen",
+    "discardText": "Der Entwurf wird auf die Version mit Stand {{date}} zurückgesetzt. Alle Änderungen seitdem gehen verloren.",
+    "versionsText": "Jede veröffentlichte Version bleibt erhalten. Eine wählen, um sie in der Vorschau zu sehen.",
+    "publishedAt": "Veröffentlicht am {{date}}",
+    "applies": "Stand {{date}}, gilt aktuell",
+    "appliedUntil": "Stand {{date}}, galt bis {{until}}",
+    "restoreReplaces": "Der Entwurf wird durch die Version mit Stand {{date}} ersetzt.",
+    "restored": "Version mit Stand {{date}} wiederhergestellt"
   }
 }

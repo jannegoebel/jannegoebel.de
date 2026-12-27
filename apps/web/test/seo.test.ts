@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   absolute,
+  contactJsonLd,
   homeJsonLd,
   jsonLdScript,
   metaTags,
@@ -84,6 +85,27 @@ test("home names the person and the website", () => {
   });
   assert.equal(website!["@type"], "WebSite");
   assert.deepEqual(website!.author, { "@id": `${SITE}/#person` });
+});
+
+test("contact names the person of the home page, with their profiles if there are any", () => {
+  const contact = {
+    title: "Contact",
+    url: `${SITE}/en/contact`,
+    home: `${SITE}/en`,
+    locale: "en",
+    profiles: ["https://github.com/example"],
+  } as const;
+  const [page] = contactJsonLd({ ...contact, profiles: [...contact.profiles] });
+  assert.equal(page!["@type"], "ContactPage");
+  assert.equal(page!.url, `${SITE}/en/contact`);
+  assert.deepEqual(page!.mainEntity, {
+    "@type": "Person",
+    "@id": `${SITE}/en#person`,
+    name: "Janne Göbel",
+    url: `${SITE}/en`,
+    sameAs: ["https://github.com/example"],
+  });
+  assert.ok(!("sameAs" in contactJsonLd({ ...contact, profiles: [] })[0]!.mainEntity));
 });
 
 test("a subpage is a work by the person, below home and its collection", () => {

@@ -61,7 +61,7 @@ t.test("refuses types and sizes the purpose does not allow", async (t) => {
   t.same(await answer({ size: 30 * 1024 * 1024 + 1 }), [413, "upload_too_large"]);
   t.same(await answer({ size: 30 * 1024 * 1024 }), [200, "upload_created"], "exactly 30 MB");
   t.same(await answer({ size: 0 }), [400, "validation_failed"]);
-  t.same(await answer({ purpose: "logo" }), [400, "validation_failed"]);
+  t.same(await answer({ purpose: "avatar" }), [400, "validation_failed"]);
   for (const contentType of ["image/png", "image/webp", "image/avif"]) {
     t.same(await answer({ contentType }), [200, "upload_created"], contentType);
   }

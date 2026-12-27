@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createPreviewToken, createSubpage, createTemplate, createUpload, deleteCollection, deletePage, deleteTemplate, discardDraft, endMySession, endOtherSessions, getCollection, getDevImage, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listMySessions, listSubpages, listTemplates, listUploads, listVersions, type Options, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreVersion, revokeApiKey, runSetup, saveDraft, setCollectionListSettings, setCollectionProperties, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateMe, updateTemplate } from '../sdk.gen';
-import type { CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListUploadsData, ListUploadsError, ListUploadsResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
+import { addProfileImage, checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createContactMethod, createPreviewToken, createResumeEntry, createSubpage, createTemplate, createUpload, deleteCollection, deleteContactMethod, deletePage, deleteProfileImage, deleteResumeEntry, deleteTemplate, discardDraft, discardLegalPageDraft, endMySession, endOtherSessions, getCollection, getDevImage, getLegalPage, getLegalPageVersion, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listContactMethods, listLegalPages, listLegalPageVersions, listMySessions, listProfileImages, listResumeEntries, listSubpages, listTemplates, listUploads, listVersions, type Options, publishLegalPage, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreLegalPageVersion, restoreVersion, revokeApiKey, runSetup, saveDraft, saveLegalPageDraft, searchIcons, setCollectionListSettings, setCollectionProperties, setContactMethodOrder, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateContactMethod, updateMe, updateResumeEntry, updateTemplate } from '../sdk.gen';
+import type { AddProfileImageData, AddProfileImageError, AddProfileImageResponse, CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateContactMethodData, CreateContactMethodError, CreateContactMethodResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateResumeEntryData, CreateResumeEntryError, CreateResumeEntryResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeleteContactMethodData, DeleteContactMethodError, DeleteContactMethodResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteProfileImageData, DeleteProfileImageError, DeleteProfileImageResponse, DeleteResumeEntryData, DeleteResumeEntryError, DeleteResumeEntryResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, DiscardLegalPageDraftData, DiscardLegalPageDraftError, DiscardLegalPageDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetLegalPageData, GetLegalPageError, GetLegalPageResponse, GetLegalPageVersionData, GetLegalPageVersionError, GetLegalPageVersionResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListContactMethodsData, ListContactMethodsError, ListContactMethodsResponse, ListLegalPagesData, ListLegalPagesError, ListLegalPagesResponse, ListLegalPageVersionsData, ListLegalPageVersionsError, ListLegalPageVersionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListProfileImagesData, ListProfileImagesError, ListProfileImagesResponse, ListResumeEntriesData, ListResumeEntriesError, ListResumeEntriesResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListUploadsData, ListUploadsError, ListUploadsResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishLegalPageData, PublishLegalPageError, PublishLegalPageResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreLegalPageVersionData, RestoreLegalPageVersionError, RestoreLegalPageVersionResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SaveLegalPageDraftData, SaveLegalPageDraftError, SaveLegalPageDraftResponse, SearchIconsData, SearchIconsError, SearchIconsResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetContactMethodOrderData, SetContactMethodOrderError, SetContactMethodOrderResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateContactMethodData, UpdateContactMethodError, UpdateContactMethodResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateResumeEntryData, UpdateResumeEntryError, UpdateResumeEntryResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -469,6 +469,250 @@ export const removeCollectionPreviousSlugMutation = (options?: Partial<Options<R
     return mutationOptions;
 };
 
+export const listContactMethodsQueryKey = (options?: Options<ListContactMethodsData>) => createQueryKey('listContactMethods', options);
+
+/**
+ * Every contact method in its order, with its icon ready to draw
+ */
+export const listContactMethodsOptions = (options?: Options<ListContactMethodsData>) => queryOptions<ListContactMethodsResponse, ListContactMethodsError, ListContactMethodsResponse, ReturnType<typeof listContactMethodsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listContactMethods({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listContactMethodsQueryKey(options)
+});
+
+/**
+ * Add a contact method at the end; the website shows it at once
+ */
+export const createContactMethodMutation = (options?: Partial<Options<CreateContactMethodData>>): UseMutationOptions<CreateContactMethodResponse, CreateContactMethodError, Options<CreateContactMethodData>> => {
+    const mutationOptions: UseMutationOptions<CreateContactMethodResponse, CreateContactMethodError, Options<CreateContactMethodData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createContactMethod({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Sort the contact methods
+ */
+export const setContactMethodOrderMutation = (options?: Partial<Options<SetContactMethodOrderData>>): UseMutationOptions<SetContactMethodOrderResponse, SetContactMethodOrderError, Options<SetContactMethodOrderData>> => {
+    const mutationOptions: UseMutationOptions<SetContactMethodOrderResponse, SetContactMethodOrderError, Options<SetContactMethodOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setContactMethodOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a contact method
+ */
+export const deleteContactMethodMutation = (options?: Partial<Options<DeleteContactMethodData>>): UseMutationOptions<DeleteContactMethodResponse, DeleteContactMethodError, Options<DeleteContactMethodData>> => {
+    const mutationOptions: UseMutationOptions<DeleteContactMethodResponse, DeleteContactMethodError, Options<DeleteContactMethodData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteContactMethod({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Replace a contact method where it stands; the website shows it at once
+ */
+export const updateContactMethodMutation = (options?: Partial<Options<UpdateContactMethodData>>): UseMutationOptions<UpdateContactMethodResponse, UpdateContactMethodError, Options<UpdateContactMethodData>> => {
+    const mutationOptions: UseMutationOptions<UpdateContactMethodResponse, UpdateContactMethodError, Options<UpdateContactMethodData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateContactMethod({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const searchIconsQueryKey = (options?: Options<SearchIconsData>) => createQueryKey('searchIcons', options);
+
+/**
+ * Icons by name, title or tag: up to 24 per set, set by set
+ */
+export const searchIconsOptions = (options?: Options<SearchIconsData>) => queryOptions<SearchIconsResponse, SearchIconsError, SearchIconsResponse, ReturnType<typeof searchIconsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await searchIcons({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: searchIconsQueryKey(options)
+});
+
+export const listLegalPagesQueryKey = (options?: Options<ListLegalPagesData>) => createQueryKey('listLegalPages', options);
+
+/**
+ * Imprint and privacy policy with state and date
+ */
+export const listLegalPagesOptions = (options?: Options<ListLegalPagesData>) => queryOptions<ListLegalPagesResponse, ListLegalPagesError, ListLegalPagesResponse, ReturnType<typeof listLegalPagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listLegalPages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listLegalPagesQueryKey(options)
+});
+
+export const getLegalPageQueryKey = (options: Options<GetLegalPageData>) => createQueryKey('getLegalPage', options);
+
+/**
+ * A legal text with its draft, its last version and what keeps it from publishing
+ */
+export const getLegalPageOptions = (options: Options<GetLegalPageData>) => queryOptions<GetLegalPageResponse, GetLegalPageError, GetLegalPageResponse, ReturnType<typeof getLegalPageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getLegalPage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getLegalPageQueryKey(options)
+});
+
+/**
+ * Save the draft; refused if it was saved elsewhere since its revision
+ */
+export const saveLegalPageDraftMutation = (options?: Partial<Options<SaveLegalPageDraftData>>): UseMutationOptions<SaveLegalPageDraftResponse, SaveLegalPageDraftError, Options<SaveLegalPageDraftData>> => {
+    const mutationOptions: UseMutationOptions<SaveLegalPageDraftResponse, SaveLegalPageDraftError, Options<SaveLegalPageDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await saveLegalPageDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Publish the draft as a version that never changes; needs both languages
+ */
+export const publishLegalPageMutation = (options?: Partial<Options<PublishLegalPageData>>): UseMutationOptions<PublishLegalPageResponse, PublishLegalPageError, Options<PublishLegalPageData>> => {
+    const mutationOptions: UseMutationOptions<PublishLegalPageResponse, PublishLegalPageError, Options<PublishLegalPageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await publishLegalPage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set the draft back to the last version
+ */
+export const discardLegalPageDraftMutation = (options?: Partial<Options<DiscardLegalPageDraftData>>): UseMutationOptions<DiscardLegalPageDraftResponse, DiscardLegalPageDraftError, Options<DiscardLegalPageDraftData>> => {
+    const mutationOptions: UseMutationOptions<DiscardLegalPageDraftResponse, DiscardLegalPageDraftError, Options<DiscardLegalPageDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await discardLegalPageDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listLegalPageVersionsQueryKey = (options: Options<ListLegalPageVersionsData>) => createQueryKey('listLegalPageVersions', options);
+
+/**
+ * Every version there ever was, newest first
+ */
+export const listLegalPageVersionsOptions = (options: Options<ListLegalPageVersionsData>) => queryOptions<ListLegalPageVersionsResponse, ListLegalPageVersionsError, ListLegalPageVersionsResponse, ReturnType<typeof listLegalPageVersionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listLegalPageVersions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listLegalPageVersionsQueryKey(options)
+});
+
+export const getLegalPageVersionQueryKey = (options: Options<GetLegalPageVersionData>) => createQueryKey('getLegalPageVersion', options);
+
+/**
+ * A version with its text, to look at
+ */
+export const getLegalPageVersionOptions = (options: Options<GetLegalPageVersionData>) => queryOptions<GetLegalPageVersionResponse, GetLegalPageVersionError, GetLegalPageVersionResponse, ReturnType<typeof getLegalPageVersionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getLegalPageVersion({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getLegalPageVersionQueryKey(options)
+});
+
+/**
+ * Make a version the draft; the website changes when it is published
+ */
+export const restoreLegalPageVersionMutation = (options?: Partial<Options<RestoreLegalPageVersionData>>): UseMutationOptions<RestoreLegalPageVersionResponse, RestoreLegalPageVersionError, Options<RestoreLegalPageVersionData>> => {
+    const mutationOptions: UseMutationOptions<RestoreLegalPageVersionResponse, RestoreLegalPageVersionError, Options<RestoreLegalPageVersionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreLegalPageVersion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getNavigationQueryKey = (options?: Options<GetNavigationData>) => createQueryKey('getNavigation', options);
 
 /**
@@ -805,6 +1049,127 @@ export const createPreviewTokenMutation = (options?: Partial<Options<CreatePrevi
     const mutationOptions: UseMutationOptions<CreatePreviewTokenResponse, CreatePreviewTokenError, Options<CreatePreviewTokenData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await createPreviewToken({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listProfileImagesQueryKey = (options?: Options<ListProfileImagesData>) => createQueryKey('listProfileImages', options);
+
+/**
+ * Every profile image, newest first
+ */
+export const listProfileImagesOptions = (options?: Options<ListProfileImagesData>) => queryOptions<ListProfileImagesResponse, ListProfileImagesError, ListProfileImagesResponse, ReturnType<typeof listProfileImagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listProfileImages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listProfileImagesQueryKey(options)
+});
+
+/**
+ * Make a ready upload a profile image; adding it again changes nothing
+ */
+export const addProfileImageMutation = (options?: Partial<Options<AddProfileImageData>>): UseMutationOptions<AddProfileImageResponse, AddProfileImageError, Options<AddProfileImageData>> => {
+    const mutationOptions: UseMutationOptions<AddProfileImageResponse, AddProfileImageError, Options<AddProfileImageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addProfileImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a profile image; its files go after 7 days
+ */
+export const deleteProfileImageMutation = (options?: Partial<Options<DeleteProfileImageData>>): UseMutationOptions<DeleteProfileImageResponse, DeleteProfileImageError, Options<DeleteProfileImageData>> => {
+    const mutationOptions: UseMutationOptions<DeleteProfileImageResponse, DeleteProfileImageError, Options<DeleteProfileImageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteProfileImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listResumeEntriesQueryKey = (options?: Options<ListResumeEntriesData>) => createQueryKey('listResumeEntries', options);
+
+/**
+ * Every resume entry, newest first
+ */
+export const listResumeEntriesOptions = (options?: Options<ListResumeEntriesData>) => queryOptions<ListResumeEntriesResponse, ListResumeEntriesError, ListResumeEntriesResponse, ReturnType<typeof listResumeEntriesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listResumeEntries({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listResumeEntriesQueryKey(options)
+});
+
+/**
+ * Add a resume entry; the website shows it at once
+ */
+export const createResumeEntryMutation = (options?: Partial<Options<CreateResumeEntryData>>): UseMutationOptions<CreateResumeEntryResponse, CreateResumeEntryError, Options<CreateResumeEntryData>> => {
+    const mutationOptions: UseMutationOptions<CreateResumeEntryResponse, CreateResumeEntryError, Options<CreateResumeEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createResumeEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a resume entry; its logo goes after 7 days
+ */
+export const deleteResumeEntryMutation = (options?: Partial<Options<DeleteResumeEntryData>>): UseMutationOptions<DeleteResumeEntryResponse, DeleteResumeEntryError, Options<DeleteResumeEntryData>> => {
+    const mutationOptions: UseMutationOptions<DeleteResumeEntryResponse, DeleteResumeEntryError, Options<DeleteResumeEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteResumeEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Replace a resume entry; the website shows it at once
+ */
+export const updateResumeEntryMutation = (options?: Partial<Options<UpdateResumeEntryData>>): UseMutationOptions<UpdateResumeEntryResponse, UpdateResumeEntryError, Options<UpdateResumeEntryData>> => {
+    const mutationOptions: UseMutationOptions<UpdateResumeEntryResponse, UpdateResumeEntryError, Options<UpdateResumeEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateResumeEntry({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

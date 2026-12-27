@@ -33,8 +33,9 @@
     "modules": "Modules",
     "settings": "Settings",
     "account": "Account",
-    "cv": "CV",
+    "cv": "Resume",
     "contact": "Contact",
+    "profileImages": "Profile images",
     "jannegram": "Jannegram",
     "songOfTheDay": "Song of the day",
     "quiz": "Quiz",
@@ -152,6 +153,7 @@
   },
   "form": {
     "required": "Please fill in.",
+    "optional": "optional",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "issues": {
@@ -160,11 +162,21 @@
       "too_big": "That is too long.",
       "invalid_format": "The format is not right.",
       "invalid_value": "That choice does not exist.",
-      "other": "Please check this entry.",
       "key_invalid": "The German label makes no key. It has to start with a letter.",
       "invalid_url": "The address is incomplete.",
       "invalid_slug": "Only lowercase letters, digits and single hyphens.",
-      "image_alt_missing": "An image in the text has no alt text."
+      "image_alt_missing": "An image in the text has no alt text.",
+      "required": "Please fill in.",
+      "missing_de": "The German version is missing.",
+      "missing_en": "The English version is missing.",
+      "url_invalid": "A link starts with https:// and needs a complete address.",
+      "month_invalid": "The year has four digits, such as 2023.",
+      "end_before_start": "The end is before the start.",
+      "tag_duplicate": "A tag is there twice.",
+      "tag_too_long": "A tag has at most 40 characters.",
+      "tags_too_many": "At most 20 tags.",
+      "icon_missing": "Choose an icon.",
+      "other": "Please check this entry."
     }
   },
   "account": {
@@ -379,6 +391,22 @@
       "page_restored": {
         "succeeded": "Version restored",
         "failed": "Version not restored"
+      },
+      "resume_entry_deleted": {
+        "succeeded": "Resume entry deleted",
+        "failed": "Resume entry not deleted"
+      },
+      "contact_method_deleted": {
+        "succeeded": "Contact method deleted",
+        "failed": "Contact method not deleted"
+      },
+      "profile_image_deleted": {
+        "succeeded": "Profile image deleted",
+        "failed": "Profile image not deleted"
+      },
+      "legal_page_published": {
+        "succeeded": "Legal text published",
+        "failed": "Legal text not published"
       }
     }
   },
@@ -517,7 +545,7 @@
   },
   "navigation": {
     "summary": "Order and visibility of the entries",
-    "fixedTitle": "Home always stays at the edge, legal texts always in the footer.",
+    "fixedTitle": "Home always stays at the edge, contact and legal texts always in the footer.",
     "fixedText": "Hidden module tabs answer 404. New collections appear hidden at the end.",
     "fixed": "Module · fixed",
     "module": "Module",
@@ -818,7 +846,8 @@
     "insertImage": "Insert image",
     "hint": "Drag-and-drop and paste work, too",
     "cancelUpload": "Cancel the upload of {{name}}",
-    "dismiss": "Dismiss the note on {{name}}"
+    "dismiss": "Dismiss the note on {{name}}",
+    "noImages": "This text shows no images."
   },
   "blocks": {
     "add": "Block",
@@ -929,5 +958,183 @@
     "over": "{{name}} in {{list}} at position {{position}} of {{count}}.",
     "dropped": "Dropped {{name}} in {{list}} at position {{position}} of {{count}}.",
     "tooManyToMerge": "Two columns need the second and third to have at most {{count}} blocks together."
+  },
+  "modules": {
+    "hidden": "hidden",
+    "unknown": "Could not be loaded",
+    "notSaved": "Not saved",
+    "offline": "No connection. What you entered stays in the form.",
+    "stay": "Keep editing",
+    "delete": "Delete",
+    "nothingLost": "Nothing was lost.",
+    "retry": "Try again"
+  },
+  "resume": {
+    "count_zero": "No entries yet",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "create": "Create entry",
+    "new": "New entry",
+    "emptyTitle": "No entries yet",
+    "emptyText": "Work, education and hobbies, each with its period. Until then the tab on the website stays empty.",
+    "loadError": "The entries could not be loaded",
+    "groups": {
+      "main": "Work and education",
+      "hobby": "Hobbies"
+    },
+    "period": "{{start}} – {{end}}",
+    "today": "today",
+    "back": "Back to the resume",
+    "save": "Save",
+    "created": "“{{name}}” created",
+    "deleted": "“{{name}}” deleted",
+    "kind": "Kind",
+    "kinds": {
+      "profession": "Work",
+      "education": "Education",
+      "hobby": "Hobby"
+    },
+    "kindText": {
+      "profession": "Upper timeline",
+      "education": "Upper timeline",
+      "hobby": "Lower timeline"
+    },
+    "title": "Title",
+    "titleText": "Without a title the website shows only the organization.",
+    "organization": "Organization",
+    "link": "Link",
+    "start": "Start",
+    "end": "End",
+    "ongoing": "until today",
+    "month": "Month",
+    "monthOf": "{{field}}: month",
+    "yearOf": "{{field}}: year",
+    "year": "Year",
+    "logo": "Logo",
+    "tags": "Tags",
+    "tagsText": "Enter or a comma adds a tag. The same in both languages.",
+    "addTag": "Add tag",
+    "removeTag": "Remove {{tag}}",
+    "deleteQuestion": "Delete “{{name}}”?",
+    "deleteText": "The entry disappears from the website at once and its logo is deleted. This cannot be undone.",
+    "leaveQuestion": "Leave the entry?",
+    "leaveText": "The changes to “{{name}}” are not saved and will be lost."
+  },
+  "contact": {
+    "count_zero": "No contact methods yet",
+    "count_one": "{{count}} contact method",
+    "count_other": "{{count}} contact methods",
+    "create": "Create contact method",
+    "new": "New contact method",
+    "text": "This is the order of the icons on the contact page. The image above them comes from <images>Profile images</images>.",
+    "list": "Contact methods",
+    "emptyTitle": "No contact methods yet",
+    "emptyText": "Each appears as an icon on the contact page.",
+    "loadError": "The contact methods could not be loaded",
+    "type": "Type",
+    "types": {
+      "link": "Link",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "addresses": {
+      "link": "Address",
+      "email": "Email address",
+      "phone": "Phone number"
+    },
+    "invalid": {
+      "link": "A link starts with https:// and needs a complete address.",
+      "email": "This is not a complete email address.",
+      "phone": "A number has 3 to 15 digits, with at most a plus before them."
+    },
+    "label": "Label",
+    "labelText": "The name for tooltips and screen readers.",
+    "icon": "Icon",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "“{{name}}” saved",
+    "created": "“{{name}}” created",
+    "deleteOf": "Delete {{name}}",
+    "deleted": "“{{name}}” deleted",
+    "deleteQuestion": "Delete “{{name}}”?",
+    "deleteText": "The contact method disappears from the website at once. This cannot be undone.",
+    "leaveQuestion": "Leave the contact method?",
+    "leaveText": "The changes to “{{name}}” are not saved and will be lost."
+  },
+  "iconPicker": {
+    "search": "Search icons",
+    "suggested": "Common",
+    "sets": {
+      "simple-icons": "Simple Icons",
+      "lucide": "Lucide",
+      "custom": "Own"
+    },
+    "groups": {
+      "simple-icons": "Brands · Simple Icons",
+      "lucide": "General · Lucide",
+      "custom": "Own"
+    },
+    "icon": "{{title}} ({{set}})",
+    "none": "No icon chosen yet",
+    "noHits": "No icon for “{{search}}”. The names are English, such as “mail” or “phone”.",
+    "errorTitle": "The search does not work right now",
+    "errorText": "The chosen icon stays."
+  },
+  "profileImages": {
+    "count_zero": "No images yet",
+    "count_one": "{{count}} image",
+    "count_other": "{{count}} images",
+    "text": "The contact page shows a random one on each visit, the dashboard one at the top of the sidebar.",
+    "drop": "Drag images here or",
+    "list": "Profile images",
+    "empty": "No images yet. The contact page shows only the icons.",
+    "loadError": "The profile images could not be loaded",
+    "uploading": "Uploading",
+    "share": "{{share}} %",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "delete": "Delete",
+    "actionFor": "{{action}}: {{name}}",
+    "deleteQuestion": "Delete the profile image?",
+    "deleteText": "The image and its sizes are deleted. This cannot be undone.",
+    "deleted": "Profile image deleted"
+  },
+  "legalPages": {
+    "loadError": "The legal texts could not be loaded",
+    "never": "Never published",
+    "asOf": "As of {{date}}",
+    "open": "Open legal texts",
+    "complete": "Imprint and privacy policy",
+    "missing": {
+      "imprint": "The imprint is missing on the website",
+      "privacy": "The privacy policy is missing on the website",
+      "both": "Imprint and privacy policy are missing on the website"
+    },
+    "missingText": {
+      "imprint": "Until it is published, the footer has no link to it and its address shows the 404 page.",
+      "privacy": "Until it is published, the footer has no link to it and its address shows the 404 page.",
+      "both": "Until they are published, the footer has no links to them and their addresses show the 404 page."
+    },
+    "back": "Back to the legal texts",
+    "text": "Text",
+    "textHint": "Markdown with headings from #, lists, links and tables, without images. The website adds title and date itself.",
+    "noImages": "Legal texts show no images. Remove the image from the text.",
+    "incompleteText": "Publishing needs both languages and no images. Missing:",
+    "place": "Text ({{language}})",
+    "imagePlace": "Text ({{language}}, has an image)",
+    "publishQuestion": "Publish {{name}}?",
+    "publishText": "The version applies on the website at once and can no longer be changed or deleted.",
+    "effectiveDate": "As of",
+    "lastVersion": "Last version: {{date}}",
+    "beforeLast": "The date is before the last version of {{date}}.",
+    "inFuture": "The date is in the future.",
+    "discard": "Discard draft",
+    "discardText": "The draft goes back to the version as of {{date}}. All changes since then are lost.",
+    "versionsText": "Every published version is kept. Choose one to see it in the preview.",
+    "publishedAt": "Published {{date}}",
+    "applies": "As of {{date}}, applies now",
+    "appliedUntil": "As of {{date}}, applied until {{until}}",
+    "restoreReplaces": "The draft is replaced by the version as of {{date}}.",
+    "restored": "Version as of {{date}} restored"
   }
 }

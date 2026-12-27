@@ -99,6 +99,7 @@ export function MarkdownEditor({
   value,
   onChange,
   upload,
+  onImagesRefused,
   labelledBy,
   describedBy,
   invalid = false,
@@ -110,7 +111,9 @@ export function MarkdownEditor({
   id?: string;
   value: string;
   onChange: (text: string) => void;
-  upload: StartUpload;
+  /** Without it the text takes no images: one pasted or dropped is refused. */
+  upload?: StartUpload;
+  onImagesRefused?: () => void;
   labelledBy: string;
   describedBy?: string;
   invalid?: boolean;
@@ -125,9 +128,9 @@ export function MarkdownEditor({
   const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
   const [dragging, setDragging] = useState(false);
   // The editor lives longer than one render; its handlers read the latest props here.
-  const latest = useRef({ value, onChange, upload });
+  const latest = useRef({ value, onChange, upload, onImagesRefused });
   useEffect(() => {
-    latest.current = { value, onChange, upload };
+    latest.current = { value, onChange, upload, onImagesRefused };
   });
   /** Texts given to `onChange` that have not come back as `value` yet, oldest first. */
   const reported = useRef<string[]>([]);
@@ -135,6 +138,8 @@ export function MarkdownEditor({
   function start(files: readonly File[], at: number) {
     const editor = view.current;
     if (!editor) return;
+    const { upload: send } = latest.current;
+    if (!send) return latest.current.onImagesRefused?.();
     for (const file of files) {
       const key = `${Date.now()}-${Math.random()}`;
       const host = document.createElement("div");
@@ -144,7 +149,7 @@ export function MarkdownEditor({
         setUploads((all) => all.map((each) => (each.key === key ? { ...each, progress } : each)));
       setUploads((all) => [...all, { key, file, host, progress: { step: "uploading", share: 0 } }]);
       addPlaceholder(editor, key, at, host);
-      latest.current.upload(file, {
+      send(file, {
         signal: controller.signal,
         onProgress: change,
         onReady: (id) => {
@@ -206,7 +211,7 @@ export function MarkdownEditor({
               return true;
             },
             dragover: (event, target) => {
-              if (!event.dataTransfer?.types.includes("Files")) return;
+              if (!latest.current.upload || !event.dataTransfer?.types.includes("Files")) return;
               const at = target.posAtCoords({ x: event.clientX, y: event.clientY });
               showDropLine(target, at ?? target.state.doc.length);
             },
@@ -290,7 +295,7 @@ export function MarkdownEditor({
         data-invalid={invalid || undefined}
         data-dragging={dragging || undefined}
         onDragOver={(event) => {
-          if (event.dataTransfer.types.includes("Files")) setDragging(true);
+          if (upload && event.dataTransfer.types.includes("Files")) setDragging(true);
         }}
         onDragLeave={(event) => {
           if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;

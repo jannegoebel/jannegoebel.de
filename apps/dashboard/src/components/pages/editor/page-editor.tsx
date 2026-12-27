@@ -1,23 +1,19 @@
 import { LANGUAGES, pathOf, slugify } from "@jg/content/plain";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronLeft,
-  CircleAlert,
   EllipsisVertical,
   EyeOff,
   History,
   LayoutTemplate,
   Settings,
   Trash2,
-  RefreshCw,
-  TriangleAlert,
   Undo2,
 } from "lucide-react";
-import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Alert, AlertDescription, AlertTitle } from "@/components/_shadcn/ui/alert.tsx";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import {
   DropdownMenu,
@@ -49,10 +45,11 @@ import type {
   PageContent,
   Version,
 } from "@/lib/api/internal/types.gen.ts";
-import type { SaveProblem } from "@/lib/content/autosave.ts";
+import { isConflict, type SaveProblem } from "@/lib/content/autosave.ts";
 import { issuesOf } from "@/lib/content/collection-cache.ts";
 import { useOpenOnWebsite } from "@/lib/content/open-on-website.ts";
 import type { DraftBackup } from "@/lib/content/page-draft.ts";
+import { useSaveShortcut } from "@/lib/form/use-manual-save.ts";
 import { useDateFormat } from "@/lib/format/date.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
@@ -60,9 +57,10 @@ import { useWide } from "@/lib/use-wide.ts";
 import { DeletePageDialog, UnpublishPageDialog } from "../page-dialogs.tsx";
 import { PageStateBadge } from "../page-state-badge.tsx";
 import { asDraft, asStored, blockProblems } from "./draft-check.ts";
+import { ActionAlert, BackupAlert, ConflictAlert } from "./editor-alerts.tsx";
 import { IncompleteDialog } from "./editor-dialogs.tsx";
 import { type FieldErrors, fieldOf, tabOf, withoutErrors } from "./fields.ts";
-import { BAR_BUTTON, BAR_ICON, EDITOR_GRID, PREVIEW_PANE } from "./layout.ts";
+import { BAR_BUTTON, BAR_ICON, EDITOR_GRID, type OpenVersions, PREVIEW_PANE } from "./layout.ts";
 import { findMissing } from "./missing.ts";
 import { PageSettings, type SubpageMeta } from "./page-settings.tsx";
 import { usePlaces } from "./places.ts";
@@ -71,8 +69,11 @@ import { SaveStatus } from "./save-status.tsx";
 import { useAutosave } from "./use-autosave.ts";
 import { useDraftBackup } from "./use-draft-backup.ts";
 import { useFieldFocus } from "./use-field-focus.ts";
+import { useHeldQuestion } from "./use-held-question.ts";
+import { useLeaveSaved } from "./use-leave-saved.ts";
 import { useVersion } from "./use-versions.ts";
-import { VersionList, VersionStrip } from "./versions.tsx";
+import { useVersionsFocus } from "./use-versions-focus.ts";
+import { VersionList, VersionsHeader, VersionStrip } from "./versions.tsx";
 import type { Block } from "@jg/blocks/schema";
 import { BlockContext, type BlockFormContext } from "@/components/blocks/block-context.ts";
 import { BlockList } from "@/components/blocks/block-list.tsx";
@@ -82,14 +83,8 @@ import { PreviewCode } from "@/components/preview/preview-code.tsx";
 /** Below md the preview is a tab; from there on it stands beside the others. */
 export type EditorTab = "content" | "settings" | "preview";
 
-/** The versions are open, with one to look at or with the draft; null while they are not. */
-export type OpenVersions = { id: string | null } | null;
-
 const EDIT_TABS = ["content", "settings"] as const;
 const ALL_TABS = [...EDIT_TABS, "preview"] as const;
-
-/** Leaving waits this long for the last save, then it asks. */
-const LEAVE_TIMEOUT = 5_000;
 
 /** The API's `page_incomplete` issues (`meta.teaser.en`, code = reason) as missing fields. */
 function missingFromIssues(error: unknown): MissingField[] {
@@ -129,7 +124,7 @@ export function PageEditor({
   const translateError = useTranslateError();
   const problemText = useProblemText();
   const localized = useLocalized();
-  const { date, dateTime, recent } = useDateFormat();
+  const { date, dateTime } = useDateFormat();
   const { language, setLanguage } = useEditLanguage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -143,10 +138,6 @@ export function PageEditor({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [checked, setChecked] = useState(false);
   const [incomplete, setIncomplete] = useState<MissingField[]>([]);
-  // Discarding, restoring, unpublishing and deleting hold saving back while they ask, …
-  const [asking, setAsking] = useState<"discard" | "restore" | "unpublish" | "delete" | null>(null);
-  // … and wait for a save that is on its way.
-  const [held, setHeld] = useState(false);
   const [publishing, setPublishing] = useState(false);
   // "Save as template" asks for a name.
   const [templating, setTemplating] = useState(false);
@@ -183,6 +174,9 @@ export function PageEditor({
       ),
   });
   const conflict = status.kind === "conflict";
+  const { asking, held, ask, asked } = useHeldQuestion<
+    "discard" | "restore" | "unpublish" | "delete"
+  >(autosave);
   const backup = useDraftBackup({
     page,
     draft,
@@ -244,41 +238,8 @@ export function PageEditor({
 
   const versionId = versions?.id ?? null;
   const version = useVersion(page.id, versionId);
-  // What was pressed may be gone with its pane; the focus goes on where the next one begins.
-  const versionsTitle = useRef<HTMLHeadingElement>(null);
-  const versionsButton = useRef<HTMLButtonElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const shownVersions = useRef(versions);
-  useEffect(() => {
-    const before = shownVersions.current;
-    shownVersions.current = versions;
-    if (before?.id === versions?.id && !before === !versions) return;
-    if (document.activeElement && document.activeElement !== document.body) return;
-    const target = versions ? versionsTitle : wide ? versionsButton : menuButton;
-    target.current?.focus();
-  }, [versions, wide]);
-
-  // Leaving saves first and asks only if that does not work; switching tabs is no leaving.
-  const gone = useRef(false);
-  const blocker = useBlocker({
-    shouldBlockFn: async ({ current, next }) => {
-      if (gone.current || current.pathname === next.pathname) return false;
-      const saving = autosave.flush();
-      const late = new Promise<null>((resolve) => setTimeout(resolve, LEAVE_TIMEOUT, null));
-      if (await Promise.race([saving, late])) return false;
-      // Signed out: the way to the sign-in is no question, the copy in this browser waits.
-      const { status: now } = autosave.state();
-      return !(now.kind === "failed" && now.code === "unauthorized");
-    },
-    // Closing the tab cannot wait: the browser asks, and meanwhile it is saved.
-    enableBeforeUnload: () => {
-      const { dirty: open } = autosave.state();
-      if (!open || gone.current) return false;
-      void autosave.flush();
-      return true;
-    },
-    withResolver: true,
-  });
+  const focus = useVersionsFocus(versions, wide);
+  const { blocker, release } = useLeaveSaved(autosave);
 
   const goTo = (field: Pick<MissingField, "path" | "language">) => {
     setIncomplete([]);
@@ -299,18 +260,7 @@ export function PageEditor({
 
   /** What else changes the page: a conflict has stopped the editor and shows, the rest is told. */
   const failed = (error: unknown) => {
-    if (errorCode(error) !== "page_conflict") toast.error(translateError(errorCode(error)));
-  };
-
-  /** Asks while nothing is saved, so the answer works on what is there. */
-  const ask = (what: NonNullable<typeof asking>) => {
-    setAsking(what);
-    setHeld(false);
-    void autosave.hold().then(() => setHeld(true));
-  };
-  const asked = () => {
-    setAsking(null);
-    autosave.release();
+    if (!isConflict(errorCode(error))) toast.error(translateError(errorCode(error)));
   };
 
   /** Saves what is open; without success it says why. */
@@ -358,17 +308,7 @@ export function PageEditor({
     }
   }
 
-  // Ctrl/Cmd + S saves at once, as in every editor.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        void autosave.flush();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [autosave]);
+  useSaveShortcut(() => void autosave.flush());
 
   const onMeta = (change: Partial<SubpageMeta>) => {
     setDraft((current) => {
@@ -489,6 +429,11 @@ export function PageEditor({
             strip={
               <VersionStrip
                 version={version}
+                label={
+                  version.data
+                    ? t("pages.versions.viewing", { date: dateTime(version.data.at) })
+                    : null
+                }
                 busy={busy || conflict}
                 onRestore={() => {
                   restoreVersion.reset();
@@ -543,7 +488,7 @@ export function PageEditor({
             onReload={reload}
           />
           <Button
-            ref={versionsButton}
+            ref={focus.button}
             variant="ghost"
             size="sm"
             className={cn("hidden md:inline-flex", versions && "bg-muted")}
@@ -557,7 +502,7 @@ export function PageEditor({
             <DropdownMenuTrigger
               render={
                 <Button
-                  ref={menuButton}
+                  ref={focus.menu}
                   variant="outline"
                   size="icon-sm"
                   className={BAR_ICON}
@@ -635,22 +580,12 @@ export function PageEditor({
       </div>
       <div className={EDITOR_GRID}>
         {versions && (
-          <div className="col-start-1 row-start-1 flex min-h-11 items-center gap-2 border-b px-2 py-1 md:border-r">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className={BAR_ICON}
-              aria-label={t(
-                versionId !== null && !wide ? "pages.versions.backToList" : "pages.versions.close",
-              )}
-              onClick={() => onVersions(versionId !== null && !wide ? { id: null } : null)}
-            >
-              <ChevronLeft aria-hidden />
-            </Button>
-            <h2 ref={versionsTitle} tabIndex={-1} className="type-card-title outline-none">
-              {t("pages.versions.title")}
-            </h2>
-          </div>
+          <VersionsHeader
+            ref={focus.title}
+            // Narrow, a version is a screen after the list.
+            toList={versionId !== null && !wide}
+            onVersions={onVersions}
+          />
         )}
         {versions && (wide || versionId === null) && (
           <div className="relative col-start-1 row-start-2 min-h-0 overflow-y-auto md:border-r">
@@ -683,40 +618,14 @@ export function PageEditor({
           )}
         >
           <div className="@container mx-auto flex w-full max-w-[80ch] flex-col gap-4 p-4">
-            {conflict && (
-              <ActionAlert
-                variant="destructive"
-                icon={<CircleAlert aria-hidden />}
-                title={t("pages.editor.conflictTitle")}
-                text={t("pages.editor.conflictText")}
-              >
-                <Button variant="outline" size="sm" className={BAR_BUTTON} onClick={reload}>
-                  <RefreshCw aria-hidden />
-                  {t("pages.editor.reload")}
-                </Button>
-              </ActionAlert>
-            )}
+            {conflict && <ConflictAlert onReload={reload} />}
             {offer && (
-              <ActionAlert
-                variant="default"
-                icon={<History aria-hidden />}
-                title={t("pages.editor.backupTitle", { time: recent(offer.at) })}
-                text={
-                  backup.outdated ? t("pages.editor.backupOutdated") : t("pages.editor.backupText")
-                }
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={BAR_BUTTON}
-                  onClick={() => restore(offer)}
-                >
-                  {t("pages.editor.restore")}
-                </Button>
-                <Button variant="ghost" size="sm" className={BAR_BUTTON} onClick={backup.settle}>
-                  {t("pages.editor.dropBackup")}
-                </Button>
-              </ActionAlert>
+              <BackupAlert
+                offer={offer}
+                outdated={backup.outdated}
+                onRestore={() => restore(offer)}
+                onDrop={backup.settle}
+              />
             )}
             {translations.length > 0 && (
               <ActionAlert
@@ -785,6 +694,7 @@ export function PageEditor({
       </div>
 
       <IncompleteDialog
+        text={t("pages.editor.incompleteText")}
         missing={incomplete}
         placeOf={places.long}
         onClose={() => setIncomplete([])}
@@ -834,7 +744,7 @@ export function PageEditor({
           .join(" ")}
         action={t("pages.versions.restore")}
         // Once restored, the button that asked is gone with the versions.
-        finalFocus={() => !restoreVersion.isSuccess || (wide ? versionsButton : menuButton).current}
+        finalFocus={() => !restoreVersion.isSuccess || (wide ? focus.button : focus.menu).current}
         busy={!held || restoreVersion.isPending || !version.data}
         onAction={() => {
           const { data: chosen } = version;
@@ -879,7 +789,7 @@ export function PageEditor({
         waiting={!held}
         onClose={asked}
         onDone={() => {
-          gone.current = true;
+          release();
           backup.forget();
           void queryClient.invalidateQueries({ queryKey: listCollectionsQueryKey() });
           void navigate({ to: "/collections/$id", params: { id: collection.id } });
@@ -906,31 +816,5 @@ function MissingDot() {
       <span aria-hidden className="absolute top-1 right-0.5 size-1.5 rounded-full bg-warning" />
       <span className="sr-only">{t("localized.missingMark")}</span>
     </>
-  );
-}
-
-/** An alert with its actions beside it, or below it where the pane is narrow. */
-function ActionAlert({
-  variant,
-  icon = <TriangleAlert aria-hidden />,
-  title,
-  text,
-  children,
-}: {
-  variant: "default" | "warning" | "destructive";
-  icon?: ReactNode;
-  title: string;
-  text: string;
-  children: ReactNode;
-}) {
-  return (
-    <Alert variant={variant} className="@lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-      {icon}
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{text}</AlertDescription>
-      <div className="col-start-2 mt-1 flex flex-wrap gap-2 @lg:col-start-3 @lg:row-span-2 @lg:row-start-1 @lg:mt-0 @lg:self-center">
-        {children}
-      </div>
-    </Alert>
   );
 }

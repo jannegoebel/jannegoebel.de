@@ -17,8 +17,9 @@ export const navigationPlugin = fastifyPlugin(
         client: app.mongo.client,
         navigation: createNavigationRepository(app.mongo.database),
         collections: createCollectionsRepository(app.mongo.database),
+        legalPages: app.legalPages,
       }),
     );
   },
-  { name: "navigation", dependencies: ["database", "collections"] },
+  { name: "navigation", dependencies: ["database", "collections", "legal-pages"] },
 );

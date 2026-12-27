@@ -11,3 +11,11 @@
 
 /* The blocks are rendered here; Tailwind finds their classes only when it looks. */
 @source "../../../../packages/blocks/src";
+
+/* The resume as its two axes: on a screen, with the script that selects a station. Everywhere else,
+   on paper too, it is the list it is in the HTML. */
+@custom-variant axes {
+  @media screen and (scripting: enabled) {
+    @slot;
+  }
+}

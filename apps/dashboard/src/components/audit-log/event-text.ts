@@ -34,6 +34,10 @@ const KNOWN_TYPES: Record<AuditEventType, true> = {
   "page.unpublished": true,
   "page.deleted": true,
   "page.restored": true,
+  "resume_entry.deleted": true,
+  "contact_method.deleted": true,
+  "profile_image.deleted": true,
+  "legal_page.published": true,
 };
 
 export const AUDIT_EVENT_TYPES = Object.keys(KNOWN_TYPES) as AuditEventType[];

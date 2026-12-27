@@ -111,3 +111,15 @@ t.test("syncs inside the caller's transaction", async (t) => {
   await session.withTransaction(() => uploads.sync("page:p1:draft", [id], { session }));
   t.equal((await storedUpload(app, id))?.usage, "attached");
 });
+
+t.test("a use can ask for uploads made for it", async (t) => {
+  const { app, storage, uploads } = await setUp(t);
+  const logo = await insertReady(app, storage, { purpose: "logo" });
+  const image = await insertReady(app, storage);
+  await uploads.sync("resume-entry:r1", [logo.id], { purpose: "logo" });
+  t.match(await usageOf(app, logo.id), { usage: "attached" });
+  await t.rejects(uploads.sync("resume-entry:r1", [image.id], { purpose: "logo" }), {
+    code: "upload_not_found",
+  });
+  t.match(await usageOf(app, logo.id), { usage: "attached" }, "a refused call changes nothing");
+});

@@ -1,5 +1,5 @@
 import { ResolvedBlockSchema } from "@jg/blocks/schema";
-import { LANGUAGES, PropertyDisplaySchema, SIGNAL_COLORS } from "@jg/content";
+import { LANGUAGES, MODULE_KEYS, PropertyDisplaySchema, SIGNAL_COLORS } from "@jg/content";
 import { z } from "zod";
 import { PublicImageSchema } from "../../schemas/image.ts";
 import { PublicNavigationSchema } from "../navigation/schemas.ts";
@@ -137,6 +137,13 @@ export const ResolvedSchema = z
       ...shown,
       collection: ResolvedCollectionSchema,
       page: ResolvedPageSchema,
+    }),
+    z.object({
+      kind: z.literal("module"),
+      ...shown,
+      module: z.enum(MODULE_KEYS).meta({
+        description: "Whose view the website shows; its content has a route of its own",
+      }),
     }),
     z.object({
       kind: z.literal("redirect"),

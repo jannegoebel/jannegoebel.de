@@ -7,9 +7,10 @@ import { Badge } from "@/components/_shadcn/ui/badge.tsx";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/_shadcn/ui/field.tsx";
 import { FIELD_HEAD } from "@/components/auth/auth-page.tsx";
+import { Optional } from "./optional.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
-import type { Image, Upload } from "@/lib/api/internal/types.gen.ts";
+import type { Image, Upload, UploadPurposeInput } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { checkImage, IMAGE_TYPES, uploadImage } from "@/lib/uploads/upload-image.ts";
 
@@ -38,8 +39,11 @@ export function ImageField({
   label,
   description,
   error,
+  optional = false,
+  purpose,
   value,
   onChange,
+  onBusy,
 }: {
   /** The element "Go to field" focuses. */
   id?: string;
@@ -47,12 +51,19 @@ export function ImageField({
   description?: string;
   /** From outside, e.g. a required image that is missing. */
   error?: string;
+  /** Says beside the label that the field may stay empty. */
+  optional?: boolean;
+  /** Anything but a content image. A logo shows as a whole, everything else fills the square. */
+  purpose?: UploadPurposeInput;
   value: Image | null;
   onChange: (image: Image | null) => void;
+  /** Whether an image is on its way, which leaving would stop. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   const translateError = useTranslateError();
   const id = useId();
+  const fit = purpose === "logo" ? "contain" : "cover";
   const input = useRef<HTMLInputElement>(null);
   const running = useRef<AbortController | null>(null);
   const [state, setState] = useState<State>({ step: "idle" });
@@ -60,6 +71,12 @@ export function ImageField({
 
   // Leaving the page stops the upload; the API deletes what was never completed.
   useEffect(() => () => running.current?.abort(), []);
+
+  const busy = state.step === "uploading" || state.step === "processing";
+  useEffect(() => {
+    onBusy?.(busy);
+    return () => onBusy?.(false);
+  }, [busy, onBusy]);
 
   async function start(file: File) {
     const refused = checkImage(file);
@@ -71,6 +88,7 @@ export function ImageField({
     setState({ step: "uploading", share: 0, file });
     try {
       const upload = await uploadImage(file, {
+        purpose,
         signal: controller.signal,
         onProgress: (progress) =>
           setState(
@@ -179,7 +197,7 @@ export function ImageField({
       <Row
         thumbnail={
           <>
-            <LocalPreview file={state.file} />
+            <LocalPreview file={state.file} fit={fit} />
             {uploading ? (
               <span
                 role="progressbar"
@@ -255,8 +273,8 @@ export function ImageField({
           <img
             src={smallest.url}
             alt=""
-            className="size-full object-cover"
-            style={{ backgroundColor: value.color ?? undefined }}
+            className={cn("size-full", fit === "cover" ? "object-cover" : "object-contain")}
+            style={{ backgroundColor: (fit === "cover" && value.color) || undefined }}
           />
         }
         title={`${value.width} × ${value.height}`}
@@ -283,6 +301,7 @@ export function ImageField({
       <div className={FIELD_HEAD}>
         <FieldLabel htmlFor={id} className="font-medium">
           {label}
+          {optional && <Optional />}
         </FieldLabel>
       </div>
       <input
@@ -341,11 +360,11 @@ function Row({
 const PREVIEW_PIXELS = 192;
 
 /**
- * The chosen file as a thumbnail while it uploads, cropped to the square like `object-fit: cover`.
+ * The chosen file as a square thumbnail while it uploads, cropped or fitted like `object-fit`.
  * Drawn on a canvas: no address made from the file reaches the page. A file the browser cannot
  * decode leaves the square empty; the worker says why.
  */
-export function LocalPreview({ file }: { file: File }) {
+export function LocalPreview({ file, fit = "cover" }: { file: File; fit?: "cover" | "contain" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let cancelled = false;
@@ -353,10 +372,17 @@ export function LocalPreview({ file }: { file: File }) {
       .then((bitmap) => {
         const context = canvas.current?.getContext("2d");
         if (!cancelled && context) {
-          const side = Math.min(bitmap.width, bitmap.height);
-          const x = (bitmap.width - side) / 2;
-          const y = (bitmap.height - side) / 2;
-          context.drawImage(bitmap, x, y, side, side, 0, 0, PREVIEW_PIXELS, PREVIEW_PIXELS);
+          const scales = [PREVIEW_PIXELS / bitmap.width, PREVIEW_PIXELS / bitmap.height];
+          const scale = fit === "cover" ? Math.max(...scales) : Math.min(...scales);
+          const width = bitmap.width * scale;
+          const height = bitmap.height * scale;
+          context.drawImage(
+            bitmap,
+            (PREVIEW_PIXELS - width) / 2,
+            (PREVIEW_PIXELS - height) / 2,
+            width,
+            height,
+          );
         }
         bitmap.close();
       })
@@ -364,7 +390,7 @@ export function LocalPreview({ file }: { file: File }) {
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, fit]);
   return (
     <canvas
       ref={canvas}

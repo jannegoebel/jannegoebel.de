@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { both } from "../src/localized.ts";
-import { MODULES, modulePath, pathOf, SORTABLE_MODULES } from "../src/modules.ts";
+import {
+  FOOTER_MODULES,
+  isLegalPage,
+  LEGAL_PAGE_KEYS,
+  moduleOf,
+  MODULE_KEYS,
+  MODULES,
+  modulePath,
+  pathOf,
+  SORTABLE_MODULES,
+} from "../src/modules.ts";
 import { SlugSchema } from "../src/slug.ts";
 
 test("module paths: German without prefix, English under /en", () => {
@@ -13,7 +23,12 @@ test("module paths: German without prefix, English under /en", () => {
 });
 
 test("only tabs with their own entry can be sorted", () => {
-  assert.deepEqual(SORTABLE_MODULES, ["jannegram", "resume", "contact"]);
+  assert.deepEqual(SORTABLE_MODULES, ["jannegram", "resume"]);
+});
+
+test("the footer has the legal texts, then contact", () => {
+  assert.deepEqual(FOOTER_MODULES, [...LEGAL_PAGE_KEYS, "contact"]);
+  assert.deepEqual(MODULE_KEYS.filter(isLegalPage), LEGAL_PAGE_KEYS);
 });
 
 test("every module slug but Home's is a valid slug", () => {
@@ -38,4 +53,11 @@ test("every module has a name in both languages", () => {
   for (const module of Object.values(MODULES)) {
     assert.ok(module.label.de && module.label.en);
   }
+});
+
+test("a module is found by its slug in that language only", () => {
+  assert.equal(moduleOf("lebenslauf", "de"), "resume");
+  assert.equal(moduleOf("resume", "en"), "resume");
+  assert.equal(moduleOf("resume", "de"), null);
+  assert.equal(moduleOf("", "de"), null, "Home is no slug");
 });

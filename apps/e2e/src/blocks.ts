@@ -62,3 +62,10 @@ export async function holdBlock(page: Page, name: string, over: Locator, share: 
   };
   await expect.poll(middle).toBeLessThan(4);
 }
+
+/** Drops what `holdBlock` holds; the page takes clicks again after it. */
+export async function dropBlock(page: Page): Promise<void> {
+  await page.mouse.up();
+  // dnd-kit swallows clicks until a timer of 50 ms it sets on the drop. This one runs after it.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+}

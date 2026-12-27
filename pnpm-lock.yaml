@@ -292,6 +292,9 @@ importers:
       ioredis:
         specifier: ^6.2.0
         version: 6.2.0(supports-color@7.2.0)
+      lucide-static:
+        specifier: ^1.94.0
+        version: 1.94.0
       mongodb:
         specifier: ^7.10.0
         version: 7.10.0(socks@2.8.11)
@@ -313,6 +316,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      simple-icons:
+        specifier: ^16.41.0
+        version: 16.41.0
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -504,6 +510,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      mongodb:
+        specifier: ^7.10.0
+        version: 7.10.0(socks@2.8.11)
       oxfmt:
         specifier: 'catalog:'
         version: 0.83.0(@astrojs/compiler-rs@0.6.0)
@@ -4485,6 +4494,9 @@ packages:
       '@types/react':
         optional: true
 
+  lucide-static@1.94.0:
+    resolution: {integrity: sha512-g/BZwgqPboPZwtf7CUJgHCK//zBBzVB4xbFRSBEgY6vad5fFY+YkgIWvRtsxQHnW8QM1WlAkrL/wD48xk8QmuQ==}
+
   luxon@3.7.2:
     resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}
     engines: {node: '>=12'}
@@ -5471,6 +5483,10 @@ packages:
   sigstore@4.1.1:
     resolution: {integrity: sha512-endqECJkfhozrXMK5ngu/UAA0xVcVEFdnHJCElGaExypjW+HK5i6zu3NteLoaX/iFbRUbC3+DjttQs0GARr+5w==}
     engines: {node: ^20.17.0 || >=22.9.0}
+
+  simple-icons@16.41.0:
+    resolution: {integrity: sha512-29nOUWjDlGmcPn2IOPbYRsvDDPnQgtI3WHv2Fm/BD4eVe8rtdf+h07v4rAEco0B/jx9H3vsFjPbKZzrbzs/xbQ==}
+    engines: {node: '>=0.12.18'}
 
   sisteransi@1.0.5:
     resolution: {integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==}
@@ -10067,6 +10083,8 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
+  lucide-static@1.94.0: {}
+
   luxon@3.7.2: {}
 
   magic-string@0.30.21:
@@ -11407,6 +11425,8 @@ snapshots:
       '@sigstore/verify': 3.1.1
     transitivePeerDependencies:
       - supports-color
+
+  simple-icons@16.41.0: {}
 
   sisteransi@1.0.5: {}
 

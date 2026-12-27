@@ -13,8 +13,8 @@ Begriffe in **fett** sind in [CONTEXT.md](./CONTEXT.md) definiert. Die Bauphasen
 
 **Enthalten:**
 
-- Modul-Tabs: **Home**, **Lebenslauf**, **Kontakt**, **Jannegram**, **Quiz** (versteckt), **Song of the Day**
-- Weitere Module: **Profilbilder**, **Rechtstexte**
+- Modul-Tabs: **Home**, **Lebenslauf**, **Jannegram**, **Quiz** (versteckt)
+- Weitere Module: **Kontakt** (eigene Seite, immer im Footer verlinkt), **Profilbilder**, **Rechtstexte**, **Song of the Day** (Karte auf Home, keine eigene Seite)
 - **Collections** mit **Pages** aus **Blocks**; „Projekte" wird die erste **Multiton**-Collection
 
 **Später:**
@@ -27,8 +27,6 @@ Begriffe in **fett** sind in [CONTEXT.md](./CONTEXT.md) definiert. Die Bauphasen
 | geplante Veröffentlichung | – |
 | Redesign der Website | eigener Release |
 | Block „Unterseiten-Liste" außerhalb der Übersicht | – |
-
-**Offen:** Quiz-Steuerung im Stil einer Quizshow (Gewinnstufen, Joker) wird vor der Modul-Phase im Detail geplant.
 
 ## Anforderungen
 
@@ -160,7 +158,7 @@ Jeder Block-Typ liegt in `packages/blocks/src/<typ>/` und besteht aus `schema.ts
 - Ausgeblendete Modul-Tabs liefern 404
 - Fest im Code:
   - Home ist fest und steht wie in v2 als letzter Eintrag am rechten Rand; auf schmalen Geräten als Icon
-  - Die Rechtstexte stehen immer im Footer
+  - Der Footer enthält die Rechtstexte und wie in v2 den Kontakt; der Kontakt lässt sich nicht ausblenden
   - Versteckte Routen (Quiz) erscheinen nie in der Navigation
 
 ## Module
@@ -171,11 +169,11 @@ Funktional 1:1 aus personal-v2, mit gezielten Änderungen:
 | --- | --- |
 | **Home** | Keine. Der versteckte Herz-Link zur Date-App entfällt bis v2.2.0 |
 | **Lebenslauf** | `Localized<T>`; Logo als Upload |
-| **Kontakt** | Kontaktmethoden im Dashboard pflegbar: Typ, URL, Reihenfolge, Icon als `{ set: "simple-icons" \| "lucide", name }` mit Picker. Kein SVG-Upload. Inline-SVG wird auf dem Server gerendert. Die Links sind zugleich `sameAs` im JSON-LD |
-| **Profilbilder** | Eigenes Modul statt Feld am User; sortierbare Bildersammlung mit Varianten; zufälliges Bild auf der Kontaktseite |
-| **Jannegram** | `Location`-Snapshot per Photon-Suche. **Globus auch auf dem Smartphone** (Karte entfällt): `dpr` ≤ 2, `frameloop="demand"`, Touch-Steuerung, Landmark als Bottom-Sheet, keine Autorotation bei `prefers-reduced-motion` |
-| **Quiz** | Versteckte Route mit `noindex`. **Import und Export als CSV und JSON:** Upload → Vorschau mit Fehlern pro Zeile und Duplikaterkennung → Modus *Ergänzen* oder *Ersetzen* → Übernahme in einer Transaktion; Beispiel-CSV als Vorlage. Neue Steuerung: offen (siehe Scope) |
-| **Song of the Day** | MongoDB ist Source of Truth, Playlist-ID pro Jahr gespeichert, Sync-Job per `PUT /playlists/{id}/items` mit Debounce; Löschen funktioniert unabhängig von Spotify. Spotify als **Connector** mit verschlüsselten Tokens. Reminder fest um 16, 20 und 22 Uhr als BullMQ-Schedule, mit Magic Link |
+| **Kontakt** | Kontaktmethoden im Dashboard pflegbar: Typ, URL, Reihenfolge, Icon als `{ set: "simple-icons" \| "lucide" \| "custom", name }` mit Picker. Kein SVG-Upload. Inline-SVG wird auf dem Server gerendert. Die Links sind zugleich `sameAs` im JSON-LD |
+| **Profilbilder** | Eigenes Modul statt Feld am User; Bildersammlung mit Varianten, ohne Reihenfolge; zufälliges Bild auf der Kontaktseite und im Sidebar-Kopf des Dashboards |
+| **Jannegram** | `Location`-Snapshot per Photon-Suche. **Globus auch auf dem Smartphone** (Karte entfällt): three.js direkt, `dpr` ≤ 2, gezeichnet nur bei Bewegung, Touch-Steuerung, Landmark als Bottom-Sheet, darunter alle Landmarks als Liste, keine Autorotation bei `prefers-reduced-motion` |
+| **Quiz** | Versteckte Route mit `noindex`. **Import und Export als CSV und JSON:** Upload → Vorschau mit Fehlern pro Zeile und Duplikaterkennung → Modus *Ergänzen* oder *Ersetzen* → Übernahme in einer Transaktion; Beispiel-CSV als Vorlage. Neue Steuerung im Stil einer Quizshow: Antwort einloggen, Sicherheitsstufen bei Level 5 und 10, Aufhören, vier Joker ([Regeln](./phases/5-modules.md#quiz-spielregeln)) |
+| **Song of the Day** | MongoDB ist Source of Truth, hält aber nur Datum und Track-ID; Titel, Interpret und Cover liegen nur vorübergehend in Redis, weil Spotify dauerhaftes Speichern verbietet. Playlist-ID pro Jahr gespeichert, Sync-Job per `PUT /playlists/{id}/items` mit Debounce; Löschen funktioniert unabhängig von Spotify. Spotify als **Connector** mit verschlüsselten Tokens. Reminder fest um 16, 20 und 22 Uhr als BullMQ-Schedule, mit Magic Link bis Mitternacht. Home zeigt wie v2 den letzten Song bis gestern |
 | **Rechtstexte** | Neu. Impressum und Datenschutz, nicht löschbar, im Footer. Markdown pro Sprache, Stand-Datum, unveränderliche Version pro Veröffentlichung, ältere Fassungen im Dashboard einsehbar. Die Datenschutzerklärung fehlt heute und wird neu geschrieben |
 
 MusicBrainz entfällt.

@@ -1,6 +1,7 @@
 export * from "./anchors.ts";
 export * from "./completeness.ts";
 export * from "./ids.ts";
+export * from "./legal.ts";
 export * from "./list-settings.ts";
 export * from "./localized.ts";
 export * from "./markdown.ts";

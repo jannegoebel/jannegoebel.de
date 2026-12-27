@@ -5,6 +5,7 @@ import DraftBanner from "../components/DraftBanner.astro";
 import Footer from "../components/Footer.astro";
 import Navigation from "../components/Navigation.astro";
 import { type Alternates, seoLinks, toLocale } from "../i18n/routes.ts";
+import { loadNavigation } from "../lib/api/navigation.ts";
 import type { PublicNavigation } from "../lib/api/public/types.gen.ts";
 import { jsonLdScript, metaTags, SITE_NAME } from "../lib/seo.ts";
 
@@ -12,7 +13,7 @@ interface Props {
   title?: string;
   /** The page in both languages; without them (404) there is no canonical and no counterpart. */
   alternates?: Alternates;
-  /** From `resolve`, which brings it along; otherwise the navigation asks for it. */
+  /** From `resolve`, which brings it along; otherwise the layout asks for it. */
   navigation?: PublicNavigation;
   /** Set in draft mode: the strip above the navigation says until when. */
   preview?: { expiresAt: string } | null;
@@ -31,7 +32,7 @@ interface Props {
 const {
   title,
   alternates,
-  navigation,
+  navigation = await loadNavigation(),
   noindex = false,
   description = null,
   image = null,
@@ -84,10 +85,11 @@ const meta = links
     </script>
   </head>
   <body>
-    <!-- App shell: exactly as high as the viewport; only the content scrolls. -->
+    <!-- App shell: exactly as high as the viewport; only the content scrolls. On paper only the
+      content, as long as it is. -->
     <div
       class:list={[
-        "grid h-dvh w-full overflow-hidden",
+        "grid h-dvh w-full overflow-hidden print:block print:h-auto print:overflow-visible",
         preview
           ? "grid-rows-[auto_auto_minmax(0,1fr)_auto]"
           : "grid-rows-[auto_minmax(0,1fr)_auto]",
@@ -96,10 +98,10 @@ const meta = links
       {preview && <DraftBanner locale={locale} expiresAt={preview.expiresAt} />}
       <Navigation locale={locale} navigation={navigation} />
       {/* `relative`: text for screen readers inside must not make the document scroll. */}
-      <main class="relative size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
+      <main class="relative size-full overflow-x-hidden overflow-y-auto p-4 md:p-8 print:h-auto print:overflow-visible print:p-0">
         <slot />
       </main>
-      <Footer locale={locale} alternates={alternates} />
+      <Footer locale={locale} alternates={alternates} navigation={navigation} />
     </div>
   </body>
 </html>

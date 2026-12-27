@@ -1,4 +1,4 @@
-import { SORTABLE_MODULES } from "@jg/content";
+import { LEGAL_PAGE_KEYS, SORTABLE_MODULES } from "@jg/content";
 import type { ObjectId } from "mongodb";
 import { z } from "zod";
 
@@ -58,10 +58,14 @@ export const PublicNavigationSchema = z
         path: LocalizedTextSchema.meta({ description: "`/lebenslauf` and `/en/resume`" }),
       }),
     ),
+    legalPages: z.array(z.enum(LEGAL_PAGE_KEYS)).meta({
+      description: "The legal texts that are published, in the footer's order",
+    }),
   })
   .meta({
     id: "PublicNavigation",
-    description: "The visible entries in their order; Home and the legal texts are the website's",
+    description:
+      "The visible entries in their order, and the published legal texts; Home and the contact page in the footer are the website's",
   });
 export type PublicNavigation = z.infer<typeof PublicNavigationSchema>;
 

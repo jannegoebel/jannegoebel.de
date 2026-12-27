@@ -10,13 +10,30 @@
     "dark": "Dark"
   },
   "home": {
-    "name": "Janne Göbel.",
-    "age": "26 years.",
+    "firstName": "Janne",
+    "lastName": "Göbel.",
+    "age": "{age} years.",
     "role": "Software developer.",
     "place": "Black Forest, Germany.",
     "description": "Janne Göbel, software developer from the Black Forest, Germany.",
     "jobTitle": "Software developer"
   },
+  "resume": {
+    "description": "Work, education and hobbies of Janne Göbel.",
+    "work": "Work and education",
+    "hobbies": "Hobbies",
+    "today": "today"
+  },
+  "contact": {
+    "description": "How to reach Janne Göbel.",
+    "portrait": "Portrait of Janne Göbel"
+  },
+  "legal": {
+    "imprint": "Who is responsible for this website.",
+    "privacy": "Which personal data this website processes, what for and for how long."
+  },
+  "empty": "Nothing here yet.",
+  "newTab": "opens in a new tab",
   "notFound": {
     "title": "Page not found",
     "description": "This address does not exist (any more).",
@@ -25,7 +42,6 @@
   "overview": {
     "filter": "Filter by {name}",
     "all": "All",
-    "empty": "Nothing here yet.",
     "emptyFiltered": "No {collection} with this filter.",
     "showAll": "Show all",
     "previous": "Previous {collection}",

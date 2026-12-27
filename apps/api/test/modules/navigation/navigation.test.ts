@@ -50,35 +50,29 @@ t.test(
   "module tabs come first in the code's order, new collections hidden at the end",
   async (t) => {
     const { entries, create } = await setUp(t);
-    t.same(keys(await entries()), ["jannegram", "resume", "contact"], "neither Home nor Quiz");
+    t.same(keys(await entries()), ["jannegram", "resume"], "neither Home, Quiz nor the footer");
     await create("projekte", "Projekte", "Projects");
     await create("ueber-mich", "Über mich", "About me");
     const list = await entries();
-    t.same(keys(list), [
-      "jannegram",
-      "resume",
-      "contact",
-      "projekte (hidden)",
-      "ueber-mich (hidden)",
-    ]);
+    t.same(keys(list), ["jannegram", "resume", "projekte (hidden)", "ueber-mich (hidden)"]);
     t.match(list[1], {
       kind: "module",
       label: both("Lebenslauf", "Resume"),
       slug: both("lebenslauf", "resume"),
     });
-    t.match(list[3], { kind: "collection", type: "multiton", label: both("Projekte", "Projects") });
+    t.match(list[2], { kind: "collection", type: "multiton", label: both("Projekte", "Projects") });
   },
 );
 
 t.test("one list sets order and visibility of module tabs and collections", async (t) => {
   const { call, entries, create, order } = await setUp(t);
   const projects = await create("projekte", "Projekte", "Projects");
-  const [jannegram, resume, contact, collection] = order(await entries());
+  const [jannegram, resume, collection] = order(await entries());
   const saved = await call("PUT", "/navigation", {
-    entries: [{ ...collection, visible: true }, resume, { ...jannegram, visible: false }, contact],
+    entries: [{ ...collection, visible: true }, resume, { ...jannegram, visible: false }],
   });
   t.equal(saved.statusCode, 200);
-  t.same(keys(saved.json().data.entries), ["projekte", "resume", "jannegram (hidden)", "contact"]);
+  t.same(keys(saved.json().data.entries), ["projekte", "resume", "jannegram (hidden)"]);
   t.equal(
     (await call("GET", `/collections/${projects.id}`)).json().data.visible,
     true,
@@ -93,9 +87,9 @@ t.test("what is gone leaves, what is new joins, without a migration", async (t) 
   const { app, call, entries, create, order } = await setUp(t);
   const projects = await create("projekte", "Projekte", "Projects");
   const current = order(await entries());
-  await call("PUT", "/navigation", { entries: [current[3], current[2], current[1], current[0]] });
+  await call("PUT", "/navigation", { entries: [current[2], current[1], current[0]] });
 
-  // As if the code had a tab less before, and a module had left since.
+  // As if the code had a tab less before, and a module had left since, as contact did.
   await app.mongo.database
     .collection("navigation")
     .updateOne({ _id: "main" as never }, { $pull: { entries: { key: "jannegram" } } as never });
@@ -103,12 +97,12 @@ t.test("what is gone leaves, what is new joins, without a migration", async (t) 
     .collection("navigation")
     .updateOne(
       { _id: "main" as never },
-      { $push: { entries: { kind: "module", key: "gone" } } as never },
+      { $push: { entries: { kind: "module", key: "contact" } } as never },
     );
-  t.same(keys(await entries()), ["projekte (hidden)", "contact", "resume", "jannegram"]);
+  t.same(keys(await entries()), ["projekte (hidden)", "resume", "jannegram"]);
 
   await call("DELETE", `/collections/${projects.id}`);
-  t.same(keys(await entries()), ["contact", "resume", "jannegram"]);
+  t.same(keys(await entries()), ["resume", "jannegram"]);
 });
 
 t.test("a list that is out of date or names something unknown is refused", async (t) => {
@@ -128,10 +122,10 @@ t.test("a list that is out of date or names something unknown is refused", async
   });
   t.same(
     [unknown.statusCode, unknown.json().issues],
-    [422, [{ path: "entries.3", code: "navigation_entry_unknown" }]],
+    [422, [{ path: "entries.2", code: "navigation_entry_unknown" }]],
   );
   const wrongKind = await call("PUT", "/navigation", {
-    entries: [...current.slice(0, 3), { kind: "module", key: current[3]!.id, visible: false }],
+    entries: [...current.slice(0, 2), { kind: "module", key: current[2]!.id, visible: false }],
   });
   t.equal(wrongKind.json().message, "navigation_entry_unknown");
 });
@@ -139,9 +133,9 @@ t.test("a list that is out of date or names something unknown is refused", async
 t.test("the website gets the visible entries with their paths", async (t) => {
   const { app, call, entries, create, order } = await setUp(t);
   await create("projekte", "Projekte", "Projects");
-  const [jannegram, resume, contact, projects] = order(await entries());
+  const [jannegram, resume, projects] = order(await entries());
   await call("PUT", "/navigation", {
-    entries: [jannegram, { ...projects, visible: true }, { ...resume, visible: false }, contact],
+    entries: [jannegram, { ...projects, visible: true }, { ...resume, visible: false }],
   });
   const response = await app.inject({
     url: "/public/v1/navigation",
@@ -159,12 +153,6 @@ t.test("the website gets the visible entries with their paths", async (t) => {
       key: "projekte",
       label: both("Projekte", "Projects"),
       path: { de: "/projekte", en: "/en/projekte" },
-    },
-    {
-      kind: "module",
-      key: "contact",
-      label: both("Kontakt", "Contact"),
-      path: { de: "/kontakt", en: "/en/contact" },
     },
   ]);
 });

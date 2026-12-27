@@ -9,24 +9,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/_shadcn/ui/dialog.tsx";
-import type { MissingField } from "@/lib/api/internal/types.gen.ts";
+import type { Language } from "@jg/content/plain";
 import { fieldId } from "./fields.ts";
 
 /**
  * "Not complete yet" (design system: PageDialogs): instead of publishing, every missing field with
  * its place and "Go to field", which closes, switches tab and language and focuses the field.
  */
-export function IncompleteDialog({
+export function IncompleteDialog<Field extends { path: string; language: Language | null }>({
+  text,
   missing,
   placeOf,
   onClose,
   onGo,
 }: {
+  /** What publishing needs. */
+  text: string;
   /** The fields; the dialog is open while there are any. */
-  missing: MissingField[];
-  placeOf: (field: MissingField) => string;
+  missing: Field[];
+  placeOf: (field: Field) => string;
   onClose: () => void;
-  onGo: (field: MissingField) => void;
+  onGo: (field: Field) => void;
 }) {
   const { t } = useTranslation();
   // Going to a field hands it the focus once the dialog is gone; else it returns to "Publish".
@@ -44,7 +47,7 @@ export function IncompleteDialog({
       >
         <DialogHeader>
           <DialogTitle className="type-card-title">{t("pages.editor.incompleteTitle")}</DialogTitle>
-          <DialogDescription>{t("pages.editor.incompleteText")}</DialogDescription>
+          <DialogDescription>{text}</DialogDescription>
         </DialogHeader>
         <ul className="flex max-h-[50dvh] flex-col overflow-y-auto border">
           {missing.map((field) => {

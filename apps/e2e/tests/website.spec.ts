@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { WEBSITE_URL } from "../src/environment.ts";
+import { E2E_BIRTH_DATE, WEBSITE_URL } from "../src/environment.ts";
 
 test("switches between German and English on the same page", async ({ page }) => {
   await page.goto(WEBSITE_URL);
@@ -14,6 +14,25 @@ test("switches between German and English on the same page", async ({ page }) =>
   await page.getByRole("link", { name: "Switch to German" }).click();
   await expect(page).toHaveURL(`${WEBSITE_URL}/`);
   await expect(html).toHaveAttribute("lang", "de");
+});
+
+test("Home knows the age from the birth date, in Berlin", async ({ page }) => {
+  const age = () => {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(
+      new Date(),
+    );
+    const years = Number(today.slice(0, 4)) - Number(E2E_BIRTH_DATE.slice(0, 4));
+    return today.slice(4) < E2E_BIRTH_DATE.slice(4) ? years - 1 : years;
+  };
+  await page.goto(WEBSITE_URL);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Janne Göbel.");
+  await expect(page.getByText(`${age()} Jahre.`, { exact: true })).toBeVisible();
+  // The day itself is nowhere in the page.
+  expect(await page.content()).not.toContain(E2E_BIRTH_DATE);
+  // The quiz has no page yet, so nothing leads to it.
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(0);
+  await page.goto(`${WEBSITE_URL}/en`);
+  await expect(page.getByText(`${age()} years.`, { exact: true })).toBeVisible();
 });
 
 test("keeps the chosen theme, also in the other language", async ({ page }) => {

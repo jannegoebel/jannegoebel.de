@@ -10,11 +10,14 @@ export const PHOTO_WIDTHS = [480, 960, 1440, 1600];
  * Uploads the photo the way the dashboard does: announce, PUT to the bucket, complete, wait until
  * ready. Needs the signed-in User's request context; returns the upload's id.
  */
-export async function uploadPhoto(request: APIRequestContext): Promise<string> {
+export async function uploadPhoto(
+  request: APIRequestContext,
+  purpose: "image" | "logo" | "profile-image" = "image",
+): Promise<string> {
   const headers = { origin: DASHBOARD_URL };
   const announced = await request.post(`${API_URL}/internal/v1/uploads`, {
     headers,
-    data: { purpose: "image", contentType: "image/jpeg", size: PHOTO.byteLength },
+    data: { purpose, contentType: "image/jpeg", size: PHOTO.byteLength },
   });
   expect(announced.status()).toBe(200);
   const { upload, url, contentType } = (await announced.json()).data;

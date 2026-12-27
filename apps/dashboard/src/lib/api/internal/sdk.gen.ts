@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListUploadsData, ListUploadsErrors, ListUploadsResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
+import type { AddProfileImageData, AddProfileImageErrors, AddProfileImageResponses, CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateContactMethodData, CreateContactMethodErrors, CreateContactMethodResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateResumeEntryData, CreateResumeEntryErrors, CreateResumeEntryResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeleteContactMethodData, DeleteContactMethodErrors, DeleteContactMethodResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteProfileImageData, DeleteProfileImageErrors, DeleteProfileImageResponses, DeleteResumeEntryData, DeleteResumeEntryErrors, DeleteResumeEntryResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, DiscardLegalPageDraftData, DiscardLegalPageDraftErrors, DiscardLegalPageDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetLegalPageVersionData, GetLegalPageVersionErrors, GetLegalPageVersionResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListContactMethodsData, ListContactMethodsErrors, ListContactMethodsResponses, ListLegalPagesData, ListLegalPagesErrors, ListLegalPagesResponses, ListLegalPageVersionsData, ListLegalPageVersionsErrors, ListLegalPageVersionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListProfileImagesData, ListProfileImagesErrors, ListProfileImagesResponses, ListResumeEntriesData, ListResumeEntriesErrors, ListResumeEntriesResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListUploadsData, ListUploadsErrors, ListUploadsResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishLegalPageData, PublishLegalPageErrors, PublishLegalPageResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreLegalPageVersionData, RestoreLegalPageVersionErrors, RestoreLegalPageVersionResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SaveLegalPageDraftData, SaveLegalPageDraftErrors, SaveLegalPageDraftResponses, SearchIconsData, SearchIconsErrors, SearchIconsResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetContactMethodOrderData, SetContactMethodOrderErrors, SetContactMethodOrderResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateContactMethodData, UpdateContactMethodErrors, UpdateContactMethodResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateResumeEntryData, UpdateResumeEntryErrors, UpdateResumeEntryResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -186,6 +186,125 @@ export const setCollectionListSettings = <ThrowOnError extends boolean = false>(
 export const removeCollectionPreviousSlug = <ThrowOnError extends boolean = false>(options: Options<RemoveCollectionPreviousSlugData, ThrowOnError>): RequestResult<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError> => (options.client ?? client).delete<RemoveCollectionPreviousSlugResponses, RemoveCollectionPreviousSlugErrors, ThrowOnError>({ url: '/internal/v1/collections/{id}/previous-slugs/{entryId}', ...options });
 
 /**
+ * Every contact method in its order, with its icon ready to draw
+ */
+export const listContactMethods = <ThrowOnError extends boolean = false>(options?: Options<ListContactMethodsData, ThrowOnError>): RequestResult<ListContactMethodsResponses, ListContactMethodsErrors, ThrowOnError> => (options?.client ?? client).get<ListContactMethodsResponses, ListContactMethodsErrors, ThrowOnError>({ url: '/internal/v1/contact-methods', ...options });
+
+/**
+ * Add a contact method at the end; the website shows it at once
+ */
+export const createContactMethod = <ThrowOnError extends boolean = false>(options: Options<CreateContactMethodData, ThrowOnError>): RequestResult<CreateContactMethodResponses, CreateContactMethodErrors, ThrowOnError> => (options.client ?? client).post<CreateContactMethodResponses, CreateContactMethodErrors, ThrowOnError>({
+    url: '/internal/v1/contact-methods',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Sort the contact methods
+ */
+export const setContactMethodOrder = <ThrowOnError extends boolean = false>(options: Options<SetContactMethodOrderData, ThrowOnError>): RequestResult<SetContactMethodOrderResponses, SetContactMethodOrderErrors, ThrowOnError> => (options.client ?? client).put<SetContactMethodOrderResponses, SetContactMethodOrderErrors, ThrowOnError>({
+    url: '/internal/v1/contact-methods/order',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a contact method
+ */
+export const deleteContactMethod = <ThrowOnError extends boolean = false>(options: Options<DeleteContactMethodData, ThrowOnError>): RequestResult<DeleteContactMethodResponses, DeleteContactMethodErrors, ThrowOnError> => (options.client ?? client).delete<DeleteContactMethodResponses, DeleteContactMethodErrors, ThrowOnError>({ url: '/internal/v1/contact-methods/{id}', ...options });
+
+/**
+ * Replace a contact method where it stands; the website shows it at once
+ */
+export const updateContactMethod = <ThrowOnError extends boolean = false>(options: Options<UpdateContactMethodData, ThrowOnError>): RequestResult<UpdateContactMethodResponses, UpdateContactMethodErrors, ThrowOnError> => (options.client ?? client).put<UpdateContactMethodResponses, UpdateContactMethodErrors, ThrowOnError>({
+    url: '/internal/v1/contact-methods/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Icons by name, title or tag: up to 24 per set, set by set
+ */
+export const searchIcons = <ThrowOnError extends boolean = false>(options?: Options<SearchIconsData, ThrowOnError>): RequestResult<SearchIconsResponses, SearchIconsErrors, ThrowOnError> => (options?.client ?? client).get<SearchIconsResponses, SearchIconsErrors, ThrowOnError>({ url: '/internal/v1/icons', ...options });
+
+/**
+ * Imprint and privacy policy with state and date
+ */
+export const listLegalPages = <ThrowOnError extends boolean = false>(options?: Options<ListLegalPagesData, ThrowOnError>): RequestResult<ListLegalPagesResponses, ListLegalPagesErrors, ThrowOnError> => (options?.client ?? client).get<ListLegalPagesResponses, ListLegalPagesErrors, ThrowOnError>({ url: '/internal/v1/legal-pages', ...options });
+
+/**
+ * A legal text with its draft, its last version and what keeps it from publishing
+ */
+export const getLegalPage = <ThrowOnError extends boolean = false>(options: Options<GetLegalPageData, ThrowOnError>): RequestResult<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError> => (options.client ?? client).get<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError>({ url: '/internal/v1/legal-pages/{key}', ...options });
+
+/**
+ * Save the draft; refused if it was saved elsewhere since its revision
+ */
+export const saveLegalPageDraft = <ThrowOnError extends boolean = false>(options: Options<SaveLegalPageDraftData, ThrowOnError>): RequestResult<SaveLegalPageDraftResponses, SaveLegalPageDraftErrors, ThrowOnError> => (options.client ?? client).put<SaveLegalPageDraftResponses, SaveLegalPageDraftErrors, ThrowOnError>({
+    url: '/internal/v1/legal-pages/{key}/draft',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish the draft as a version that never changes; needs both languages
+ */
+export const publishLegalPage = <ThrowOnError extends boolean = false>(options: Options<PublishLegalPageData, ThrowOnError>): RequestResult<PublishLegalPageResponses, PublishLegalPageErrors, ThrowOnError> => (options.client ?? client).post<PublishLegalPageResponses, PublishLegalPageErrors, ThrowOnError>({
+    url: '/internal/v1/legal-pages/{key}/publish',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set the draft back to the last version
+ */
+export const discardLegalPageDraft = <ThrowOnError extends boolean = false>(options: Options<DiscardLegalPageDraftData, ThrowOnError>): RequestResult<DiscardLegalPageDraftResponses, DiscardLegalPageDraftErrors, ThrowOnError> => (options.client ?? client).post<DiscardLegalPageDraftResponses, DiscardLegalPageDraftErrors, ThrowOnError>({
+    url: '/internal/v1/legal-pages/{key}/discard',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Every version there ever was, newest first
+ */
+export const listLegalPageVersions = <ThrowOnError extends boolean = false>(options: Options<ListLegalPageVersionsData, ThrowOnError>): RequestResult<ListLegalPageVersionsResponses, ListLegalPageVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListLegalPageVersionsResponses, ListLegalPageVersionsErrors, ThrowOnError>({ url: '/internal/v1/legal-pages/{key}/versions', ...options });
+
+/**
+ * A version with its text, to look at
+ */
+export const getLegalPageVersion = <ThrowOnError extends boolean = false>(options: Options<GetLegalPageVersionData, ThrowOnError>): RequestResult<GetLegalPageVersionResponses, GetLegalPageVersionErrors, ThrowOnError> => (options.client ?? client).get<GetLegalPageVersionResponses, GetLegalPageVersionErrors, ThrowOnError>({ url: '/internal/v1/legal-pages/{key}/versions/{versionId}', ...options });
+
+/**
+ * Make a version the draft; the website changes when it is published
+ */
+export const restoreLegalPageVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreLegalPageVersionData, ThrowOnError>): RequestResult<RestoreLegalPageVersionResponses, RestoreLegalPageVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreLegalPageVersionResponses, RestoreLegalPageVersionErrors, ThrowOnError>({
+    url: '/internal/v1/legal-pages/{key}/versions/{versionId}/restore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Module tabs and collections in their order, with their visibility
  */
 export const getNavigation = <ThrowOnError extends boolean = false>(options?: Options<GetNavigationData, ThrowOnError>): RequestResult<GetNavigationResponses, GetNavigationErrors, ThrowOnError> => (options?.client ?? client).get<GetNavigationResponses, GetNavigationErrors, ThrowOnError>({ url: '/internal/v1/navigation', ...options });
@@ -348,6 +467,62 @@ export const updateTemplate = <ThrowOnError extends boolean = false>(options: Op
  */
 export const createPreviewToken = <ThrowOnError extends boolean = false>(options: Options<CreatePreviewTokenData, ThrowOnError>): RequestResult<CreatePreviewTokenResponses, CreatePreviewTokenErrors, ThrowOnError> => (options.client ?? client).post<CreatePreviewTokenResponses, CreatePreviewTokenErrors, ThrowOnError>({
     url: '/internal/v1/preview-tokens',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Every profile image, newest first
+ */
+export const listProfileImages = <ThrowOnError extends boolean = false>(options?: Options<ListProfileImagesData, ThrowOnError>): RequestResult<ListProfileImagesResponses, ListProfileImagesErrors, ThrowOnError> => (options?.client ?? client).get<ListProfileImagesResponses, ListProfileImagesErrors, ThrowOnError>({ url: '/internal/v1/profile-images', ...options });
+
+/**
+ * Make a ready upload a profile image; adding it again changes nothing
+ */
+export const addProfileImage = <ThrowOnError extends boolean = false>(options: Options<AddProfileImageData, ThrowOnError>): RequestResult<AddProfileImageResponses, AddProfileImageErrors, ThrowOnError> => (options.client ?? client).post<AddProfileImageResponses, AddProfileImageErrors, ThrowOnError>({
+    url: '/internal/v1/profile-images',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a profile image; its files go after 7 days
+ */
+export const deleteProfileImage = <ThrowOnError extends boolean = false>(options: Options<DeleteProfileImageData, ThrowOnError>): RequestResult<DeleteProfileImageResponses, DeleteProfileImageErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProfileImageResponses, DeleteProfileImageErrors, ThrowOnError>({ url: '/internal/v1/profile-images/{id}', ...options });
+
+/**
+ * Every resume entry, newest first
+ */
+export const listResumeEntries = <ThrowOnError extends boolean = false>(options?: Options<ListResumeEntriesData, ThrowOnError>): RequestResult<ListResumeEntriesResponses, ListResumeEntriesErrors, ThrowOnError> => (options?.client ?? client).get<ListResumeEntriesResponses, ListResumeEntriesErrors, ThrowOnError>({ url: '/internal/v1/resume', ...options });
+
+/**
+ * Add a resume entry; the website shows it at once
+ */
+export const createResumeEntry = <ThrowOnError extends boolean = false>(options: Options<CreateResumeEntryData, ThrowOnError>): RequestResult<CreateResumeEntryResponses, CreateResumeEntryErrors, ThrowOnError> => (options.client ?? client).post<CreateResumeEntryResponses, CreateResumeEntryErrors, ThrowOnError>({
+    url: '/internal/v1/resume',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a resume entry; its logo goes after 7 days
+ */
+export const deleteResumeEntry = <ThrowOnError extends boolean = false>(options: Options<DeleteResumeEntryData, ThrowOnError>): RequestResult<DeleteResumeEntryResponses, DeleteResumeEntryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteResumeEntryResponses, DeleteResumeEntryErrors, ThrowOnError>({ url: '/internal/v1/resume/{id}', ...options });
+
+/**
+ * Replace a resume entry; the website shows it at once
+ */
+export const updateResumeEntry = <ThrowOnError extends boolean = false>(options: Options<UpdateResumeEntryData, ThrowOnError>): RequestResult<UpdateResumeEntryResponses, UpdateResumeEntryErrors, ThrowOnError> => (options.client ?? client).put<UpdateResumeEntryResponses, UpdateResumeEntryErrors, ThrowOnError>({
+    url: '/internal/v1/resume/{id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',

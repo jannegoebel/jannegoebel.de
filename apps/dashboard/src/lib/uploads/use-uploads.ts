@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { StartUpload } from "@/components/markdown-editor/markdown-editor.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
 import { listUploads } from "@/lib/api/internal/sdk.gen.ts";
-import type { Image } from "@/lib/api/internal/types.gen.ts";
+import type { Image, UploadPurposeInput } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { batched } from "./batched.ts";
 import { checkImage, uploadImage, type UploadProgress } from "./upload-image.ts";
@@ -60,7 +60,7 @@ export function useRememberImage() {
 }
 
 /** Uploads one image and tells how it ended: the image, or why there is none; `null` if aborted. */
-function useImageUpload() {
+function useImageUpload(purpose?: UploadPurposeInput) {
   const { t } = useTranslation();
   const translateError = useTranslateError();
   const remember = useRememberImage();
@@ -71,7 +71,7 @@ function useImageUpload() {
     const refused = checkImage(file);
     if (refused) return { message: translateError(refused) };
     try {
-      const { image, failure } = await uploadImage(file, options);
+      const { image, failure } = await uploadImage(file, { ...options, purpose });
       if (options.signal.aborted) return null;
       if (!image) return { message: t(`imageField.failure.${failure ?? "processing_failed"}`) };
       remember(image);
@@ -95,11 +95,12 @@ export function useStartUpload(): StartUpload {
 }
 
 /**
- * Several image uploads at once into a gallery, each with its progress. Unmounting cancels those
- * still running; the API deletes what was never completed.
+ * Several image uploads at once, each with its progress. Unmounting cancels those still running;
+ * the API deletes what was never completed.
  */
-export function useUploads() {
-  const upload = useImageUpload();
+export function useUploads(purpose?: UploadPurposeInput) {
+  const translateError = useTranslateError();
+  const upload = useImageUpload(purpose);
   const [running, setRunning] = useState<RunningUpload[]>([]);
   const controllers = useRef(new Map<string, AbortController>());
 
@@ -110,9 +111,19 @@ export function useUploads() {
     };
   }, []);
 
+  const remove = (key: string) =>
+    setRunning((current) => current.filter((each) => each.key !== key));
+
   function start(
     file: File,
-    { onReady, onFailed }: { onReady: (image: Image) => void; onFailed: (message: string) => void },
+    {
+      onReady,
+      onFailed,
+    }: {
+      /** What becomes of the image. The upload counts as running until that is done. */
+      onReady: (image: Image) => void | Promise<void>;
+      onFailed: (message: string) => void;
+    },
   ) {
     const key = crypto.randomUUID();
     const controller = new AbortController();
@@ -124,14 +135,27 @@ export function useUploads() {
         setRunning((current) =>
           current.map((each) => (each.key === key ? { ...each, ...progress } : each)),
         ),
-    }).then((result) => {
+    }).then(async (result) => {
       if (!result) return;
       controllers.current.delete(key);
-      setRunning((current) => current.filter((each) => each.key !== key));
-      if ("image" in result) onReady(result.image);
-      else onFailed(result.message);
+      let failure = "message" in result ? result.message : null;
+      if ("image" in result) {
+        try {
+          await onReady(result.image);
+        } catch (error) {
+          failure = translateError(errorCode(error));
+        }
+      }
+      remove(key);
+      if (failure !== null) onFailed(failure);
     });
   }
 
-  return { running, start };
+  function cancel(key: string) {
+    controllers.current.get(key)?.abort();
+    controllers.current.delete(key);
+    remove(key);
+  }
+
+  return { running, start, cancel };
 }

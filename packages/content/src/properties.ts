@@ -55,7 +55,8 @@ function uniqueIds(items: { id: string }[]): boolean {
   return new Set(items.map((item) => item.id)).size === items.length;
 }
 
-const HttpUrlSchema = z.url({ protocol: /^https?$/, hostname: z.regexes.domain });
+/** A link to a website: `http` or `https`, nothing else, such as `javascript:`. */
+export const HttpUrlSchema = z.url({ protocol: /^https?$/, hostname: z.regexes.domain });
 
 /** The schema of one property's value on a page; `null` is no value and appears nowhere. */
 export function propertyValueSchema(definition: PropertyDefinition): z.ZodType {

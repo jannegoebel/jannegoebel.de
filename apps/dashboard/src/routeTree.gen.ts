@@ -21,8 +21,11 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppApiKeysRouteImport } from './routes/_app/api-keys'
 import { Route as AppAuditLogRouteImport } from './routes/_app/audit-log'
+import { Route as AppContactRouteImport } from './routes/_app/contact'
 import { Route as AppContentsRouteImport } from './routes/_app/contents'
+import { Route as AppModulesRouteImport } from './routes/_app/modules'
 import { Route as AppNavigationRouteImport } from './routes/_app/navigation'
+import { Route as AppProfileImagesRouteImport } from './routes/_app/profile-images'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as DevMarkdownEditorRouteImport } from './routes/dev/markdown-editor'
 import { Route as DevPreviewRouteImport } from './routes/dev/preview'
@@ -30,6 +33,11 @@ import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
 import { Route as SignInCodeRouteImport } from './routes/sign-in/code'
 import { Route as AppDevImageFieldRouteImport } from './routes/_app/dev/image-field'
 import { Route as AppDevTokensRouteImport } from './routes/_app/dev/tokens'
+import { Route as AppLegalPagesIndexRouteImport } from './routes/_app/legal-pages/index'
+import { Route as AppLegalPagesKeyRouteImport } from './routes/_app/legal-pages/$key'
+import { Route as AppResumeIndexRouteImport } from './routes/_app/resume/index'
+import { Route as AppResumeIdRouteImport } from './routes/_app/resume/$id'
+import { Route as AppResumeNewRouteImport } from './routes/_app/resume/new'
 import { Route as AppCollectionsIdIndexRouteImport } from './routes/_app/collections/$id/index'
 import { Route as AppCollectionsIdSettingsRouteImport } from './routes/_app/collections/$id/settings'
 import { Route as AppCollectionsIdPagesPageIdRouteImport } from './routes/_app/collections/$id/pages/$pageId'
@@ -94,14 +102,29 @@ const AppAuditLogRoute = AppAuditLogRouteImport.update({
   path: '/audit-log',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContactRoute = AppContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppContentsRoute = AppContentsRouteImport.update({
   id: '/contents',
   path: '/contents',
   getParentRoute: () => AppRoute,
 } as any)
+const AppModulesRoute = AppModulesRouteImport.update({
+  id: '/modules',
+  path: '/modules',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppNavigationRoute = AppNavigationRouteImport.update({
   id: '/navigation',
   path: '/navigation',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileImagesRoute = AppProfileImagesRouteImport.update({
+  id: '/profile-images',
+  path: '/profile-images',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -137,6 +160,31 @@ const AppDevImageFieldRoute = AppDevImageFieldRouteImport.update({
 const AppDevTokensRoute = AppDevTokensRouteImport.update({
   id: '/dev/tokens',
   path: '/dev/tokens',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLegalPagesIndexRoute = AppLegalPagesIndexRouteImport.update({
+  id: '/legal-pages/',
+  path: '/legal-pages/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLegalPagesKeyRoute = AppLegalPagesKeyRouteImport.update({
+  id: '/legal-pages/$key',
+  path: '/legal-pages/$key',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResumeIndexRoute = AppResumeIndexRouteImport.update({
+  id: '/resume/',
+  path: '/resume/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResumeIdRoute = AppResumeIdRouteImport.update({
+  id: '/resume/$id',
+  path: '/resume/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResumeNewRoute = AppResumeNewRouteImport.update({
+  id: '/resume/new',
+  path: '/resume/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCollectionsIdIndexRoute = AppCollectionsIdIndexRouteImport.update({
@@ -175,8 +223,11 @@ export interface FileRoutesByFullPath {
   '/account': typeof AppAccountRoute
   '/api-keys': typeof AppApiKeysRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/contact': typeof AppContactRoute
   '/contents': typeof AppContentsRoute
+  '/modules': typeof AppModulesRoute
   '/navigation': typeof AppNavigationRoute
+  '/profile-images': typeof AppProfileImagesRoute
   '/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
   '/dev/preview': typeof DevPreviewRoute
@@ -184,6 +235,11 @@ export interface FileRoutesByFullPath {
   '/sign-in/': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/resume/$id': typeof AppResumeIdRoute
+  '/resume/new': typeof AppResumeNewRoute
+  '/legal-pages/': typeof AppLegalPagesIndexRoute
+  '/resume/': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
@@ -200,8 +256,11 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/api-keys': typeof AppApiKeysRoute
   '/audit-log': typeof AppAuditLogRoute
+  '/contact': typeof AppContactRoute
   '/contents': typeof AppContentsRoute
+  '/modules': typeof AppModulesRoute
   '/navigation': typeof AppNavigationRoute
+  '/profile-images': typeof AppProfileImagesRoute
   '/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
   '/dev/preview': typeof DevPreviewRoute
@@ -210,6 +269,11 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInIndexRoute
   '/dev/image-field': typeof AppDevImageFieldRoute
   '/dev/tokens': typeof AppDevTokensRoute
+  '/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/resume/$id': typeof AppResumeIdRoute
+  '/resume/new': typeof AppResumeNewRoute
+  '/legal-pages': typeof AppLegalPagesIndexRoute
+  '/resume': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
   '/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
@@ -228,8 +292,11 @@ export interface FileRoutesById {
   '/_app/account': typeof AppAccountRoute
   '/_app/api-keys': typeof AppApiKeysRoute
   '/_app/audit-log': typeof AppAuditLogRoute
+  '/_app/contact': typeof AppContactRoute
   '/_app/contents': typeof AppContentsRoute
+  '/_app/modules': typeof AppModulesRoute
   '/_app/navigation': typeof AppNavigationRoute
+  '/_app/profile-images': typeof AppProfileImagesRoute
   '/_app/settings': typeof AppSettingsRoute
   '/dev/markdown-editor': typeof DevMarkdownEditorRoute
   '/dev/preview': typeof DevPreviewRoute
@@ -238,6 +305,11 @@ export interface FileRoutesById {
   '/sign-in/': typeof SignInIndexRoute
   '/_app/dev/image-field': typeof AppDevImageFieldRoute
   '/_app/dev/tokens': typeof AppDevTokensRoute
+  '/_app/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/_app/resume/$id': typeof AppResumeIdRoute
+  '/_app/resume/new': typeof AppResumeNewRoute
+  '/_app/legal-pages/': typeof AppLegalPagesIndexRoute
+  '/_app/resume/': typeof AppResumeIndexRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
   '/_app/collections/$id/pages/$pageId': typeof AppCollectionsIdPagesPageIdRoute
@@ -257,8 +329,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/api-keys'
     | '/audit-log'
+    | '/contact'
     | '/contents'
+    | '/modules'
     | '/navigation'
+    | '/profile-images'
     | '/settings'
     | '/dev/markdown-editor'
     | '/dev/preview'
@@ -266,6 +341,11 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/legal-pages/$key'
+    | '/resume/$id'
+    | '/resume/new'
+    | '/legal-pages/'
+    | '/resume/'
     | '/collections/$id/settings'
     | '/collections/$id/'
     | '/collections/$id/pages/$pageId'
@@ -282,8 +362,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/api-keys'
     | '/audit-log'
+    | '/contact'
     | '/contents'
+    | '/modules'
     | '/navigation'
+    | '/profile-images'
     | '/settings'
     | '/dev/markdown-editor'
     | '/dev/preview'
@@ -292,6 +375,11 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/dev/image-field'
     | '/dev/tokens'
+    | '/legal-pages/$key'
+    | '/resume/$id'
+    | '/resume/new'
+    | '/legal-pages'
+    | '/resume'
     | '/collections/$id/settings'
     | '/collections/$id'
     | '/collections/$id/pages/$pageId'
@@ -309,8 +397,11 @@ export interface FileRouteTypes {
     | '/_app/account'
     | '/_app/api-keys'
     | '/_app/audit-log'
+    | '/_app/contact'
     | '/_app/contents'
+    | '/_app/modules'
     | '/_app/navigation'
+    | '/_app/profile-images'
     | '/_app/settings'
     | '/dev/markdown-editor'
     | '/dev/preview'
@@ -319,6 +410,11 @@ export interface FileRouteTypes {
     | '/sign-in/'
     | '/_app/dev/image-field'
     | '/_app/dev/tokens'
+    | '/_app/legal-pages/$key'
+    | '/_app/resume/$id'
+    | '/_app/resume/new'
+    | '/_app/legal-pages/'
+    | '/_app/resume/'
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
     | '/_app/collections/$id/pages/$pageId'
@@ -426,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuditLogRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contact': {
+      id: '/_app/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof AppContactRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/contents': {
       id: '/_app/contents'
       path: '/contents'
@@ -433,11 +536,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/modules': {
+      id: '/_app/modules'
+      path: '/modules'
+      fullPath: '/modules'
+      preLoaderRoute: typeof AppModulesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/navigation': {
       id: '/_app/navigation'
       path: '/navigation'
       fullPath: '/navigation'
       preLoaderRoute: typeof AppNavigationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile-images': {
+      id: '/_app/profile-images'
+      path: '/profile-images'
+      fullPath: '/profile-images'
+      preLoaderRoute: typeof AppProfileImagesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -489,6 +606,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevTokensRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/legal-pages/': {
+      id: '/_app/legal-pages/'
+      path: '/legal-pages'
+      fullPath: '/legal-pages/'
+      preLoaderRoute: typeof AppLegalPagesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/legal-pages/$key': {
+      id: '/_app/legal-pages/$key'
+      path: '/legal-pages/$key'
+      fullPath: '/legal-pages/$key'
+      preLoaderRoute: typeof AppLegalPagesKeyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/resume/': {
+      id: '/_app/resume/'
+      path: '/resume'
+      fullPath: '/resume/'
+      preLoaderRoute: typeof AppResumeIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/resume/$id': {
+      id: '/_app/resume/$id'
+      path: '/resume/$id'
+      fullPath: '/resume/$id'
+      preLoaderRoute: typeof AppResumeIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/resume/new': {
+      id: '/_app/resume/new'
+      path: '/resume/new'
+      fullPath: '/resume/new'
+      preLoaderRoute: typeof AppResumeNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/collections/$id/': {
       id: '/_app/collections/$id/'
       path: '/collections/$id'
@@ -524,12 +676,20 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppApiKeysRoute: typeof AppApiKeysRoute
   AppAuditLogRoute: typeof AppAuditLogRoute
+  AppContactRoute: typeof AppContactRoute
   AppContentsRoute: typeof AppContentsRoute
+  AppModulesRoute: typeof AppModulesRoute
   AppNavigationRoute: typeof AppNavigationRoute
+  AppProfileImagesRoute: typeof AppProfileImagesRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDevImageFieldRoute: typeof AppDevImageFieldRoute
   AppDevTokensRoute: typeof AppDevTokensRoute
+  AppLegalPagesKeyRoute: typeof AppLegalPagesKeyRoute
+  AppResumeIdRoute: typeof AppResumeIdRoute
+  AppResumeNewRoute: typeof AppResumeNewRoute
+  AppLegalPagesIndexRoute: typeof AppLegalPagesIndexRoute
+  AppResumeIndexRoute: typeof AppResumeIndexRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
   AppCollectionsIdPagesPageIdRoute: typeof AppCollectionsIdPagesPageIdRoute
@@ -540,12 +700,20 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppApiKeysRoute: AppApiKeysRoute,
   AppAuditLogRoute: AppAuditLogRoute,
+  AppContactRoute: AppContactRoute,
   AppContentsRoute: AppContentsRoute,
+  AppModulesRoute: AppModulesRoute,
   AppNavigationRoute: AppNavigationRoute,
+  AppProfileImagesRoute: AppProfileImagesRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppDevImageFieldRoute: AppDevImageFieldRoute,
   AppDevTokensRoute: AppDevTokensRoute,
+  AppLegalPagesKeyRoute: AppLegalPagesKeyRoute,
+  AppResumeIdRoute: AppResumeIdRoute,
+  AppResumeNewRoute: AppResumeNewRoute,
+  AppLegalPagesIndexRoute: AppLegalPagesIndexRoute,
+  AppResumeIndexRoute: AppResumeIndexRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,
   AppCollectionsIdPagesPageIdRoute: AppCollectionsIdPagesPageIdRoute,

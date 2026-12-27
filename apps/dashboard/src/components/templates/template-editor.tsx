@@ -1,8 +1,8 @@
 import type { Block } from "@jg/blocks/schema";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronLeft, LayoutTemplate, LoaderCircle } from "lucide-react";
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft, LayoutTemplate } from "lucide-react";
+import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Badge } from "@/components/_shadcn/ui/badge.tsx";
@@ -13,6 +13,8 @@ import { BlockContext, type BlockFormContext } from "@/components/blocks/block-c
 import { BlockList } from "@/components/blocks/block-list.tsx";
 import { pathOf, placeOf } from "@/components/blocks/block-tree.ts";
 import { useEditLanguage } from "@/components/content/edit-language-context.ts";
+import { EditorBar } from "@/components/content/editor-bar.tsx";
+import { SaveState } from "@/components/form/save-state.tsx";
 import { blockProblems } from "@/components/pages/editor/draft-check.ts";
 import { type FieldErrors, fieldOf, withoutErrors } from "@/components/pages/editor/fields.ts";
 import {
@@ -30,7 +32,7 @@ import { updateTemplateMutation } from "@/lib/api/internal/@tanstack/react-query
 import type { Collection, Template } from "@/lib/api/internal/types.gen.ts";
 import type { SaveProblem } from "@/lib/content/autosave.ts";
 import { issuesOf } from "@/lib/content/collection-cache.ts";
-import { sameContent } from "@/lib/content/page-draft.ts";
+import { useManualSave, useSaveShortcut } from "@/lib/form/use-manual-save.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 import { useWide } from "@/lib/use-wide.ts";
 import { DeleteTemplateDialog, RenameTemplateDialog } from "./template-dialogs.tsx";
@@ -69,31 +71,12 @@ export function TemplateEditor({
 
   const [name, setName] = useState(template.name);
   const [blocks, setBlocks] = useState(template.blocks as Block[]);
-  // As they were sent, not as they came back: the API trims, the fields keep what was typed.
-  const [stored, setStored] = useState(blocks);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [openBlock, setOpenBlock] = useState<string | null>(null);
   const [asking, setAsking] = useState<"rename" | "delete" | null>(null);
   const { reveal, focusField } = useFieldFocus(tab);
   const deferred = useDeferredValue(blocks);
-  const dirty = !sameContent(blocks, stored);
-
-  // What leaving looks at, also when it had to wait for a save that was on its way.
-  const latest = useRef({ blocks, stored });
-  useEffect(() => {
-    latest.current.blocks = blocks;
-  }, [blocks]);
-  const saving = useRef<Promise<void> | null>(null);
-  const gone = useRef(false);
-  const blocker = useBlocker({
-    shouldBlockFn: async ({ current, next }) => {
-      if (gone.current || current.pathname === next.pathname) return false;
-      await saving.current;
-      return !sameContent(latest.current.blocks, latest.current.stored);
-    },
-    enableBeforeUnload: () => dirty && !gone.current,
-    withResolver: true,
-  });
+  const { dirty, saving, saved, release, blocker, ...form } = useManualSave(blocks, send);
 
   /** Shows what the API would refuse, or did, at its field. */
   const point = (problems: SaveProblem[]) => {
@@ -107,37 +90,24 @@ export function TemplateEditor({
   async function send(sent: Block[]) {
     try {
       await update.mutateAsync({ path: { id: template.id }, body: { name, blocks: sent } });
-      latest.current.stored = sent;
-      setStored(sent);
       setErrors({});
       void refresh();
+      return true;
     } catch (error) {
       const problems = [...issuesOf(error)].map(([path, code]) => ({ path, code }));
       if (problems.length > 0) point(problems);
       else toast.error(translateError(errorCode(error)));
+      return false;
     }
   }
 
   function save() {
-    if (!dirty || saving.current) return;
+    if (!dirty || saving) return;
     const problems = blockProblems(blocks);
     if (problems.length > 0) return point(problems);
-    saving.current = send(blocks).finally(() => {
-      saving.current = null;
-    });
+    form.save();
   }
-
-  // Ctrl/Cmd + S saves, as in every editor.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        save();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  useSaveShortcut(save);
 
   const blockContext: BlockFormContext = {
     errors,
@@ -173,8 +143,9 @@ export function TemplateEditor({
       onValueChange={(next) => onTab(next as TemplateTab)}
       className="flex h-full min-h-0 flex-col gap-0"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <EditorBar
+        title={name}
+        back={
           <Link
             to="/collections/$id/settings"
             params={{ id: collection.id }}
@@ -187,37 +158,31 @@ export function TemplateEditor({
           >
             <ChevronLeft aria-hidden className="size-4" />
           </Link>
-          <h1 className="min-w-0 truncate type-card-title">{name}</h1>
+        }
+        badge={
           <Badge variant="draft">
             <LayoutTemplate aria-hidden />
             {t("pages.template")}
           </Badge>
-        </div>
-        {/* A row of its own on the phone, so nothing moves when the first change shows there. */}
-        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-          <SaveState saving={update.isPending} dirty={dirty} saved={update.isSuccess} />
-          <TemplateMenu
-            label={t("pages.editor.more")}
-            variant="outline"
-            onRename={() => setAsking("rename")}
-            onDuplicate={() => {
-              // A copy of what is on the screen, saved or not.
-              const problems = blockProblems(blocks);
-              if (problems.length > 0) point(problems);
-              else void duplicate(() => Promise.resolve({ name, blocks }));
-            }}
-            onDelete={() => setAsking("delete")}
-          />
-          <Button
-            size="sm"
-            className={BAR_BUTTON}
-            disabled={!dirty || update.isPending}
-            onClick={save}
-          >
-            {t("templates.save")}
-          </Button>
-        </div>
-      </div>
+        }
+      >
+        <SaveState saving={saving} dirty={dirty} saved={saved} />
+        <TemplateMenu
+          label={t("pages.editor.more")}
+          variant="outline"
+          onRename={() => setAsking("rename")}
+          onDuplicate={() => {
+            // A copy of what is on the screen, saved or not.
+            const problems = blockProblems(blocks);
+            if (problems.length > 0) point(problems);
+            else void duplicate(() => Promise.resolve({ name, blocks }));
+          }}
+          onDelete={() => setAsking("delete")}
+        />
+        <Button size="sm" className={BAR_BUTTON} disabled={!dirty || saving} onClick={save}>
+          {t("templates.save")}
+        </Button>
+      </EditorBar>
       <div className={EDITOR_GRID}>
         <div className="border-b px-4 pt-2 md:border-r">
           <TabsList variant="line" className="justify-start">
@@ -272,7 +237,7 @@ export function TemplateEditor({
         template={asking === "delete" ? { id: template.id, name } : null}
         onClose={() => setAsking(null)}
         onDone={() => {
-          gone.current = true;
+          release();
           void navigate({
             to: "/collections/$id/settings",
             params: { id: collection.id },
@@ -290,36 +255,5 @@ export function TemplateEditor({
         onAction={() => blocker.proceed?.()}
       />
     </Tabs>
-  );
-}
-
-/** "Not saved" with a dot, "Saving", and "Saved" once it was. */
-function SaveState({ saving, dirty, saved }: { saving: boolean; dirty: boolean; saved: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <span
-      role="status"
-      data-slot="save-status"
-      className="mr-auto flex items-center gap-1.5 px-2 text-muted-foreground"
-    >
-      {saving ? (
-        <>
-          <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
-          {t("pages.editor.saving")}
-        </>
-      ) : dirty ? (
-        <span className="flex items-center gap-1.5 text-warning">
-          <span aria-hidden className="size-1.5 rounded-full bg-warning" />
-          {t("pages.editor.unsaved")}
-        </span>
-      ) : (
-        saved && (
-          <>
-            <Check aria-hidden className="size-3.5 text-success" />
-            {t("pages.editor.saved")}
-          </>
-        )
-      )}
-    </span>
   );
 }

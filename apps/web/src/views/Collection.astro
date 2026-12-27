@@ -1,12 +1,15 @@
 ---
 import type { Resolved } from "../lib/api/resolve.ts";
+import Contact from "./Contact.astro";
+import Legal from "./Legal.astro";
 import NotFound from "./NotFound.astro";
 import Overview from "./Overview.astro";
+import Resume from "./Resume.astro";
 import Singleton from "./Singleton.astro";
 import Subpage from "./Subpage.astro";
 import Unavailable from "./Unavailable.astro";
 
-// What `resolve` found at a path of the collections; the page set status and redirect before.
+// What `resolve` found at a path of the collections and modules; the page set status and redirect before.
 interface Props {
   resolved: Exclude<Resolved, { kind: "redirect" }>;
 }
@@ -20,6 +23,14 @@ const { resolved } = Astro.props;
   <Subpage resolved={resolved} />
 ) : resolved.kind === "overview" ? (
   <Overview resolved={resolved} />
+) : resolved.kind === "module" ? (
+  resolved.module === "resume" ? (
+    <Resume page={resolved} />
+  ) : resolved.module === "contact" ? (
+    <Contact page={resolved} />
+  ) : (
+    <Legal page={resolved} />
+  )
 ) : resolved.kind === "unavailable" ? (
   <Unavailable />
 ) : (

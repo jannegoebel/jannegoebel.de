@@ -24,15 +24,15 @@ async function save(request: APIRequestContext, list: Entry[]) {
 test("the website shows the visible entries in the dashboard's order", async ({ page }) => {
   const before = await entries(page.request);
   try {
-    const [jannegram, resume, contact] = before;
-    await save(page.request, [contact!, resume!, { ...jannegram!, visible: false }]);
+    const [jannegram, resume] = before;
+    await save(page.request, [resume!, { ...jannegram!, visible: false }]);
 
     // The website keeps its answers for a minute; the change arrives with the worker's purge,
     // two seconds after the last change.
     const navigation = page.getByRole("navigation", { name: "Hauptnavigation" });
     await expect(async () => {
       await page.goto(WEBSITE_URL);
-      await expect(navigation.getByRole("link")).toHaveText(["Kontakt", "Lebenslauf", "Home"], {
+      await expect(navigation.getByRole("link")).toHaveText(["Lebenslauf", "Home"], {
         timeout: 1_000,
       });
     }).toPass({ timeout: 20_000 });
@@ -44,15 +44,12 @@ test("the website shows the visible entries in the dashboard's order", async ({ 
     await page.goto(`${WEBSITE_URL}/en`);
     await expect(
       page.getByRole("navigation", { name: "Main navigation" }).getByRole("link"),
-    ).toHaveText(["Contact", "Resume", "Home"]);
-    await expect(page.getByRole("link", { name: "Contact" })).toHaveAttribute(
-      "href",
-      "/en/contact",
-    );
-    await expect(page.locator("footer").getByRole("link", { name: "Imprint" })).toHaveAttribute(
-      "href",
-      "/en/imprint",
-    );
+    ).toHaveText(["Resume", "Home"]);
+    // Contact is always in the footer. The legal texts were never published, so there is no link
+    // that would lead nowhere.
+    const footer = page.locator("footer [data-entry]");
+    await expect(footer).toHaveText(["Contact"]);
+    await expect(footer).toHaveAttribute("href", "/en/contact");
     await onEveryDevice(page, "website-navigation", "Contact");
   } finally {
     await save(page.request, before);

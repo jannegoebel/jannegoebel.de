@@ -1,4 +1,7 @@
-// What the editors of pages and templates have in common.
+// What the editors of pages, templates and legal texts have in common.
+
+/** The versions are open, with one to look at or with the draft; null while they are not. */
+export type OpenVersions = { id: string | null } | null;
 
 /** Touch height below md, as every control of the design system. */
 export const BAR_BUTTON = "h-control-touch md:h-control-sm";

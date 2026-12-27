@@ -1,0 +1,27 @@
+---
+import type { PublicIcon } from "../lib/api/public/types.gen.ts";
+
+// An icon of a contact method, drawn from the paths the API has checked: brands are areas, signs
+// from Lucide are lines.
+interface Props {
+  icon: PublicIcon;
+}
+
+const { icon } = Astro.props;
+const line = icon.style === "line";
+---
+
+<svg
+  aria-hidden="true"
+  viewBox="0 0 24 24"
+  fill={line ? "none" : "currentColor"}
+  stroke={line ? "currentColor" : "none"}
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="size-full"
+>
+  {icon.paths.map((path) => (
+    <path d={path} />
+  ))}
+</svg>
