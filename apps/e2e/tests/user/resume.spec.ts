@@ -157,6 +157,51 @@ test("leaving with changes asks, and nothing is lost without a network", async (
   await expect(rows(page)).toHaveText([/^Softwareentwickler/]);
 });
 
+test("a logo on its way is neither left out nor left behind", async ({ page }) => {
+  let finish = () => {};
+  const held = new Promise<void>((resolve) => (finish = resolve));
+  await page.route("**/internal/v1/uploads/*/complete", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(RESUME);
+  await page.getByRole("link", { name: "Station anlegen" }).click();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "logo.jpg", mimeType: "image/jpeg", buffer: PHOTO });
+  await expect(page.getByText("Varianten werden erstellt")).toBeVisible();
+
+  // Nothing else has changed yet, but leaving would stop the upload.
+  await page.getByRole("link", { name: "Zurück zum Lebenslauf" }).click();
+  const leave = page.getByRole("dialog", { name: "Station verlassen?" });
+  await leave.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(leave).toBeHidden();
+
+  await textbox(page, "Organisation").fill("beispiel gmbh");
+  await chooseMonth(page, "Beginn", "Oktober", "2021");
+  await page.getByRole("checkbox", { name: "bis heute" }).click();
+  await expect(saveButton(page)).toBeDisabled();
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(saveStatus(page)).toHaveText("Nicht gespeichert");
+  finish();
+  await expect(page.getByText("3 Größen · WebP")).toBeVisible({ timeout: 20_000 });
+  // A new one leads away once it is saved: until then nothing more can be typed.
+  let store = () => {};
+  const storing = new Promise<void>((resolve) => (store = resolve));
+  await page.route("**/internal/v1/resume", async (route) => {
+    if (route.request().method() === "POST") await storing;
+    await route.continue();
+  });
+  const fields = page.locator("[inert]", { hasText: "Organisation" });
+  await expect(fields).toHaveCount(0);
+  await saveButton(page).click();
+  await expect(fields).toHaveCount(1);
+  store();
+  await expect(page).toHaveURL(RESUME);
+  await expect(rows(page).locator("img")).toHaveCount(1);
+  expect(await internalApi(page, "get", "/resume")).toHaveLength(1);
+});
+
 test("both timelines on every device, and the modules that lead there", async ({ page }) => {
   for (const entry of [
     ENTRY,

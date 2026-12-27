@@ -276,10 +276,10 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - E2E: anlegen, sortieren mit Maus und Tastatur, löschen, ungespeichert verlassen
 - Umgesetzt. Dabei entschieden:
   - Module ohne eigene Seite stehen nicht mehr als Platzhalter in Sidebar und Modul-Liste. Rechtstexte, Jannegram, Quiz und Song erscheinen mit ihrem Slice
-  - Eine neue Station führt nach dem Speichern zurück zur Liste, eine geänderte bleibt offen. Eine Kontaktmethode klappt nach dem Speichern zu
+  - Eine neue Station führt nach dem Speichern zurück zur Liste, eine geänderte bleibt offen. Eine Kontaktmethode klappt nach dem Speichern zu. Während beide speichern, sind ihre Felder gesperrt: Was dann noch getippt würde, ginge verloren
   - Solange kein Icon gewählt ist, folgt es Typ und Adresse: `github.com` ergibt GitHub, eine unbekannte Adresse das Icon des Typs
   - Beim Weitertippen in der Icon-Suche bleiben die letzten Treffer stehen, bis die neuen da sind
-  - Aus Telefonnummern verschwinden Trennzeichen und „(0)“; gespeichert wird nur, was `tel:` erlaubt
+  - Aus Telefonnummern verschwinden Trennzeichen und „(0)“, aus „00“ am Anfang wird „+“; gespeichert wird nur, was `tel:` erlaubt
   - Ein getippter Tag zählt auch ohne Enter, sobald das Feld verlassen oder gespeichert wird
   - Das Profilbild im Sidebar-Kopf wechselt nur beim Laden, nicht während der Arbeit
   - Eingabefelder haben unter `md` jetzt überall 16px, wie im Design-System vorgesehen. Bisher waren es 12px, und iOS zoomte beim Tippen hinein; der Bildtest prüft das nun auf jeder Seite

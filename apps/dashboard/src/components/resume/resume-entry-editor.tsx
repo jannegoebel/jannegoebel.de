@@ -18,6 +18,7 @@ import { EditorBar } from "@/components/content/editor-bar.tsx";
 import { LocalizedField } from "@/components/content/localized-field.tsx";
 import { ChoiceCards } from "@/components/form/choice-cards.tsx";
 import { DeleteDialog } from "@/components/form/delete-dialog.tsx";
+import { FieldLock } from "@/components/form/field-lock.tsx";
 import { ImageField } from "@/components/form/image-field.tsx";
 import { LeaveDialog } from "@/components/form/leave-dialog.tsx";
 import { PlainField } from "@/components/form/plain-field.tsx";
@@ -62,12 +63,21 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
   const remove = useMutation(deleteResumeEntryMutation());
   const [form, setForm] = useState(() => resumeForm(entry));
   const [deleting, setDeleting] = useState(false);
+  /** A logo on its way: saving now would leave it out. */
+  const [uploading, setUploading] = useState(false);
   const problems = useFormProblems({
     // One of the tags, or their number: either shows at the field.
     pathOf: (path) => (path.startsWith("tags.") ? "tags" : path),
   });
   const { errors } = problems;
-  const { dirty, saving, saved, release, blocker, save: start } = useManualSave(form, send);
+  const {
+    dirty,
+    saving,
+    saved,
+    release,
+    blocker,
+    save: start,
+  } = useManualSave(form, send, { busy: uploading });
   const refresh = () => queryClient.invalidateQueries({ queryKey: listResumeEntriesQueryKey() });
   const name =
     localized(form.title).trim() ||
@@ -100,7 +110,7 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
   }
 
   function save() {
-    if (!dirty || saving) return;
+    if (!dirty || saving || uploading) return;
     const next = withTypedTags(form);
     setForm(next);
     const found = resumeProblems(next);
@@ -126,7 +136,7 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
           </Link>
         }
       >
-        <SaveState saving={saving} dirty={dirty} saved={saved} />
+        <SaveState saving={saving} dirty={dirty || uploading} saved={saved} />
         {entry && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -149,14 +159,23 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Button size="sm" className={BAR_BUTTON} disabled={!dirty || saving} onClick={save}>
+        <Button
+          size="sm"
+          className={BAR_BUTTON}
+          disabled={!dirty || saving || uploading}
+          onClick={save}
+        >
           {t("resume.save")}
         </Button>
       </EditorBar>
 
       {/* `relative` keeps hidden inputs inside, as in the shell. */}
       <div className="relative min-h-0 flex-1 overflow-y-auto">
-        <div className="@container mx-auto w-full max-w-[80ch] p-4 md:p-6">
+        <FieldLock
+          // One that exists stays open and keeps what is typed in the meantime.
+          locked={saving && !entry}
+          className="@container mx-auto w-full max-w-[80ch] p-4 md:p-6"
+        >
           <div className="grid items-start gap-4 @min-[30rem]:grid-cols-2 *:col-span-full">
             <PlainField id={fieldId("kind")} label={t("resume.kind")}>
               <ChoiceCards
@@ -257,6 +276,7 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
               purpose="logo"
               value={form.logo}
               onChange={(logo) => change({ logo }, "logo")}
+              onBusy={setUploading}
               error={errors.logo}
             />
             <TagsField
@@ -267,7 +287,7 @@ export function ResumeEntryEditor({ entry }: { entry: ResumeEntry | null }) {
               error={errors.tags}
             />
           </div>
-        </div>
+        </FieldLock>
       </div>
 
       {entry && (

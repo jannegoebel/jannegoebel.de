@@ -43,6 +43,7 @@ export function ImageField({
   purpose,
   value,
   onChange,
+  onBusy,
 }: {
   /** The element "Go to field" focuses. */
   id?: string;
@@ -56,6 +57,8 @@ export function ImageField({
   purpose?: UploadPurposeInput;
   value: Image | null;
   onChange: (image: Image | null) => void;
+  /** Whether an image is on its way, which leaving would stop. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
   const translateError = useTranslateError();
@@ -68,6 +71,12 @@ export function ImageField({
 
   // Leaving the page stops the upload; the API deletes what was never completed.
   useEffect(() => () => running.current?.abort(), []);
+
+  const busy = state.step === "uploading" || state.step === "processing";
+  useEffect(() => {
+    onBusy?.(busy);
+    return () => onBusy?.(false);
+  }, [busy, onBusy]);
 
   async function start(file: File) {
     const refused = checkImage(file);

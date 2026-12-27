@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/_shadcn/ui/button.tsx";
@@ -13,6 +13,7 @@ import {
 } from "@/components/_shadcn/ui/select.tsx";
 import { CONTROL, SELECT_CONTROL } from "@/components/auth/auth-page.tsx";
 import { LocalizedField } from "@/components/content/localized-field.tsx";
+import { FieldLock } from "@/components/form/field-lock.tsx";
 import { LeaveDialog } from "@/components/form/leave-dialog.tsx";
 import { PlainField } from "@/components/form/plain-field.tsx";
 import { IconPicker } from "@/components/icons/icon-picker.tsx";
@@ -73,6 +74,14 @@ export function ContactMethodForm({
     onDirty(dirty);
     return () => onDirty(false);
   }, [dirty, onDirty]);
+  // Cancelled while it saves, another form may be open by the time that is done.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const change = (next: Partial<ContactForm>, ...paths: string[]) => {
     setForm((current) => ({ ...current, ...next }));
@@ -91,7 +100,7 @@ export function ContactMethodForm({
     }
     toast.success(t(method ? "contact.saved" : "contact.created", { name }));
     await onSaved();
-    onClose();
+    if (mounted.current) onClose();
     return true;
   }
 
@@ -117,60 +126,62 @@ export function ContactMethodForm({
       }}
       className="@container flex flex-col gap-4 border-t border-border p-3"
     >
-      <div className="grid items-start gap-4 @min-[30rem]:grid-cols-2">
-        <PlainField id={fieldId("type")} label={t("contact.type")}>
-          <Select
-            value={form.type}
-            onValueChange={(type) => type && change({ type }, "url")}
-            items={types}
-          >
-            <SelectTrigger id={fieldId("type")} className={`w-full ${SELECT_CONTROL}`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CONTACT_TYPES.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {types[type]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </PlainField>
-        <PlainField id={addressId} label={t(`contact.addresses.${form.type}`)} error={errors.url}>
-          <Input
-            id={addressId}
-            value={form.address}
-            onChange={(event) => change({ address: event.target.value }, "url")}
-            inputMode={INPUT_MODES[form.type]}
-            autoCapitalize="none"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={1900}
-            aria-invalid={errors.url === undefined ? undefined : true}
-            aria-describedby={errors.url === undefined ? undefined : `${addressId}-error`}
-            className={CONTROL}
+      <FieldLock locked={saving} className="flex flex-col gap-4">
+        <div className="grid items-start gap-4 @min-[30rem]:grid-cols-2">
+          <PlainField id={fieldId("type")} label={t("contact.type")}>
+            <Select
+              value={form.type}
+              onValueChange={(type) => type && change({ type }, "url")}
+              items={types}
+            >
+              <SelectTrigger id={fieldId("type")} className={`w-full ${SELECT_CONTROL}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CONTACT_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {types[type]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </PlainField>
+          <PlainField id={addressId} label={t(`contact.addresses.${form.type}`)} error={errors.url}>
+            <Input
+              id={addressId}
+              value={form.address}
+              onChange={(event) => change({ address: event.target.value }, "url")}
+              inputMode={INPUT_MODES[form.type]}
+              autoCapitalize="none"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={1900}
+              aria-invalid={errors.url === undefined ? undefined : true}
+              aria-describedby={errors.url === undefined ? undefined : `${addressId}-error`}
+              className={CONTROL}
+            />
+          </PlainField>
+        </div>
+        <LocalizedField
+          id={fieldId("label")}
+          label={t("contact.label")}
+          description={t("contact.labelText")}
+          value={form.label}
+          onChange={(label) => change({ label }, "label")}
+          errors={problems.localized("label")}
+          maxLength={60}
+        />
+        <PlainField id={iconId} label={t("contact.icon")} error={errors.icon}>
+          <IconPicker
+            id={iconId}
+            labelledBy={`${iconId}-label`}
+            value={icon}
+            onChange={(chosen) => change({ icon: chosen }, "icon")}
+            invalid={errors.icon !== undefined}
+            describedBy={errors.icon === undefined ? undefined : `${iconId}-error`}
           />
         </PlainField>
-      </div>
-      <LocalizedField
-        id={fieldId("label")}
-        label={t("contact.label")}
-        description={t("contact.labelText")}
-        value={form.label}
-        onChange={(label) => change({ label }, "label")}
-        errors={problems.localized("label")}
-        maxLength={60}
-      />
-      <PlainField id={iconId} label={t("contact.icon")} error={errors.icon}>
-        <IconPicker
-          id={iconId}
-          labelledBy={`${iconId}-label`}
-          value={icon}
-          onChange={(chosen) => change({ icon: chosen }, "icon")}
-          invalid={errors.icon !== undefined}
-          describedBy={errors.icon === undefined ? undefined : `${iconId}-error`}
-        />
-      </PlainField>
+      </FieldLock>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="outline" className={ACTION} onClick={onClose}>
           {t("contact.cancel")}

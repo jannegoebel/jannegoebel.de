@@ -52,6 +52,8 @@ test("addresses get their prefix once; separators in numbers go", () => {
   assert.equal(contactUrl("link", " https://example.com "), "https://example.com");
   assert.equal(contactUrl("email", "MAILTO:info@example.com"), "mailto:info@example.com");
   assert.equal(contactUrl("phone", "+49 (0)30 123-456/7"), "tel:+49301234567");
+  assert.equal(contactUrl("phone", "0049 (0)30 123456"), "tel:+4930123456");
+  assert.equal(contactUrl("phone", "(+49) (0)30 123456"), "tel:+4930123456");
   assert.equal(contactUrl("phone", "(030) 123 456"), "tel:030123456");
   assert.equal(contactUrl("phone", "tel: +49 30 123"), "tel:+4930123");
 });

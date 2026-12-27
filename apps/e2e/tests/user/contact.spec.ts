@@ -203,6 +203,11 @@ test("one form at a time, and changes are not lost by accident", async ({ page }
     page.getByText("Keine Verbindung. Deine Eingaben bleiben im Formular."),
   ).toBeVisible();
   await expect(textbox(page, "Label")).toHaveValue("Mein GitHub");
+  // Saved by keyboard, the focus comes back to the field.
+  await textbox(page, "Label").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Keine Verbindung. Deine Eingaben bleiben")).toHaveCount(2);
+  await expect(textbox(page, "Label")).toBeFocused();
   await page.context().setOffline(false);
 
   await toggle(page, "LinkedIn").click();
@@ -213,4 +218,31 @@ test("one form at a time, and changes are not lost by accident", async ({ page }
   await expect(textbox(page, "Label")).toHaveCount(0);
   await expect(toggle(page, "LinkedIn")).toBeFocused();
   expect(await stored(page)).toEqual(["E-Mail", "LinkedIn", "GitHub"]);
+});
+
+test("a save that ends late leaves the form opened since alone", async ({ page }) => {
+  await createMethods(page);
+  let finish = () => {};
+  const held = new Promise<void>((resolve) => (finish = resolve));
+  await page.route("**/internal/v1/contact-methods/*", async (route) => {
+    if (route.request().method() === "PUT") await held;
+    await route.continue();
+  });
+  await page.goto(CONTACT);
+  await toggle(page, "LinkedIn").click();
+  await textbox(page, "Label").fill("Mein LinkedIn");
+  await saveButton(page).click();
+  await expect(page.getByRole("button", { name: "Speichert …" })).toBeDisabled();
+  // The form closes with what was sent, so nothing more can be typed.
+  await expect(page.locator("form [inert]")).toHaveCount(1);
+  await page.locator("#page-label").focus();
+  await expect(page.locator("#page-label")).not.toBeFocused();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await toggle(page, "GitHub").click();
+  await textbox(page, "Label").fill("Mein GitHub");
+  finish();
+  await expect(page.getByText("„Mein LinkedIn“ gespeichert")).toBeVisible();
+  await expect(toggle(page, "Mein LinkedIn")).toBeVisible();
+  await expect(textbox(page, "Label")).toHaveValue("Mein GitHub");
+  await expect(textbox(page, "Label")).toBeFocused();
 });

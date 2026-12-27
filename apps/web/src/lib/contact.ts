@@ -7,7 +7,7 @@ export function anyOf<T>(items: readonly T[], random: () => number = Math.random
 }
 
 /** Whether a contact method leads to a profile on another website: not a mail address or number. */
-export const isProfile = (url: string) => url.startsWith("https:");
+export const isProfile = (url: string) => URL.parse(url)?.protocol === "https:";
 
 /** The profiles, for `sameAs`. */
 export function profileUrls(methods: PublicContact["methods"]): string[] {

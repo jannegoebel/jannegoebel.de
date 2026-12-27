@@ -37,9 +37,11 @@ export function contactUrl(type: ContactType, address: string): string {
   const prefix = PREFIXES[type];
   const bare = text.toLowerCase().startsWith(prefix) ? text.slice(prefix.length).trim() : text;
   if (type === "email") return prefix + bare;
+  // "0049 …" and "(+49) …" are "+49 …", which works from every country.
+  const number = bare.replace(/^\(?(?:\+|00)/, "+");
   // "+49 (0)30 …": the zero in brackets is only dialled without the country code.
-  const national = bare.startsWith("+") ? bare.replace("(0)", "") : bare;
-  return prefix + national.replace(/[\s()/.-]/g, "");
+  const dialled = number.startsWith("+") ? number.replace("(0)", "") : number;
+  return prefix + dialled.replace(/[\s()/.-]/g, "");
 }
 
 function isAddress(type: ContactType, url: string): boolean {

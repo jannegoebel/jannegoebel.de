@@ -24,9 +24,12 @@ test("only links are profiles, not a mail address or a phone number", () => {
     method("link", "https://github.com/example"),
     method("phone", "tel:+4912345678"),
     method("link", "https://example.com/@janne"),
+    // As it was typed; the API takes it.
+    method("link", "Https://example.com/profile"),
   ];
   assert.deepEqual(profileUrls(methods), [
     "https://github.com/example",
     "https://example.com/@janne",
+    "Https://example.com/profile",
   ]);
 });

@@ -5,28 +5,36 @@ import { sameContent } from "@/lib/content/page-draft.ts";
 /**
  * A form that saves only when asked to, because what is saved counts at once: whether `value`
  * differs from what is stored, and a question before leaving with such changes (`LeaveDialog`),
- * also when the tab closes. `send` tells whether it was saved.
+ * also when the tab closes. `send` tells whether it was saved. While `busy`, e.g. with an upload
+ * that `value` does not have yet, leaving asks as well.
  */
-export function useManualSave<T>(value: T, send: (value: T) => Promise<boolean>) {
+export function useManualSave<T>(
+  value: T,
+  send: (value: T) => Promise<boolean>,
+  { busy = false }: { busy?: boolean } = {},
+) {
   // As it was sent, not as it came back: the API trims, the fields keep what was typed.
   const [stored, setStored] = useState(value);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const dirty = !sameContent(value, stored);
 
   // What leaving looks at, also when it had to wait for a save that was on its way.
-  const latest = useRef({ value, stored });
+  const latest = useRef({ value, stored, busy });
   useEffect(() => {
     latest.current.value = value;
-  }, [value]);
+    latest.current.busy = busy;
+  }, [value, busy]);
   const running = useRef<Promise<void> | null>(null);
   const released = useRef(false);
   const blocker = useBlocker({
     shouldBlockFn: async ({ current, next }) => {
       if (released.current || current.pathname === next.pathname) return false;
       await running.current;
-      return !released.current && !sameContent(latest.current.value, latest.current.stored);
+      if (released.current) return false;
+      const { value, stored, busy } = latest.current;
+      return busy || !sameContent(value, stored);
     },
-    enableBeforeUnload: () => dirty && !released.current,
+    enableBeforeUnload: () => (dirty || busy) && !released.current,
     withResolver: true,
   });
 
