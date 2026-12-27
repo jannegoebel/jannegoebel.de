@@ -8,4 +8,8 @@ export * from "./markdown.ts";
 export * from "./modules.ts";
 export * from "./page.ts";
 export * from "./properties.ts";
+export * from "./quiz/constants.ts";
+export * from "./quiz/file.ts";
+export * from "./quiz/import.ts";
+export * from "./quiz/question.ts";
 export * from "./slug.ts";

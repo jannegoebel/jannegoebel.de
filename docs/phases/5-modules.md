@@ -115,7 +115,7 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Spiellogik | Reine Funktionen ohne React in `@jg/content/quiz`, Zufall wird hineingereicht | Jede Regel lässt sich mit festem Zufall testen |
+| Spiellogik | Reine Funktionen ohne React und ohne zod in `@jg/content/quiz`, Zufall wird hineingereicht | Jede Regel lässt sich mit festem Zufall testen |
 | Richtige Antworten | Gehen mit den 15 Fragen in den Browser, wie in v2 | Es gibt weder Preise noch Rangliste. Prüfen auf dem Server bräuchte Sitzungen, Ablauf und Drosselung |
 | Neue Runde | Die Website holt alle Fragen vom Public-API (gecacht, Purge beim Speichern) und zieht daraus eine Runde. „Nochmal“ lädt über `/quiz/round?lang=` ohne Cache und ohne Neuladen; Fragen der letzten Runde kommen möglichst nicht wieder | Kein Aufruf des API pro Runde |
 | Tastatur | Antworten sind eine Radio-Gruppe; dazu `A`–`D` oder `1`–`4` zum Auswählen, Enter auf „Einloggen“ | |
@@ -130,7 +130,7 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 | --- | --- | --- |
 | Format | CSV mit `kind;correct;question_de;question_en;a_de;a_en;…;d_de;d_en`; `correct` ist `a`–`d` oder `all`. JSON mit denselben Angaben als Liste von Objekten. | Lässt sich in Excel und Numbers bearbeiten |
 | Lesen | Trennzeichen Komma, Semikolon oder Tab wird erkannt, ebenso UTF-8 mit BOM; geschrieben wird mit Semikolon und BOM | Deutsches Excel öffnet die Datei sonst in einer Spalte oder mit kaputten Umlauten |
-| Prüfung | Ein Parser in `@jg/content/quiz`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 1 MB und 2.000 Fragen | Kein Zwischenstand auf dem Server; passt unter das `bodyLimit` |
+| Prüfung | Ein Parser in `@jg/content`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 1 MB und 2.000 Fragen | Kein Zwischenstand auf dem Server; passt unter das `bodyLimit` |
 | Fehler | Fehlerhafte Zeilen werden mit Zeilennummer und Grund gezeigt und nie übernommen, die gültigen in einer Transaktion | `ImportPreview` im Design |
 | Duplikat | Gleiche deutsche **oder** englische Frage, ohne Rücksicht auf Groß- und Kleinschreibung, Satzzeichen und mehrfache Leerzeichen; auch innerhalb der Datei | |
 | Modus | *Ergänzen* überspringt Duplikate. *Ersetzen* löscht alle vorhandenen Fragen, fragt nach und nennt ihre Anzahl; mit null gültigen Zeilen geht es nicht | |
@@ -355,6 +355,14 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **P1 – Quiz im Paket**
 - Schema, Ziehen einer Runde, Zustände, Joker, Import und Export in `@jg/content/quiz`
 - Tests: jeder Übergang und jeder verbotene; Sicherheitsstufen; Joker mit festem Zufall und ihre Quoten über viele Runden; Joker nach 50:50; weniger als 15 Fragen; CSV aus Excel und Numbers; Export und Import ergeben dasselbe
+- Umgesetzt. Dabei entschieden:
+  - Zwei Eingänge: `@jg/content/quiz` mit Spiel, Konstanten und Export lädt kein zod; Schema und Import kommen für das API aus `@jg/content`
+  - Eine Frage speichert `correct` wie die Datei (`a`–`d` oder `all`); eine richtige Antwort bei `obligatory` oder `all` bei `normal` lässt sich nicht speichern. Höchstens 300 Zeichen für eine Frage, 150 für eine Antwort
+  - Die Antworten einer Runde stehen wie in v2 in zufälliger Reihenfolge, und die Runde nennt die Art der Frage nicht
+  - Was in einem Zustand nicht erlaubt ist, ändert nichts, statt einen Fehler zu werfen: ein zweiter Klick oder ein später Timer
+  - Wie sicher sich die Person am Telefon ist (50 bis 95 %), sagt nichts darüber, ob sie recht hat
+  - Der Import liest auch das einfache CSV von Excel, das nicht UTF-8 ist, Spalten in jeder Reihenfolge und leere Zeilen. Eine Zeile mit mehr Zellen als Spalten ist ein Fehler: Dort fehlen fast immer Anführungszeichen
+  - Bei gleichen Zeilen zählt die erste gültige. Beim Ersetzen zählen nur Duplikate innerhalb der Datei
 
 **A3 – Ortssuche und Landmarks**
 - Tests: Cache, Drosselung, Ausfall, Treffer ohne Stadt, Reihenfolge der Bilder
