@@ -141,7 +141,7 @@ Phase 5 braucht Uploads (2), aber nicht den Seiteneditor (4), und kann parallel 
 | Punkt | Wann |
 | --- | --- |
 | CodeMirror 6 im Markdown-Feld, Abnahme auf dem iPhone (Spike) | Beginn Phase 4 |
-| Text der Datenschutzerklärung | Phase 5 |
+| Inhalte, auch die Texte von Impressum und Datenschutzerklärung | Phase 6, vor dem Cutover |
 | Apple Developer Program (99 $/Jahr) | vor Phase 6 |
 | `next.` nach dem Cutover entfernen oder als Staging behalten | Phase 6 |
 
@@ -149,8 +149,9 @@ Phase 5 braucht Uploads (2), aber nicht den Seiteneditor (4), und kann parallel 
 
 - **Vor Phase 0:** erledigt (Repo `jannegoebel/jannegoebel.de`, Einstellungen, Lizenz MIT)
 - **Phase 1:** Google-OAuth-Client für DEV (lokal)
-- **Phase 5:** Spotify-App mit lokaler Redirect-URI (Premium-Konto, nur eine Client-ID pro Entwickler), Prüfung der Rechtstexte
+- **Phase 5:** Spotify-App mit lokaler Redirect-URI (Premium-Konto, nur eine Client-ID pro Entwickler)
 - **Phase 6:**
+  - Inhalte pflegen, Impressum und Datenschutzerklärung prüfen und vor dem Cutover veröffentlichen
   - SSH-Deploy-User auf dem Hetzner-Host
   - DNS-Einträge für `next.`
   - Google-OAuth-Client für PROD

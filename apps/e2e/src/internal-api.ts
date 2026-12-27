@@ -6,7 +6,7 @@ const API = `${API_URL}/internal/v1`;
 /** Asks the internal API as the signed-in User of the page; returns the `data` of its answer. */
 export async function internalApi(
   page: Page,
-  method: "get" | "post" | "put" | "delete",
+  method: "get" | "post" | "put" | "patch" | "delete",
   path: string,
   data?: object,
 ) {

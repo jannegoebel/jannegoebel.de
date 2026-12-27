@@ -324,6 +324,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **E1 – Ablauf Teil 1**
 - Alles über die Oberflächen gepflegt und auf der Website gesehen, vier Geräte, beide Themes, beide Sprachen; danach PR nach `main`
+- Umgesetzt:
+  - E2E `tests/user/modules-flow.spec.ts`; das API räumt nur auf. Im Dashboard entstehen zwei Stationen, zwei Kontaktmethoden, ein Profilbild und beide Rechtstexte. Ein Besucher ohne Anmeldung sieht sie auf Deutsch und Englisch; jeder Link in Kopf und Footer führt zu einer Seite, und kein Bild, Skript oder Font kommt von einer fremden Domain
+  - Danach auf dem Smartphone: Titel ändern, Kontaktmethode und Profilbild löschen, Datenschutz neu veröffentlichen. Die Website zeigt den neuen Stand, beide Versionen bleiben im Dashboard. Ein ausgeblendeter Lebenslauf fehlt in Navigation und Sitemap und antwortet mit 404
+  - Die Seiten der Module im Dashboard auch auf Englisch in vier Geräten und beiden Themes. Dabei angeglichen: Der Lebenslauf heißt auf Englisch überall „Resume“, bisher in der Sidebar „CV“
+  - **Jannegram hat bis W3 (Globus) keine Seite, sein Tab führt auf die 404-Seite.** Bis dahin blendest du ihn unter „Navigation“ aus, wie es der Test tut
 
 ### Teil 2 – Jannegram und Quiz
 
@@ -406,7 +411,7 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 
 - [ ] Kein Eintrag der Navigation, des Footers und der Sidebar führt mehr ins Leere
 - [ ] Lebenslauf, Kontakt, Profilbilder, Landmarks und Quizfragen lassen sich im Dashboard vollständig pflegen, auch auf dem iPhone
-- [ ] Impressum und Datenschutzerklärung sind veröffentlicht; jede frühere Fassung ist mit Stand-Datum einsehbar
+- [ ] Impressum und Datenschutzerklärung lassen sich veröffentlichen; jede frühere Fassung ist mit Stand-Datum einsehbar. Ihre Texte kommen erst zum Release (Phase 6)
 - [ ] Der Globus läuft auf deinem iPhone flüssig; ohne WebGL und mit der Tastatur sind alle Orte erreichbar
 - [ ] Eine Quizrunde lässt sich mit Finger, Maus, Tastatur und Screenreader spielen, und jeder Joker hält sich an die Regeln
 - [ ] Quizfragen überstehen Export und Import unverändert
@@ -423,5 +428,5 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 - [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
 - [ ] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
 - [ ] **Vor W3 und W4:** Freigabe der Designs aus X3
-- [ ] **Vor dem PR von Teil 1:** Impressum und Datenschutzerklärung prüfen und veröffentlichen
+- **Zurückgestellt bis zum Release (Phase 6, am 27.12.2026 entschieden):** sämtliche Inhalte, auch Impressum und Datenschutzerklärung. Die Entwürfe der Rechtstexte liegen außerhalb des Repos
 - [ ] **Vor E3:** Spotify-App mit der Redirect-URI `http://127.0.0.1:5110/settings/connectors/spotify`. Spotify erlaubt pro Entwickler nur **eine** Client-ID und verlangt ein Premium-Konto: Prüfe, ob v2 oder holzhacker sie schon belegt. Die App von v2 kann v2.1 mitbenutzen, wenn du die neue Adresse dort ergänzt. Die Bedingungen von Spotify nimmst du selbst an
