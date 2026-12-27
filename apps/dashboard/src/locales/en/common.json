@@ -408,6 +408,14 @@
         "succeeded": "Landmark deleted",
         "failed": "Landmark not deleted"
       },
+      "quiz_question_deleted": {
+        "succeeded": "Quiz question deleted",
+        "failed": "Quiz question not deleted"
+      },
+      "quiz_imported": {
+        "succeeded": "Quiz questions imported",
+        "failed": "Quiz questions not imported"
+      },
       "legal_page_published": {
         "succeeded": "Legal text published",
         "failed": "Legal text not published"

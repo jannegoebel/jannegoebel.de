@@ -8,6 +8,7 @@ import { landmarksPublicRoutes } from "../modules/landmarks/routes.public.ts";
 import { legalPagesPublicRoutes } from "../modules/legal-pages/routes.public.ts";
 import { navigationPublicRoutes } from "../modules/navigation/routes.public.ts";
 import { profileImagesPublicRoutes } from "../modules/profile-images/routes.public.ts";
+import { quizPublicRoutes } from "../modules/quiz/routes.public.ts";
 import { resumePublicRoutes } from "../modules/resume/routes.public.ts";
 import { systemPublicRoutes } from "../modules/system/routes.public.ts";
 import { websitePublicRoutes } from "../modules/website/routes.public.ts";
@@ -43,6 +44,7 @@ export const publicScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = async 
       await v1.register(legalPagesPublicRoutes);
       await v1.register(navigationPublicRoutes);
       await v1.register(profileImagesPublicRoutes);
+      await v1.register(quizPublicRoutes);
       await v1.register(resumePublicRoutes);
       await v1.register(systemPublicRoutes);
       await v1.register(websitePublicRoutes);

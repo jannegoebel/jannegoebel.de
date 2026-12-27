@@ -35,6 +35,7 @@ import { navigationPlugin } from "./modules/navigation/plugin.ts";
 import { pagesPlugin } from "./modules/pages/plugin.ts";
 import { previewPlugin } from "./modules/preview/plugin.ts";
 import { profileImagesPlugin } from "./modules/profile-images/plugin.ts";
+import { quizPlugin } from "./modules/quiz/plugin.ts";
 import { resumePlugin } from "./modules/resume/plugin.ts";
 import { setupPlugin } from "./modules/setup/plugin.ts";
 import { uploadsPlugin } from "./modules/uploads/plugin.ts";
@@ -142,6 +143,7 @@ export async function createApplication({
     await app.register(profileImagesPlugin);
     await app.register(landmarksPlugin);
     await app.register(locationsPlugin, { photonUrl: environment.PHOTON_URL });
+    await app.register(quizPlugin, { connect: connectInfrastructure });
     await app.register(previewPlugin, { websiteUrl: environment.WEBSITE_URL });
     await app.register(websitePlugin, { siteUrl: environment.WEBSITE_URL });
     await app.register(websitePurgePlugin);

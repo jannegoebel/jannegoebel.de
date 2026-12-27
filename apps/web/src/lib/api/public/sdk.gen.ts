@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLandmarksData, GetLandmarksErrors, GetLandmarksResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
+import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLandmarksData, GetLandmarksErrors, GetLandmarksResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetQuizQuestionsData, GetQuizQuestionsErrors, GetQuizQuestionsResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -69,6 +69,15 @@ export const getNavigation = <ThrowOnError extends boolean = false>(options?: Op
 export const getProfileImages = <ThrowOnError extends boolean = false>(options?: Options<GetProfileImagesData, ThrowOnError>): RequestResult<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError> => (options?.client ?? client).get<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/profile-images',
+    ...options
+});
+
+/**
+ * Every question of the quiz in both languages, with its right answer
+ */
+export const getQuizQuestions = <ThrowOnError extends boolean = false>(options?: Options<GetQuizQuestionsData, ThrowOnError>): RequestResult<GetQuizQuestionsResponses, GetQuizQuestionsErrors, ThrowOnError> => (options?.client ?? client).get<GetQuizQuestionsResponses, GetQuizQuestionsErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/quiz/questions',
     ...options
 });
 

@@ -203,6 +203,27 @@ export type PublicNavigation = {
     legalPages: Array<'imprint' | 'privacy'>;
 };
 
+export type PublicQuizQuestions = {
+    questions: Array<{
+        id: string;
+        /**
+         * The right answer; `all` for an `obligatory` question
+         */
+        correct: 'a' | 'b' | 'c' | 'd' | 'all';
+        question: {
+            de: string;
+            en: string;
+        };
+        /**
+         * Four, A to D
+         */
+        answers: Array<{
+            de: string;
+            en: string;
+        }>;
+    }>;
+};
+
 export type PublicStatus = {
     /**
      * Running platform version, e.g. 2.1.0
@@ -967,6 +988,67 @@ export type GetProfileImagesResponses = {
 };
 
 export type GetProfileImagesResponse = GetProfileImagesResponses[keyof GetProfileImagesResponses];
+
+export type GetQuizQuestionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/quiz/questions';
+};
+
+export type GetQuizQuestionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetQuizQuestionsError = GetQuizQuestionsErrors[keyof GetQuizQuestionsErrors];
+
+export type GetQuizQuestionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicQuizQuestions;
+    };
+};
+
+export type GetQuizQuestionsResponse = GetQuizQuestionsResponses[keyof GetQuizQuestionsResponses];
 
 export type GetResumeData = {
     body?: never;

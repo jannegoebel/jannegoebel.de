@@ -194,7 +194,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `effective_date_invalid` | 422 | Stand-Datum vor dem der letzten Version oder nach heute |
 | `location_search_unavailable` | 503 | Photon antwortet nicht |
 | `quiz_question_duplicate` | 409 | Frage gibt es schon |
-| `quiz_import_unreadable`, `quiz_import_empty` | 422 | Datei nicht lesbar; keine gültige Zeile |
+| `quiz_import_unreadable`, `quiz_import_empty`, `quiz_import_too_many` | 422 | Datei nicht lesbar; keine Frage zum Übernehmen; mehr als 2.000 Fragen |
 | `song_date_in_future` | 422 | Song für einen späteren Tag |
 | `connector_not_found`, `connector_state_invalid`, `connector_code_invalid`, `connector_credentials_invalid`, `connector_account_not_allowed`, `connector_unavailable` | wie holzhacker | Connector |
 | `spotify_quota_exceeded` | 503 | Kontingent verbraucht; `data.retryAt` |
@@ -377,6 +377,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 **A4 – Quizfragen**
 - Verwaltung, Vorschau, Übernahme, Export
 - Tests: Ergänzen und Ersetzen, Abbruch mitten in der Transaktion lässt alles, wie es war
+- Umgesetzt. Dabei entschieden:
+  - Zwei Fragen, die sich in einer Sprache gleichen, verhindert die Datenbank selbst, auch bei gleichzeitigem Speichern. Der Fehler nennt die Sprache, in der es die Frage schon gibt
+  - Die Liste kommt seitenweise mit zwei Zahlen: gefundene Fragen und alle. Für die Seite einer Frage gibt es dazu `GET /quiz/questions/{id}`
+  - Die Datei geht in Base64 an das API und nicht als Text: So bleibt die Kodierung erhalten, und auch das einfache CSV von Excel ist lesbar. Nur die beiden Import-Routen nehmen dafür mehr als 1 MiB an
+  - Die Vorschau nennt zu jeder Zeile alle Gründe, dazu, wie viele Fragen beim Ergänzen und beim Ersetzen dazukommen und wie viele es schon gibt
+  - Der Import vergleicht mit dem Stand in seiner Transaktion, nicht mit dem der Vorschau. Kommt keine Frage dazu, ändert er nichts und antwortet mit `quiz_import_empty`, auch wenn es alle schon gibt
+  - Zusätzlicher Fehler `quiz_import_too_many` bei mehr als 2.000 Fragen; über 1 MB antwortet `payload_too_large`
+  - Der Export steht in der Reihenfolge des Anlegens. Export und Import mit „Ersetzen“ ergeben dieselbe Datei
+  - Im Audit-Log stehen das Löschen einer Frage und jeder Import, nicht der Modus
 
 **D3 – Jannegram im Dashboard** · Liste, Formular, Ortssuche, mehrere Bilder
 

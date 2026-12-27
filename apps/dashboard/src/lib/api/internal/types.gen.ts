@@ -649,7 +649,7 @@ export type DevImageFieldsInput = {
 /**
  * What happened
  */
-export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'legal_page.published';
+export type AuditEventTypeInput = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'quiz_question.deleted' | 'quiz.imported' | 'legal_page.published';
 
 export type AuditOutcomeInput = 'succeeded' | 'failed';
 
@@ -701,6 +701,51 @@ export type PreviewTokenFieldsInput = {
      * Where the website opens; `/` if left out
      */
     path?: string;
+};
+
+export type QuizQuestionFieldsInput = {
+    kind: 'normal' | 'obligatory';
+    correct: 'a' | 'b' | 'c' | 'd' | 'all';
+    question: {
+        de: string;
+        en: string;
+    };
+    answers: [
+        {
+            de: string;
+            en: string;
+        },
+        {
+            de: string;
+            en: string;
+        },
+        {
+            de: string;
+            en: string;
+        },
+        {
+            de: string;
+            en: string;
+        }
+    ];
+};
+
+export type QuizImportPreviewFieldsInput = {
+    /**
+     * The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions
+     */
+    file: string;
+};
+
+export type QuizImportFieldsInput = {
+    /**
+     * The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions
+     */
+    file: string;
+    /**
+     * `add` skips duplicates; `replace` deletes every existing question first
+     */
+    mode: 'add' | 'replace';
 };
 
 export type SetupCodeCheckInput = {
@@ -1672,7 +1717,7 @@ export type DevImage = {
 /**
  * What happened
  */
-export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'legal_page.published';
+export type AuditEventType = 'setup.completed' | 'email.verified' | 'sign_in' | 'sign_in.new_device' | 'sign_out' | 'session.revoked' | 'link.requested' | 'password.changed' | 'password.reset_requested' | 'password.reset' | 'second_factor.enabled' | 'second_factor.disabled' | 'google.linked' | 'google.unlinked' | 'user.recovered' | 'api_key.created' | 'api_key.revoked' | 'collection.created' | 'collection.updated' | 'collection.deleted' | 'navigation.updated' | 'page.published' | 'page.unpublished' | 'page.deleted' | 'page.restored' | 'resume_entry.deleted' | 'contact_method.deleted' | 'profile_image.deleted' | 'landmark.deleted' | 'quiz_question.deleted' | 'quiz.imported' | 'legal_page.published';
 
 export type AuditOutcome = 'succeeded' | 'failed';
 
@@ -1857,6 +1902,99 @@ export type PreviewToken = {
      */
     url: string;
     expiresAt: string;
+};
+
+export type QuizQuestion = {
+    id: string;
+    kind: 'normal' | 'obligatory';
+    /**
+     * The right answer; `all` for an `obligatory` question
+     */
+    correct: 'a' | 'b' | 'c' | 'd' | 'all';
+    question: {
+        de: string;
+        en: string;
+    };
+    /**
+     * Four, A to D
+     */
+    answers: Array<{
+        de: string;
+        en: string;
+    }>;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type QuizQuestionPage = {
+    /**
+     * Newest first
+     */
+    questions: Array<QuizQuestion>;
+    /**
+     * `before` for the next page; null at the end
+     */
+    next: string | null;
+    /**
+     * Questions that match, on all pages
+     */
+    found: number;
+    /**
+     * Questions there are, whatever was searched for
+     */
+    total: number;
+};
+
+export type QuizImportPreview = {
+    rows: Array<{
+        /**
+         * As a spreadsheet counts, the head is 1; in JSON the place in the list
+         */
+        line: number;
+        /**
+         * As in the file, like the other texts
+         */
+        kind: string;
+        correct: string;
+        question: {
+            de: string;
+            en: string;
+        };
+        /**
+         * Why the row cannot be taken over; empty if it can
+         */
+        problems: Array<{
+            column: 'kind' | 'correct' | 'question_de' | 'question_en' | 'a_de' | 'a_en' | 'b_de' | 'b_en' | 'c_de' | 'c_en' | 'd_de' | 'd_en' | null;
+            reason: 'required' | 'too_long' | 'invalid' | 'mismatch' | 'extra_cells';
+        }>;
+        /**
+         * The question stands further up in the file, or exists already
+         */
+        duplicate: 'file' | 'existing' | null;
+    }>;
+    /**
+     * How many questions an import takes over, per mode
+     */
+    importable: {
+        add: number;
+        replace: number;
+    };
+    /**
+     * How many questions `replace` deletes
+     */
+    existing: number;
+};
+
+export type QuizImport = {
+    imported: number;
+    deleted: number;
+};
+
+export type QuizExport = {
+    /**
+     * The file's text; a CSV begins with a BOM
+     */
+    content: string;
 };
 
 export type SetupState = {
@@ -6306,6 +6444,567 @@ export type DeleteProfileImageResponses = {
 };
 
 export type DeleteProfileImageResponse = DeleteProfileImageResponses[keyof DeleteProfileImageResponses];
+
+export type ListQuizQuestionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of the question or an answer, in either language
+         */
+        search?: string;
+        kind?: 'normal' | 'obligatory';
+        /**
+         * Only questions older than this one; `next` of the previous page
+         */
+        before?: string;
+        limit?: number;
+    };
+    url: '/internal/v1/quiz/questions';
+};
+
+export type ListQuizQuestionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ListQuizQuestionsError = ListQuizQuestionsErrors[keyof ListQuizQuestionsErrors];
+
+export type ListQuizQuestionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizQuestionPage;
+    };
+};
+
+export type ListQuizQuestionsResponse = ListQuizQuestionsResponses[keyof ListQuizQuestionsResponses];
+
+export type CreateQuizQuestionData = {
+    body: QuizQuestionFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/quiz/questions';
+};
+
+export type CreateQuizQuestionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'quiz_question_duplicate';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type CreateQuizQuestionError = CreateQuizQuestionErrors[keyof CreateQuizQuestionErrors];
+
+export type CreateQuizQuestionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizQuestion;
+    };
+};
+
+export type CreateQuizQuestionResponse = CreateQuizQuestionResponses[keyof CreateQuizQuestionResponses];
+
+export type DeleteQuizQuestionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/quiz/questions/{id}';
+};
+
+export type DeleteQuizQuestionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'quiz_question_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type DeleteQuizQuestionError = DeleteQuizQuestionErrors[keyof DeleteQuizQuestionErrors];
+
+export type DeleteQuizQuestionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: null;
+    };
+};
+
+export type DeleteQuizQuestionResponse = DeleteQuizQuestionResponses[keyof DeleteQuizQuestionResponses];
+
+export type GetQuizQuestionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/quiz/questions/{id}';
+};
+
+export type GetQuizQuestionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'quiz_question_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetQuizQuestionError = GetQuizQuestionErrors[keyof GetQuizQuestionErrors];
+
+export type GetQuizQuestionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizQuestion;
+    };
+};
+
+export type GetQuizQuestionResponse = GetQuizQuestionResponses[keyof GetQuizQuestionResponses];
+
+export type UpdateQuizQuestionData = {
+    body: QuizQuestionFieldsInput;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/internal/v1/quiz/questions/{id}';
+};
+
+export type UpdateQuizQuestionErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    404: {
+        ok: false;
+        message: 'quiz_question_not_found';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'quiz_question_duplicate';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type UpdateQuizQuestionError = UpdateQuizQuestionErrors[keyof UpdateQuizQuestionErrors];
+
+export type UpdateQuizQuestionResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizQuestion;
+    };
+};
+
+export type UpdateQuizQuestionResponse = UpdateQuizQuestionResponses[keyof UpdateQuizQuestionResponses];
+
+export type PreviewQuizImportData = {
+    body: QuizImportPreviewFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/quiz/import/preview';
+};
+
+export type PreviewQuizImportErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    413: {
+        ok: false;
+        message: 'payload_too_large';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'quiz_import_unreadable' | 'quiz_import_empty' | 'quiz_import_too_many';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type PreviewQuizImportError = PreviewQuizImportErrors[keyof PreviewQuizImportErrors];
+
+export type PreviewQuizImportResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizImportPreview;
+    };
+};
+
+export type PreviewQuizImportResponse = PreviewQuizImportResponses[keyof PreviewQuizImportResponses];
+
+export type ImportQuizQuestionsData = {
+    body: QuizImportFieldsInput;
+    path?: never;
+    query?: never;
+    url: '/internal/v1/quiz/import';
+};
+
+export type ImportQuizQuestionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    403: {
+        ok: false;
+        message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    413: {
+        ok: false;
+        message: 'payload_too_large';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    422: {
+        ok: false;
+        message: 'quiz_import_unreadable' | 'quiz_import_empty' | 'quiz_import_too_many';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ImportQuizQuestionsError = ImportQuizQuestionsErrors[keyof ImportQuizQuestionsErrors];
+
+export type ImportQuizQuestionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizImport;
+    };
+};
+
+export type ImportQuizQuestionsResponse = ImportQuizQuestionsResponses[keyof ImportQuizQuestionsResponses];
+
+export type ExportQuizQuestionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        format: 'csv' | 'json';
+    };
+    url: '/internal/v1/quiz/export';
+};
+
+export type ExportQuizQuestionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'unauthorized';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type ExportQuizQuestionsError = ExportQuizQuestionsErrors[keyof ExportQuizQuestionsErrors];
+
+export type ExportQuizQuestionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: QuizExport;
+    };
+};
+
+export type ExportQuizQuestionsResponse = ExportQuizQuestionsResponses[keyof ExportQuizQuestionsResponses];
 
 export type ListResumeEntriesData = {
     body?: never;

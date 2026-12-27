@@ -15,6 +15,7 @@ import { navigationInternalRoutes } from "../modules/navigation/routes.internal.
 import { pagesInternalRoutes } from "../modules/pages/routes.internal.ts";
 import { previewInternalRoutes } from "../modules/preview/routes.internal.ts";
 import { profileImagesInternalRoutes } from "../modules/profile-images/routes.internal.ts";
+import { quizInternalRoutes } from "../modules/quiz/routes.internal.ts";
 import { resumeInternalRoutes } from "../modules/resume/routes.internal.ts";
 import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
@@ -51,6 +52,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
         name: "Profile images",
         description: "Pictures the contact page and the sidebar pick one of",
       },
+      { name: "Quiz", description: "The questions of the quiz, with import and export" },
       { name: "Resume", description: "Education, profession and hobbies on the timelines" },
       { name: "Setup", description: "The first setup of a fresh installation" },
       { name: "System", description: "Version, commit and service status" },
@@ -76,6 +78,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
       await v1.register(pagesInternalRoutes);
       await v1.register(previewInternalRoutes);
       await v1.register(profileImagesInternalRoutes);
+      await v1.register(quizInternalRoutes);
       await v1.register(resumeInternalRoutes);
       await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);

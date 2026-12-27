@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddProfileImageData, AddProfileImageErrors, AddProfileImageResponses, CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateContactMethodData, CreateContactMethodErrors, CreateContactMethodResponses, CreateLandmarkData, CreateLandmarkErrors, CreateLandmarkResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateResumeEntryData, CreateResumeEntryErrors, CreateResumeEntryResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeleteContactMethodData, DeleteContactMethodErrors, DeleteContactMethodResponses, DeleteLandmarkData, DeleteLandmarkErrors, DeleteLandmarkResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteProfileImageData, DeleteProfileImageErrors, DeleteProfileImageResponses, DeleteResumeEntryData, DeleteResumeEntryErrors, DeleteResumeEntryResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, DiscardLegalPageDraftData, DiscardLegalPageDraftErrors, DiscardLegalPageDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetLegalPageVersionData, GetLegalPageVersionErrors, GetLegalPageVersionResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListContactMethodsData, ListContactMethodsErrors, ListContactMethodsResponses, ListLandmarksData, ListLandmarksErrors, ListLandmarksResponses, ListLegalPagesData, ListLegalPagesErrors, ListLegalPagesResponses, ListLegalPageVersionsData, ListLegalPageVersionsErrors, ListLegalPageVersionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListProfileImagesData, ListProfileImagesErrors, ListProfileImagesResponses, ListResumeEntriesData, ListResumeEntriesErrors, ListResumeEntriesResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListUploadsData, ListUploadsErrors, ListUploadsResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PublishLegalPageData, PublishLegalPageErrors, PublishLegalPageResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreLegalPageVersionData, RestoreLegalPageVersionErrors, RestoreLegalPageVersionResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SaveLegalPageDraftData, SaveLegalPageDraftErrors, SaveLegalPageDraftResponses, SearchIconsData, SearchIconsErrors, SearchIconsResponses, SearchLocationsData, SearchLocationsErrors, SearchLocationsResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetContactMethodOrderData, SetContactMethodOrderErrors, SetContactMethodOrderResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateContactMethodData, UpdateContactMethodErrors, UpdateContactMethodResponses, UpdateLandmarkData, UpdateLandmarkErrors, UpdateLandmarkResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateResumeEntryData, UpdateResumeEntryErrors, UpdateResumeEntryResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
+import type { AddProfileImageData, AddProfileImageErrors, AddProfileImageResponses, CheckSetupCodeData, CheckSetupCodeErrors, CheckSetupCodeResponses, CompleteUploadData, CompleteUploadErrors, CompleteUploadResponses, ConfirmEmailData, ConfirmEmailErrors, ConfirmEmailResponses, CreateApiKeyData, CreateApiKeyErrors, CreateApiKeyResponses, CreateCollectionData, CreateCollectionErrors, CreateCollectionResponses, CreateContactMethodData, CreateContactMethodErrors, CreateContactMethodResponses, CreateLandmarkData, CreateLandmarkErrors, CreateLandmarkResponses, CreatePreviewTokenData, CreatePreviewTokenErrors, CreatePreviewTokenResponses, CreateQuizQuestionData, CreateQuizQuestionErrors, CreateQuizQuestionResponses, CreateResumeEntryData, CreateResumeEntryErrors, CreateResumeEntryResponses, CreateSubpageData, CreateSubpageErrors, CreateSubpageResponses, CreateTemplateData, CreateTemplateErrors, CreateTemplateResponses, CreateUploadData, CreateUploadErrors, CreateUploadResponses, DeleteCollectionData, DeleteCollectionErrors, DeleteCollectionResponses, DeleteContactMethodData, DeleteContactMethodErrors, DeleteContactMethodResponses, DeleteLandmarkData, DeleteLandmarkErrors, DeleteLandmarkResponses, DeletePageData, DeletePageErrors, DeletePageResponses, DeleteProfileImageData, DeleteProfileImageErrors, DeleteProfileImageResponses, DeleteQuizQuestionData, DeleteQuizQuestionErrors, DeleteQuizQuestionResponses, DeleteResumeEntryData, DeleteResumeEntryErrors, DeleteResumeEntryResponses, DeleteTemplateData, DeleteTemplateErrors, DeleteTemplateResponses, DiscardDraftData, DiscardDraftErrors, DiscardDraftResponses, DiscardLegalPageDraftData, DiscardLegalPageDraftErrors, DiscardLegalPageDraftResponses, EndMySessionData, EndMySessionErrors, EndMySessionResponses, EndOtherSessionsData, EndOtherSessionsErrors, EndOtherSessionsResponses, ExportQuizQuestionsData, ExportQuizQuestionsErrors, ExportQuizQuestionsResponses, GetCollectionData, GetCollectionErrors, GetCollectionResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetLegalPageVersionData, GetLegalPageVersionErrors, GetLegalPageVersionResponses, GetMeData, GetMeErrors, GetMeResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetPageData, GetPageErrors, GetPageResponses, GetQuizQuestionData, GetQuizQuestionErrors, GetQuizQuestionResponses, GetSetupStateData, GetSetupStateErrors, GetSetupStateResponses, GetSignInMethodsData, GetSignInMethodsErrors, GetSignInMethodsResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetUploadData, GetUploadErrors, GetUploadResponses, GetVersionData, GetVersionErrors, GetVersionResponses, ImportQuizQuestionsData, ImportQuizQuestionsErrors, ImportQuizQuestionsResponses, ListApiKeysData, ListApiKeysErrors, ListApiKeysResponses, ListAuditEventsData, ListAuditEventsErrors, ListAuditEventsResponses, ListCollectionsData, ListCollectionsErrors, ListCollectionsResponses, ListContactMethodsData, ListContactMethodsErrors, ListContactMethodsResponses, ListLandmarksData, ListLandmarksErrors, ListLandmarksResponses, ListLegalPagesData, ListLegalPagesErrors, ListLegalPagesResponses, ListLegalPageVersionsData, ListLegalPageVersionsErrors, ListLegalPageVersionsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListProfileImagesData, ListProfileImagesErrors, ListProfileImagesResponses, ListQuizQuestionsData, ListQuizQuestionsErrors, ListQuizQuestionsResponses, ListResumeEntriesData, ListResumeEntriesErrors, ListResumeEntriesResponses, ListSubpagesData, ListSubpagesErrors, ListSubpagesResponses, ListTemplatesData, ListTemplatesErrors, ListTemplatesResponses, ListUploadsData, ListUploadsErrors, ListUploadsResponses, ListVersionsData, ListVersionsErrors, ListVersionsResponses, PreviewQuizImportData, PreviewQuizImportErrors, PreviewQuizImportResponses, PublishLegalPageData, PublishLegalPageErrors, PublishLegalPageResponses, PublishPageData, PublishPageErrors, PublishPageResponses, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugErrors, RemoveCollectionPreviousSlugResponses, RemovePagePreviousSlugData, RemovePagePreviousSlugErrors, RemovePagePreviousSlugResponses, RestoreLegalPageVersionData, RestoreLegalPageVersionErrors, RestoreLegalPageVersionResponses, RestoreVersionData, RestoreVersionErrors, RestoreVersionResponses, RevokeApiKeyData, RevokeApiKeyErrors, RevokeApiKeyResponses, RunSetupData, RunSetupErrors, RunSetupResponses, SaveDraftData, SaveDraftErrors, SaveDraftResponses, SaveLegalPageDraftData, SaveLegalPageDraftErrors, SaveLegalPageDraftResponses, SearchIconsData, SearchIconsErrors, SearchIconsResponses, SearchLocationsData, SearchLocationsErrors, SearchLocationsResponses, SetCollectionListSettingsData, SetCollectionListSettingsErrors, SetCollectionListSettingsResponses, SetCollectionPropertiesData, SetCollectionPropertiesErrors, SetCollectionPropertiesResponses, SetContactMethodOrderData, SetContactMethodOrderErrors, SetContactMethodOrderResponses, SetDevImageData, SetDevImageErrors, SetDevImageResponses, SetNavigationData, SetNavigationErrors, SetNavigationResponses, SetSubpageOrderData, SetSubpageOrderErrors, SetSubpageOrderResponses, UnpublishPageData, UnpublishPageErrors, UnpublishPageResponses, UpdateCollectionData, UpdateCollectionErrors, UpdateCollectionResponses, UpdateContactMethodData, UpdateContactMethodErrors, UpdateContactMethodResponses, UpdateLandmarkData, UpdateLandmarkErrors, UpdateLandmarkResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateQuizQuestionData, UpdateQuizQuestionErrors, UpdateQuizQuestionResponses, UpdateResumeEntryData, UpdateResumeEntryErrors, UpdateResumeEntryResponses, UpdateTemplateData, UpdateTemplateErrors, UpdateTemplateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -534,6 +534,74 @@ export const addProfileImage = <ThrowOnError extends boolean = false>(options: O
  * Delete a profile image; its files go after 7 days
  */
 export const deleteProfileImage = <ThrowOnError extends boolean = false>(options: Options<DeleteProfileImageData, ThrowOnError>): RequestResult<DeleteProfileImageResponses, DeleteProfileImageErrors, ThrowOnError> => (options.client ?? client).delete<DeleteProfileImageResponses, DeleteProfileImageErrors, ThrowOnError>({ url: '/internal/v1/profile-images/{id}', ...options });
+
+/**
+ * The questions of the quiz, newest first, one page at a time
+ */
+export const listQuizQuestions = <ThrowOnError extends boolean = false>(options?: Options<ListQuizQuestionsData, ThrowOnError>): RequestResult<ListQuizQuestionsResponses, ListQuizQuestionsErrors, ThrowOnError> => (options?.client ?? client).get<ListQuizQuestionsResponses, ListQuizQuestionsErrors, ThrowOnError>({ url: '/internal/v1/quiz/questions', ...options });
+
+/**
+ * Add a question; the quiz asks it at once
+ */
+export const createQuizQuestion = <ThrowOnError extends boolean = false>(options: Options<CreateQuizQuestionData, ThrowOnError>): RequestResult<CreateQuizQuestionResponses, CreateQuizQuestionErrors, ThrowOnError> => (options.client ?? client).post<CreateQuizQuestionResponses, CreateQuizQuestionErrors, ThrowOnError>({
+    url: '/internal/v1/quiz/questions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete a question
+ */
+export const deleteQuizQuestion = <ThrowOnError extends boolean = false>(options: Options<DeleteQuizQuestionData, ThrowOnError>): RequestResult<DeleteQuizQuestionResponses, DeleteQuizQuestionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteQuizQuestionResponses, DeleteQuizQuestionErrors, ThrowOnError>({ url: '/internal/v1/quiz/questions/{id}', ...options });
+
+/**
+ * One question
+ */
+export const getQuizQuestion = <ThrowOnError extends boolean = false>(options: Options<GetQuizQuestionData, ThrowOnError>): RequestResult<GetQuizQuestionResponses, GetQuizQuestionErrors, ThrowOnError> => (options.client ?? client).get<GetQuizQuestionResponses, GetQuizQuestionErrors, ThrowOnError>({ url: '/internal/v1/quiz/questions/{id}', ...options });
+
+/**
+ * Replace a question; the quiz asks it at once
+ */
+export const updateQuizQuestion = <ThrowOnError extends boolean = false>(options: Options<UpdateQuizQuestionData, ThrowOnError>): RequestResult<UpdateQuizQuestionResponses, UpdateQuizQuestionErrors, ThrowOnError> => (options.client ?? client).put<UpdateQuizQuestionResponses, UpdateQuizQuestionErrors, ThrowOnError>({
+    url: '/internal/v1/quiz/questions/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Check every row of a file; nothing is saved
+ */
+export const previewQuizImport = <ThrowOnError extends boolean = false>(options: Options<PreviewQuizImportData, ThrowOnError>): RequestResult<PreviewQuizImportResponses, PreviewQuizImportErrors, ThrowOnError> => (options.client ?? client).post<PreviewQuizImportResponses, PreviewQuizImportErrors, ThrowOnError>({
+    url: '/internal/v1/quiz/import/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take over the valid rows of a file, all or none
+ */
+export const importQuizQuestions = <ThrowOnError extends boolean = false>(options: Options<ImportQuizQuestionsData, ThrowOnError>): RequestResult<ImportQuizQuestionsResponses, ImportQuizQuestionsErrors, ThrowOnError> => (options.client ?? client).post<ImportQuizQuestionsResponses, ImportQuizQuestionsErrors, ThrowOnError>({
+    url: '/internal/v1/quiz/import',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Every question as a file that an import reads again
+ */
+export const exportQuizQuestions = <ThrowOnError extends boolean = false>(options: Options<ExportQuizQuestionsData, ThrowOnError>): RequestResult<ExportQuizQuestionsResponses, ExportQuizQuestionsErrors, ThrowOnError> => (options.client ?? client).get<ExportQuizQuestionsResponses, ExportQuizQuestionsErrors, ThrowOnError>({ url: '/internal/v1/quiz/export', ...options });
 
 /**
  * Every resume entry, newest first
