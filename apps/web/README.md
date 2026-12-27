@@ -18,15 +18,19 @@ Der Inhalt einer Seite steht in `src/views/`, je Sprache gibt es unter `src/page
 
 ## Konfiguration
 
-| Variable      | Inhalt                                                   |
-| ------------- | -------------------------------------------------------- |
-| `API_URL`     | Das API, nur vom Server der Website aufgerufen           |
-| `WEBSITE_URL` | Eigene Adresse der Website, für Canonical und `hreflang` |
+| Variable               | Inhalt                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `API_URL`              | Das API, nur vom Server der Website aufgerufen                                       |
+| `WEBSITE_URL`          | Eigene Adresse der Website, für Canonical und `hreflang`                             |
+| `API_KEY`              | Key der Website für das Public-API                                                   |
+| `WEBSITE_PURGE_SECRET` | Prüft den Aufruf, der den Cache leert; dasselbe wie beim API                         |
+| `BIRTH_DATE`           | Geburtstag als `2000-12-31`, für das Alter auf Home. Persönlich, deshalb nie im Repo |
 
-`src/config/environment.ts` enthält die Liste der Variablen und ihre Prüfung. `dev` liest `environments/.env.development` (Vorlage: `.env.example`), der gebaute Server seine Prozess-Umgebung. Fehlt ein Wert oder ist er keine http(s)-URL, startet keiner von beiden; ohne diese Prüfung würde Astro starten und jede Seite mit 500 beantworten.
+`src/config/environment.ts` enthält die Liste der Variablen und ihre Prüfung. `dev` liest `environments/.env.development` (Vorlage: `.env.example`), der gebaute Server seine Prozess-Umgebung. Fehlt ein Wert oder ist er ungültig, startet keiner von beiden; ohne diese Prüfung würde Astro starten und jede Seite mit 500 beantworten.
 
 ```sh
-API_URL=http://127.0.0.1:4110 WEBSITE_URL=http://127.0.0.1:4310 pnpm --filter web start
+API_URL=http://127.0.0.1:4110 WEBSITE_URL=http://127.0.0.1:4310 BIRTH_DATE=2000-01-01 \
+  API_KEY=… WEBSITE_PURGE_SECRET=… pnpm --filter web start
 ```
 
 Im Schema steht `access: "secret"`, weil Astro Werte mit `"public"` beim Build fest hineinschreibt. `build` belegt, dass das nicht passiert: `scripts/build.ts` baut mit eindeutigen Testwerten und scheitert, wenn einer davon in `dist` oder ein Variablenname in `dist/client` auftaucht.
@@ -42,6 +46,16 @@ const { version } = await dataOf(getStatus({ throwOnError: true }));
 ```
 
 `dataOf` packt den Envelope aus. Jeder Fehler ist ein `PublicApiError` mit `code`, `status` und `requestId`; antwortet das API nicht innerhalb von 5 Sekunden, lautet der Code `network_error`.
+
+## Module
+
+`resolve` sagt nur, dass ein Pfad zu einem Modul gehört; seinen Inhalt holt `src/lib/api/modules.ts` durch denselben Cache. Welche Module die Website zeigt, steht in `MODULE_VIEWS` (`src/lib/modules.ts`); jedes andere ist ein 404 und fehlt in Sitemap und Footer.
+
+- **Home:** Das Alter kommt bei jedem Aufruf aus `BIRTH_DATE`, in Berliner Zeit (`src/lib/age.ts`).
+- **Lebenslauf:** Im HTML steht die Liste aller Stationen. Auf dem Bildschirm und mit JavaScript macht die Tailwind-Variante `axes` (`global.css`) daraus zwei Achsen; `src/scripts/resume.ts` wählt eine Station aus. Beginn, Länge und Spur jedes Balkens rechnet `src/lib/resume.ts` auf dem Server aus.
+- **Kontakt:** Der Server wählt bei jedem Aufruf eins der Profilbilder. Nur `https:`-Links tragen `rel="me"` und stehen als `sameAs` im JSON-LD.
+
+Beim Drucken fallen auf jeder Seite Navigation und Footer weg, und der Inhalt ist so lang, wie er ist.
 
 ## Besondere Seiten
 

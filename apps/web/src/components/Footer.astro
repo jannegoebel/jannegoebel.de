@@ -35,7 +35,7 @@ const legal = footerModules(navigation).map((key) => ({
 }));
 ---
 
-<footer class="flex w-full flex-wrap items-center justify-between gap-1 px-4 py-1 md:justify-end md:gap-4 md:px-8 md:py-2">
+<footer class="flex w-full flex-wrap items-center justify-between gap-1 px-4 py-1 md:justify-end md:gap-4 md:px-8 md:py-2 print:hidden">
   <!-- Shows the current language and leads to the same page in the other one; without a counterpart, home. -->
   <a href={counterpart} hreflang={other} class={BUTTON}>
     <Flag class="h-auto w-4 shrink-0" />

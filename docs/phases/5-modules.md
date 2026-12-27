@@ -299,6 +299,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **W1 – Home, Lebenslauf, Kontakt**
 - Tests: Alter am Tag vor, am und nach dem Geburtstag; `sameAs`; Lebenslauf ohne JavaScript
+- Umgesetzt. Dabei entschieden:
+  - `BIRTH_DATE` ist Pflicht: Ohne einen gültigen Tag startet die Website nicht. In `.env.example` steht ein erfundener. Wer am 29. Februar geboren ist, wird in anderen Jahren am 1. März älter
+  - Der versteckte Link zum Quiz erscheint, sobald `quiz` in `MODULE_VIEWS` steht (**W4**); bis dahin führte er auf die 404-Seite
+  - Der Lebenslauf steht einmal im HTML, als Liste. Die Achsen macht CSS daraus, nur auf dem Bildschirm und nur mit JavaScript (Variante `axes`); ohne JavaScript und beim Drucken bleibt die Liste
+  - Der letzte Monat einer Station zählt ganz, beide Achsen haben denselben Maßstab. Kurze Balken behalten in ihrer Spur den Platz, mit dem sie gezeichnet werden (mindestens 1.5rem); wie viel das von der Achse ist, hängt vom Bildschirm ab, deshalb gibt es die Spuren je Layout (Telefon, ab `md`, ab `xl`)
+  - Auf dem iPhone wird eine Achse mit mehr als zwei Spuren breiter als im Design, damit jeder Balken 24 px breit bleibt. Reicht die Höhe nicht, etwa im Querformat, scrollt die Seite
+  - Links zu Organisationen und Profilen öffnen einen neuen Tab, wie alle Links auf andere Websites
+  - `sameAs` steht auf der Kontaktseite (`ContactPage`), an derselben Person wie auf Home
+  - Ohne Stationen oder ohne Kontaktmethoden und Bilder steht dort „Hier ist noch nichts.“
 
 **W2 – Rechtstexte auf der Website**
 - Dazu der Entwurf der Texte, außerhalb des Repos

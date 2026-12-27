@@ -1,0 +1,59 @@
+---
+import { Image } from "@jg/blocks/image";
+import type { Locale } from "../../i18n/routes.ts";
+import { textsFor } from "../../i18n/texts.ts";
+import { periodOf, type Station } from "../../lib/resume.ts";
+
+// A station (design system: PageResume, PageResumeList): logo, period, title, organization, tags.
+// Without a title the organization stands alone, without a logo the text moves to its place.
+interface Props {
+  station: Station;
+  locale: Locale;
+  /** Shows from the start; the others load their logo once they are selected. */
+  selected: boolean;
+}
+
+const { station, locale, selected } = Astro.props;
+const { organization, title, tags } = station;
+const t = textsFor(locale);
+// A logo is fitted, so a color behind it would show beside it.
+const logo = station.logo && { ...station.logo, color: null };
+const NAME = title ? "p" : "h3";
+---
+
+<div class="flex items-start gap-4 axes:max-w-full axes:flex-col axes:items-center axes:gap-2 axes:sm:flex-row axes:md:gap-4">
+  {logo && (
+    <Image
+      image={logo}
+      alt=""
+      sizes="(min-width: 2560px) 16.25rem, (min-width: 48rem) 13rem, 7rem"
+      priority={selected}
+      className="size-20 shrink-0 object-contain axes:size-28 axes:md:size-52"
+    />
+  )}
+  <div class="flex min-w-0 flex-col justify-center">
+    <p class="text-sm/5 font-medium axes:md:text-base/6">{periodOf(station, t.resume.today)}</p>
+    {title && (
+      <h3 class="text-lg/7 font-bold wrap-anywhere text-accent-ink axes:md:text-2xl/8">
+        {title[locale]}
+      </h3>
+    )}
+    <NAME class="line-clamp-2 text-base/6 font-bold wrap-anywhere axes:text-xl/7 axes:md:text-3xl/9">
+      {organization.url ? (
+        <a href={organization.url} target="_blank" rel="noopener noreferrer">
+          @{organization.name}
+          <span class="sr-only"> ({t.newTab})</span>
+        </a>
+      ) : (
+        `@${organization.name}`
+      )}
+    </NAME>
+    {tags.length > 0 && (
+      <ul class="flex flex-wrap gap-x-2 axes:max-sm:hidden">
+        {tags.map((tag) => (
+          <li class="text-xs/4 font-light opacity-75 axes:md:text-sm/5">#{tag}</li>
+        ))}
+      </ul>
+    )}
+  </div>
+</div>

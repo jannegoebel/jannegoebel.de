@@ -85,10 +85,11 @@ const meta = links
     </script>
   </head>
   <body>
-    <!-- App shell: exactly as high as the viewport; only the content scrolls. -->
+    <!-- App shell: exactly as high as the viewport; only the content scrolls. On paper only the
+      content, as long as it is. -->
     <div
       class:list={[
-        "grid h-dvh w-full overflow-hidden",
+        "grid h-dvh w-full overflow-hidden print:block print:h-auto print:overflow-visible",
         preview
           ? "grid-rows-[auto_auto_minmax(0,1fr)_auto]"
           : "grid-rows-[auto_minmax(0,1fr)_auto]",
@@ -97,7 +98,7 @@ const meta = links
       {preview && <DraftBanner locale={locale} expiresAt={preview.expiresAt} />}
       <Navigation locale={locale} navigation={navigation} />
       {/* `relative`: text for screen readers inside must not make the document scroll. */}
-      <main class="relative size-full overflow-x-hidden overflow-y-auto p-4 md:p-8">
+      <main class="relative size-full overflow-x-hidden overflow-y-auto p-4 md:p-8 print:h-auto print:overflow-visible print:p-0">
         <slot />
       </main>
       <Footer locale={locale} alternates={alternates} navigation={navigation} />

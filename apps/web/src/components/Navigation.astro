@@ -23,7 +23,7 @@ const atHome = (Astro.url.pathname.replace(/\/+$/, "") || "/") === home;
   placed against the viewport, it widens the page on a phone. -->
 <header
   data-scroll-x
-  class="relative flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:justify-end md:gap-8 md:px-8 md:py-4"
+  class="relative flex max-w-full snap-x snap-proximity items-center justify-between gap-1 overflow-x-auto px-4 py-2 scrollbar-none md:justify-end md:gap-8 md:px-8 md:py-4 print:hidden"
 >
   <nav aria-label={t.label} class="contents">
     {navigation.entries.map((entry) => (

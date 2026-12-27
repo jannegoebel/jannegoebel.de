@@ -1,0 +1,79 @@
+---
+import { Image } from "@jg/blocks/image";
+import { MODULES } from "@jg/content";
+import { WEBSITE_URL } from "astro:env/server";
+import ContactIcon from "../components/ContactIcon.astro";
+import Empty from "../components/Empty.astro";
+import { moduleAlternates } from "../i18n/routes.ts";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { ModulePage } from "../lib/api/modules.ts";
+import { anyOf, isProfile, profileUrls } from "../lib/contact.ts";
+import { absolute, contactJsonLd } from "../lib/seo.ts";
+
+// Contact (design system: PageContact, ContactLinks): one of the profile images, another with every
+// call, above the contact methods as large icons. Without an image the icons stand alone.
+interface Props {
+  page: Extract<ModulePage, { module: "contact" }>;
+}
+
+const { language, alternates, navigation, preview, contact, images } = Astro.props.page;
+const texts = textsFor(language);
+const t = texts.contact;
+const title = MODULES.contact.label[language];
+const image = anyOf(images);
+const jsonLd = contactJsonLd({
+  title,
+  url: absolute(alternates[language], WEBSITE_URL),
+  home: absolute(moduleAlternates("home")[language], WEBSITE_URL),
+  locale: language,
+  profiles: profileUrls(contact.methods),
+});
+---
+
+<Layout
+  title={title}
+  alternates={alternates}
+  navigation={navigation}
+  preview={preview}
+  description={t.description}
+  jsonLd={jsonLd}
+>
+  <div class="grid min-h-full place-items-center">
+    <h1 class="sr-only">{title}</h1>
+    {image || contact.methods.length > 0 ? (
+      <div class="grid place-items-center gap-y-8">
+        {image && (
+          <Image
+            image={image}
+            alt={t.portrait}
+            sizes="(min-width: 2560px) 18.75rem, (min-width: 48rem) 15rem, 10rem"
+            priority
+            className="size-40 rounded-full border-2 border-foreground object-cover md:size-60"
+          />
+        )}
+        <ul class="flex max-w-[27rem] flex-wrap justify-center gap-4">
+          {contact.methods.map(({ label, url, icon }) => {
+            const profile = isProfile(url);
+            const name = label[language];
+            return (
+              <li>
+                <a
+                  href={url}
+                  title={name}
+                  aria-label={profile ? `${name} (${texts.newTab})` : name}
+                  class="block size-14 hover:text-accent md:size-20"
+                  {...(profile && { target: "_blank", rel: "me noopener noreferrer" })}
+                >
+                  <ContactIcon icon={icon} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ) : (
+      <Empty text={texts.empty} />
+    )}
+  </div>
+</Layout>

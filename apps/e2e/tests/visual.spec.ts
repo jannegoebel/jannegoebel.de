@@ -12,6 +12,16 @@ import { forEachTheme } from "../src/themes.ts";
 const PAGES = [
   { name: "website-home-de", url: `${WEBSITE_URL}/`, ready: "Softwareentwickler." },
   { name: "website-home-en", url: `${WEBSITE_URL}/en`, ready: "Software developer." },
+  {
+    name: "website-resume-empty-de",
+    url: `${WEBSITE_URL}/lebenslauf`,
+    ready: "Hier ist noch nichts.",
+  },
+  {
+    name: "website-contact-empty-en",
+    url: `${WEBSITE_URL}/en/contact`,
+    ready: "Nothing here yet.",
+  },
   { name: "website-404-de", url: `${WEBSITE_URL}/gibt-es-nicht`, ready: "Seite nicht gefunden" },
   { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
   { name: "website-dev-image", url: `${WEBSITE_URL}/dev/image`, ready: "Image" },

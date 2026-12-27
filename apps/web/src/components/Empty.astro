@@ -1,0 +1,11 @@
+---
+// A sentence where a list would be; the slot takes a way out, such as a link.
+interface Props {
+  text: string;
+}
+---
+
+<div class="flex w-full max-w-[80ch] flex-col items-center gap-2 bg-tile px-4 py-8 text-center">
+  <p class="text-sm/6">{Astro.props.text}</p>
+  <slot />
+</div>

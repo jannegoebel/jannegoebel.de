@@ -1,4 +1,5 @@
 ---
+import Empty from "../components/Empty.astro";
 import OverviewFilter from "../components/collections/OverviewFilter.astro";
 import OverviewStrips from "../components/collections/OverviewStrips.astro";
 import OverviewTiles from "../components/collections/OverviewTiles.astro";
@@ -18,7 +19,7 @@ interface Props {
 
 const { resolved } = Astro.props;
 const { collection, filter, subpages, language } = resolved;
-const t = textsFor(language).overview;
+const { overview: t, empty } = textsFor(language);
 // The filter row from two options on; an option without subpages still shows its empty state.
 const showFilter = filter !== null && filter.options.length > 1;
 const option = filter?.options.find(({ id }) => id === filter.active);
@@ -44,16 +45,15 @@ const title = option ? `${collection.label}: ${option.label}` : collection.label
         <OverviewStrips cards={subpages} locale={language} label={collection.label} />
       </>
     ) : (
-      <div class="flex w-full max-w-[80ch] flex-col items-center gap-2 bg-tile px-4 py-8 text-center">
-        <p class="text-sm/6">
-          {filter?.active ? fill(t.emptyFiltered, { collection: collection.label }) : t.empty}
-        </p>
+      <Empty
+        text={filter?.active ? fill(t.emptyFiltered, { collection: collection.label }) : empty}
+      >
         {filter?.active && (
           <a href={filterHref(collection.path, null)} class={BUTTON}>
             <span class={LABEL_SM}>{t.showAll}</span>
           </a>
         )}
-      </div>
+      </Empty>
     )}
   </div>
 </Layout>

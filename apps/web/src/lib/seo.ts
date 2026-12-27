@@ -127,6 +127,39 @@ export function homeJsonLd({
   ];
 }
 
+/** Contact: the page and the person it is about, with their profiles elsewhere (`sameAs`). */
+export function contactJsonLd({
+  title,
+  url,
+  home,
+  locale,
+  profiles,
+}: {
+  title: string;
+  url: string;
+  /** The home page in the page's language, absolute; it describes the same person. */
+  home: string;
+  locale: Locale;
+  profiles: string[];
+}) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ContactPage",
+      name: title,
+      url,
+      inLanguage: locale,
+      mainEntity: {
+        "@type": "Person",
+        "@id": `${home}#person`,
+        name: PERSON,
+        url: home,
+        ...(profiles.length > 0 && { sameAs: profiles }),
+      },
+    },
+  ];
+}
+
 /** A subpage: the work (`CreativeWork`) and its place on the website (`BreadcrumbList`). */
 export function subpageJsonLd({
   seo,

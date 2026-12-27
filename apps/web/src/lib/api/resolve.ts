@@ -2,12 +2,17 @@
 import { withViews } from "../modules.ts";
 import { pagePath, resolveKey } from "../pages.ts";
 import { apiCache, dataOf, PublicApiError, type PublicResolved, resolvePath } from "./client.ts";
+import { type ModulePage, withContent } from "./modules.ts";
 
 /**
- * Besides the API's answers: `unavailable` when it is down and nothing older stands in (503),
+ * The API's answers, a module with its content. Besides them `unavailable` when it is down and nothing older stands in (503),
  * `refused` when it rejected the path (404, with the navigation asked for on its own).
  */
-export type Resolved = PublicResolved | { kind: "unavailable" } | { kind: "refused" };
+export type Resolved =
+  | Exclude<PublicResolved, { kind: "module" }>
+  | ModulePage
+  | { kind: "unavailable" }
+  | { kind: "refused" };
 
 /**
  * Asks the API what `url` is: a page, a redirect or nothing. With a preview token it shows the
@@ -27,12 +32,12 @@ export async function resolveUrl(
       const resolved = await dataOf(
         resolvePath({ query, headers: { "x-preview-token": token }, throwOnError: true }),
       );
-      return { resolved: withViews(resolved), previewEnded: false };
+      return { resolved: await withContent(withViews(resolved)), previewEnded: false };
     }
     const resolved = await apiCache.get(resolveKey(path, filter), () =>
       dataOf(resolvePath({ query, throwOnError: true })),
     );
-    return { resolved: withViews(resolved), previewEnded: false };
+    return { resolved: await withContent(withViews(resolved)), previewEnded: false };
   } catch (error) {
     if (token && error instanceof PublicApiError && error.code === "preview_token_invalid") {
       return { resolved: (await resolveUrl(url)).resolved, previewEnded: true };

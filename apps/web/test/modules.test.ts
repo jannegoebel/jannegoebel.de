@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PublicNavigation, PublicResolved } from "../src/lib/api/public/types.gen.ts";
-import { footerModules, moduleSitemap, withViews } from "../src/lib/modules.ts";
+import { footerModules, moduleSitemap, quizPath, withViews } from "../src/lib/modules.ts";
 
 const entry = (kind: "module" | "collection", key: string) => ({
   kind,
@@ -37,7 +37,7 @@ test("a module without a view is nothing, with the navigation still there", () =
 test("the sitemap has home and the visible modules with a view", () => {
   const paths = (entries: ReturnType<typeof moduleSitemap>) =>
     entries.map(({ alternates }) => alternates.en);
-  assert.deepEqual(paths(moduleSitemap(navigation)), ["/en"]);
+  assert.deepEqual(paths(moduleSitemap(navigation)), ["/en", "/en/resume"]);
   assert.deepEqual(
     paths(moduleSitemap(navigation, ["home", "resume", "contact", "quiz"])),
     ["/en", "/en/resume"],
@@ -46,6 +46,12 @@ test("the sitemap has home and the visible modules with a view", () => {
   assert.deepEqual(paths(moduleSitemap({ entries: [], legalPages: [] }, ["home", "resume"])), [
     "/en",
   ]);
+});
+
+test("Home leads to the quiz only once it has a view", () => {
+  assert.equal(quizPath("de"), null);
+  assert.equal(quizPath("de", ["home", "quiz"]), "/wer-hat-gefragt");
+  assert.equal(quizPath("en", ["home", "quiz"]), "/en/cause-nobody-asked");
 });
 
 test("the footer and the sitemap have a legal text once it is published and has a view", () => {

@@ -1,0 +1,47 @@
+/** The content of the modules, which `resolve` does not bring along. */
+import { withoutView } from "../modules.ts";
+import {
+  apiCache,
+  dataOf,
+  getContact,
+  getProfileImages,
+  getResume,
+  type PublicContact,
+  type PublicImage,
+  type PublicResolved,
+  type PublicResume,
+} from "./client.ts";
+
+type Module = Extract<PublicResolved, { kind: "module" }>;
+
+/** A module's tab with what it shows. */
+export type ModulePage = Omit<Module, "module"> &
+  (
+    | { module: "resume"; resume: PublicResume }
+    | { module: "contact"; contact: PublicContact; images: PublicImage[] }
+  );
+
+/**
+ * Asks for the content of a module's tab, through the cache in draft mode too: modules have no
+ * drafts. Throws when the API does not answer. Home has a route of its own and is none here.
+ */
+export async function withContent(
+  resolved: PublicResolved,
+): Promise<Exclude<PublicResolved, Module> | ModulePage> {
+  if (resolved.kind !== "module") return resolved;
+  switch (resolved.module) {
+    case "resume": {
+      const resume = await apiCache.get("resume", () => dataOf(getResume({ throwOnError: true })));
+      return { ...resolved, module: "resume", resume };
+    }
+    case "contact": {
+      const [contact, { images }] = await Promise.all([
+        apiCache.get("contact", () => dataOf(getContact({ throwOnError: true }))),
+        apiCache.get("profile-images", () => dataOf(getProfileImages({ throwOnError: true }))),
+      ]);
+      return { ...resolved, module: "contact", contact, images };
+    }
+    default:
+      return withoutView(resolved);
+  }
+}
