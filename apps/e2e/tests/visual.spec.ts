@@ -65,6 +65,13 @@ const PAGES = [
     url: `${DASHBOARD_URL}/jannegram/new`,
     ready: "JPG, PNG, WebP oder AVIF · bis 30 MB",
   },
+  { name: "dashboard-quiz-de", url: `${DASHBOARD_URL}/quiz`, ready: "Noch keine Fragen" },
+  { name: "dashboard-quiz-new-de", url: `${DASHBOARD_URL}/quiz/new`, ready: "Antworten" },
+  {
+    name: "dashboard-quiz-import-de",
+    url: `${DASHBOARD_URL}/quiz/import`,
+    ready: "CSV oder JSON · bis 1 MB · höchstens 2.000 Fragen",
+  },
   {
     name: "dashboard-legal-pages-de",
     url: `${DASHBOARD_URL}/legal-pages`,

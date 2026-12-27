@@ -38,6 +38,10 @@ import { Route as AppJannegramIdRouteImport } from './routes/_app/jannegram/$id'
 import { Route as AppJannegramNewRouteImport } from './routes/_app/jannegram/new'
 import { Route as AppLegalPagesIndexRouteImport } from './routes/_app/legal-pages/index'
 import { Route as AppLegalPagesKeyRouteImport } from './routes/_app/legal-pages/$key'
+import { Route as AppQuizIndexRouteImport } from './routes/_app/quiz/index'
+import { Route as AppQuizIdRouteImport } from './routes/_app/quiz/$id'
+import { Route as AppQuizImportRouteImport } from './routes/_app/quiz/import'
+import { Route as AppQuizNewRouteImport } from './routes/_app/quiz/new'
 import { Route as AppResumeIndexRouteImport } from './routes/_app/resume/index'
 import { Route as AppResumeIdRouteImport } from './routes/_app/resume/$id'
 import { Route as AppResumeNewRouteImport } from './routes/_app/resume/new'
@@ -190,6 +194,26 @@ const AppLegalPagesKeyRoute = AppLegalPagesKeyRouteImport.update({
   path: '/legal-pages/$key',
   getParentRoute: () => AppRoute,
 } as any)
+const AppQuizIndexRoute = AppQuizIndexRouteImport.update({
+  id: '/quiz/',
+  path: '/quiz/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuizIdRoute = AppQuizIdRouteImport.update({
+  id: '/quiz/$id',
+  path: '/quiz/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuizImportRoute = AppQuizImportRouteImport.update({
+  id: '/quiz/import',
+  path: '/quiz/import',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuizNewRoute = AppQuizNewRouteImport.update({
+  id: '/quiz/new',
+  path: '/quiz/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppResumeIndexRoute = AppResumeIndexRouteImport.update({
   id: '/resume/',
   path: '/resume/',
@@ -256,10 +280,14 @@ export interface FileRoutesByFullPath {
   '/jannegram/$id': typeof AppJannegramIdRoute
   '/jannegram/new': typeof AppJannegramNewRoute
   '/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/quiz/$id': typeof AppQuizIdRoute
+  '/quiz/import': typeof AppQuizImportRoute
+  '/quiz/new': typeof AppQuizNewRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
   '/jannegram/': typeof AppJannegramIndexRoute
   '/legal-pages/': typeof AppLegalPagesIndexRoute
+  '/quiz/': typeof AppQuizIndexRoute
   '/resume/': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id/': typeof AppCollectionsIdIndexRoute
@@ -293,10 +321,14 @@ export interface FileRoutesByTo {
   '/jannegram/$id': typeof AppJannegramIdRoute
   '/jannegram/new': typeof AppJannegramNewRoute
   '/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/quiz/$id': typeof AppQuizIdRoute
+  '/quiz/import': typeof AppQuizImportRoute
+  '/quiz/new': typeof AppQuizNewRoute
   '/resume/$id': typeof AppResumeIdRoute
   '/resume/new': typeof AppResumeNewRoute
   '/jannegram': typeof AppJannegramIndexRoute
   '/legal-pages': typeof AppLegalPagesIndexRoute
+  '/quiz': typeof AppQuizIndexRoute
   '/resume': typeof AppResumeIndexRoute
   '/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/collections/$id': typeof AppCollectionsIdIndexRoute
@@ -332,10 +364,14 @@ export interface FileRoutesById {
   '/_app/jannegram/$id': typeof AppJannegramIdRoute
   '/_app/jannegram/new': typeof AppJannegramNewRoute
   '/_app/legal-pages/$key': typeof AppLegalPagesKeyRoute
+  '/_app/quiz/$id': typeof AppQuizIdRoute
+  '/_app/quiz/import': typeof AppQuizImportRoute
+  '/_app/quiz/new': typeof AppQuizNewRoute
   '/_app/resume/$id': typeof AppResumeIdRoute
   '/_app/resume/new': typeof AppResumeNewRoute
   '/_app/jannegram/': typeof AppJannegramIndexRoute
   '/_app/legal-pages/': typeof AppLegalPagesIndexRoute
+  '/_app/quiz/': typeof AppQuizIndexRoute
   '/_app/resume/': typeof AppResumeIndexRoute
   '/_app/collections/$id/settings': typeof AppCollectionsIdSettingsRoute
   '/_app/collections/$id/': typeof AppCollectionsIdIndexRoute
@@ -371,10 +407,14 @@ export interface FileRouteTypes {
     | '/jannegram/$id'
     | '/jannegram/new'
     | '/legal-pages/$key'
+    | '/quiz/$id'
+    | '/quiz/import'
+    | '/quiz/new'
     | '/resume/$id'
     | '/resume/new'
     | '/jannegram/'
     | '/legal-pages/'
+    | '/quiz/'
     | '/resume/'
     | '/collections/$id/settings'
     | '/collections/$id/'
@@ -408,10 +448,14 @@ export interface FileRouteTypes {
     | '/jannegram/$id'
     | '/jannegram/new'
     | '/legal-pages/$key'
+    | '/quiz/$id'
+    | '/quiz/import'
+    | '/quiz/new'
     | '/resume/$id'
     | '/resume/new'
     | '/jannegram'
     | '/legal-pages'
+    | '/quiz'
     | '/resume'
     | '/collections/$id/settings'
     | '/collections/$id'
@@ -446,10 +490,14 @@ export interface FileRouteTypes {
     | '/_app/jannegram/$id'
     | '/_app/jannegram/new'
     | '/_app/legal-pages/$key'
+    | '/_app/quiz/$id'
+    | '/_app/quiz/import'
+    | '/_app/quiz/new'
     | '/_app/resume/$id'
     | '/_app/resume/new'
     | '/_app/jannegram/'
     | '/_app/legal-pages/'
+    | '/_app/quiz/'
     | '/_app/resume/'
     | '/_app/collections/$id/settings'
     | '/_app/collections/$id/'
@@ -677,6 +725,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLegalPagesKeyRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/quiz/': {
+      id: '/_app/quiz/'
+      path: '/quiz'
+      fullPath: '/quiz/'
+      preLoaderRoute: typeof AppQuizIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quiz/$id': {
+      id: '/_app/quiz/$id'
+      path: '/quiz/$id'
+      fullPath: '/quiz/$id'
+      preLoaderRoute: typeof AppQuizIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quiz/import': {
+      id: '/_app/quiz/import'
+      path: '/quiz/import'
+      fullPath: '/quiz/import'
+      preLoaderRoute: typeof AppQuizImportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quiz/new': {
+      id: '/_app/quiz/new'
+      path: '/quiz/new'
+      fullPath: '/quiz/new'
+      preLoaderRoute: typeof AppQuizNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/resume/': {
       id: '/_app/resume/'
       path: '/resume'
@@ -745,10 +821,14 @@ interface AppRouteChildren {
   AppJannegramIdRoute: typeof AppJannegramIdRoute
   AppJannegramNewRoute: typeof AppJannegramNewRoute
   AppLegalPagesKeyRoute: typeof AppLegalPagesKeyRoute
+  AppQuizIdRoute: typeof AppQuizIdRoute
+  AppQuizImportRoute: typeof AppQuizImportRoute
+  AppQuizNewRoute: typeof AppQuizNewRoute
   AppResumeIdRoute: typeof AppResumeIdRoute
   AppResumeNewRoute: typeof AppResumeNewRoute
   AppJannegramIndexRoute: typeof AppJannegramIndexRoute
   AppLegalPagesIndexRoute: typeof AppLegalPagesIndexRoute
+  AppQuizIndexRoute: typeof AppQuizIndexRoute
   AppResumeIndexRoute: typeof AppResumeIndexRoute
   AppCollectionsIdSettingsRoute: typeof AppCollectionsIdSettingsRoute
   AppCollectionsIdIndexRoute: typeof AppCollectionsIdIndexRoute
@@ -772,10 +852,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppJannegramIdRoute: AppJannegramIdRoute,
   AppJannegramNewRoute: AppJannegramNewRoute,
   AppLegalPagesKeyRoute: AppLegalPagesKeyRoute,
+  AppQuizIdRoute: AppQuizIdRoute,
+  AppQuizImportRoute: AppQuizImportRoute,
+  AppQuizNewRoute: AppQuizNewRoute,
   AppResumeIdRoute: AppResumeIdRoute,
   AppResumeNewRoute: AppResumeNewRoute,
   AppJannegramIndexRoute: AppJannegramIndexRoute,
   AppLegalPagesIndexRoute: AppLegalPagesIndexRoute,
+  AppQuizIndexRoute: AppQuizIndexRoute,
   AppResumeIndexRoute: AppResumeIndexRoute,
   AppCollectionsIdSettingsRoute: AppCollectionsIdSettingsRoute,
   AppCollectionsIdIndexRoute: AppCollectionsIdIndexRoute,

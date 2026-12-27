@@ -5,7 +5,7 @@ import { PHOTO, uploadPhoto } from "../../src/dev-image.ts";
 import { DEVICES, onEveryDevice } from "../../src/devices.ts";
 import { save } from "../../src/editor.ts";
 import { DASHBOARD_URL, S3_URL, SIGNED_IN, WEBSITE_URL } from "../../src/environment.ts";
-import { emptyModule, internalApi } from "../../src/internal-api.ts";
+import { emptyModule, emptyQuiz, internalApi } from "../../src/internal-api.ts";
 import { resetLegalPages } from "../../src/legal-pages.ts";
 
 // Resume, contact, profile images and legal texts the whole way, as the User goes it: filled in the
@@ -89,6 +89,7 @@ async function cleanUp(page: Page) {
   await emptyModule(page, "/contact-methods");
   await emptyModule(page, "/profile-images");
   await emptyModule(page, "/landmarks");
+  await emptyQuiz(page);
   await resetLegalPages();
 }
 
@@ -358,6 +359,12 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     tags: ["see"],
     images: [{ image: await uploadPhoto(page.request), alt: both("Ufer", "Shore") }],
   });
+  const question = await internalApi(page, "post", "/quiz/questions", {
+    kind: "obligatory",
+    correct: "all",
+    question: both("Frage 1", "Question 1"),
+    answers: ["A", "B", "C", "D"].map((letter) => both(`Antwort ${letter}`, `Answer ${letter}`)),
+  });
   await internalApi(page, "post", "/contact-methods", {
     type: "email",
     label: both("E-Mail", "Email"),
@@ -386,6 +393,15 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     await open("/profile-images", "profile-images", IMAGES_TEXT);
     await open("/jannegram", "jannegram", "14 Sept 2026 · 1 image");
     await open(`/jannegram/${landmark.id}`, "landmark", "Beispielsee, Switzerland");
+    await open("/quiz", "quiz", "1 of 15 questions");
+    await open(`/quiz/${question.id}`, "quiz-question", "All answers are right");
+    await open("/quiz/import", "quiz-import", "CSV or JSON · up to 1 MB · at most 2,000 questions");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "questions.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('[{ "kind": "normal", "question_de": "Frage 2" }]'),
+    });
+    await onEveryDevice(page, "dashboard-quiz-import-checked-en", "0 valid", { reload: false });
     await open("/navigation", "navigation", "Module · fixed");
     await open("/legal-pages", "legal-pages", "Never published");
     await open("/legal-pages/privacy?versions", "legal-versions", "Privacy");

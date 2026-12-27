@@ -1,6 +1,7 @@
+import { QUIZ_LEVELS } from "@jg/content/quiz";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { CircleUserRound, Earth, ListOrdered, Scale, User } from "lucide-react";
+import { CircleUserRound, Earth, ListOrdered, Scale, Tag, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LinkList } from "@/components/content/link-list.tsx";
 import { useLegalPages, useUnpublished } from "@/components/legal-pages/use-legal-pages.ts";
@@ -11,6 +12,7 @@ import {
   listContactMethodsOptions,
   listLandmarksOptions,
   listProfileImagesOptions,
+  listQuizQuestionsOptions,
   listResumeEntriesOptions,
 } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 
@@ -24,6 +26,11 @@ function ModulesPage() {
   const contact = useQuery({ ...listContactMethodsOptions(), select: selectData });
   const images = useQuery({ ...listProfileImagesOptions(), select: selectData });
   const landmarks = useQuery({ ...listLandmarksOptions(), select: selectData });
+  // Only how many there are.
+  const quiz = useQuery({
+    ...listQuizQuestionsOptions({ query: { limit: 1 } }),
+    select: (result) => result.data.total,
+  });
   const legal = useLegalPages();
   const unpublished = useUnpublished();
 
@@ -38,6 +45,15 @@ function ModulesPage() {
     );
     const amount = list.data ? count(list.data.length) : list.isError ? t("modules.unknown") : "…";
     return hidden ? `${amount} · ${t("modules.hidden")}` : amount;
+  };
+
+  /** With too few questions the website has no game. */
+  const quizText = () => {
+    const { data: count, isError } = quiz;
+    if (count === undefined) return { text: isError ? t("modules.unknown") : "…" };
+    return count > 0 && count < QUIZ_LEVELS
+      ? { text: t("quiz.few", { count, needed: QUIZ_LEVELS }), warning: true }
+      : { text: t("quiz.count", { count }) };
   };
 
   return (
@@ -71,6 +87,13 @@ function ModulesPage() {
             icon: <Earth />,
             title: t("nav.jannegram"),
             text: text(landmarks, (count) => t("jannegram.count", { count }), "jannegram"),
+          },
+          {
+            key: "quiz",
+            link: { to: "/quiz" },
+            icon: <Tag />,
+            title: t("nav.quiz"),
+            ...quizText(),
           },
           {
             key: "legal-pages",

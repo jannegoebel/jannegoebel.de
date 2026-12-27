@@ -28,3 +28,11 @@ export async function emptyModule(
     await internalApi(page, "delete", `${path}/${id}`);
   }
 }
+
+/** The same for the quiz, which lists its questions one page at a time. */
+export async function emptyQuiz(page: Page): Promise<void> {
+  await page.context().setOffline(false);
+  const { questions, next } = await internalApi(page, "get", "/quiz/questions?limit=100");
+  for (const { id } of questions) await internalApi(page, "delete", `/quiz/questions/${id}`);
+  if (next) await emptyQuiz(page);
+}

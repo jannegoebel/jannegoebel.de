@@ -399,6 +399,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Der Ersatz-Server (`apps/e2e/src/substitute-server.ts`) kennt vorerst nur Photon; Spotify kommt mit Teil 3 dazu
 
 **D4 – Quiz im Dashboard** · Liste mit Suche und Filter, Formular, Import und Export; ein Hinweis bei weniger als 15 Fragen
+- Umgesetzt. Dabei entschieden:
+  - Suche und Filter stehen in der Adresse, auch in der einer geöffneten Frage. „Zurück zum Quiz“ führt deshalb zur selben Liste; nach dem Anlegen erscheint die Liste ohne Filter, damit die neue Frage oben steht
+  - Ein Wechsel zu „Obligatorisch“ und zurück behält die gewählte richtige Antwort, solange die Frage offen ist
+  - Fehlt eine Antwort und die Wahl der richtigen, stehen beide Hinweise unter den Antworten
+  - Zustand und Zahlen der Vorschau hängen am Modus: Was es schon gibt, ist beim Ersetzen gültig. Doppelte Zeilen in der Datei bleiben Duplikate
+  - Die Vorschau scrollt in ihrer eigenen Box, damit Modus und „Übernehmen“ auch bei 2.000 Zeilen erreichbar bleiben. Einen unbekannten Typ zeigt sie so, wie er in der Datei steht
+  - „Ersetzen“ fragt nur nach, wenn es schon Fragen gibt
+  - Eine Datei über 1 MB lehnt schon das Dashboard ab, ohne sie hochzuladen
+  - Das Auswahlfeld des Audit-Logs ist jetzt ein gemeinsames (`FilterSelect`)
 
 **W3 – Globus**
 - E2E: Landmark über Marker und Liste öffnen, „Zurück“, geteilter Link, ohne WebGL, `prefers-reduced-motion`; das Bundle anderer Seiten wächst nicht
