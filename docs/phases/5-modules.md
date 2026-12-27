@@ -235,6 +235,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - „Rechtstexte“ trägt in der Sidebar `scale` statt `file-text`, das schon für Unterseiten steht
   - Ein Modul erscheint in Sidebar und Modul-Liste erst, wenn es ein Ziel hat
   - Das Stand-Datum liegt zwischen dem der letzten Version und heute
+- Teil 2 umgesetzt und am 27.12.2026 freigegeben: `PageLandmarks`, `PageLandmark`, `PageLandmarkPhone`, `LocationField`, `ImagesField`, `PageQuizQuestions`, `PageQuizQuestion`, `PageQuizQuestionPhone`, `AnswersField`, `QuizStates`; angepasst sind `PageQuizImport`, `ImportPreview` und `ModuleStates`. Dabei entschieden:
+  - Landmark und Quizfrage haben eine eigene Seite, mit der Leiste und den Regeln der Station
+  - Die Ortssuche ist eine reine Suche, ohne die Karte aus v2, weil das API nur Treffer zu einem Text liefert. Koordinaten von Hand gehen nicht nur, wenn Photon ausfällt, sondern auch ohne Treffer
+  - Landmarks sind nach Datum sortiert, ohne Datum am Ende; Quizfragen nach dem Anlegen, je die neuesten zuerst
+  - Import und Export stehen im Menü der Fragenliste. In der Vorschau steht die Prüfung gleich hinter der Zeilennummer, damit der Grund auf dem iPhone ohne Scrollen zu sehen ist
 
 **X3 – Website, Jannegram und Quiz**
 - Beide fehlen im Design-System ganz. Jannegram: Globus, Karte, Bottom-Sheet, Liste, ohne WebGL, ohne Landmarks
@@ -440,7 +445,8 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 ## Von dir benötigt
 
 - [x] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2 (Teil 1)
-- [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
+- [x] **Vor D3 und D4:** Freigabe der Designs aus X2 für Teil 2
+- [ ] **Vor D5 und D6:** Freigabe der Designs aus X2 für Teil 3
 - [x] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
 - [x] **Vor W3 und W4:** Freigabe der Designs aus X3
 - **Zurückgestellt bis zum Release (Phase 6, am 27.12.2026 entschieden):** sämtliche Inhalte, auch Impressum und Datenschutzerklärung. Die Entwürfe der Rechtstexte liegen außerhalb des Repos
