@@ -27,7 +27,8 @@
     "lucide-react": "^1.91.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -35,6 +36,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "^0.187.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "~6.0.3"

@@ -13,7 +13,7 @@ Die Phase ist größer als jede davor. Sie wird deshalb in drei Teilen gebaut, j
 | Teil | Inhalt | Wartet auf |
 | --- | --- | --- |
 | **1 – Inhalte** | Grundlage der Module, Home, Lebenslauf, Kontakt, Profilbilder, Rechtstexte | Designs am 26.12.2026 freigegeben |
-| **2 – Jannegram und Quiz** | Ortssuche, Globus, Quizfragen mit Import, Quizshow | Abnahme des Globus auf dem iPhone |
+| **2 – Jannegram und Quiz** | Ortssuche, Globus, Quizfragen mit Import, Quizshow | Freigabe der Designs aus X2 (Teil 2) und X3 |
 | **3 – Song of the Day** | Connector, Spotify, Playlists, Reminder, Song-Karte | Spotify-App |
 
 ## Entscheidungen dieser Phase
@@ -68,11 +68,11 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Ort ohne Stadt | In der `Location` sind nur `label` und `coordinates` Pflicht | Berge, Seen und Strände haben keine Stadt. holzhacker verwirft solche Treffer |
 | Globus | **three.js direkt**, ohne `@react-three/fiber` und `drei` | Gemessen am 26.12.2026 (esbuild, minifiziert, gzip, ohne React): 142 kB statt 258 kB, bei einer Kugel und ein paar Markern |
 | Laden | Island mit `client:visible`, Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
-| Bedienung | Ziehen dreht, zwei Finger oder Mausrad mit Strg zoomen; einfaches Scrollen bewegt die Seite. Marker mit Trefferfläche von mindestens 44 px, nahe Marker werden gebündelt | Sonst bleibt man auf dem Telefon am Globus hängen |
+| Bedienung | Der Globus füllt die Seite, und sie scrollt nicht. Ziehen dreht in jede Richtung, zwei Finger oder das Mausrad zoomen. Marker mit Trefferfläche von mindestens 44 px, nahe Marker werden gebündelt | S1: Auf einer Seite, die scrollt, kommen sich Drehen und Scrollen auf dem iPhone in die Quere |
 | Landmark öffnen | Karte neben dem Globus ab `md`, Bottom-Sheet darunter; Bilder in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
 | Ohne WebGL und mit Tastatur | Unter dem Globus steht die Liste aller Landmarks als HTML mit Links; sie öffnet dieselbe Karte. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
 | Bewegung | Dreht sich langsam, bis man ihn anfasst; bei `prefers-reduced-motion` gar nicht, und Sprünge zu einem Ort sind sofort | |
-| Quelle der Textur | Herkunft und Lizenz klären, bevor sie ins Repo kommt; vermutlich NASA Blue Marble, dann mit Nennung | Bisher nicht belegt |
+| Quelle der Textur | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Dezember 2004, ohne Relief. Unter dem Globus steht „NASA Earth Observatory“ | Die Datei aus v2 ist Byte für Byte die der NASA. Die NASA bittet um genau diese Nennung; ihre [Regeln](https://www.nasa.gov/nasa-brand-center/images-and-media/) erlauben Websites, solange nichts nach einer Empfehlung der NASA aussieht |
 
 ### Quiz: Spielregeln
 
@@ -245,6 +245,16 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 - three.js direkt unter `/dev/globe`: Textur, Marker, Drehen, Zoomen, Tippen, Bottom-Sheet
 - Fällt durch, wenn eins davon auf deinem iPhone nicht geht: flüssig drehen, einen Marker sicher treffen, an der Seite vorbeiscrollen, nach dem Wechsel der App weiterlaufen
 - Dazu Herkunft und Lizenz der Textur klären. Rückfall: r3f und drei wie in v2; Ergebnis hier festhalten
+- Umgesetzt und am 27.12.2026 auf deinem iPhone ausprobiert: **three.js direkt bleibt, der Rückfall auf r3f ist nicht nötig.** Dein Befund: Weil die Seite scrollt, lässt sich der Globus nur schwer drehen. Die echte Seite scrollt deshalb nicht:
+  - **Für X3 und W3:** Jannegram füllt die Fläche zwischen Navigation und Footer. Jeder Finger auf dem Globus dreht ihn, auch nach oben und unten (`touch-action: none` statt `pan-y`), und das Mausrad zoomt ohne Strg. Die Liste der Orte steht dann nicht mehr unter dem Globus
+  - `src/components/globe/` in der Website, gerechnet wird in `src/lib/globe/` ohne three.js. `/dev/globe` zeigt 15 bekannte Orte, Liste, Bottom-Sheet und Messwerte; wie `/dev/image` antwortet es im Build nur mit `DEV_ROUTES`
+  - Globus samt three.js: 140 kB gzip, dazu React mit 66 kB. Texturen als WebP: 117 kB (2048) und 380 kB (4096). Das iPhone lädt zuerst die kleine und erst beim Heranzoomen die große
+  - Ein Finger seitwärts dreht, danach in jede Richtung; nach oben oder unten scrollt er die Seite. Wer den Globus nach Norden kippen will, beginnt also seitwärts oder nimmt zwei Finger
+  - Nimmt iOS den WebGL-Kontext weg und gibt ihn nicht zurück, baut sich der Globus nach einer Sekunde neu auf und steht, wo er stand
+  - Marker sind in der Mitte des Globus nie näher als 44 px beieinander, sonst werden sie einer mit Anzahl. Ein Tipp darauf zoomt, bis er zerfällt
+  - **Für X3:** Näher als 1,6 Erdradien wird die Textur unscharf. Auf dem iPhone bleiben dort Orte mit weniger als etwa 290 km Abstand ein Marker (Berlin, Potsdam, Hamburg). Es braucht deshalb eine Auswahl „mehrere Orte“ im Sheet, die der Prototyp schon andeutet
+  - **Für X3:** Herangezoomt füllt der Globus seine Fläche bis an die Ränder; auf 4K sind die Marker zu klein, weil sie nicht mit der Schrift wachsen; dass Strg und Mausrad zoomen, sieht niemand
+  - E2E `tests/globe.spec.ts` in vier Geräten: drehen, scrollen, zwei Finger, Strg und Mausrad, Marker, Gruppe, Liste, Stillstand ohne Bewegung, verlorener Kontext, ohne WebGL. Einmalig in WebKit gelaufen (ohne die beiden Tests mit Fingern, die nur Chromium nachstellen kann) und im Simulator des iPhone 17 angesehen, auch nach dem Wechsel der App
 
 ### Teil 1 – Inhalte
 
@@ -426,7 +436,7 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 
 - [x] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2 (Teil 1)
 - [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
-- [ ] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
+- [x] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
 - [ ] **Vor W3 und W4:** Freigabe der Designs aus X3
 - **Zurückgestellt bis zum Release (Phase 6, am 27.12.2026 entschieden):** sämtliche Inhalte, auch Impressum und Datenschutzerklärung. Die Entwürfe der Rechtstexte liegen außerhalb des Repos
 - [ ] **Vor E3:** Spotify-App mit der Redirect-URI `http://127.0.0.1:5110/settings/connectors/spotify`. Spotify erlaubt pro Entwickler nur **eine** Client-ID und verlangt ein Premium-Konto: Prüfe, ob v2 oder holzhacker sie schon belegt. Die App von v2 kann v2.1 mitbenutzen, wenn du die neue Adresse dort ergänzt. Die Bedingungen von Spotify nimmst du selbst an

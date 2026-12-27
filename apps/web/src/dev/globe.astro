@@ -1,0 +1,23 @@
+---
+// Development and e2e only, therefore not translated: the trial of the Jannegram globe with sample
+// places (docs/phases/5-modules.md, S1). It needs neither the API nor a landmark.
+import { DEV_ROUTES } from "astro:env/server";
+import Layout from "../layouts/Layout.astro";
+import NotFound from "../views/NotFound.astro";
+import { GlobeSpike } from "./GlobeSpike.tsx";
+
+const enabled = import.meta.env.DEV || DEV_ROUTES === true;
+if (!enabled) Astro.response.status = 404;
+---
+
+{enabled ? (
+  <Layout title="Globe" noindex>
+    {/* 120ch of the body font, not of the heading's. */}
+    <div class="mx-auto mb-4 w-full max-w-[120ch]">
+      <h1 class="text-3xl">Globe</h1>
+    </div>
+    <GlobeSpike client:visible />
+  </Layout>
+) : (
+  <NotFound />
+)}

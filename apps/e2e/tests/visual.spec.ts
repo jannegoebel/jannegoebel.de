@@ -25,6 +25,8 @@ const PAGES = [
   { name: "website-404-de", url: `${WEBSITE_URL}/gibt-es-nicht`, ready: "Seite nicht gefunden" },
   { name: "website-404-en", url: `${WEBSITE_URL}/en/missing`, ready: "Page not found" },
   { name: "website-dev-image", url: `${WEBSITE_URL}/dev/image`, ready: "Image" },
+  // "ready" is the globe's own word: the earth has loaded and is drawn.
+  { name: "website-dev-globe", url: `${WEBSITE_URL}/dev/globe`, ready: "ready" },
   // Signed in, the User's language counts; tests/user/ looks at the overview in English.
   { name: "dashboard-overview-de", url: `${DASHBOARD_URL}/`, ready: "Erreichbar" },
   { name: "dashboard-account-de", url: `${DASHBOARD_URL}/account`, ready: "Dieses Gerät" },

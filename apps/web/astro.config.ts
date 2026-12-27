@@ -34,17 +34,19 @@ const checkEnvironment: AstroIntegration = {
 
 /**
  * Pages for development only: without a route in the build, their addresses are a real 404 there.
- * `/dev/image` is in every build and answers 404 unless `DEV_ROUTES` is set: the e2e tests need it
- * in their production build, as they need the API's dev routes.
+ * `/dev/image` and `/dev/globe` are in every build and answer 404 unless `DEV_ROUTES` is set: the
+ * e2e tests need them in their production build, as they need the API's dev routes.
  */
 const devPages: AstroIntegration = {
   name: "jg:dev-pages",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
-      const image = new URL("./src/dev/image.astro", import.meta.url);
-      injectRoute({ pattern: "/dev/image", entrypoint: image });
-      if (command !== "dev") return;
-      for (const page of ["status", "tokens", "blocks"]) {
+      const pages = [
+        "image",
+        "globe",
+        ...(command === "dev" ? ["status", "tokens", "blocks"] : []),
+      ];
+      for (const page of pages) {
         const entrypoint = new URL(`./src/dev/${page}.astro`, import.meta.url);
         injectRoute({ pattern: `/dev/${page}`, entrypoint });
       }
