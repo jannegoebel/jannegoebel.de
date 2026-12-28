@@ -70,7 +70,7 @@ services:
 
   # Bucket, CORS for the e2e dashboard and public variants, as in development.
   s3-init:
-    image: amazon/aws-cli:2.43.4
+    image: amazon/aws-cli:2.44.5
     depends_on:
       s3:
         condition: service_healthy
