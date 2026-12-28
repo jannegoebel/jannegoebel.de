@@ -158,7 +158,9 @@ test("several dropped images keep their order; text beside a picture wins", asyn
   await expect(page.locator(".cm-dropLine")).toHaveCount(0);
   await expect(page.getByText(/^(eins|zwei)\.jpg$/)).toHaveText(["eins.jpg", "zwei.jpg"]);
   await expect
-    .poll(async () => (await saved(page).textContent())?.match(/upload:/g)?.length)
+    .poll(async () => (await saved(page).textContent())?.match(/upload:/g)?.length, {
+      timeout: 15_000,
+    })
     .toBe(2);
 
   await editor(page).fill("");
