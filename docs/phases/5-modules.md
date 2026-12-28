@@ -444,6 +444,11 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Die Seite hat keine Beschreibung für Suchmaschinen. Den Text aus v2 gibt es nur auf Deutsch, er nennt eine fremde Marke, und die Seite ist ohnehin `noindex`
 
 **E2 – Ablauf Teil 2** · Import einer CSV bis zur gespielten Runde, Landmark bis zum Globus; danach PR nach `main`
+- Umgesetzt:
+  - E2E `tests/user/jannegram-quiz-flow.spec.ts`; das API räumt nur auf. Besucher und Smartphone teilt er sich mit dem Ablauf aus E1 (`src/visitor.ts`)
+  - Quiz: Eine CSV mit genau 15 Fragen, eine davon obligatorisch, wird im Dashboard importiert. Ein Besucher findet das Quiz über „Janne“ auf Home und gewinnt eine Runde auf Deutsch und eine auf Englisch; jede importierte Frage kommt genau einmal vor. Danach auf dem Smartphone eine Frage ändern, die nächste Runde kennt sie, und löschen: Mit 14 Fragen gibt es kein Spiel mehr
+  - Jannegram: Zwei gesuchte Orte mit Bildern und Alt-Texten werden zu Markern auf dem Globus. Der Besucher öffnet einen über seinen Marker, blättert durch die Bilder und ruft die geteilte Adresse auf Englisch auf. Danach auf dem Smartphone einen umbenennen und den anderen löschen
+  - Bilder, Skripte und Fonts kommen auch hier nur von der eigenen Domain
 
 ### Teil 3 – Song of the Day
 

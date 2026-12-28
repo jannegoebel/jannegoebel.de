@@ -1,12 +1,12 @@
-import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { collectBrowserErrors } from "../../src/browser-errors.ts";
-import { SIGNED_OUT } from "../../src/client.ts";
 import { PHOTO, uploadPhoto } from "../../src/dev-image.ts";
-import { DEVICES, onEveryDevice } from "../../src/devices.ts";
+import { onEveryDevice } from "../../src/devices.ts";
 import { save } from "../../src/editor.ts";
-import { DASHBOARD_URL, S3_URL, SIGNED_IN, WEBSITE_URL } from "../../src/environment.ts";
+import { DASHBOARD_URL, S3_URL, WEBSITE_URL } from "../../src/environment.ts";
 import { emptyModule, emptyQuiz, internalApi } from "../../src/internal-api.ts";
 import { resetLegalPages } from "../../src/legal-pages.ts";
+import { arrives, onPhone, visit } from "../../src/visitor.ts";
 
 // Resume, contact, profile images and legal texts the whole way, as the User goes it: filled in the
 // dashboard, seen on the website by someone who is not signed in, then changed on a phone. The API
@@ -56,21 +56,6 @@ async function publishText(page: Page, name: string, text: { de: string; en: str
   await toast(page, `${name} ist jetzt online.`);
   await page.getByRole("link", { name: "Zurück zu den Rechtstexten" }).click();
 }
-
-/** Someone who only visits the website, and every host their browser asks. */
-async function visit(browser: Browser) {
-  const context = await browser.newContext({ ...SIGNED_OUT, viewport: DEVICES.macbook });
-  const page = await context.newPage();
-  const hosts = new Set<string>();
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.protocol.startsWith("http")) hosts.add(url.origin);
-  });
-  return { page, hosts, errors: collectBrowserErrors(page), close: () => context.close() };
-}
-
-/** What the dashboard saves arrives with the worker's purge, two seconds after the last change. */
-const arrives = (check: () => Promise<void>) => expect(check).toPass({ timeout: 20_000 });
 
 const main = (page: Page) => page.getByRole("main");
 const station = (page: Page) => main(page).locator("[data-station]").filter({ visible: true });
@@ -237,21 +222,8 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
     await onEveryDevice(site, "website-flow-home-en", "Software developer.");
 
     // Later, on the phone: over the bottom bar and the list of modules.
-    const pocket = await browser.newContext({
-      storageState: SIGNED_IN,
-      viewport: DEVICES.iphone,
-      isMobile: true,
-      hasTouch: true,
-    });
-    const phone = await pocket.newPage();
-    const phoneErrors = collectBrowserErrors(phone);
-    const bar = phone.getByRole("navigation", { name: "Navigation" });
-    const module = async (name: string) => {
-      await bar.getByRole("link", { name: "Module", exact: true }).tap();
-      await main(phone)
-        .getByRole("link", { name: new RegExp(`^${name}`) })
-        .tap();
-    };
+    const pocket = await onPhone(browser);
+    const { page: phone, module } = pocket;
     await phone.goto(DASHBOARD_URL);
     await module("Lebenslauf");
     await main(phone)
@@ -311,7 +283,7 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
 
     // Nothing the website shows comes from elsewhere.
     expect([...visitor.hosts].sort()).toEqual([WEBSITE_URL, S3_URL].sort());
-    expect([...errors, ...phoneErrors]).toEqual([]);
+    expect([...errors, ...pocket.errors]).toEqual([]);
     await pocket.close();
   } finally {
     await visitor.close();
