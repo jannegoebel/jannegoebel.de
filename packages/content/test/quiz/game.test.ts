@@ -154,7 +154,7 @@ test("a joker works once per round, several work on one question", () => {
   const asked = play(question, expert, phone);
   assert.ok(asked.stage === "question");
   assert.deepEqual(asked.used, ["expert", "phone"]);
-  assert.ok(asked.hints.expert !== null && asked.hints.phone);
+  assert.ok(asked.hints.expert !== null && asked.hints.phone !== null);
   assert.equal(playQuiz(asked, expert), asked);
 
   // The hints go with the question, the joker stays used.

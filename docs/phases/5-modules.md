@@ -98,8 +98,8 @@ Die Joker beziehen sich auf die noch wählbaren Antworten. Die Werte sind Startw
 | --- | --- | --- |
 | **50:50** | Streicht zwei falsche Antworten; bei `obligatory` zwei beliebige | – |
 | **Publikum** | Prozente an jeder Antwort; in so vielen Runden liegt die richtige Antwort vorn. In v2 sind die Zahlen reiner Zufall | 75 % |
-| **Telefon** | Hörer an einer Antwort und in Prozent, wie sicher sich die Person ist | 60 % |
-| **Experte** | Zeichen an einer Antwort, wie in v2 ohne Spruch | 80 % |
+| **Telefon** | Der Buchstabe einer Antwort am Knopf des Jokers | 60 % |
+| **Experte** | Wie das Telefon, ohne Spruch wie in v2 | 80 % |
 
 Bei `obligatory` ist jede Antwort richtig: Publikum, Telefon und Experte wählen beliebig, ohne die Art der Frage zu verraten.
 
@@ -433,6 +433,15 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **W4 – Quizshow**
 - E2E: gewinnen, verlieren mit und ohne Sicherheitsstufe, aufhören, jeder Joker, ganze Runde nur mit der Tastatur, `noindex`
+- Umgesetzt. Dabei entschieden:
+  - Der Server zieht bei jedem Aufruf der Seite eine neue Runde. „Nochmal versuchen“ und „Neustarten“ schicken die `id`s der letzten Runde an `/quiz/round` mit (`avoid`)
+  - Fällt die Verbindung am Ende einer Runde weg, steht dort „Gerade nicht erreichbar“ mit „Neu laden“; das versucht es noch einmal, ohne die Seite neu zu laden
+  - Die Funken zeichnet ein 2D-Canvas statt three.js: ab Level 10 nach einer richtigen Antwort und am Ende, mit jedem Level dichter. Das ganze Quiz wiegt damit 8 kB gzip
+  - Nach dem Einloggen sind die Antworten `disabled`. Der Fokus geht dabei auf den Knopf darunter, der nach der Auflösung „Weiter“ heißt, sonst verlöre die Tastatur ihren Platz
+  - Das Ergebnis eines Jokers wird mit den Wörtern angesagt, die schon auf der Seite stehen: sein Name und die Buchstaben, beim Publikum mit Prozent
+  - Telefon und Experte antworten an ihrem eigenen Knopf mit dem Buchstaben, an den Antworten steht nur das Publikum. Vorher trug eine Antwort bis zu zwei Prozentzahlen und zwei Zeichen, die niemand auseinanderhielt. Wie sicher sich die Person am Telefon ist, entfällt deshalb
+  - Benutzte Joker und die Antworten, die 50:50 ausschließt, sind nur ausgegraut, nicht durchgestrichen
+  - Die Seite hat keine Beschreibung für Suchmaschinen. Den Text aus v2 gibt es nur auf Deutsch, er nennt eine fremde Marke, und die Seite ist ohnehin `noindex`
 
 **E2 – Ablauf Teil 2** · Import einer CSV bis zur gespielten Runde, Landmark bis zum Globus; danach PR nach `main`
 

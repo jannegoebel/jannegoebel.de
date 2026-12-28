@@ -23,6 +23,11 @@ const PAGES = [
     ready: "Hier ist noch nichts.",
   },
   {
+    name: "website-quiz-empty-de",
+    url: `${WEBSITE_URL}/wer-hat-gefragt`,
+    ready: "Hier ist noch nichts.",
+  },
+  {
     name: "website-contact-empty-en",
     url: `${WEBSITE_URL}/en/contact`,
     ready: "Nothing here yet.",

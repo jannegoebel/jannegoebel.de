@@ -29,6 +29,25 @@
     "closer": "Näher heran",
     "further": "Weiter weg"
   },
+  "quiz": {
+    "play": "Klicke zum Spielen",
+    "level": "Level {level}",
+    "safe": "sicher",
+    "lock": "Einloggen",
+    "next": "Weiter",
+    "quit": "Aufhören",
+    "quitQuestion": "Aufhören?",
+    "stay": "Weiterspielen",
+    "retry": "Nochmal versuchen",
+    "restart": "Neustarten",
+    "jokers": "Joker",
+    "fifty": "50:50",
+    "phone": "Telefon",
+    "audience": "Publikum",
+    "expert": "Experte",
+    "right": "Richtig",
+    "wrong": "Falsch"
+  },
   "contact": {
     "description": "So erreichst du Janne Göbel.",
     "portrait": "Porträt von Janne Göbel"

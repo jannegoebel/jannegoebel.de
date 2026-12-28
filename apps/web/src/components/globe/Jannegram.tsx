@@ -1,13 +1,7 @@
 import { List, Minus, Plus } from "lucide-react";
-import {
-  type MouseEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BUTTON, LABEL_SM } from "../../lib/button.ts";
+import { useIsWide } from "../../lib/use-is-wide.ts";
 import { Globe, type GlobeState } from "./Globe.tsx";
 import { type JannegramPlace, PlacePopup, type PlaceTexts } from "./PlacePopup.tsx";
 import type { Globe as GlobeHandle, GlobeZoom } from "./scene.ts";
@@ -22,16 +16,8 @@ export interface JannegramProps {
   t: PlaceTexts & { places: string; closer: string; further: string };
 }
 
-/** From `lg` the list stands beside the globe, below it takes the place's half. */
-const WIDE = "(min-width: 1024px)";
 const ZOOM_STEP = 0.7;
 const CONTROL = `${BUTTON} pointer-events-auto min-h-11 min-w-11 justify-center opacity-70 hover:opacity-100 hover:text-shadow-none focus-visible:opacity-100 aria-expanded:opacity-100 aria-disabled:cursor-default aria-disabled:opacity-40 [&_svg]:size-4`;
-
-const watchWide = (onChange: () => void) => {
-  const query = matchMedia(WIDE);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
 
 /** A click that opens a new tab or window is the browser's. */
 const isPlainClick = (event: MouseEvent) =>
@@ -52,11 +38,8 @@ export function Jannegram({ places, opened, path, t }: JannegramProps) {
   const [only, setOnly] = useState<string[] | null>(null);
   const [state, setState] = useState<GlobeState>("loading");
   const [zoom, setZoom] = useState<GlobeZoom | null>(null);
-  const isWide = useSyncExternalStore(
-    watchWide,
-    () => matchMedia(WIDE).matches,
-    () => true,
-  );
+  /** From `lg` the list stands beside the globe, below it takes the place's half. */
+  const isWide = useIsWide();
   const globe = useRef<GlobeHandle>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);

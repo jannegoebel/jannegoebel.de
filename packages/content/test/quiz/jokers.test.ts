@@ -41,7 +41,7 @@ const near = (actual: number, expected: number) =>
 
 const ANSWERS = {
   audience: leader,
-  phone: ({ phone }: QuizHints) => phone!.answer,
+  phone: ({ phone }: QuizHints) => phone!,
   expert: ({ expert }: QuizHints) => expert!,
 };
 const NAMING = ["audience", "phone", "expert"] as const;
@@ -110,13 +110,6 @@ test("the audience keeps its order at the edges of chance", () => {
   assert.deepEqual(two.audience, [null, null, 45, 55]);
 });
 
-test("the phone says how sure it is, whether right or not", () => {
-  const sure = (...numbers: number[]) =>
-    askJoker("phone", NORMAL, NO_HINTS, fixed(...numbers)).phone;
-  assert.deepEqual(sure(0, 0, 0), { answer: 2, confidence: 50 });
-  assert.deepEqual(sure(0.99, 0, 0.999), { answer: 0, confidence: 95 });
-});
-
 test("each joker adds to what the others said", () => {
   const random = seeded(3);
   const hints = QUIZ_JOKERS.toReversed().reduce<QuizHints>(
@@ -124,6 +117,6 @@ test("each joker adds to what the others said", () => {
     NO_HINTS,
   );
   assert.equal(hints.struck.length, 2);
-  assert.ok(hints.audience && hints.phone && hints.expert !== null);
+  assert.ok(hints.audience && hints.phone !== null && hints.expert !== null);
   assert.deepEqual(NO_HINTS, { struck: [], audience: null, phone: null, expert: null });
 });

@@ -191,6 +191,30 @@
         "name": "flag-de-gold",
         "value": "#ffce00",
         "usage": "Deutschland-Flagge im Sprachumschalter (Asset `flag-de.svg`)."
+      },
+      {
+        "name": "quiz",
+        "value": {
+          "light": "#2439b0",
+          "dark": "#2439b0"
+        },
+        "usage": "Mitte der Quiz-Flächen (Frage, Antworten, Joker, Knöpfe). Verläuft oben und unten nach `quiz-deep`. Nur auf der Quiz-Seite. Text darauf ist `on-quiz` (9,0:1)."
+      },
+      {
+        "name": "quiz-deep",
+        "value": {
+          "light": "#0a1172",
+          "dark": "#0a1172"
+        },
+        "usage": "Dunkler Rand der Quiz-Flächen, wie in der Show. Nur im Verlauf mit `quiz`."
+      },
+      {
+        "name": "on-quiz",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#ffffff"
+        },
+        "usage": "Text und Icons auf `quiz`, in beiden Themes weiß."
       }
     ]
   },
@@ -367,6 +391,11 @@
         "name": "radius-full",
         "value": "9999px",
         "usage": "Status-Punkte und das runde Profilbild auf der Kontaktseite."
+      },
+      {
+        "name": "radius-quiz",
+        "value": "1.5rem",
+        "usage": "Nur im Quiz: Frage, Antworten, Joker und Knöpfe. Einzeilige Flächen werden damit ganz rund."
       }
     ]
   },

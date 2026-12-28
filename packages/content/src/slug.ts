@@ -17,7 +17,7 @@ export const DraftSlugSchema = z.union([z.literal(""), SlugSchema]);
  * First path segments the website uses itself. Most of its other paths (`sitemap.xml`,
  * `robots.txt`, `_astro`, `.well-known`) cannot be slugs anyway.
  */
-export const RESERVED_SLUGS = ["en", "dev", "health", "preview", "purge", "api"] as const;
+export const RESERVED_SLUGS = ["en", "dev", "health", "preview", "purge", "api", "quiz"] as const;
 
 export type SlugConflict = { kind: "reserved" } | { kind: "module"; module: ModuleKey };
 

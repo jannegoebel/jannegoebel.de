@@ -29,8 +29,11 @@ test("Home knows the age from the birth date, in Berlin", async ({ page }) => {
   await expect(page.getByText(`${age()} Jahre.`, { exact: true })).toBeVisible();
   // The day itself is nowhere in the page.
   expect(await page.content()).not.toContain(E2E_BIRTH_DATE);
-  // The quiz has no page yet, so nothing leads to it.
-  await expect(page.getByRole("main").getByRole("link")).toHaveCount(0);
+  // The only way to the quiz, unannounced.
+  await expect(page.getByRole("main").getByRole("link", { name: "Janne" })).toHaveAttribute(
+    "href",
+    "/wer-hat-gefragt",
+  );
   await page.goto(`${WEBSITE_URL}/en`);
   await expect(page.getByText(`${age()} years.`, { exact: true })).toBeVisible();
 });

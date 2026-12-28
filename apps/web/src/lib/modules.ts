@@ -12,6 +12,7 @@ export const MODULE_VIEWS: readonly ModuleKey[] = [
   "home",
   "jannegram",
   "resume",
+  "quiz",
   "contact",
   "imprint",
   "privacy",

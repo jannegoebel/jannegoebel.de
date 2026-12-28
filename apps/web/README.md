@@ -79,6 +79,14 @@ HOST=0.0.0.0 PORT=4320 DEV_ROUTES=true node --env-file=environments/.env.develop
 # auf dem iPhone: http://<IP des Macs>:4320/dev/globe, die IP zeigt: ipconfig getifaddr en0
 ```
 
+## Quiz
+
+`src/components/quiz/Quiz.tsx` ist die Island. Die Regeln stehen in `@jg/content/quiz`, die Zeiten der Show und die Ansagen für Screenreader in `src/lib/quiz.ts`. `src/views/Quiz.astro` zieht die erste Runde auf dem Server, jede weitere holt `/quiz/round?lang=&avoid=` ohne Cache; die Fragen selbst kommen beide Male aus dem Cache des API-Clients. Mit weniger als 15 Fragen gibt es kein Spiel, sondern den Text für leere Seiten.
+
+Die Funken aus v2 rechnet `src/lib/quiz-rain.ts`, `Sparks.tsx` zeichnet sie auf einen 2D-Canvas. Mit `prefers-reduced-motion` fehlen sie.
+
+Das Logo liegt je Sprache in drei Breiten in `src/assets/quiz/`, weil das Wortspiel im Bild steht.
+
 ## TypeScript
 
 `astro check` braucht die JavaScript-API von TypeScript und verweigert TypeScript 7 („does not currently support TypeScript 7.0“). `apps/web` hat deshalb TypeScript 6 als eigene Dev-Dependency, der Rest des Repos TypeScript 7. Der Weg zurück ist `@astrojs/ts-content-mapper`, mit dem `tsc` ab TypeScript 7.1 `.astro`-Dateien selbst prüft; er ist noch experimentell und braucht `--runExternalCode` (Stand Dezember 2026).

@@ -1,9 +1,4 @@
-import {
-  QUIZ_AUDIENCE_LEAD,
-  QUIZ_JOKER_CHANCES,
-  QUIZ_PHONE_CONFIDENCE,
-  type QuizJoker,
-} from "./constants.ts";
+import { QUIZ_AUDIENCE_LEAD, QUIZ_JOKER_CHANCES, type QuizJoker } from "./constants.ts";
 import { pick, type Random, randomInt, shuffle } from "./random.ts";
 import type { RoundQuestion } from "./round.ts";
 
@@ -13,7 +8,7 @@ export type QuizHints = {
   struck: number[];
   /** Percent per answer, 100 in total; null for one that was already struck. */
   audience: (number | null)[] | null;
-  phone: { answer: number; confidence: number } | null;
+  phone: number | null;
   expert: number | null;
 };
 
@@ -43,11 +38,8 @@ export function askJoker(
       const shares = audienceShares(open, leader, random);
       return { ...hints, audience: question.answers.map((_, i) => shares.get(i) ?? null) };
     }
-    case "phone": {
-      const { min, max } = QUIZ_PHONE_CONFIDENCE;
-      const answer = guess(QUIZ_JOKER_CHANCES.phone);
-      return { ...hints, phone: { answer, confidence: randomInt(random, min, max) } };
-    }
+    case "phone":
+      return { ...hints, phone: guess(QUIZ_JOKER_CHANCES.phone) };
     case "expert":
       return { ...hints, expert: guess(QUIZ_JOKER_CHANCES.expert) };
   }

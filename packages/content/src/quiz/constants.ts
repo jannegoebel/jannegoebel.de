@@ -37,9 +37,6 @@ export type QuizJoker = (typeof QUIZ_JOKERS)[number];
 /** How often a joker points to a right answer. */
 export const QUIZ_JOKER_CHANCES = { audience: 0.75, phone: 0.6, expert: 0.8 } as const;
 
-/** How sure the person on the phone is, in percent. Says nothing about being right. */
-export const QUIZ_PHONE_CONFIDENCE = { min: 50, max: 95 } as const;
-
 /** Percent of the audience for the answer in front, by how many answers are left. */
 export const QUIZ_AUDIENCE_LEAD = {
   four: { min: 40, max: 70 },
