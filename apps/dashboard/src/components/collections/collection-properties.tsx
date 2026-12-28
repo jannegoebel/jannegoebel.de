@@ -1,4 +1,4 @@
-import { PROPERTY_TYPES, type PropertyType } from "@jg/content/plain";
+import { cardImageOf, PROPERTY_TYPES, type PropertyType } from "@jg/content/plain";
 import { useMutation } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -99,7 +99,9 @@ export function CollectionProperties({ collection }: { collection: Collection })
         : []),
       ...(settings?.cardProperties.includes(property.id) ? [t("properties.usage.cards")] : []),
       ...(settings?.filter === property.id ? [t("properties.usage.filter")] : []),
-      ...(settings?.cardImage === property.id ? [t("properties.usage.cardImage")] : []),
+      ...(cardImageOf(settings, collection.properties) === property.id
+        ? [t("properties.usage.cardImage")]
+        : []),
       ...(settings?.sort.by === "property" && settings.sort.property === property.id
         ? [t("properties.usage.sort")]
         : []),

@@ -31,10 +31,11 @@ export function LinkList({ items }: { items: LinkListItem[] }) {
             className="flex min-h-control-touch items-center gap-3 p-3 outline-none hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:ring-inset"
           >
             {icon && (
+              // The row is as high as the box: otherwise an upright image makes it as high as itself.
               <span
                 aria-hidden
                 className={cn(
-                  "grid shrink-0 place-items-center bg-muted [&_img]:size-full [&_svg]:size-4",
+                  "grid shrink-0 grid-cols-1 grid-rows-1 place-items-center overflow-hidden bg-muted [&_img]:size-full [&_svg]:size-4",
                   photo ? "size-11 [&_img]:object-cover" : "size-8 [&_img]:object-contain",
                 )}
               >

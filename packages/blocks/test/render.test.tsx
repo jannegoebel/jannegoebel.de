@@ -67,11 +67,8 @@ test("a gallery links each image to its largest variant for the lightbox", () =>
   const carousel = html([{ id: "c", type: "gallery", layout: "carousel", items }], "en");
   assert.match(carousel, /<div data-scroll-x="" class="[^"]*snap-x/);
   assert.match(carousel, /basis-full/, "one image at a time");
-  assert.match(
-    carousel,
-    /data-carousel-turn="previous" aria-label="Previous image" aria-disabled="true"/,
-  );
-  assert.match(carousel, /data-carousel-turn="next" aria-label="Next image" aria-disabled="false"/);
+  assert.match(carousel, /data-carousel-turn="previous" aria-label="Previous image"/);
+  assert.match(carousel, /data-carousel-turn="next" aria-label="Next image"/);
   assert.match(carousel, /<span data-carousel-current="">1<\/span> \/ 2<\/p>/);
   const single = html([{ id: "s", type: "gallery", layout: "carousel", items: [items[0]!] }]);
   assert.doesNotMatch(single, /data-carousel-turn|data-carousel-current/, "nothing to turn");

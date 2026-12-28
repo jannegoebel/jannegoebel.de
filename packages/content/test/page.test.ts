@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { cardImageOf } from "../src/card-image.ts";
 import { formatPath, missingFields } from "../src/completeness.ts";
 import {
   DEFAULT_LIST_SETTINGS,
@@ -92,6 +93,13 @@ test("list settings that fit the properties have no problems", () => {
   assert.ok(
     !ListSettingsSchema.safeParse({ ...settings, cardProperties: ["a", "b", "c", "d"] }).success,
   );
+});
+
+test("the card image is the chosen property, else the first image", () => {
+  assert.equal(cardImageOf({ cardImage: "chosen" }, DEFINITIONS), "chosen");
+  assert.equal(cardImageOf({ cardImage: null }, DEFINITIONS), "logo");
+  assert.equal(cardImageOf({ cardImage: null }, []), null);
+  assert.equal(cardImageOf(null, DEFINITIONS), null);
 });
 
 test("list settings name what does not fit", () => {

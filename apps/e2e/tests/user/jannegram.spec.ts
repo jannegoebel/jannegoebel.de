@@ -288,6 +288,14 @@ test("the list on every device, and the modules that lead there", async ({ page 
     "Beispielsee2 Bilder",
   ]);
   await onEveryDevice(page, "dashboard-jannegram", "2 Bilder");
+  // Also an upright image fills its square and nothing more.
+  const thumb = rows(page).first().locator("img");
+  await thumb.evaluate((element: HTMLImageElement) => {
+    element.src = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"/>')}`;
+    return element.decode();
+  });
+  const { width, height } = (await thumb.boundingBox())!;
+  expect(height).toBe(width);
 
   await page.setViewportSize(DEVICES.iphone);
   await page.goto(`${DASHBOARD_URL}/modules`);

@@ -1,6 +1,7 @@
 ---
 import type { Resolved } from "../lib/api/resolve.ts";
 import Contact from "./Contact.astro";
+import Jannegram from "./Jannegram.astro";
 import Legal from "./Legal.astro";
 import NotFound from "./NotFound.astro";
 import Overview from "./Overview.astro";
@@ -28,6 +29,8 @@ const { resolved } = Astro.props;
     <Resume page={resolved} />
   ) : resolved.module === "contact" ? (
     <Contact page={resolved} />
+  ) : resolved.module === "jannegram" ? (
+    <Jannegram page={resolved} />
   ) : (
     <Legal page={resolved} />
   )

@@ -5,11 +5,13 @@ import {
   apiCache,
   dataOf,
   getContact,
+  getLandmarks,
   getLegalPage,
   getProfileImages,
   getResume,
   type PublicContact,
   type PublicImage,
+  type PublicLandmarks,
   type PublicLegalPage,
   type PublicResolved,
   type PublicResume,
@@ -20,6 +22,7 @@ type Module = Extract<PublicResolved, { kind: "module" }>;
 /** A module's tab with what it shows. */
 export type ModulePage = Omit<Module, "module"> &
   (
+    | { module: "jannegram"; landmarks: PublicLandmarks["landmarks"] }
     | { module: "resume"; resume: PublicResume }
     | { module: "contact"; contact: PublicContact; images: PublicImage[] }
     | { module: LegalPageKey; legal: PublicLegalPage }
@@ -34,6 +37,12 @@ export async function withContent(
 ): Promise<Exclude<PublicResolved, Module> | ModulePage> {
   if (resolved.kind !== "module") return resolved;
   switch (resolved.module) {
+    case "jannegram": {
+      const { landmarks } = await apiCache.get("landmarks", () =>
+        dataOf(getLandmarks({ throwOnError: true })),
+      );
+      return { ...resolved, module: "jannegram", landmarks };
+    }
     case "resume": {
       const resume = await apiCache.get("resume", () => dataOf(getResume({ throwOnError: true })));
       return { ...resolved, module: "resume", resume };

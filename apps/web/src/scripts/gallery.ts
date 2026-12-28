@@ -2,10 +2,12 @@ import { setUpCarousels } from "@jg/blocks/carousel";
 
 /**
  * The galleries of a page: a click on an image opens the lightbox instead of the image's largest
- * variant, and carousels turn. Escape closes, the arrow keys and swiping turn, the end
- * is the end. The focus goes to "close" and back to the image when the lightbox closes.
+ * variant, and carousels turn. Escape closes, the arrow keys and swiping turn, and after
+ * the last image comes the first. The focus goes to "close" and back to the image when the lightbox closes.
  */
 const SWIPE_PX = 50;
+/** Sent to the link of the last image before it gets the focus back; its gallery may hide it. */
+export const LIGHTBOX_CLOSED = "lightbox-closed";
 
 export function setUpGalleries(root: Document): void {
   const dialog = root.querySelector<HTMLDialogElement>("[data-lightbox-dialog]");
@@ -24,8 +26,7 @@ function setUpLightbox(dialog: HTMLDialogElement, root: Document) {
   let index = 0;
 
   function show(target: number) {
-    if (target < 0 || target >= links.length) return;
-    index = target;
+    index = (target + links.length) % links.length;
     const link = links[index]!;
     const source = link.querySelector("img");
     // Nothing of the last image while the next one loads: no colour beside a contained image.
@@ -41,22 +42,22 @@ function setUpLightbox(dialog: HTMLDialogElement, root: Document) {
         .replace("{number}", String(index + 1))
         .replace("{count}", String(links.length)),
     );
-    previous.setAttribute("aria-disabled", String(index === 0));
-    next.setAttribute("aria-disabled", String(index === links.length - 1));
+    for (const button of [previous, next]) {
+      button.setAttribute("aria-disabled", String(links.length === 1));
+    }
   }
 
-  for (const gallery of root.querySelectorAll<HTMLElement>("[data-gallery]")) {
-    const own = [...gallery.querySelectorAll<HTMLAnchorElement>("a[data-lightbox]")];
-    own.forEach((link, position) =>
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        links = own;
-        show(position);
-        dialog.showModal();
-        close.focus();
-      }),
-    );
-  }
+  // On the document: a place of Jannegram comes and goes with its images.
+  root.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-lightbox]");
+    const gallery = link?.closest("[data-gallery]");
+    if (!link || !gallery) return;
+    event.preventDefault();
+    links = [...gallery.querySelectorAll<HTMLAnchorElement>("a[data-lightbox]")];
+    show(links.indexOf(link));
+    dialog.showModal();
+    close.focus();
+  });
 
   close.addEventListener("click", () => dialog.close());
   previous.addEventListener("click", () => show(index - 1));
@@ -77,5 +78,9 @@ function setUpLightbox(dialog: HTMLDialogElement, root: Document) {
     start = null;
     if (Math.abs(distance) >= SWIPE_PX) show(distance < 0 ? index + 1 : index - 1);
   });
-  dialog.addEventListener("close", () => links[index]?.focus());
+  dialog.addEventListener("close", () => {
+    const link = links[index];
+    link?.dispatchEvent(new CustomEvent(LIGHTBOX_CLOSED, { bubbles: true }));
+    link?.focus();
+  });
 }

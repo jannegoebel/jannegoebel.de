@@ -7,7 +7,6 @@ import type { ResolvedGalleryBlock } from "./schema.ts";
 
 /** A grid cell is at least 10rem: four in the column, two on the phone. */
 const GRID_SIZES = "(min-width: 2560px) 15rem, (min-width: 48rem) 12rem, 50vw";
-const TURN = `${BUTTON_ICON} aria-disabled:cursor-default aria-disabled:opacity-40`;
 
 /**
  * Each image links to its largest variant; the website's script opens the lightbox instead
@@ -69,8 +68,7 @@ export function GalleryView({
             type="button"
             data-carousel-turn="previous"
             aria-label={t.previous}
-            aria-disabled
-            className={TURN}
+            className={BUTTON_ICON}
           >
             <Icon name="chevron-left" />
           </button>
@@ -81,8 +79,7 @@ export function GalleryView({
             type="button"
             data-carousel-turn="next"
             aria-label={t.next}
-            aria-disabled={false}
-            className={TURN}
+            className={BUTTON_ICON}
           >
             <Icon name="chevron-right" />
           </button>

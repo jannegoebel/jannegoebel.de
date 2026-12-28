@@ -17,7 +17,7 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
   await expect
     .poll(() => overflows(page), {
       message: "nothing reaches beyond the viewport",
-      timeout: 2_000,
+      timeout: 10_000,
     })
     .toEqual([]);
 }

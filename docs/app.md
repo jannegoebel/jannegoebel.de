@@ -104,7 +104,7 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 - Text und Auswahl-Labels können `übersetzbar` sein
 - Gepflegt werden sie in den Seiteneinstellungen jeder Unterseite
 - Sie erscheinen wahlweise auf den Übersichtskarten und über den Block **Eigenschaft** in der Page
-- Eine Bild-Eigenschaft kann das **Kartenbild** der Collection sein: Kacheln und Streifen zeigen es (ohne Wert das Titelbild), der Kopf der Unterseite zeigt es als Logo. Im Block **Eigenschaft** gibt es Bilder nicht; dafür ist der Block **Bild** da
+- Eine Bild-Eigenschaft kann das **Kartenbild** der Collection sein: Kacheln und Streifen zeigen es (ohne Wert das Titelbild), der Kopf der Unterseite zeigt es als Logo. Ohne Auswahl ist es die erste Bild-Eigenschaft. Ein Status im Kopf der Unterseite verlinkt die erste URL-Eigenschaft, auch wenn sie nicht auf Karten steht. Im Block **Eigenschaft** gibt es Bilder nicht; dafür ist der Block **Bild** da
 
 ### Page
 

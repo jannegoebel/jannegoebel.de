@@ -1,0 +1,51 @@
+---
+import { formatDate } from "@jg/blocks/date";
+import { MODULES } from "@jg/content";
+import Lightbox from "../components/collections/Lightbox.astro";
+import Empty from "../components/Empty.astro";
+import { Jannegram } from "../components/globe/Jannegram.tsx";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { ModulePage } from "../lib/api/modules.ts";
+
+// Jannegram (design system: PageJannegram): the globe with all landmarks. The place in the address
+// is already open in the HTML.
+interface Props {
+  page: Extract<ModulePage, { module: "jannegram" }>;
+}
+
+const { language, alternates, navigation, preview, landmarks } = Astro.props.page;
+const texts = textsFor(language);
+const title = MODULES.jannegram.label[language];
+const places = landmarks.map(({ id, name, date, tags, location, images }) => ({
+  id,
+  name: name[language],
+  coordinates: location.coordinates,
+  date: date === null ? null : { day: date, text: formatDate(date, language) },
+  tags,
+  images: images.map(({ image, alt }) => ({ image, alt: alt[language] })),
+}));
+const asked = Astro.url.searchParams.get("place");
+const opened = places.find(({ id }) => id === asked)?.id ?? null;
+---
+
+<Layout title={title} alternates={alternates} navigation={navigation} preview={preview}>
+  {places.length > 0 ? (
+    <Fragment>
+      <h1 class="sr-only">{title}</h1>
+      <Jannegram
+        client:load
+        places={places}
+        opened={opened}
+        path={alternates[language]}
+        t={{ ...texts.jannegram, ...texts.lightbox, image: texts.lightbox.label }}
+      />
+      <Lightbox locale={language} />
+    </Fragment>
+  ) : (
+    <div class="grid min-h-full place-items-center">
+      <h1 class="sr-only">{title}</h1>
+      <Empty text={texts.empty} />
+    </div>
+  )}
+</Layout>

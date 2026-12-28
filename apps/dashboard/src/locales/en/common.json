@@ -710,6 +710,7 @@
       "actions": "Actions"
     },
     "actionsFor": "Actions for {{title}}",
+    "editPage": "Edit {{title}}",
     "viewOnWebsite": "View on website",
     "previewReady": "The preview is ready.",
     "openPreview": "Open",

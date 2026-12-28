@@ -12,6 +12,8 @@ import { forEachTheme } from "../src/themes.ts";
 const editor = (page: Page) => page.getByRole("textbox", { name: "Inhalt" });
 const saved = (page: Page) => page.getByTestId("saved");
 const IMAGE = /!\[\]\(upload:[0-9a-f]+\)/;
+/** The pretended upload alone takes 3 s, and longer beside other tests. */
+const expectImage = (page: Page) => expect(saved(page)).toHaveText(IMAGE, { timeout: 15_000 });
 
 async function open(page: Page) {
   await page.goto(`${DASHBOARD_URL}/dev/markdown-editor`);
@@ -102,7 +104,7 @@ test("a pasted image lands where it was pasted while typing goes on", async ({ p
   await page.keyboard.type(" und mehr");
   // Nothing of it is text before it is done.
   expect(await saved(page).textContent()).toBe("Davor und mehr\n\nDanach");
-  await expect(saved(page)).toHaveText(IMAGE);
+  await expectImage(page);
   expect(await saved(page).textContent()).toMatch(
     /^Davor und mehr\n\n!\[\]\(upload:[0-9a-f]+\)\n\nDanach$/,
   );
@@ -132,7 +134,7 @@ test("typing and deleting around a placeholder keep every line break", async ({ 
   await page.keyboard.type("x");
   await page.keyboard.press("Delete");
   expect(await saved(page).textContent()).toBe("Einsa\nneu\nxwei");
-  await expect(saved(page)).toHaveText(IMAGE);
+  await expectImage(page);
   expect(await saved(page).textContent()).toMatch(
     /^Einsa\n\n!\[\]\(upload:[0-9a-f]+\)\n\nneu\nxwei$/,
   );
@@ -142,7 +144,7 @@ test("an image in an empty text leaves the cursor below it", async ({ page }) =>
   await open(page);
   await editor(page).fill("");
   await give(editor(page), "paste", ["eins.jpg"]);
-  await expect(saved(page)).toHaveText(IMAGE);
+  await expectImage(page);
   await page.keyboard.type("Text");
   expect(await saved(page).textContent()).toMatch(/^!\[\]\(upload:[0-9a-f]+\)\n\nText$/);
 });
@@ -227,7 +229,7 @@ test("each language has its own text, undo and uploads", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+z");
   await expect(saved(page)).toHaveText("");
   await page.getByRole("tab", { name: "DE" }).click();
-  await expect(saved(page)).toHaveText(IMAGE);
+  await expectImage(page);
   await expect(saved(page)).toContainText("Deutsch");
 });
 

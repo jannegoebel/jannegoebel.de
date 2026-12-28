@@ -4,7 +4,10 @@ export interface Coordinates {
   longitude: number;
 }
 
-/** What the camera looks at: a point on the earth, from a distance to its centre in earth radii. */
+/**
+ * What the globe shows: the point on the earth in the middle of the lower half of the stage, seen
+ * from a distance to the earth's centre in earth radii.
+ */
 export interface View extends Coordinates {
   distance: number;
 }
@@ -20,29 +23,45 @@ export interface Point {
   y: number;
 }
 
-/** The field of view across the shorter side, so the globe fits a phone and a wide screen. */
-const FIELD_OF_VIEW = 30;
-/** The whole globe with a little air around it. */
-export const MAX_DISTANCE = 4.2;
-/** Closer, the texture only gets blurry. */
-export const MIN_DISTANCE = 1.6;
+const RADIANS = Math.PI / 180;
+
+/**
+ * The camera of v2: the globe's centre lies on the bottom edge of the stage, so only its upper half
+ * shows, and across the height of the stage lie 50 degrees.
+ */
+export const FIELD_OF_VIEW = 50;
+const HALF_VIEW = Math.tan((FIELD_OF_VIEW / 2) * RADIANS);
+/** From how far away the dome is as high as this part of the stage. */
+const distanceForDome = (height: number) => 1 / Math.sin(Math.atan(2 * height * HALF_VIEW));
+/** Half the stage; the other half is free for an opened place. */
+export const MAX_DISTANCE = distanceForDome(0.5);
+/** The whole stage. */
+export const MIN_DISTANCE = distanceForDome(1);
 /** Short of the poles, where east and west lose their meaning. */
 const MAX_LATITUDE = 85;
 
-const RADIANS = Math.PI / 180;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Pixels per earth radius, one earth radius in front of the camera. */
-export const focalLength = ({ width, height }: Size) =>
-  Math.min(width, height) / (2 * Math.tan((FIELD_OF_VIEW / 2) * RADIANS));
+const focalLength = ({ height }: Size) => height / (2 * HALF_VIEW);
 
-/** The camera's vertical field of view in degrees, as three.js wants it. */
-export const verticalFieldOfView = (size: Size) =>
-  (2 * Math.atan(size.height / (2 * focalLength(size)))) / RADIANS;
+/** How wide the dome is at the bottom edge, from its middle, in pixels. */
+export const domeRadius = (distance: number, size: Size) =>
+  focalLength(size) / Math.sqrt(distance ** 2 - 1);
 
-/** Degrees on the earth below one pixel in the middle of the stage. */
+/** The angle at the earth's centre between the camera and what lies a quarter up the stage. */
+function tiltOf(distance: number): number {
+  const slope = HALF_VIEW / 2;
+  return Math.asin((slope * distance) / Math.hypot(1, slope)) - Math.atan(slope);
+}
+
+/** The latitude the camera stands above, below the one it shows and never over a pole. */
+export const cameraLatitude = ({ latitude, distance }: View) =>
+  clamp(latitude - tiltOf(distance) / RADIANS, -MAX_LATITUDE, MAX_LATITUDE);
+
+/** Degrees on the earth below one pixel, sideways, where the view points. */
 export const degreesPerPixel = (distance: number, size: Size) =>
-  (distance - 1) / focalLength(size) / RADIANS;
+  (distance - Math.cos(tiltOf(distance))) / focalLength(size) / RADIANS;
 
 /** The direction of a place from the earth's centre, as three.js wraps a texture around a sphere. */
 export function directionOf({ latitude, longitude }: Coordinates): [number, number, number] {
@@ -58,7 +77,7 @@ export const shortestTurn = (degrees: number) => ((((degrees + 180) % 360) + 360
  * horizon, below 0 behind it.
  */
 export function project(place: Coordinates, view: View, size: Size): Point & { facing: number } {
-  const [lat, center] = [place.latitude * RADIANS, view.latitude * RADIANS];
+  const [lat, center] = [place.latitude * RADIANS, cameraLatitude(view) * RADIANS];
   const turn = (place.longitude - view.longitude) * RADIANS;
   const right = Math.cos(lat) * Math.sin(turn);
   const up = Math.cos(center) * Math.sin(lat) - Math.sin(center) * Math.cos(lat) * Math.cos(turn);
@@ -68,7 +87,7 @@ export function project(place: Coordinates, view: View, size: Size): Point & { f
   const horizon = 1 / view.distance;
   return {
     x: size.width / 2 + right * scale,
-    y: size.height / 2 - up * scale,
+    y: size.height - up * scale,
     facing: (towards - horizon) / (1 - horizon),
   };
 }
@@ -76,11 +95,18 @@ export function project(place: Coordinates, view: View, size: Size): Point & { f
 /** Turns the globe so that the ground follows the finger. */
 export function drag(view: View, move: Point, size: Size): View {
   const degrees = degreesPerPixel(view.distance, size);
+  const tilt = tiltOf(view.distance);
+  // Upwards the ground leans away, and a pixel covers more of it.
+  const lean = Math.cos(tilt) - Math.sin(tilt) ** 2 / (view.distance - Math.cos(tilt));
   // Far north a degree of longitude is short; at the pole itself the globe would spin.
   const shrink = Math.max(Math.cos(view.latitude * RADIANS), 0.3);
   return {
     ...view,
-    latitude: clamp(view.latitude + move.y * degrees, -MAX_LATITUDE, MAX_LATITUDE),
+    latitude: clamp(
+      view.latitude + (move.y * degrees) / lean,
+      tilt / RADIANS - MAX_LATITUDE,
+      MAX_LATITUDE,
+    ),
     longitude: shortestTurn(view.longitude - (move.x * degrees) / shrink),
   };
 }
@@ -90,12 +116,3 @@ export const zoom = (view: View, factor: number): View => ({
   ...view,
   distance: clamp(1 + (view.distance - 1) * factor, MIN_DISTANCE, MAX_DISTANCE),
 });
-
-/** The widths of the earth texture in `src/assets/earth`. */
-export type TextureWidth = 2048 | 4096;
-
-/** The small texture as long as it is stretched to at most half its size again. */
-export function textureWidthFor(distance: number, size: Size, pixelRatio: number): TextureWidth {
-  const needed = (360 / degreesPerPixel(distance, size)) * pixelRatio;
-  return needed > 2048 * 1.5 ? 4096 : 2048;
-}

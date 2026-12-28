@@ -10,6 +10,7 @@ import type { SitemapEntry } from "./seo.ts";
  */
 export const MODULE_VIEWS: readonly ModuleKey[] = [
   "home",
+  "jannegram",
   "resume",
   "contact",
   "imprint",

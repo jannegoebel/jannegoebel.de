@@ -3,6 +3,11 @@ import type { Point } from "../../lib/globe/view.ts";
 
 /** A finger wobbles; up to this many pixels a press is still a tap. */
 const TAP_SLOP = 8;
+/** How much one pixel of the wheel zooms; a pinch on a trackpad arrives in much smaller steps. */
+const WHEEL_SPEED = { scroll: 0.002, pinch: 0.01 };
+const MAX_WHEEL_STEP = 0.25;
+/** Firefox counts a wheel in lines. */
+const LINE_HEIGHT = 16;
 
 interface Handlers {
   /** A finger or button went down: whatever moves on its own stops. */
@@ -10,11 +15,9 @@ interface Handlers {
   onDrag: (move: Point) => void;
   /** By a factor of the height above the ground. */
   onZoom: (factor: number) => void;
-  onTap: (point: Point, touch: boolean) => void;
-  /** The end of a drag, in pixels per millisecond. */
-  onThrow: (velocity: Point) => void;
-  /** The browser took the finger over, to scroll the page. */
-  onCancel: () => void;
+  onTap: (point: Point) => void;
+  /** The end of a drag, in pixels per millisecond; at rest if the browser took the finger. */
+  onRelease: (velocity: Point) => void;
   /** Where the mouse rests; null when it left or turns the globe. */
   onHover: (point: Point | null) => void;
 }
@@ -25,9 +28,8 @@ interface GestureEvent extends UIEvent {
 }
 
 /**
- * Turning and zooming that leave the page its scrolling. With `touch-action: pan-y` the browser
- * decides at the start of a touch: upwards or downwards it scrolls and cancels the pointer,
- * sideways the finger is ours, from then on in every direction. Two fingers are always ours.
+ * Turning with one finger or the mouse, zooming with two or the wheel. The page around the globe
+ * does not scroll, so every gesture is the globe's (`touch-action: none` on the element).
  */
 export function listenToGestures(element: HTMLElement, handlers: Handlers): () => void {
   const listening = new AbortController();
@@ -71,9 +73,6 @@ export function listenToGestures(element: HTMLElement, handlers: Handlers): () =
     }
     if (press) {
       if (isTap(point)) return;
-      // The browser tells a little late that it scrolls; until then the globe must not nod.
-      const isSideways = Math.abs(point.x - press.x) > Math.abs(point.y - press.y);
-      if (event.pointerType === "touch" && !isSideways) return;
       // From here on, without a jump over the slop.
       press = null;
       pointers.set(event.pointerId, point);
@@ -92,21 +91,18 @@ export function listenToGestures(element: HTMLElement, handlers: Handlers): () =
     if (pointers.size > 0) {
       // One finger stays and goes on turning, from where it is.
       samples = [];
-    } else if (isTap(pointOf(event))) {
-      handlers.onTap(pointOf(event), event.pointerType === "touch");
-    } else if (press) {
-      // Upwards or downwards, but the browser did not scroll.
-      handlers.onCancel();
-    } else {
-      handlers.onThrow(throwVelocity(samples, event.timeStamp));
+      return;
     }
+    const tapped = isTap(pointOf(event));
     press = null;
+    handlers.onRelease(throwVelocity(samples, event.timeStamp));
+    if (tapped) handlers.onTap(pointOf(event));
   }
 
   function cancel(event: PointerEvent) {
     if (!pointers.delete(event.pointerId) || pointers.size > 0) return;
     press = null;
-    handlers.onCancel();
+    handlers.onRelease({ x: 0, y: 0 });
   }
 
   element.addEventListener("pointerdown", down, { signal });
@@ -114,21 +110,17 @@ export function listenToGestures(element: HTMLElement, handlers: Handlers): () =
   element.addEventListener("pointerup", up, { signal });
   element.addEventListener("pointercancel", cancel, { signal });
   element.addEventListener("pointerleave", () => handlers.onHover(null), { signal });
-
-  // Two fingers neither scroll nor zoom the page.
-  const keepTwoFingers = (event: TouchEvent) => {
-    if (event.touches.length > 1 && event.cancelable) event.preventDefault();
-  };
-  element.addEventListener("touchstart", keepTwoFingers, { signal, passive: false });
-  element.addEventListener("touchmove", keepTwoFingers, { signal, passive: false });
+  // Comes after a tap too, and would take the focus away from the place that has just opened.
+  element.addEventListener("mousedown", (event) => event.preventDefault(), { signal });
 
   element.addEventListener(
     "wheel",
     (event) => {
-      // Without Ctrl it scrolls the page. A pinch on a trackpad arrives with Ctrl.
-      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      handlers.onZoom(Math.exp(Math.max(-0.25, Math.min(0.25, event.deltaY * 0.01))));
+      const pixels =
+        event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE_HEIGHT : 1);
+      const step = pixels * (event.ctrlKey ? WHEEL_SPEED.pinch : WHEEL_SPEED.scroll);
+      handlers.onZoom(Math.exp(Math.max(-MAX_WHEEL_STEP, Math.min(MAX_WHEEL_STEP, step))));
     },
     { signal, passive: false },
   );

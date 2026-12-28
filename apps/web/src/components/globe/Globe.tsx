@@ -1,75 +1,91 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { overviewOf, type Place } from "../../lib/globe/groups.ts";
-import type { View } from "../../lib/globe/view.ts";
-import { createGlobe, type Globe as GlobeHandle } from "./scene.ts";
+import { MAX_DISTANCE, type View } from "../../lib/globe/view.ts";
+import "./globe.css";
+import type { Globe as GlobeHandle, GlobeZoom } from "./scene.ts";
 
-/** `unavailable`: no WebGL, or the earth did not load. */
+/** `unavailable`: no WebGL, or the globe or its earth did not load. */
 export type GlobeState = "loading" | "ready" | "unavailable";
 
 interface Props {
   /** Must stay the same array: a new one starts a new globe. */
   places: Place[];
-  /** The place the globe flies to and marks. */
+  /** The place the globe turns to and marks. */
   chosen: string | null;
   /** One place, or several that stay one marker however close one comes. */
   onSelect: (ids: string[]) => void;
-  onState?: (state: GlobeState) => void;
-  /** The running globe, for a page that measures it. */
-  handle?: React.RefObject<GlobeHandle | null>;
+  onState: (state: GlobeState) => void;
+  onZoom: (zoom: GlobeZoom) => void;
+  /** The running globe, for the buttons that zoom. */
+  handle: RefObject<GlobeHandle | null>;
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
+/** Where a new globe starts: at the place of a shared link, else above all places. */
+function firstView(places: Place[], chosen: string | null): View {
+  const place = places.find(({ id }) => id === chosen);
+  return place ? { ...place.coordinates, distance: MAX_DISTANCE } : overviewOf(places);
+}
+
 /**
- * The globe on a stage as large as its parent. A canvas says nothing to a screen reader, so it is
- * hidden from them; the page lists the same places as links.
+ * The globe on a stage as large as its parent; three.js arrives only here, after the page. A canvas
+ * says nothing to a screen reader, so it is hidden from them; the page lists the places as links.
  */
-export function Globe({ places, chosen, onSelect, onState, handle }: Props) {
+export function Globe({ places, chosen, onSelect, onState, onZoom, handle }: Props) {
   const stage = useRef<HTMLDivElement>(null);
-  const globe = useRef<GlobeHandle>(null);
-  const [state, setState] = useState<GlobeState>("loading");
+  const [isLoading, setIsLoading] = useState(true);
   /** Where a globe that lost its WebGL context stood; its successor goes on from there. */
-  const [lost, setLost] = useState<{ view: View; spin: boolean } | null>(null);
+  const [lost, setLost] = useState<View | null>(null);
   // Read when something happens, not when the globe starts.
-  const latest = useRef({ chosen, onSelect, onState });
+  const latest = useRef({ chosen, onSelect, onState, onZoom });
   useEffect(() => {
-    latest.current = { chosen, onSelect, onState };
+    latest.current = { chosen, onSelect, onState, onZoom };
   });
 
   useEffect(() => {
-    const change = (next: GlobeState) => {
-      setState(next);
-      latest.current.onState?.(next);
-    };
+    let isGone = false;
     const reducedMotion = matchMedia(REDUCED_MOTION);
-    const created = createGlobe(stage.current!, {
-      places,
-      view: lost?.view ?? overviewOf(places),
-      spin: lost?.spin ?? true,
-      reducedMotion: reducedMotion.matches,
-      onSelect: (ids) => latest.current.onSelect(ids),
-      onReady: () => change("ready"),
-      onFailed: () => change("unavailable"),
-      onLost: setLost,
-    });
-    if (!created) return change("unavailable");
-    globe.current = created;
-    if (handle) handle.current = created;
-    if (latest.current.chosen) created.choose(latest.current.chosen);
-
-    const follow = () => created.setReducedMotion(reducedMotion.matches);
+    const follow = () => handle.current?.setReducedMotion(reducedMotion.matches);
+    const fail = () => {
+      if (!isGone) latest.current.onState("unavailable");
+    };
+    void import("./scene.ts").then(({ createGlobe }) => {
+      if (isGone) return;
+      handle.current = createGlobe(stage.current!, {
+        places,
+        view: lost ?? firstView(places, latest.current.chosen),
+        chosen: latest.current.chosen,
+        reducedMotion: reducedMotion.matches,
+        onSelect: (ids) => latest.current.onSelect(ids),
+        onZoom: (zoom) => latest.current.onZoom(zoom),
+        onReady: () => {
+          setIsLoading(false);
+          latest.current.onState("ready");
+        },
+        onFailed: fail,
+        onLost: setLost,
+      });
+      if (!handle.current) fail();
+    }, fail);
     reducedMotion.addEventListener("change", follow);
     return () => {
+      isGone = true;
       reducedMotion.removeEventListener("change", follow);
-      created.dispose();
-      globe.current = null;
-      if (handle) handle.current = null;
+      handle.current?.dispose();
+      handle.current = null;
     };
   }, [places, lost, handle]);
 
   useEffect(() => {
-    globe.current?.choose(chosen);
-  }, [chosen]);
+    handle.current?.choose(chosen);
+  }, [chosen, handle]);
 
-  return <div ref={stage} data-globe={state} className="relative size-full" />;
+  return (
+    <div ref={stage} className="relative size-full">
+      {isLoading && (
+        <div className="absolute bottom-0 left-1/2 h-[50cqh] w-[100cqh] -translate-x-1/2 rounded-t-[50cqh] bg-skeleton" />
+      )}
+    </div>
+  );
 }

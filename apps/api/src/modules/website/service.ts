@@ -1,5 +1,6 @@
 import { pageUploads, resolvePageContent, shownProperties, subpageDay } from "@jg/blocks/page";
 import {
+  cardImageOf,
   type Language,
   type ListSettings,
   markdownUploads,
@@ -196,7 +197,7 @@ export function createWebsiteService({
       ...markdownUploads(description),
       ...list.flatMap(({ content }) => pageUploads(content, definitions)),
     ]);
-    const cardImage = settings.cardImage;
+    const cardImage = cardImageOf(settings, definitions);
     const subpages: Card[] = list.map(({ page, content, day }) => {
       const meta = content.meta as SubpageMeta;
       const cover = imageOf(images, meta.cover);

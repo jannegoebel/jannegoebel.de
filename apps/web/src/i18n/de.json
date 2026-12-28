@@ -24,6 +24,11 @@
     "hobbies": "Hobbys",
     "today": "heute"
   },
+  "jannegram": {
+    "places": "Orte",
+    "closer": "Näher heran",
+    "further": "Weiter weg"
+  },
   "contact": {
     "description": "So erreichst du Janne Göbel.",
     "portrait": "Porträt von Janne Göbel"

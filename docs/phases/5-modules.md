@@ -67,7 +67,7 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Ortssuche | Photon über das API: ab 3 Zeichen, gedrosselt, Antworten mit gehashter Anfrage 24 Stunden in Redis. Fällt Photon aus, lassen sich Name und Koordinaten von Hand eingeben | Der öffentliche Server ist für [gelegentliche Suchen](https://github.com/komoot/photon) gedacht und ohne Garantie |
 | Ort ohne Stadt | In der `Location` sind nur `label` und `coordinates` Pflicht | Berge, Seen und Strände haben keine Stadt. holzhacker verwirft solche Treffer |
 | Globus | **three.js direkt**, ohne `@react-three/fiber` und `drei` | Gemessen am 26.12.2026 (esbuild, minifiziert, gzip, ohne React): 142 kB statt 258 kB, bei einer Kugel und ein paar Markern |
-| Laden | Island mit `client:visible`, Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
+| Laden | Island mit `client:load`, three.js erst danach. Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG: Die kleine steht schnell da, die große ersetzt sie. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
 | Bedienung | Wie in v2 steht der Globus **zur Hälfte auf dem unteren Rand**, die obere Hälfte ist für den geöffneten Ort frei. Die Seite scrollt nicht. Ziehen dreht in jede Richtung, zwei Finger oder das Mausrad zoomen. Getippt wird auf den nächsten Marker im Umkreis von 22 px; Marker, die sich überlagern, werden einer mit Anzahl | S1: Auf einer Seite, die scrollt, kommen sich Drehen und Scrollen auf dem iPhone in die Quere |
 | Landmark öffnen | Popup in der freien oberen Hälfte, auf allen Geräten, mit einem Bild und Pfeilen wie in v2; der Globus dreht den Ort in die Mitte der Kuppel; Bilder groß in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
 | Ohne WebGL und mit Tastatur | „Orte“ blendet die Liste aller Landmarks ein, die als HTML mit Links schon in der Seite steht: ab `lg` links neben dem Globus, darunter in der freien Hälfte. Ein Klick zentriert den Ort auf dem Globus und öffnet das Popup. Ohne WebGL oder JavaScript ist die Liste die Seite. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
@@ -348,7 +348,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - E2E `tests/user/modules-flow.spec.ts`; das API räumt nur auf. Im Dashboard entstehen zwei Stationen, zwei Kontaktmethoden, ein Profilbild und beide Rechtstexte. Ein Besucher ohne Anmeldung sieht sie auf Deutsch und Englisch; jeder Link in Kopf und Footer führt zu einer Seite, und kein Bild, Skript oder Font kommt von einer fremden Domain
   - Danach auf dem Smartphone: Titel ändern, Kontaktmethode und Profilbild löschen, Datenschutz neu veröffentlichen. Die Website zeigt den neuen Stand, beide Versionen bleiben im Dashboard. Ein ausgeblendeter Lebenslauf fehlt in Navigation und Sitemap und antwortet mit 404
   - Die Seiten der Module im Dashboard auch auf Englisch in vier Geräten und beiden Themes. Dabei angeglichen: Der Lebenslauf heißt auf Englisch überall „Resume“, bisher in der Sidebar „CV“
-  - **Jannegram hat bis W3 (Globus) keine Seite, sein Tab führt auf die 404-Seite.** Bis dahin blendest du ihn unter „Navigation“ aus, wie es der Test tut
+  - Jannegram hatte bis W3 keine Seite, sein Tab führte bis dahin auf die 404-Seite
 
 ### Teil 2 – Jannegram und Quiz
 
@@ -411,6 +411,23 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
 
 **W3 – Globus**
 - E2E: Landmark über Marker und Liste öffnen, „Zurück“, geteilter Link, ohne WebGL, `prefers-reduced-motion`; das Bundle anderer Seiten wächst nicht
+- Umgesetzt. Dabei entschieden:
+  - Der Ort steht auf jeder Zoomstufe in der Mitte der unteren Hälfte, auch beim Heranzoomen. In v2 wandert er dabei nach oben, wo jetzt das Popup steht
+  - „Zurück“ schließt den Ort, egal wie viele man sich angesehen hat. Das Kreuz an einem geteilten Link bleibt auf der Seite
+  - Der geöffnete Ort steht schon im HTML, eine unbekannte `id` öffnet nichts. Ohne JavaScript führen die Links der Liste zu ihm, seine Bilder stehen dann nebeneinander
+  - Marker werden ab 1,625 rem Abstand einer mit Anzahl, wie in den Designs. Berlin und Potsdam bleiben immer einer; ein Tipp darauf öffnet den neuesten Ort. Die Liste enthält dann nur diese beiden, unter `lg` nach dem Schließen; öffnet man einen anderen Ort, verschwindet sie. „Orte“ zeigt wieder alle
+  - Unter `lg` schließt „Orte“ den geöffneten Ort und zeigt die Liste
+  - „Näher heran“ und „Weiter weg“ sind am Ende des Zooms gedämpft
+  - Wie beim Kontext in S1 bleibt der Globus stehen, wo er stand, auch mit geöffnetem Ort
+  - Schließt man die Lightbox, zeigt das Popup das zuletzt gesehene Bild
+  - Lightbox und Karussell laufen um: Nach dem letzten Bild kommt das erste, auf allen Seiten
+  - Übersicht: Ein aufgeklappter Streifen bleibt offen, wenn der Zeiger zwischen zwei Streifen steht, und noch 1,5 Sekunden, nachdem er die Reihe verlassen hat. Vorher schloss er nach 250 ms, und alles rückte. Welcher offen ist, merkt sich `src/scripts/strips.ts`; ohne JavaScript gilt weiter Hover
+  - Projekte zeigen ihr Logo ohne Einstellung: Ist kein Kartenbild gewählt, gilt die erste Bild-Eigenschaft (`cardImageOf`). „Keins“ steht dort nur noch zur Wahl, wenn die Collection keine Bild-Eigenschaft hat; ein Projekt ohne Logo zeigt auf den Kacheln sein Titelbild
+  - Der Status im Kopf eines Projekts verlinkt wie in v2 die Anwendung, auch wenn die URL nicht „Auf Karten“ steht: Dort sind Links ohnehin nicht zu sehen. Ist eine URL gewählt, gilt diese
+  - Kontakte brechen erst um, wenn die Breite nicht reicht. Der Telefonhörer ist etwas kleiner gezeichnet, bei gleicher Linienstärke, damit er so groß wirkt wie die anderen Zeichen. In der Liste der Landmarks füllen auch hochkante Bilder nur ihr Quadrat
+  - Der Globus mit three.js wiegt 134 kB gzip und lädt nur hier, die Seite selbst 6 kB. Andere Seiten laden weiterhin kein React
+  - `/dev/globe` zeigt jetzt die echte Seite mit 15 bekannten Orten statt des Spikes; die E2E-Tests nutzen sie auf allen Geräten. Auf 4K laufen nur die Tests, die von der Größe abhängen, weil dort ohne Grafikkarte jeder andere Test langsamer würde
+  - Die Seite hat keine Beschreibung für Suchmaschinen, weil es dafür noch keinen Text gibt
 
 **W4 – Quizshow**
 - E2E: gewinnen, verlieren mit und ohne Sicherheitsstufe, aufhören, jeder Joker, ganze Runde nur mit der Tastatur, `noindex`

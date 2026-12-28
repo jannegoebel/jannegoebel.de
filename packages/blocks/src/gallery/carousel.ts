@@ -3,9 +3,9 @@ const STILL = 200;
 
 /**
  * Turns the carousels `GalleryView` renders, on the website and in the dashboard's preview: the
- * buttons scroll by one image, and the counter follows however the track was scrolled. Listens on
- * `root`, so carousels that come and go inside it need nothing. Returns what brings buttons and
- * counters up to date after the images changed, and what stops it all.
+ * buttons scroll by one image, after the last comes the first, and the counter follows however the
+ * track was scrolled. Listens on `root`, so carousels that come and go inside it need nothing.
+ * Returns what brings the counters up to date after the images changed, and what stops it all.
  */
 export function setUpCarousels(root: HTMLElement): { update: () => void; stop: () => void } {
   /** Where a carousel is turning to, and when it last moved: `scrollLeft` is not there yet. */
@@ -19,17 +19,24 @@ export function setUpCarousels(root: HTMLElement): { update: () => void; stop: (
     // A quick second click goes on from there, not from the image that is just leaving.
     const from = turn && performance.now() - turn.at < STILL ? turn.target : index;
     const next = from + (button.dataset.carouselTurn === "next" ? 1 : -1);
-    const target = Math.max(0, Math.min(next, last));
+    const target = next < 0 ? last : next > last ? 0 : next;
     turning.set(carousel, { target, at: performance.now() });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo({ left: target * step, behavior: calm ? "instant" : "smooth" });
+    // Around the end at once, not back through all the images.
+    const behavior = calm || target !== next ? "instant" : "smooth";
+    track.scrollTo({ left: target * step, behavior });
   };
   const onScroll = (event: Event) => {
     // No `instanceof`: the preview's elements belong to the window of its iframe.
     const carousel = (event.target as Element).parentElement;
     if (!carousel?.matches("[data-carousel]")) return;
     const turn = turning.get(carousel);
-    if (turn && performance.now() - turn.at < STILL) turn.at = performance.now();
+    if (turn) {
+      const { track, step } = positionOf(carousel);
+      // Once there, whoever scrolls by hand decides where the next click goes on from.
+      if (Math.abs(track.scrollLeft - turn.target * step) < 1) turning.delete(carousel);
+      else if (performance.now() - turn.at < STILL) turn.at = performance.now();
+    }
     show(carousel);
   };
   const update = () => {
@@ -58,14 +65,10 @@ function positionOf(carousel: Element) {
 }
 
 function show(carousel: Element) {
-  const { index, last } = positionOf(carousel);
+  const { index } = positionOf(carousel);
   const current = carousel.querySelector("[data-carousel-current]");
   // One image has no controls.
   if (!current) return;
   // Written only when it changes: it is announced.
   if (current.textContent !== String(index + 1)) current.textContent = String(index + 1);
-  for (const button of carousel.querySelectorAll<HTMLElement>("[data-carousel-turn]")) {
-    const end = button.dataset.carouselTurn === "next" ? last : 0;
-    button.setAttribute("aria-disabled", String(index === end));
-  }
 }

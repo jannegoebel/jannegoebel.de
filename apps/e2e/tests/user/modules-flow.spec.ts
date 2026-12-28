@@ -174,18 +174,10 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Übersicht");
     await expect(page.getByRole("link", { name: "Rechtstexte öffnen" })).toHaveCount(0);
 
-    // Jannegram has no page yet, so its tab is hidden.
-    await sidebar(page, "Navigation");
-    const jannegram = page.getByRole("switch", { name: "Jannegram sichtbar" });
-    await expect(jannegram).toBeChecked();
-    await jannegram.click();
-    await expect(jannegram).toBeEnabled();
-    await expect(jannegram).not.toBeChecked();
-
     // A visitor starts at home; every link of the page leads to something.
     await arrives(async () => {
       await site.goto(WEBSITE_URL);
-      await expect(tabs(site)).toHaveText(["Lebenslauf"], { timeout: 1_000 });
+      await expect(tabs(site)).toHaveText(["Jannegram", "Lebenslauf"], { timeout: 1_000 });
       await expect(footer(site).locator("[data-entry]")).toHaveText(
         ["Impressum", "Datenschutz", "Kontakt"],
         { timeout: 1_000 },
@@ -303,7 +295,7 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
 
     // Hidden, the resume is gone: from the navigation, by its address and for search engines.
     expect(visitor.errors).toEqual([]);
-    await page.reload();
+    await sidebar(page, "Navigation");
     const resume = page.getByRole("switch", { name: "Lebenslauf sichtbar" });
     await resume.click();
     await expect(resume).toBeEnabled();
@@ -312,7 +304,7 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
       const answer = await site.goto(`${WEBSITE_URL}/lebenslauf`);
       expect(answer?.status()).toBe(404);
     });
-    await expect(tabs(site)).toHaveCount(0);
+    await expect(tabs(site)).toHaveText(["Jannegram"]);
     const sitemap = await (await site.request.get(`${WEBSITE_URL}/sitemap.xml`)).text();
     expect(sitemap).toContain(`<loc>${WEBSITE_URL}/kontakt</loc>`);
     expect(sitemap).not.toContain("lebenslauf");

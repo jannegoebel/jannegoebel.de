@@ -1,8 +1,13 @@
 /**
- * Turns the pages of the overview's strips: the chevrons scroll the box by one page (5 strips, 10
- * from 2xl) and say which page it is. Without this script the box scrolls by hand.
+ * The overview's strips. The chevrons scroll the box by one page (5 strips, 10 from 2xl) and say
+ * which page it is; without this script the box scrolls by hand. And one strip at a time opens
+ * under the pointer or with the focus.
  */
 const WIDE = "(min-width: 1536px)";
+/** Passing by opens nothing. */
+const OPEN_AFTER = 250;
+/** Everything moves when a strip closes, so it waits for a pointer that comes back. */
+const CLOSE_AFTER = 1_500;
 
 export function setUpStrips(row: HTMLElement): void {
   const box = row.querySelector<HTMLElement>("[data-strips-box]");
@@ -11,6 +16,7 @@ export function setUpStrips(row: HTMLElement): void {
   const status = row.querySelector<HTMLElement>("[data-strips-status]");
   if (!box || !previous || !next || !status) return;
   const strips = [...box.querySelectorAll<HTMLElement>("[data-strip]")];
+  const open = setUpOpening(box);
   const wide = matchMedia(WIDE);
   let page = 0;
 
@@ -33,8 +39,17 @@ export function setUpStrips(row: HTMLElement): void {
     }
   }
 
-  previous.addEventListener("click", () => page > 0 && show(page - 1, true));
-  next.addEventListener("click", () => page < pages() - 1 && show(page + 1, true));
+  function turn(target: number) {
+    if (target < 0 || target >= pages()) return;
+    // At once: where the next page starts is only right with every strip closed.
+    box!.dataset.still = "";
+    open(null);
+    show(target, true);
+    delete box!.dataset.still;
+  }
+
+  previous.addEventListener("click", () => turn(page - 1));
+  next.addEventListener("click", () => turn(page + 1));
   // Scrolled by hand or by focus (Tab into the next page): the buttons follow.
   box.addEventListener("scrollend", () => {
     const index = strips.findIndex(
@@ -49,4 +64,41 @@ export function setUpStrips(row: HTMLElement): void {
   });
   wide.addEventListener("change", () => show(0, false));
   show(0, false);
+}
+
+/**
+ * Opens the strip under the pointer or with the focus. Between two strips the open one stays, and
+ * beside the row for a while. Returns what opens a strip at once, or closes it with null.
+ */
+function setUpOpening(box: HTMLElement): (strip: Element | null) => void {
+  let timer = 0;
+  const open = (strip: Element | null) => {
+    clearTimeout(timer);
+    for (const other of box.querySelectorAll("[data-open]")) {
+      if (other !== strip) other.removeAttribute("data-open");
+    }
+    strip?.setAttribute("data-open", "");
+  };
+  const openLater = (strip: Element | null, after: number) => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => open(strip), after);
+  };
+  const stripOf = (event: Event) => (event.target as Element).closest("[data-strip] > a");
+
+  box.addEventListener("pointerover", (event) => {
+    const strip = stripOf(event);
+    if (strip) openLater(strip, OPEN_AFTER);
+    else clearTimeout(timer);
+  });
+  box.addEventListener("pointerleave", () => openLater(null, CLOSE_AFTER));
+  box.addEventListener("focusin", (event) => {
+    const strip = stripOf(event);
+    if (strip?.matches(":focus-visible")) openLater(strip, OPEN_AFTER);
+  });
+  box.addEventListener("focusout", (event) => {
+    if (!box.contains(event.relatedTarget as Node | null)) openLater(null, CLOSE_AFTER);
+  });
+  // Back from the subpage nothing is open: the pointer may be anywhere.
+  window.addEventListener("pagehide", () => open(null));
+  return open;
 }

@@ -60,8 +60,10 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
     await api(page, "put", `/collections/${works.id}/list-settings`, {
       listSettings: {
         sort: { by: "manual" },
-        cardProperties: ["status", "url"],
-        cardImage: "logo",
+        // The status links the URL without it being chosen, too.
+        cardProperties: ["status"],
+        // Not chosen: the first image property is the logo.
+        cardImage: null,
         filter: "status",
       },
     });
@@ -69,6 +71,17 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
       visible: true,
       description: both(`Woran ich arbeite. ![Werkstatt](upload:${photo})`, "What I work on."),
     });
+
+    // The dashboard names the logo as the card image, and offers no "none".
+    await page.goto(`${DASHBOARD_URL}/collections/${works.id}/settings`);
+    await page.getByRole("tab", { name: "Eigenschaften" }).click();
+    await expect(page.getByRole("main")).toContainText("Bild · Kartenbild");
+    await page.getByRole("tab", { name: "Liste" }).click();
+    const cardImage = page.getByRole("combobox", { name: "Kartenbild" });
+    await expect(cardImage).toContainText("Logo");
+    await cardImage.click();
+    await expect(page.getByRole("option")).toHaveCount(1);
+    await page.keyboard.press("Escape");
 
     // Six subpages: more than the five strips of a page.
     const subpages: { id: string }[] = [];
@@ -185,10 +198,36 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
       "aria-disabled",
       "true",
     );
+    // A strip opens under the pointer and stays open in the gap beside it, until another one opens
+    // or the pointer has been gone for a while.
+    const strip = (index: number) => strips.locator("[data-strip] > a").nth(index);
+    const widthOf = async (index: number) => Math.round((await strip(index).boundingBox())!.width);
+    const moveTo = async (index: number, side: "inside" | "after") => {
+      const { x, y, width } = (await strip(index).boundingBox())!;
+      await page.mouse.move(side === "inside" ? x + width / 2 : x + width + 4, y + 50);
+    };
+    const closed = await widthOf(0);
+    await moveTo(1, "inside");
+    await expect.poll(() => widthOf(1)).toBe(closed * 10);
+    await moveTo(1, "after");
+    await page.waitForTimeout(2_000);
+    expect(await widthOf(1)).toBe(closed * 10);
+    await moveTo(2, "inside");
+    await expect.poll(() => widthOf(2)).toBe(closed * 10);
+    await expect.poll(() => widthOf(1)).toBe(closed);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => widthOf(2)).toBe(closed);
+
+    // Turning closes an open one, so the next page starts where it should.
+    await moveTo(1, "inside");
+    await expect.poll(() => widthOf(1)).toBe(closed * 10);
     await more.click();
     await expect(strips.locator("[data-strips-status]")).toHaveText("Seite 2 von 2");
     await expect(more).toHaveAttribute("aria-disabled", "true");
     await expect(strips.getByRole("link", { name: /Projekt 6/ })).toBeInViewport();
+    // Only the first has a logo beside its cover.
+    await expect(strips.getByRole("link", { name: /Projekt 1/ }).locator("img")).toHaveCount(2);
+    await expect(strips.getByRole("link", { name: /Projekt 2/ }).locator("img")).toHaveCount(1);
     // The first strip's cover loads at once, the others when they are needed.
     await expect(strips.locator("img").first()).toHaveAttribute("loading", "eager");
     await onEveryDevice(page, "website-overview", "Woran ich arbeite.");
@@ -243,9 +282,11 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
     await expect(lightbox).toContainText("Unterschrift 1");
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("dialog", { name: "Bild 2 von 2" })).toContainText("2 / 2");
-    await expect(
-      page.getByRole("dialog").getByRole("button", { name: "Nächstes Bild" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    // After the last image comes the first, and the other way round.
+    await page.getByRole("dialog").getByRole("button", { name: "Nächstes Bild" }).click();
+    await expect(page.getByRole("dialog", { name: "Bild 1 von 2" })).toContainText("1 / 2");
+    await page.getByRole("dialog").getByRole("button", { name: "Vorheriges Bild" }).click();
+    await expect(page.getByRole("dialog", { name: "Bild 2 von 2" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(second).toBeFocused();

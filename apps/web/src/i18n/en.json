@@ -24,6 +24,11 @@
     "hobbies": "Hobbies",
     "today": "today"
   },
+  "jannegram": {
+    "places": "Places",
+    "closer": "Zoom in",
+    "further": "Zoom out"
+  },
   "contact": {
     "description": "How to reach Janne Göbel.",
     "portrait": "Portrait of Janne Göbel"

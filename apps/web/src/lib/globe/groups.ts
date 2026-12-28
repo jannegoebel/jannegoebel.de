@@ -21,8 +21,6 @@ export interface Group {
   center: Coordinates;
 }
 
-/** The side of a touch target in pixels: no two markers are closer in the middle of the globe. */
-export const TARGET = 44;
 /** Markers this close to the horizon have faded out and cannot be hit. */
 export const MIN_FACING = 0.08;
 
@@ -44,10 +42,10 @@ const coordinatesOf = ([x, y, z]: Vector): Coordinates => ({
   longitude: (Math.atan2(-z, x) * 180) / Math.PI,
 });
 
-/** Joins the two closest until every pair is at least a touch target apart. */
-export function groupPlaces(places: Place[], distance: number, size: Size): Group[] {
+/** Joins the two closest until every pair is at least `gap` pixels apart. */
+export function groupPlaces(places: Place[], distance: number, size: Size, gap: number): Group[] {
   const step = distanceOf(groupingStep(distance));
-  const closest = Math.cos((TARGET * degreesPerPixel(step, size) * Math.PI) / 180);
+  const closest = Math.cos((gap * degreesPerPixel(step, size) * Math.PI) / 180);
   const groups = places.map(({ id, coordinates }) => {
     const direction = directionOf(coordinates);
     return { ids: [id], sum: direction, direction, coordinates };
@@ -72,23 +70,19 @@ export function groupPlaces(places: Place[], distance: number, size: Size): Grou
   return groups.map(({ ids, coordinates }) => ({ ids, center: coordinates }));
 }
 
-/**
- * How close one has to come for a group to fall apart, or for a single place to stand alone; null
- * if it never does. Never further away than now.
- */
+/** How close one has to come for a group to fall apart; null if it never does. */
 export function distanceToSplit(
   ids: string[],
   places: Place[],
   distance: number,
   size: Size,
+  gap: number,
 ): number | null {
   for (let step = groupingStep(distance); ; step--) {
     // The first step may lie above the current distance, the last one below the closest.
     const candidate = Math.max(Math.min(distanceOf(step), distance), MIN_DISTANCE);
-    const group = groupPlaces(places, candidate, size).find((each) => each.ids.includes(ids[0]!));
-    const isSplit =
-      ids.length === 1 ? group?.ids.length === 1 : !ids.every((id) => group?.ids.includes(id));
-    if (isSplit) return candidate;
+    const groups = groupPlaces(places, candidate, size, gap);
+    if (!groups.some((group) => ids.every((id) => group.ids.includes(id)))) return candidate;
     if (candidate === MIN_DISTANCE) return null;
   }
 }
@@ -106,18 +100,16 @@ export function groupAt(
   for (const group of groups) {
     const { x, y, facing } = project(group.center, view, size);
     const distance = Math.hypot(x - point.x, y - point.y);
-    if (facing < MIN_FACING || distance > shortest) continue;
+    if (facing < MIN_FACING || y > size.height || distance > shortest) continue;
     [nearest, shortest] = [group, distance];
   }
   return nearest;
 }
 
-/** The whole globe above the middle of all places. */
+/** The globe from afar, with the middle of all places in the middle of its dome. */
 export function overviewOf(places: Place[]): View {
   const sum = places.map(({ coordinates }) => directionOf(coordinates)).reduce(add, [0, 0, 0]);
   // No places, or places all around: Europe is as good as any.
   if (Math.hypot(...sum) < 1e-6) return { latitude: 20, longitude: 10, distance: MAX_DISTANCE };
-  const { latitude, longitude } = coordinatesOf(normalized(sum));
-  // Not over a pole, however far north the places are.
-  return { latitude: Math.max(-50, Math.min(50, latitude)), longitude, distance: MAX_DISTANCE };
+  return { ...coordinatesOf(normalized(sum)), distance: MAX_DISTANCE };
 }

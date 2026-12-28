@@ -19,7 +19,7 @@ export const ListSettingsSchema = z.object({
   ]),
   /** Shown on tiles and strips, and in the head of a subpage. */
   cardProperties: z.array(LocalIdSchema).max(MAX_CARD_PROPERTIES),
-  /** An `image` property for tiles, strips and the logo in a subpage's head; else the cover. */
+  /** An `image` property for tiles, strips and the logo in a subpage's head (`cardImageOf`). */
   cardImage: LocalIdSchema.nullable(),
   /** A `select` property whose options filter the overview. */
   filter: LocalIdSchema.nullable(),

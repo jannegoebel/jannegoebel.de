@@ -3,6 +3,7 @@
  * drafted, the dashboard's preview the draft in memory. No React, no fetching.
  */
 import {
+  cardImageOf,
   createAnchors,
   dayOf,
   displayProperty,
@@ -45,7 +46,7 @@ export type ResolvedPageContent<Image extends ResolvedImage = ResolvedImage> = {
   cover: Image | null;
   /** The card image property's value, beside the title; subpages only. */
   logo: Image | null;
-  /** The card properties with a value; subpages only. */
+  /** The card properties with a value, and the link of a status (`headProperties`); subpages only. */
   properties: ShownProperty[];
   blocks: ResolvedBlock[];
   seo: { title: string; description: string | null; image: Image | null };
@@ -85,6 +86,24 @@ export function shownProperties(
   });
 }
 
+/**
+ * What the head of a subpage shows: the card properties. A status there links the project's
+ * address, so the collection's first URL comes along unless a card property is one already. The
+ * setting speaks of cards, which cannot show a link.
+ */
+function headProperties(
+  ids: string[],
+  definitions: PropertyDefinition[],
+  values: Record<string, unknown>,
+  language: Language,
+): ShownProperty[] {
+  const shown = shownProperties(ids, definitions, values, language);
+  const urls = definitions.filter(({ type }) => type === "url").map(({ id }) => id);
+  const status = shown.some(({ display }) => display.kind === "status");
+  if (!status || urls.some((id) => ids.includes(id))) return shown;
+  return [...shown, ...shownProperties(urls.slice(0, 1), definitions, values, language)];
+}
+
 /** A page's content in one language with nothing left to look up, for `PageView`. */
 export function resolvePageContent<Image extends ResolvedImage>(
   content: StoredPage,
@@ -96,14 +115,15 @@ export function resolvePageContent<Image extends ResolvedImage>(
   const teaser = subpage?.teaser[language] || null;
   const cover = imageOf(subpage?.cover);
   const values = content.properties;
+  const cardImage = cardImageOf(listSettings, properties);
   return {
     title,
     teaser,
     cover,
-    logo: subpage && listSettings?.cardImage ? imageOf(values[listSettings.cardImage]) : null,
+    logo: subpage && cardImage ? imageOf(values[cardImage]) : null,
     properties:
       subpage && listSettings
-        ? shownProperties(listSettings.cardProperties, properties, values, language)
+        ? headProperties(listSettings.cardProperties, properties, values, language)
         : [],
     blocks: resolveBlocks(content.blocks, {
       language,
