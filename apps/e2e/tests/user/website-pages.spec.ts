@@ -218,6 +218,17 @@ test("website: a singleton, an overview with filter and strips, a subpage with i
     await page.mouse.move(0, 0);
     await expect.poll(() => widthOf(2)).toBe(closed);
 
+    // One with the focus of the keyboard stays open when the pointer only passes by.
+    await page.keyboard.press("Tab");
+    await strip(0).focus();
+    await expect.poll(() => widthOf(0)).toBe(closed * 10);
+    await moveTo(3, "inside");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(2_500);
+    expect(await widthOf(0)).toBe(closed * 10);
+    await strip(0).blur();
+    await expect.poll(() => widthOf(0)).toBe(closed);
+
     // Turning closes an open one, so the next page starts where it should.
     await moveTo(1, "inside");
     await expect.poll(() => widthOf(1)).toBe(closed * 10);
