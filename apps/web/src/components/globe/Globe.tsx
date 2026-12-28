@@ -64,7 +64,8 @@ export function Globe({ places, chosen, onSelect, onState, onZoom, handle }: Pro
           latest.current.onState("ready");
         },
         onFailed: fail,
-        onLost: setLost,
+        // A copy: an untouched successor hands back the very view it got, and must be replaced too.
+        onLost: (view) => setLost({ ...view }),
       });
       if (!handle.current) fail();
     }, fail);

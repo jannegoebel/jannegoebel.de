@@ -348,15 +348,18 @@ test("goes on after the browser took its WebGL context away", async ({ page }) =
   await expect.poll(async () => (await stats(page)).frames).toBeGreaterThan(frames);
   expect((await stats(page)).view).toEqual(view);
 
-  // Never given back: a new globe takes over where the old one was.
-  await canvas(page).evaluate((element: HTMLCanvasElement) => {
-    element.dataset.old = "";
-    element.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext();
-  });
-  await expect(page.locator("canvas[data-old]")).toHaveCount(0);
-  await expect(canvas(page)).toHaveCount(1);
-  await expect.poll(async () => (await stats(page)).frames).toBeGreaterThan(0);
-  expect((await stats(page)).view).toEqual(view);
+  // Never given back: a new globe takes over where the old one was. And another one after it, even
+  // if nobody touched it.
+  for (let time = 1; time <= 2; time++) {
+    await canvas(page).evaluate((element: HTMLCanvasElement) => {
+      element.dataset.old = "";
+      element.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext();
+    });
+    await expect(page.locator("canvas[data-old]")).toHaveCount(0);
+    await expect(canvas(page)).toHaveCount(1);
+    await expect.poll(async () => (await stats(page)).frames).toBeGreaterThan(0);
+    expect((await stats(page)).view).toEqual(view);
+  }
 });
 
 test("without WebGL the list is the page and opens every place", async ({ page }) => {

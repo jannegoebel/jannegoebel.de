@@ -68,7 +68,7 @@ export function setUpStrips(row: HTMLElement): void {
 
 /**
  * Opens the strip under the pointer or with the focus. Between two strips the open one stays, and
- * beside the row for a while. Returns what opens a strip at once, or closes it with null.
+ * beside the row for a while, unless another one still has the pointer or the focus. Returns what opens a strip at once, or closes it with null.
  */
 function setUpOpening(box: HTMLElement): (strip: Element | null) => void {
   let timer = 0;
@@ -83,6 +83,8 @@ function setUpOpening(box: HTMLElement): (strip: Element | null) => void {
     clearTimeout(timer);
     timer = window.setTimeout(() => open(strip), after);
   };
+  /** The strip under the pointer or with the focus of the keyboard, if any. */
+  const held = () => box.querySelector("[data-strip] > a:is(:hover, :focus-visible)");
   const stripOf = (event: Event) => (event.target as Element).closest("[data-strip] > a");
 
   box.addEventListener("pointerover", (event) => {
@@ -90,13 +92,13 @@ function setUpOpening(box: HTMLElement): (strip: Element | null) => void {
     if (strip) openLater(strip, OPEN_AFTER);
     else clearTimeout(timer);
   });
-  box.addEventListener("pointerleave", () => openLater(null, CLOSE_AFTER));
+  box.addEventListener("pointerleave", () => openLater(held(), CLOSE_AFTER));
   box.addEventListener("focusin", (event) => {
     const strip = stripOf(event);
     if (strip?.matches(":focus-visible")) openLater(strip, OPEN_AFTER);
   });
   box.addEventListener("focusout", (event) => {
-    if (!box.contains(event.relatedTarget as Node | null)) openLater(null, CLOSE_AFTER);
+    if (!box.contains(event.relatedTarget as Node | null)) openLater(held(), CLOSE_AFTER);
   });
   // Back from the subpage nothing is open: the pointer may be anywhere.
   window.addEventListener("pagehide", () => open(null));
