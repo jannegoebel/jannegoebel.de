@@ -14,12 +14,15 @@ export type QuizAnswerLetter = (typeof QUIZ_ANSWER_LETTERS)[number];
 export const QUIZ_CORRECT = [...QUIZ_ANSWER_LETTERS, "all"] as const;
 export type QuizCorrect = (typeof QUIZ_CORRECT)[number];
 
-/** Characters of a text, bytes and questions of a file. */
+/**
+ * Characters of a text, questions of a file and of the whole quiz, and bytes of a file: enough for
+ * an export of that many questions in German and English, however long, so an import reads it.
+ */
 export const QUIZ_LIMITS = {
   question: 300,
   answer: 150,
-  fileBytes: 1_000_000,
-  fileQuestions: 2000,
+  questions: 2000,
+  fileBytes: 8_000_000,
 } as const;
 
 /** Questions of a round, and so its levels. With fewer there is no game. */

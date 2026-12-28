@@ -62,7 +62,7 @@ export const QuizQuestionPageSchema = z
 export type QuizQuestionPage = z.infer<typeof QuizQuestionPageSchema>;
 
 const FileSchema = z.base64().meta({
-  description: `The bytes of a CSV or JSON file in Base64: at most ${QUIZ_LIMITS.fileBytes}, with up to ${QUIZ_LIMITS.fileQuestions} questions`,
+  description: `The bytes of a CSV or JSON file in Base64: at most ${QUIZ_LIMITS.fileBytes}, with up to ${QUIZ_LIMITS.questions} questions`,
 });
 
 /** Room for a file of the largest size in Base64, a third longer, and the JSON around it. */

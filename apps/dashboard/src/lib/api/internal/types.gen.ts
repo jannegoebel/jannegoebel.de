@@ -732,14 +732,14 @@ export type QuizQuestionFieldsInput = {
 
 export type QuizImportPreviewFieldsInput = {
     /**
-     * The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions
+     * The bytes of a CSV or JSON file in Base64: at most 8000000, with up to 2000 questions
      */
     file: string;
 };
 
 export type QuizImportFieldsInput = {
     /**
-     * The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions
+     * The bytes of a CSV or JSON file in Base64: at most 8000000, with up to 2000 questions
      */
     file: string;
     /**
@@ -6548,7 +6548,7 @@ export type CreateQuizQuestionErrors = {
      */
     409: {
         ok: false;
-        message: 'quiz_question_duplicate';
+        message: 'quiz_question_duplicate' | 'quiz_full';
         data: null;
         issues?: Array<ErrorIssue>;
     };
@@ -6832,6 +6832,15 @@ export type PreviewQuizImportErrors = {
     /**
      * Default Response
      */
+    409: {
+        ok: false;
+        message: 'quiz_full';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
     413: {
         ok: false;
         message: 'payload_too_large';
@@ -6905,6 +6914,15 @@ export type ImportQuizQuestionsErrors = {
     403: {
         ok: false;
         message: 'forbidden';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    409: {
+        ok: false;
+        message: 'quiz_full';
         data: null;
         issues?: Array<ErrorIssue>;
     };

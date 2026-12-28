@@ -23,9 +23,11 @@ const read = CoreError.only("unauthorized");
 const write = CoreError.only("unauthorized", "forbidden");
 const notFound = QuizError.only("quiz_question_not_found");
 const duplicate = QuizError.only("quiz_question_duplicate");
+const full = QuizError.only("quiz_full");
 const importErrors = errorResponses(
   write,
   CoreError.only("payload_too_large"),
+  full,
   QuizError.only("quiz_import_unreadable", "quiz_import_empty", "quiz_import_too_many"),
 );
 
@@ -69,7 +71,10 @@ export const quizInternalRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["Quiz"],
         summary: "Add a question; the quiz asks it at once",
         body: QuizQuestionInputSchema,
-        response: { 200: ResultSchemaOf(QuizQuestionSchema), ...errorResponses(write, duplicate) },
+        response: {
+          200: ResultSchemaOf(QuizQuestionSchema),
+          ...errorResponses(write, duplicate, full),
+        },
       },
     },
     async (request) => success(await app.quiz.create(request.body), "quiz_question_created"),

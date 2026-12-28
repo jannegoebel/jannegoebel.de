@@ -73,7 +73,7 @@ const PAGES = [
   {
     name: "dashboard-quiz-import-de",
     url: `${DASHBOARD_URL}/quiz/import`,
-    ready: "CSV oder JSON · bis 1 MB · höchstens 2.000 Fragen",
+    ready: "CSV oder JSON · bis 8 MB · höchstens 2.000 Fragen",
   },
   {
     name: "dashboard-legal-pages-de",

@@ -57,7 +57,7 @@ export function readQuizFile(
   const raw = /^[[{]/.test(text) ? readJson(text) : readCsv(text);
   if (raw === null) return { ok: false, reason: "unreadable" };
   if (raw.length === 0) return { ok: false, reason: "empty" };
-  if (raw.length > QUIZ_LIMITS.fileQuestions) return { ok: false, reason: "too_many" };
+  if (raw.length > QUIZ_LIMITS.questions) return { ok: false, reason: "too_many" };
   return { ok: true, rows: markDuplicates(raw.map(checkRow), existing) };
 }
 

@@ -106,6 +106,7 @@ export function createQuizService({ transaction, questions }: QuizDependencies) 
 
     async create(input: QuizQuestionFields): Promise<QuizQuestion> {
       const document = toDocument(input);
+      if ((await questions.count()) >= QUIZ_LIMITS.questions) throw QuizError("quiz_full");
       await refuseDuplicate(questions.insert([document]));
       return toQuestion(document);
     },
@@ -150,10 +151,14 @@ export function createQuizService({ transaction, questions }: QuizDependencies) 
     async import({ file, mode }: QuizImportInput): Promise<QuizImport> {
       const bytes = decodeFile(file);
       return transaction(async (session) => {
-        const rows = readRows(bytes, await questions.all(session));
+        const existing = await questions.all(session);
+        const rows = readRows(bytes, existing);
         const documents = questionsToImport(rows, mode).map(toDocument);
         // Else `replace` would leave an empty quiz.
         if (documents.length === 0) throw QuizError("quiz_import_empty");
+        if (mode === "add" && existing.length + documents.length > QUIZ_LIMITS.questions) {
+          throw QuizError("quiz_full");
+        }
         const deleted = mode === "replace" ? await questions.deleteAll(session) : 0;
         await questions.insert(documents, session);
         return { imported: documents.length, deleted };

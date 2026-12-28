@@ -67,6 +67,7 @@
   "location_search_unavailable": "Die Suche geht gerade nicht.",
   "quiz_question_not_found": "Diese Frage gibt es nicht (mehr).",
   "quiz_question_duplicate": "Diese Frage gibt es schon.",
+  "quiz_full": "Mehr als 2.000 Fragen sind nicht möglich.",
   "quiz_import_unreadable": "Die Datei ließ sich nicht als CSV oder JSON lesen.",
   "quiz_import_empty": "Die Datei enthält keine Fragen.",
   "quiz_import_too_many": "Die Datei enthält zu viele Fragen, erlaubt sind 2.000.",

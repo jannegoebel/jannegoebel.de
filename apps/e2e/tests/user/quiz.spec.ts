@@ -217,7 +217,7 @@ test("import: check, add, replace, and export again", async ({ page }) => {
   await onEveryDevice(
     page,
     "dashboard-quiz-import-empty",
-    "CSV oder JSON · bis 1 MB · höchstens 2.000 Fragen",
+    "CSV oder JSON · bis 8 MB · höchstens 2.000 Fragen",
   );
 
   // The example is a file that an import reads.
@@ -236,8 +236,8 @@ test("import: check, add, replace, and export again", async ({ page }) => {
   await expect(problem).toHaveText("Die Datei ließ sich nicht als CSV oder JSON lesen.");
   await files(page).setInputFiles(csv());
   await expect(problem).toHaveText("Die Datei enthält keine Fragen.");
-  await files(page).setInputFiles({ ...csv(), buffer: Buffer.alloc(1_040_000, "x") });
-  await expect(problem).toHaveText("Die Datei ist 1,1 MB groß, erlaubt ist 1 MB.");
+  await files(page).setInputFiles({ ...csv(), buffer: Buffer.alloc(8_040_000, "x") });
+  await expect(problem).toHaveText("Die Datei ist 8,1 MB groß, erlaubt sind 8 MB.");
   await onEveryDevice(page, "dashboard-quiz-import-failed", "Quiz importieren", { reload: false });
 
   await files(page).setInputFiles(

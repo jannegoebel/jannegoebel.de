@@ -130,7 +130,7 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 | --- | --- | --- |
 | Format | CSV mit `kind;correct;question_de;question_en;a_de;a_en;…;d_de;d_en`; `correct` ist `a`–`d` oder `all`. JSON mit denselben Angaben als Liste von Objekten. | Lässt sich in Excel und Numbers bearbeiten |
 | Lesen | Trennzeichen Komma, Semikolon oder Tab wird erkannt, ebenso UTF-8 mit BOM; geschrieben wird mit Semikolon und BOM | Deutsches Excel öffnet die Datei sonst in einer Spalte oder mit kaputten Umlauten |
-| Prüfung | Ein Parser in `@jg/content`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 1 MB und 2.000 Fragen | Kein Zwischenstand auf dem Server; passt unter das `bodyLimit` |
+| Prüfung | Ein Parser in `@jg/content`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 8 MB und 2.000 Fragen; mehr nimmt auch das Quiz selbst nicht auf | Kein Zwischenstand auf dem Server; jeder Export lässt sich wieder importieren |
 | Fehler | Fehlerhafte Zeilen werden mit Zeilennummer und Grund gezeigt und nie übernommen, die gültigen in einer Transaktion | `ImportPreview` im Design |
 | Duplikat | Gleiche deutsche **oder** englische Frage, ohne Rücksicht auf Groß- und Kleinschreibung, Satzzeichen und mehrfache Leerzeichen; auch innerhalb der Datei | |
 | Modus | *Ergänzen* überspringt Duplikate. *Ersetzen* löscht alle vorhandenen Fragen, fragt nach und nennt ihre Anzahl; mit null gültigen Zeilen geht es nicht | |
@@ -194,6 +194,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `effective_date_invalid` | 422 | Stand-Datum vor dem der letzten Version oder nach heute |
 | `location_search_unavailable` | 503 | Photon antwortet nicht |
 | `quiz_question_duplicate` | 409 | Frage gibt es schon |
+| `quiz_full` | 409 | Mit der neuen Frage oder dem Import wären es mehr als 2.000 |
 | `quiz_import_unreadable`, `quiz_import_empty`, `quiz_import_too_many` | 422 | Datei nicht lesbar; keine Frage zum Übernehmen; mehr als 2.000 Fragen |
 | `song_date_in_future` | 422 | Song für einen späteren Tag |
 | `connector_not_found`, `connector_state_invalid`, `connector_code_invalid`, `connector_credentials_invalid`, `connector_account_not_allowed`, `connector_unavailable` | wie holzhacker | Connector |
@@ -383,7 +384,8 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Die Datei geht in Base64 an das API und nicht als Text: So bleibt die Kodierung erhalten, und auch das einfache CSV von Excel ist lesbar. Nur die beiden Import-Routen nehmen dafür mehr als 1 MiB an
   - Die Vorschau nennt zu jeder Zeile alle Gründe, dazu, wie viele Fragen beim Ergänzen und beim Ersetzen dazukommen und wie viele es schon gibt
   - Der Import vergleicht mit dem Stand in seiner Transaktion, nicht mit dem der Vorschau. Kommt keine Frage dazu, ändert er nichts und antwortet mit `quiz_import_empty`, auch wenn es alle schon gibt
-  - Zusätzlicher Fehler `quiz_import_too_many` bei mehr als 2.000 Fragen; über 1 MB antwortet `payload_too_large`
+  - Zusätzlicher Fehler `quiz_import_too_many` bei mehr als 2.000 Fragen in der Datei; über 8 MB antwortet `payload_too_large`
+  - Auch das Quiz nimmt höchstens 2.000 Fragen auf (`quiz_full` beim Anlegen und Ergänzen), und 8 MB reichen für so viele deutsche und englische Fragen in voller Länge. Sonst ließe sich ein großer Export nicht wieder importieren
   - Der Export steht in der Reihenfolge des Anlegens. Export und Import mit „Ersetzen“ ergeben dieselbe Datei
   - Im Audit-Log stehen das Löschen einer Frage und jeder Import, nicht der Modus
 
@@ -406,7 +408,7 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - Zustand und Zahlen der Vorschau hängen am Modus: Was es schon gibt, ist beim Ersetzen gültig. Doppelte Zeilen in der Datei bleiben Duplikate
   - Die Vorschau scrollt in ihrer eigenen Box, damit Modus und „Übernehmen“ auch bei 2.000 Zeilen erreichbar bleiben. Einen unbekannten Typ zeigt sie so, wie er in der Datei steht
   - „Ersetzen“ fragt nur nach, wenn es schon Fragen gibt
-  - Eine Datei über 1 MB lehnt schon das Dashboard ab, ohne sie hochzuladen
+  - Eine Datei über 8 MB lehnt schon das Dashboard ab, ohne sie hochzuladen
   - Das Auswahlfeld des Audit-Logs ist jetzt ein gemeinsames (`FilterSelect`)
 
 **W3 – Globus**

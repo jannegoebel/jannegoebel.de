@@ -387,7 +387,7 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     await open(`/jannegram/${landmark.id}`, "landmark", "Beispielsee, Switzerland");
     await open("/quiz", "quiz", "1 of 15 questions");
     await open(`/quiz/${question.id}`, "quiz-question", "All answers are right");
-    await open("/quiz/import", "quiz-import", "CSV or JSON · up to 1 MB · at most 2,000 questions");
+    await open("/quiz/import", "quiz-import", "CSV or JSON · up to 8 MB · at most 2,000 questions");
     await page.locator('input[type="file"]').setInputFiles({
       name: "questions.json",
       mimeType: "application/json",

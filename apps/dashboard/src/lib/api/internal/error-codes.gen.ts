@@ -38,6 +38,7 @@ export const API_ERROR_CODES = [
   "profile_image_not_found",
   "property_not_found",
   "property_type_changed",
+  "quiz_full",
   "quiz_import_empty",
   "quiz_import_too_many",
   "quiz_import_unreadable",

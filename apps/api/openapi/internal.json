@@ -3338,7 +3338,7 @@
             "format": "base64",
             "contentEncoding": "base64",
             "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
-            "description": "The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions"
+            "description": "The bytes of a CSV or JSON file in Base64: at most 8000000, with up to 2000 questions"
           }
         },
         "required": [
@@ -3354,7 +3354,7 @@
             "format": "base64",
             "contentEncoding": "base64",
             "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
-            "description": "The bytes of a CSV or JSON file in Base64: at most 1000000, with up to 2000 questions"
+            "description": "The bytes of a CSV or JSON file in Base64: at most 8000000, with up to 2000 questions"
           },
           "mode": {
             "type": "string",
@@ -24968,7 +24968,8 @@
                     "message": {
                       "type": "string",
                       "enum": [
-                        "quiz_question_duplicate"
+                        "quiz_question_duplicate",
+                        "quiz_full"
                       ]
                     },
                     "data": {
@@ -25954,6 +25955,45 @@
               }
             }
           },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "quiz_full"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "413": {
             "description": "Default Response",
             "content": {
@@ -26222,6 +26262,45 @@
                       "type": "string",
                       "enum": [
                         "forbidden"
+                      ]
+                    },
+                    "data": {
+                      "type": "null"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ErrorIssue"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "enum": [
+                        "quiz_full"
                       ]
                     },
                     "data": {

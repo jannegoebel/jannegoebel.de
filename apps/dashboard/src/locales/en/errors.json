@@ -67,6 +67,7 @@
   "location_search_unavailable": "The search is not working right now.",
   "quiz_question_not_found": "This question does not exist (any more).",
   "quiz_question_duplicate": "This question exists already.",
+  "quiz_full": "More than 2,000 questions are not possible.",
   "quiz_import_unreadable": "The file could not be read as CSV or JSON.",
   "quiz_import_empty": "The file contains no questions.",
   "quiz_import_too_many": "The file contains too many questions; up to 2,000 are allowed.",

@@ -227,7 +227,7 @@ Das Fundament wird aus holzhacker übernommen:
 Abweichungen von holzhacker:
 
 - Public-API-Keys gehasht und rotierbar; die Website bekommt einen eigenen Key mit Leserecht
-- Kein `bodyLimit` über 1 MB, Uploads gehen direkt in den Bucket
+- Kein `bodyLimit` über 1 MB, Uploads gehen direkt in den Bucket. Ausnahme: der Import von Quizfragen
 - Released Uploads werden frühestens **7 Tage** nach Freigabe gelöscht. Das lässt ein Fenster für Wiederherstellungen
 
 ## Authentifizierung

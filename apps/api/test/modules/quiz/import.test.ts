@@ -103,7 +103,7 @@ t.test("an import that fails halfway leaves everything as it was", async (t) => 
 t.test("a file nothing can be taken from changes nothing", async (t) => {
   const { answer, questions, purges, app } = await setUp(t, 1);
   const invalid = csv(question(2, { question: { de: "Frage 2", en: "" } }));
-  const many = Array.from({ length: QUIZ_LIMITS.fileQuestions + 1 }, (_, index) => question(index));
+  const many = Array.from({ length: QUIZ_LIMITS.questions + 1 }, (_, index) => question(index));
   const cases: [string, string, number, string][] = [
     ["a picture", encode(Uint8Array.of(0x89, 0x50, 0x4e, 0x47)), 422, "quiz_import_unreadable"],
     ["nothing", "", 422, "quiz_import_unreadable"],
@@ -133,20 +133,41 @@ t.test("a file nothing can be taken from changes nothing", async (t) => {
   t.same((await app.audit.list({ type: "quiz.imported", limit: 1 })).events, []);
 });
 
-t.test("a file of the largest size is read", async (t) => {
-  const { data } = await setUp(t);
+t.test("a file of the largest size is read, and so is the export of a full quiz", async (t) => {
+  const { data, answer, purges } = await setUp(t);
   const texts = { de: "ä".repeat(QUIZ_LIMITS.answer), en: "a".repeat(QUIZ_LIMITS.answer) };
-  const questions = Array.from({ length: 500 }, (_, index) =>
-    question(index, { answers: [texts, texts, texts, texts] }),
+  // Almost as long as a text may be, with umlauts throughout the German one.
+  const long = (index: number) => ({
+    de: `${index} `.padEnd(QUIZ_LIMITS.question, "ä"),
+    en: `${index} `.padEnd(QUIZ_LIMITS.question, "a"),
+  });
+  const questions = Array.from({ length: QUIZ_LIMITS.questions }, (_, index) =>
+    question(index, { question: long(index), answers: [texts, texts, texts, texts] }),
   );
   const content = Buffer.from(writeQuizCsv(questions));
-  t.ok(content.byteLength > 900_000 && content.byteLength <= QUIZ_LIMITS.fileBytes);
   // Blank lines count as nothing, so they fill the file up to the limit.
   const file = Buffer.concat([content, Buffer.alloc(QUIZ_LIMITS.fileBytes - content.length, "\n")]);
   t.same(await data("POST", "/quiz/import", { file: file.toString("base64"), mode: "add" }), {
-    imported: 500,
+    imported: QUIZ_LIMITS.questions,
     deleted: 0,
   });
+  for (const format of ["csv", "json"]) {
+    const { content: exported } = await data("GET", `/quiz/export?format=${format}`);
+    t.match(
+      await data("POST", "/quiz/import", { file: encode(exported), mode: "replace" }),
+      { imported: QUIZ_LIMITS.questions },
+      format,
+    );
+  }
+
+  // One more has no room, wherever it comes from.
+  const before = purges();
+  const full = { status: 409, message: "quiz_full" };
+  const more = question(1);
+  t.same(await answer("POST", "/quiz/questions", more), full);
+  t.same(await answer("POST", "/quiz/import", { file: csv(more), mode: "add" }), full);
+  t.equal((await data("GET", "/quiz/questions")).total, QUIZ_LIMITS.questions);
+  t.equal(purges(), before);
 });
 
 t.test("export and import give the same questions, in the same order", async (t) => {

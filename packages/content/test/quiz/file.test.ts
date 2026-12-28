@@ -142,10 +142,10 @@ test("a file that cannot be used says why", () => {
   assert.equal(reason(`"${HEAD}`), "unreadable");
   for (const text of [HEAD, `${HEAD}\n;;;\n`, "[]"]) assert.equal(reason(text), "empty", text);
 
-  const many = Array.from({ length: QUIZ_LIMITS.fileQuestions }, (_, index) =>
+  const many = Array.from({ length: QUIZ_LIMITS.questions }, (_, index) =>
     quizQuestion(String(index)),
   );
-  assert.equal(readQuestions(writeQuizCsv(many)).length, QUIZ_LIMITS.fileQuestions);
+  assert.equal(readQuestions(writeQuizCsv(many)).length, QUIZ_LIMITS.questions);
   assert.equal(reason(writeQuizCsv([...many, quizQuestion("x")])), "too_many");
 });
 
