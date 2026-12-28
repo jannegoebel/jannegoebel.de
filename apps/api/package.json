@@ -59,10 +59,10 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "mongodb-memory-server": "^12.0.0",
+    "mongodb-memory-server": "^12.1.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "tap": "^21.8.1",
+    "tap": "^21.8.2",
     "typescript": "catalog:",
     "undici": "^8.14.1"
   },
