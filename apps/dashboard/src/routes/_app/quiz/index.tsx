@@ -24,8 +24,10 @@ import { FilterSelect } from "@/components/form/filter-select.tsx";
 import { Page } from "@/components/page.tsx";
 import { cn } from "@/lib/_shadcn/utils.ts";
 import { errorCode } from "@/lib/api/api-error.ts";
+import { selectPages } from "@/lib/api/client.ts";
 import { listQuizQuestionsInfiniteOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
 import { exportQuizQuestions } from "@/lib/api/internal/sdk.gen.ts";
+import type { ListQuizQuestionsResponse } from "@/lib/api/internal/types.gen.ts";
 import { downloadText } from "@/lib/files.ts";
 import { useLocalized } from "@/lib/i18n/localized.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
@@ -81,11 +83,12 @@ function QuizPage() {
     // The first page has no `before`; the next ones start after the last question shown.
     initialPageParam: { query: {} },
     getNextPageParam: (last) => last.data.next ?? undefined,
+    select: selectPages<ListQuizQuestionsResponse>,
     // The list stays while the next search runs.
     placeholderData: keepPreviousData,
   });
-  const first = pages.data?.pages[0]?.data;
-  const questions = pages.data?.pages.flatMap((page) => page.data.questions) ?? [];
+  const first = pages.data?.[0];
+  const questions = pages.data?.flatMap((page) => page.questions) ?? [];
   const createLink = (
     <Link
       to="/quiz/new"
