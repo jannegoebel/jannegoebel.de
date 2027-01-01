@@ -87,7 +87,7 @@ services:
   # Creates the bucket and sets what production sets once by hand: the dashboard may upload
   # (CORS), and anyone may read variants (*.webp), never originals. Safe to run again.
   s3-init:
-    image: amazon/aws-cli:2.43.4
+    image: amazon/aws-cli:2.44.5
     depends_on:
       s3:
         condition: service_healthy
