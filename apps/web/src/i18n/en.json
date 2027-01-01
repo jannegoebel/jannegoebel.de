@@ -24,6 +24,30 @@
     "hobbies": "Hobbies",
     "today": "today"
   },
+  "jannegram": {
+    "places": "Places",
+    "closer": "Zoom in",
+    "further": "Zoom out"
+  },
+  "quiz": {
+    "play": "Click to play",
+    "level": "Level {level}",
+    "safe": "safe",
+    "lock": "Lock in",
+    "next": "Next",
+    "quit": "Quit",
+    "quitQuestion": "Quit?",
+    "stay": "Keep playing",
+    "retry": "Retry",
+    "restart": "Start again",
+    "jokers": "Jokers",
+    "fifty": "50:50",
+    "phone": "Phone",
+    "audience": "Audience",
+    "expert": "Expert",
+    "right": "Right",
+    "wrong": "Wrong"
+  },
   "contact": {
     "description": "How to reach Janne Göbel.",
     "portrait": "Portrait of Janne Göbel"

@@ -104,7 +104,7 @@ Schlanke, typisierte Zusatzfelder pro Multiton-Collection:
 - Text und Auswahl-Labels können `übersetzbar` sein
 - Gepflegt werden sie in den Seiteneinstellungen jeder Unterseite
 - Sie erscheinen wahlweise auf den Übersichtskarten und über den Block **Eigenschaft** in der Page
-- Eine Bild-Eigenschaft kann das **Kartenbild** der Collection sein: Kacheln und Streifen zeigen es (ohne Wert das Titelbild), der Kopf der Unterseite zeigt es als Logo. Im Block **Eigenschaft** gibt es Bilder nicht; dafür ist der Block **Bild** da
+- Eine Bild-Eigenschaft kann das **Kartenbild** der Collection sein: Kacheln und Streifen zeigen es (ohne Wert das Titelbild), der Kopf der Unterseite zeigt es als Logo. Ohne Auswahl ist es die erste Bild-Eigenschaft. Ein Status im Kopf der Unterseite verlinkt die erste URL-Eigenschaft, auch wenn sie nicht auf Karten steht. Im Block **Eigenschaft** gibt es Bilder nicht; dafür ist der Block **Bild** da
 
 ### Page
 
@@ -171,7 +171,7 @@ Funktional 1:1 aus personal-v2, mit gezielten Änderungen:
 | **Lebenslauf** | `Localized<T>`; Logo als Upload |
 | **Kontakt** | Kontaktmethoden im Dashboard pflegbar: Typ, URL, Reihenfolge, Icon als `{ set: "simple-icons" \| "lucide" \| "custom", name }` mit Picker. Kein SVG-Upload. Inline-SVG wird auf dem Server gerendert. Die Links sind zugleich `sameAs` im JSON-LD |
 | **Profilbilder** | Eigenes Modul statt Feld am User; Bildersammlung mit Varianten, ohne Reihenfolge; zufälliges Bild auf der Kontaktseite und im Sidebar-Kopf des Dashboards |
-| **Jannegram** | `Location`-Snapshot per Photon-Suche. **Globus auch auf dem Smartphone** (Karte entfällt): three.js direkt, `dpr` ≤ 2, gezeichnet nur bei Bewegung, Touch-Steuerung, Landmark als Bottom-Sheet, darunter alle Landmarks als Liste, keine Autorotation bei `prefers-reduced-motion` |
+| **Jannegram** | `Location`-Snapshot per Photon-Suche. **Globus auch auf dem Smartphone** (Karte entfällt): three.js direkt, `dpr` ≤ 2, gezeichnet nur bei Bewegung, Touch-Steuerung, halber Globus wie in v2, Landmark als Popup darüber, alle Landmarks als einblendbare Liste, keine Autorotation |
 | **Quiz** | Versteckte Route mit `noindex`. **Import und Export als CSV und JSON:** Upload → Vorschau mit Fehlern pro Zeile und Duplikaterkennung → Modus *Ergänzen* oder *Ersetzen* → Übernahme in einer Transaktion; Beispiel-CSV als Vorlage. Neue Steuerung im Stil einer Quizshow: Antwort einloggen, Sicherheitsstufen bei Level 5 und 10, Aufhören, vier Joker ([Regeln](./phases/5-modules.md#quiz-spielregeln)) |
 | **Song of the Day** | MongoDB ist Source of Truth, hält aber nur Datum und Track-ID; Titel, Interpret und Cover liegen nur vorübergehend in Redis, weil Spotify dauerhaftes Speichern verbietet. Playlist-ID pro Jahr gespeichert, Sync-Job per `PUT /playlists/{id}/items` mit Debounce; Löschen funktioniert unabhängig von Spotify. Spotify als **Connector** mit verschlüsselten Tokens. Reminder fest um 16, 20 und 22 Uhr als BullMQ-Schedule, mit Magic Link bis Mitternacht. Home zeigt wie v2 den letzten Song bis gestern |
 | **Rechtstexte** | Neu. Impressum und Datenschutz, nicht löschbar, im Footer. Markdown pro Sprache, Stand-Datum, unveränderliche Version pro Veröffentlichung, ältere Fassungen im Dashboard einsehbar. Die Datenschutzerklärung fehlt heute und wird neu geschrieben |
@@ -227,7 +227,7 @@ Das Fundament wird aus holzhacker übernommen:
 Abweichungen von holzhacker:
 
 - Public-API-Keys gehasht und rotierbar; die Website bekommt einen eigenen Key mit Leserecht
-- Kein `bodyLimit` über 1 MB, Uploads gehen direkt in den Bucket
+- Kein `bodyLimit` über 1 MB, Uploads gehen direkt in den Bucket. Ausnahme: der Import von Quizfragen
 - Released Uploads werden frühestens **7 Tage** nach Freigabe gelöscht. Das lässt ein Fenster für Wiederherstellungen
 
 ## Authentifizierung

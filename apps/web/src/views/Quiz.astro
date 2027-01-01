@@ -1,0 +1,60 @@
+---
+import { MODULES } from "@jg/content";
+import type { ImageMetadata } from "astro";
+import de1254 from "../assets/quiz/quiz-de-1254.webp";
+import de480 from "../assets/quiz/quiz-de-480.webp";
+import de800 from "../assets/quiz/quiz-de-800.webp";
+import en1254 from "../assets/quiz/quiz-en-1254.webp";
+import en480 from "../assets/quiz/quiz-en-480.webp";
+import en800 from "../assets/quiz/quiz-en-800.webp";
+import Empty from "../components/Empty.astro";
+import { Quiz } from "../components/quiz/Quiz.tsx";
+import type { Locale } from "../i18n/routes.ts";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import type { ModulePage } from "../lib/api/modules.ts";
+import { roundIn } from "../lib/quiz.ts";
+
+// The quiz (design system: PageQuizStart): a round of its own for every visit. Only Home leads
+// here, and search engines stay out.
+interface Props {
+  page: Extract<ModulePage, { module: "quiz" }>;
+}
+
+// The pun is in the picture, so each language has its own.
+const LOGOS: Record<Locale, ImageMetadata[]> = {
+  de: [de480, de800, de1254],
+  en: [en480, en800, en1254],
+};
+
+const { language, alternates, navigation, preview, questions } = Astro.props.page;
+const texts = textsFor(language);
+const title = MODULES.quiz.label[language];
+const round = roundIn(language, questions, Math.random);
+const logo = {
+  src: LOGOS[language][1]!.src,
+  srcSet: LOGOS[language].map(({ src, width }) => `${src} ${width}w`).join(", "),
+};
+---
+
+<Layout title={title} alternates={alternates} navigation={navigation} preview={preview} noindex>
+  <h1 class="sr-only">{title}</h1>
+  {round ? (
+    <Quiz
+      client:load
+      round={round}
+      language={language}
+      logo={logo}
+      t={{
+        ...texts.quiz,
+        empty: texts.empty,
+        unavailable: texts.unavailable.title,
+        reload: texts.unavailable.reload,
+      }}
+    />
+  ) : (
+    <div class="grid min-h-full place-items-center">
+      <Empty text={texts.empty} />
+    </div>
+  )}
+</Layout>

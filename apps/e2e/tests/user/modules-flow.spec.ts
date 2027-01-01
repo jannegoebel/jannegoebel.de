@@ -1,12 +1,12 @@
-import { type Browser, expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { collectBrowserErrors } from "../../src/browser-errors.ts";
-import { SIGNED_OUT } from "../../src/client.ts";
 import { PHOTO, uploadPhoto } from "../../src/dev-image.ts";
-import { DEVICES, onEveryDevice } from "../../src/devices.ts";
+import { onEveryDevice } from "../../src/devices.ts";
 import { save } from "../../src/editor.ts";
-import { DASHBOARD_URL, S3_URL, SIGNED_IN, WEBSITE_URL } from "../../src/environment.ts";
-import { emptyModule, internalApi } from "../../src/internal-api.ts";
+import { DASHBOARD_URL, S3_URL, WEBSITE_URL } from "../../src/environment.ts";
+import { emptyModule, emptyQuiz, internalApi } from "../../src/internal-api.ts";
 import { resetLegalPages } from "../../src/legal-pages.ts";
+import { arrives, onPhone, visit } from "../../src/visitor.ts";
 
 // Resume, contact, profile images and legal texts the whole way, as the User goes it: filled in the
 // dashboard, seen on the website by someone who is not signed in, then changed on a phone. The API
@@ -57,21 +57,6 @@ async function publishText(page: Page, name: string, text: { de: string; en: str
   await page.getByRole("link", { name: "Zurück zu den Rechtstexten" }).click();
 }
 
-/** Someone who only visits the website, and every host their browser asks. */
-async function visit(browser: Browser) {
-  const context = await browser.newContext({ ...SIGNED_OUT, viewport: DEVICES.macbook });
-  const page = await context.newPage();
-  const hosts = new Set<string>();
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.protocol.startsWith("http")) hosts.add(url.origin);
-  });
-  return { page, hosts, errors: collectBrowserErrors(page), close: () => context.close() };
-}
-
-/** What the dashboard saves arrives with the worker's purge, two seconds after the last change. */
-const arrives = (check: () => Promise<void>) => expect(check).toPass({ timeout: 20_000 });
-
 const main = (page: Page) => page.getByRole("main");
 const station = (page: Page) => main(page).locator("[data-station]").filter({ visible: true });
 const tabs = (page: Page) => page.locator("header [data-entry]");
@@ -88,6 +73,8 @@ async function cleanUp(page: Page) {
   await emptyModule(page, "/resume");
   await emptyModule(page, "/contact-methods");
   await emptyModule(page, "/profile-images");
+  await emptyModule(page, "/landmarks");
+  await emptyQuiz(page);
   await resetLegalPages();
 }
 
@@ -172,18 +159,10 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Übersicht");
     await expect(page.getByRole("link", { name: "Rechtstexte öffnen" })).toHaveCount(0);
 
-    // Jannegram has no page yet, so its tab is hidden.
-    await sidebar(page, "Navigation");
-    const jannegram = page.getByRole("switch", { name: "Jannegram sichtbar" });
-    await expect(jannegram).toBeChecked();
-    await jannegram.click();
-    await expect(jannegram).toBeEnabled();
-    await expect(jannegram).not.toBeChecked();
-
     // A visitor starts at home; every link of the page leads to something.
     await arrives(async () => {
       await site.goto(WEBSITE_URL);
-      await expect(tabs(site)).toHaveText(["Lebenslauf"], { timeout: 1_000 });
+      await expect(tabs(site)).toHaveText(["Jannegram", "Lebenslauf"], { timeout: 1_000 });
       await expect(footer(site).locator("[data-entry]")).toHaveText(
         ["Impressum", "Datenschutz", "Kontakt"],
         { timeout: 1_000 },
@@ -243,21 +222,8 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
     await onEveryDevice(site, "website-flow-home-en", "Software developer.");
 
     // Later, on the phone: over the bottom bar and the list of modules.
-    const pocket = await browser.newContext({
-      storageState: SIGNED_IN,
-      viewport: DEVICES.iphone,
-      isMobile: true,
-      hasTouch: true,
-    });
-    const phone = await pocket.newPage();
-    const phoneErrors = collectBrowserErrors(phone);
-    const bar = phone.getByRole("navigation", { name: "Navigation" });
-    const module = async (name: string) => {
-      await bar.getByRole("link", { name: "Module", exact: true }).tap();
-      await main(phone)
-        .getByRole("link", { name: new RegExp(`^${name}`) })
-        .tap();
-    };
+    const pocket = await onPhone(browser);
+    const { page: phone, module } = pocket;
     await phone.goto(DASHBOARD_URL);
     await module("Lebenslauf");
     await main(phone)
@@ -301,7 +267,7 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
 
     // Hidden, the resume is gone: from the navigation, by its address and for search engines.
     expect(visitor.errors).toEqual([]);
-    await page.reload();
+    await sidebar(page, "Navigation");
     const resume = page.getByRole("switch", { name: "Lebenslauf sichtbar" });
     await resume.click();
     await expect(resume).toBeEnabled();
@@ -310,14 +276,14 @@ test("from the dashboard to the website, and changed on the phone", async ({ pag
       const answer = await site.goto(`${WEBSITE_URL}/lebenslauf`);
       expect(answer?.status()).toBe(404);
     });
-    await expect(tabs(site)).toHaveCount(0);
+    await expect(tabs(site)).toHaveText(["Jannegram"]);
     const sitemap = await (await site.request.get(`${WEBSITE_URL}/sitemap.xml`)).text();
     expect(sitemap).toContain(`<loc>${WEBSITE_URL}/kontakt</loc>`);
     expect(sitemap).not.toContain("lebenslauf");
 
     // Nothing the website shows comes from elsewhere.
     expect([...visitor.hosts].sort()).toEqual([WEBSITE_URL, S3_URL].sort());
-    expect([...errors, ...phoneErrors]).toEqual([]);
+    expect([...errors, ...pocket.errors]).toEqual([]);
     await pocket.close();
   } finally {
     await visitor.close();
@@ -342,6 +308,27 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     end: null,
   });
   await internalApi(page, "post", "/profile-images", { upload });
+  const landmark = await internalApi(page, "post", "/landmarks", {
+    name: both("Beispielsee", "Example lake"),
+    location: {
+      label: "Beispielsee",
+      street: null,
+      postcode: null,
+      city: null,
+      countryCode: "CH",
+      coordinates: { latitude: 47.6, longitude: 9.4 },
+      providerId: "osm:N2",
+    },
+    date: "2026-09-14",
+    tags: ["see"],
+    images: [{ image: await uploadPhoto(page.request), alt: both("Ufer", "Shore") }],
+  });
+  const question = await internalApi(page, "post", "/quiz/questions", {
+    kind: "obligatory",
+    correct: "all",
+    question: both("Frage 1", "Question 1"),
+    answers: ["A", "B", "C", "D"].map((letter) => both(`Antwort ${letter}`, `Answer ${letter}`)),
+  });
   await internalApi(page, "post", "/contact-methods", {
     type: "email",
     label: both("E-Mail", "Email"),
@@ -368,6 +355,17 @@ test("the dashboard's pages in English, on every device", async ({ page }) => {
     await open("/resume", "resume", "Work and education");
     await open(`/resume/${id}`, "resume-entry", "Upper timeline");
     await open("/profile-images", "profile-images", IMAGES_TEXT);
+    await open("/jannegram", "jannegram", "14 Sept 2026 · 1 image");
+    await open(`/jannegram/${landmark.id}`, "landmark", "Beispielsee, Switzerland");
+    await open("/quiz", "quiz", "1 of 15 questions");
+    await open(`/quiz/${question.id}`, "quiz-question", "All answers are right");
+    await open("/quiz/import", "quiz-import", "CSV or JSON · up to 8 MB · at most 2,000 questions");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "questions.json",
+      mimeType: "application/json",
+      buffer: Buffer.from('[{ "kind": "normal", "question_de": "Frage 2" }]'),
+    });
+    await onEveryDevice(page, "dashboard-quiz-import-checked-en", "0 valid", { reload: false });
     await open("/navigation", "navigation", "Module · fixed");
     await open("/legal-pages", "legal-pages", "Never published");
     await open("/legal-pages/privacy?versions", "legal-versions", "Privacy");

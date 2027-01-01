@@ -28,7 +28,7 @@ export function useFormProblems({
   const issueText = useIssueText();
   const translateError = useTranslateError();
   const { setLanguage } = useEditLanguage();
-  const { focusField } = useFieldFocus("form");
+  const { reveal, focusField } = useFieldFocus("form");
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const show = (problems: SaveProblem[]) => {
@@ -45,6 +45,8 @@ export function useFormProblems({
 
   return {
     errors,
+    /** The field the first problem led to, so a form opens what hides it. */
+    reveal,
     /** The problems of a localized field, by language. */
     localized: (path: string): Partial<Record<Language, string>> =>
       Object.fromEntries(

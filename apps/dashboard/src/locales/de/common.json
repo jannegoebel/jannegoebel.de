@@ -176,6 +176,8 @@
       "tag_too_long": "Ein Tag hat höchstens 40 Zeichen.",
       "tags_too_many": "Höchstens 20 Tags.",
       "icon_missing": "Wähle ein Icon.",
+      "images_too_many": "Höchstens 60 Bilder.",
+      "correct_missing": "Wähle die richtige Antwort.",
       "other": "Bitte prüfe diese Eingabe."
     }
   },
@@ -404,6 +406,18 @@
         "succeeded": "Profilbild gelöscht",
         "failed": "Profilbild nicht gelöscht"
       },
+      "landmark_deleted": {
+        "succeeded": "Landmark gelöscht",
+        "failed": "Landmark nicht gelöscht"
+      },
+      "quiz_question_deleted": {
+        "succeeded": "Quizfrage gelöscht",
+        "failed": "Quizfrage nicht gelöscht"
+      },
+      "quiz_imported": {
+        "succeeded": "Quizfragen importiert",
+        "failed": "Quizfragen nicht importiert"
+      },
       "legal_page_published": {
         "succeeded": "Rechtstext veröffentlicht",
         "failed": "Rechtstext nicht veröffentlicht"
@@ -471,6 +485,31 @@
       "image_too_large": "Das Bild hat zu viele Pixel. Erlaubt sind 100 Megapixel und 16383 Pixel pro Seite.",
       "processing_failed": "Die Varianten ließen sich nicht erstellen. Versuch es später noch einmal."
     }
+  },
+  "imageSet": {
+    "drop": "Bilder hierher ziehen oder",
+    "image": "Bild {{number}}",
+    "alt": "Alt-Text von Bild {{number}}",
+    "chooseText": "Ein Bild wählen, um den Alt-Text zu pflegen. Ziehen ändert die Reihenfolge.",
+    "earlier": "Nach vorn",
+    "later": "Nach hinten",
+    "remove": "Entfernen",
+    "removed": "Bild entfernt"
+  },
+  "tagsField": {
+    "label": "Tags",
+    "text": "Enter oder Komma übernimmt ein Tag. In beiden Sprachen gleich.",
+    "add": "Tag hinzufügen",
+    "remove": "{{tag}} entfernen"
+  },
+  "locationField": {
+    "search": "Ort suchen",
+    "noHits": "Kein Ort gefunden",
+    "byHand": "Koordinaten eingeben",
+    "errorTitle": "Die Suche geht gerade nicht",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "source": "© OpenStreetMap"
   },
   "collections": {
     "create": "Collection anlegen",
@@ -671,6 +710,7 @@
       "actions": "Aktionen"
     },
     "actionsFor": "Aktionen für {{title}}",
+    "editPage": "{{title}} bearbeiten",
     "viewOnWebsite": "Im Web ansehen",
     "previewReady": "Die Vorschau ist bereit.",
     "openPreview": "Öffnen",
@@ -908,16 +948,9 @@
       "carousel": "Karussell"
     },
     "gallery": {
-      "drop": "Bilder hierher ziehen oder",
       "images": "Bilder der Galerie",
-      "image": "Bild {{number}}",
-      "alt": "Alt-Text von Bild {{number}}",
       "caption": "Bildunterschrift von Bild {{number}}",
-      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge.",
-      "earlier": "Nach vorn",
-      "later": "Nach hinten",
-      "remove": "Entfernen",
-      "removed": "Bild entfernt"
+      "chooseText": "Ein Bild wählen, um Alt-Text und Bildunterschrift zu pflegen. Ziehen ändert die Reihenfolge."
     },
     "table": {
       "headCell": "Kopf, Spalte {{column}}",
@@ -1011,10 +1044,6 @@
     "yearOf": "{{field}}: Jahr",
     "year": "Jahr",
     "logo": "Logo",
-    "tags": "Tags",
-    "tagsText": "Enter oder Komma übernimmt ein Tag. In beiden Sprachen gleich.",
-    "addTag": "Tag hinzufügen",
-    "removeTag": "{{tag}} entfernen",
     "deleteQuestion": "„{{name}}“ löschen?",
     "deleteText": "Die Station verschwindet sofort von der Website, ihr Logo wird gelöscht. Das lässt sich nicht rückgängig machen.",
     "leaveQuestion": "Station verlassen?",
@@ -1098,6 +1127,124 @@
     "deleteQuestion": "Profilbild löschen?",
     "deleteText": "Das Bild und seine Varianten werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleted": "Profilbild gelöscht"
+  },
+  "jannegram": {
+    "count_zero": "Noch keine Landmarks",
+    "count_one": "{{count}} Landmark",
+    "count_other": "{{count}} Landmarks",
+    "imageCount_one": "{{count}} Bild",
+    "imageCount_other": "{{count}} Bilder",
+    "create": "Landmark anlegen",
+    "new": "Neues Landmark",
+    "emptyTitle": "Noch keine Landmarks",
+    "loadError": "Die Landmarks ließen sich nicht laden",
+    "back": "Zurück zu Jannegram",
+    "save": "Speichern",
+    "created": "„{{name}}“ angelegt",
+    "deleted": "„{{name}}“ gelöscht",
+    "location": "Ort",
+    "name": "Name",
+    "date": "Datum",
+    "images": "Bilder",
+    "deleteQuestion": "„{{name}}“ löschen?",
+    "deleteText": "„{{name}}“ verschwindet sofort von der Website, die Bilder werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "leaveQuestion": "Landmark verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren."
+  },
+  "quiz": {
+    "count_zero": "Noch keine Fragen",
+    "count_one": "{{count}} Frage",
+    "count_other": "{{count}} Fragen",
+    "few": "{{count}} von {{needed}} Fragen",
+    "fewText": "Bis dahin zeigt die Website „Hier ist noch nichts.“",
+    "create": "Frage anlegen",
+    "new": "Neue Frage",
+    "emptyTitle": "Noch keine Fragen",
+    "loadError": "Die Fragen ließen sich nicht laden",
+    "importAction": "Importieren",
+    "exportCsv": "Als CSV exportieren",
+    "exportJson": "Als JSON exportieren",
+    "questions": "Fragen",
+    "question": "Frage",
+    "search": "Frage suchen",
+    "kind": "Typ",
+    "kinds": {
+      "normal": "Normal",
+      "obligatory": "Obligatorisch"
+    },
+    "kindText": {
+      "normal": "Eine Antwort ist richtig",
+      "obligatory": "Alle Antworten sind richtig"
+    },
+    "answers": "Antworten",
+    "answer": "Antwort {{letter}}",
+    "right": "Richtig?",
+    "rightAnswer": "Antwort {{letter}} richtig",
+    "back": "Zurück zum Quiz",
+    "save": "Speichern",
+    "created": "Frage angelegt",
+    "deleted": "Frage gelöscht",
+    "deleteQuestion": "Frage löschen?",
+    "deleteText": "„{{name}}“ verschwindet sofort aus dem Quiz. Das lässt sich nicht rückgängig machen.",
+    "leaveQuestion": "Frage verlassen?",
+    "leaveText": "Die Änderungen an „{{name}}“ sind nicht gespeichert und gehen verloren.",
+    "import": {
+      "title": "Quiz importieren",
+      "example": "Beispiel-CSV",
+      "exampleFile": "quiz-beispiel.csv",
+      "drop": "Datei hierher ziehen oder",
+      "rules": "CSV oder JSON · bis 8 MB · höchstens 2.000 Fragen",
+      "tooLarge": "Die Datei ist {{size}} MB groß, erlaubt sind 8 MB.",
+      "checking": "Wird geprüft",
+      "rows_one": "{{count}} Zeile erkannt",
+      "rows_other": "{{count}} Zeilen erkannt",
+      "valid": "{{count}} gültig",
+      "duplicates_one": "{{count}} Duplikat",
+      "duplicates_other": "{{count}} Duplikate",
+      "line": "Zeile",
+      "check": "Prüfung",
+      "questionIn": "Frage ({{language}})",
+      "correct": "Richtig",
+      "states": {
+        "valid": "Gültig",
+        "duplicate": "Duplikat, wird übersprungen"
+      },
+      "reasons": {
+        "kind_missing": "Typ fehlt",
+        "kind_unknown": "Typ unbekannt",
+        "correct_missing": "Richtige Antwort fehlt",
+        "correct_unknown": "Richtige Antwort unbekannt",
+        "correct_mismatch": "Richtige Antwort passt nicht zum Typ",
+        "version_missing_de": "Deutsche Fassung fehlt",
+        "version_missing_en": "Englische Fassung fehlt",
+        "question_long": "Frage ({{language}}) zu lang",
+        "answer_missing": "Antwort {{letter}} ({{language}}) fehlt",
+        "answer_long": "Antwort {{letter}} ({{language}}) zu lang",
+        "extra_cells": "Zu viele Spalten"
+      },
+      "mode": "Modus",
+      "modes": {
+        "add": "Ergänzen",
+        "replace": "Ersetzen"
+      },
+      "modeText": {
+        "add": "Duplikate überspringen",
+        "replace": "Alle bestehenden Fragen löschen"
+      },
+      "submit_one": "{{count}} Frage übernehmen",
+      "submit_other": "{{count}} Fragen übernehmen",
+      "done_one": "{{count}} Frage übernommen",
+      "done_other": "{{count}} Fragen übernommen",
+      "replaceQuestion_one": "{{count}} Frage ersetzen?",
+      "replaceQuestion_other": "{{count}} Fragen ersetzen?",
+      "deletes_one": "Die bestehende Frage wird gelöscht",
+      "deletes_other": "Alle {{count}} Fragen werden gelöscht",
+      "adds_one": "{{count}} aus der Datei kommt dazu",
+      "adds_other": "{{count}} aus der Datei kommen dazu",
+      "replaceText": "{{deletes}}, {{adds}}. Das lässt sich nicht rückgängig machen.",
+      "errors_one": "{{count}} Fehler",
+      "errors_other": "{{count}} Fehler"
+    }
   },
   "legalPages": {
     "loadError": "Die Rechtstexte ließen sich nicht laden",

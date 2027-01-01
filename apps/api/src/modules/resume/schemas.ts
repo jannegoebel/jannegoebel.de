@@ -2,6 +2,7 @@ import { HttpUrlSchema, type Localized, UploadIdSchema } from "@jg/content";
 import type { ObjectId } from "mongodb";
 import { z } from "zod";
 import { ImageSchema, PublicImageSchema } from "../../schemas/image.ts";
+import { TagsSchema } from "../../schemas/tags.ts";
 
 /** Education and profession share the upper timeline of the website, hobbies have the lower. */
 export const RESUME_ENTRY_KINDS = ["education", "profession", "hobby"] as const;
@@ -25,13 +26,7 @@ export const ResumeEntryInputSchema = z
       .strictObject({ de: TitleTextSchema, en: TitleTextSchema })
       .nullable()
       .meta({ description: "In both languages or null: then the organization stands alone" }),
-    tags: z
-      .array(z.string().trim().min(1, "required").max(40))
-      .max(20)
-      .refine((tags) => new Set(tags.map((tag) => tag.toLowerCase())).size === tags.length, {
-        error: "tag_duplicate",
-      })
-      .meta({ description: "The same in both languages, without `#`" }),
+    tags: TagsSchema,
     start: MonthSchema.meta({ example: "2023-01" }),
     end: MonthSchema.nullable().meta({ description: "Null while it goes on" }),
   })

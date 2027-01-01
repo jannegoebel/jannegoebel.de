@@ -1,9 +1,11 @@
 ---
 import type { Resolved } from "../lib/api/resolve.ts";
 import Contact from "./Contact.astro";
+import Jannegram from "./Jannegram.astro";
 import Legal from "./Legal.astro";
 import NotFound from "./NotFound.astro";
 import Overview from "./Overview.astro";
+import Quiz from "./Quiz.astro";
 import Resume from "./Resume.astro";
 import Singleton from "./Singleton.astro";
 import Subpage from "./Subpage.astro";
@@ -26,8 +28,12 @@ const { resolved } = Astro.props;
 ) : resolved.kind === "module" ? (
   resolved.module === "resume" ? (
     <Resume page={resolved} />
+  ) : resolved.module === "quiz" ? (
+    <Quiz page={resolved} />
   ) : resolved.module === "contact" ? (
     <Contact page={resolved} />
+  ) : resolved.module === "jannegram" ? (
+    <Jannegram page={resolved} />
   ) : (
     <Legal page={resolved} />
   )

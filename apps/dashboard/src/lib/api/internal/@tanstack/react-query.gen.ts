@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addProfileImage, checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createContactMethod, createPreviewToken, createResumeEntry, createSubpage, createTemplate, createUpload, deleteCollection, deleteContactMethod, deletePage, deleteProfileImage, deleteResumeEntry, deleteTemplate, discardDraft, discardLegalPageDraft, endMySession, endOtherSessions, getCollection, getDevImage, getLegalPage, getLegalPageVersion, getMe, getNavigation, getPage, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, listApiKeys, listAuditEvents, listCollections, listContactMethods, listLegalPages, listLegalPageVersions, listMySessions, listProfileImages, listResumeEntries, listSubpages, listTemplates, listUploads, listVersions, type Options, publishLegalPage, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreLegalPageVersion, restoreVersion, revokeApiKey, runSetup, saveDraft, saveLegalPageDraft, searchIcons, setCollectionListSettings, setCollectionProperties, setContactMethodOrder, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateContactMethod, updateMe, updateResumeEntry, updateTemplate } from '../sdk.gen';
-import type { AddProfileImageData, AddProfileImageError, AddProfileImageResponse, CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateContactMethodData, CreateContactMethodError, CreateContactMethodResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateResumeEntryData, CreateResumeEntryError, CreateResumeEntryResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeleteContactMethodData, DeleteContactMethodError, DeleteContactMethodResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteProfileImageData, DeleteProfileImageError, DeleteProfileImageResponse, DeleteResumeEntryData, DeleteResumeEntryError, DeleteResumeEntryResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, DiscardLegalPageDraftData, DiscardLegalPageDraftError, DiscardLegalPageDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetLegalPageData, GetLegalPageError, GetLegalPageResponse, GetLegalPageVersionData, GetLegalPageVersionError, GetLegalPageVersionResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListContactMethodsData, ListContactMethodsError, ListContactMethodsResponse, ListLegalPagesData, ListLegalPagesError, ListLegalPagesResponse, ListLegalPageVersionsData, ListLegalPageVersionsError, ListLegalPageVersionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListProfileImagesData, ListProfileImagesError, ListProfileImagesResponse, ListResumeEntriesData, ListResumeEntriesError, ListResumeEntriesResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListUploadsData, ListUploadsError, ListUploadsResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PublishLegalPageData, PublishLegalPageError, PublishLegalPageResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreLegalPageVersionData, RestoreLegalPageVersionError, RestoreLegalPageVersionResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SaveLegalPageDraftData, SaveLegalPageDraftError, SaveLegalPageDraftResponse, SearchIconsData, SearchIconsError, SearchIconsResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetContactMethodOrderData, SetContactMethodOrderError, SetContactMethodOrderResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateContactMethodData, UpdateContactMethodError, UpdateContactMethodResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateResumeEntryData, UpdateResumeEntryError, UpdateResumeEntryResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
+import { addProfileImage, checkSetupCode, completeUpload, confirmEmail, createApiKey, createCollection, createContactMethod, createLandmark, createPreviewToken, createQuizQuestion, createResumeEntry, createSubpage, createTemplate, createUpload, deleteCollection, deleteContactMethod, deleteLandmark, deletePage, deleteProfileImage, deleteQuizQuestion, deleteResumeEntry, deleteTemplate, discardDraft, discardLegalPageDraft, endMySession, endOtherSessions, exportQuizQuestions, getCollection, getDevImage, getLegalPage, getLegalPageVersion, getMe, getNavigation, getPage, getQuizQuestion, getSetupState, getSignInMethods, getStatus, getUpload, getVersion, importQuizQuestions, listApiKeys, listAuditEvents, listCollections, listContactMethods, listLandmarks, listLegalPages, listLegalPageVersions, listMySessions, listProfileImages, listQuizQuestions, listResumeEntries, listSubpages, listTemplates, listUploads, listVersions, type Options, previewQuizImport, publishLegalPage, publishPage, removeCollectionPreviousSlug, removePagePreviousSlug, restoreLegalPageVersion, restoreVersion, revokeApiKey, runSetup, saveDraft, saveLegalPageDraft, searchIcons, searchLocations, setCollectionListSettings, setCollectionProperties, setContactMethodOrder, setDevImage, setNavigation, setSubpageOrder, unpublishPage, updateCollection, updateContactMethod, updateLandmark, updateMe, updateQuizQuestion, updateResumeEntry, updateTemplate } from '../sdk.gen';
+import type { AddProfileImageData, AddProfileImageError, AddProfileImageResponse, CheckSetupCodeData, CheckSetupCodeError, CheckSetupCodeResponse, CompleteUploadData, CompleteUploadError, CompleteUploadResponse, ConfirmEmailData, ConfirmEmailError, ConfirmEmailResponse, CreateApiKeyData, CreateApiKeyError, CreateApiKeyResponse, CreateCollectionData, CreateCollectionError, CreateCollectionResponse, CreateContactMethodData, CreateContactMethodError, CreateContactMethodResponse, CreateLandmarkData, CreateLandmarkError, CreateLandmarkResponse, CreatePreviewTokenData, CreatePreviewTokenError, CreatePreviewTokenResponse, CreateQuizQuestionData, CreateQuizQuestionError, CreateQuizQuestionResponse, CreateResumeEntryData, CreateResumeEntryError, CreateResumeEntryResponse, CreateSubpageData, CreateSubpageError, CreateSubpageResponse, CreateTemplateData, CreateTemplateError, CreateTemplateResponse, CreateUploadData, CreateUploadError, CreateUploadResponse, DeleteCollectionData, DeleteCollectionError, DeleteCollectionResponse, DeleteContactMethodData, DeleteContactMethodError, DeleteContactMethodResponse, DeleteLandmarkData, DeleteLandmarkError, DeleteLandmarkResponse, DeletePageData, DeletePageError, DeletePageResponse, DeleteProfileImageData, DeleteProfileImageError, DeleteProfileImageResponse, DeleteQuizQuestionData, DeleteQuizQuestionError, DeleteQuizQuestionResponse, DeleteResumeEntryData, DeleteResumeEntryError, DeleteResumeEntryResponse, DeleteTemplateData, DeleteTemplateError, DeleteTemplateResponse, DiscardDraftData, DiscardDraftError, DiscardDraftResponse, DiscardLegalPageDraftData, DiscardLegalPageDraftError, DiscardLegalPageDraftResponse, EndMySessionData, EndMySessionError, EndMySessionResponse, EndOtherSessionsData, EndOtherSessionsError, EndOtherSessionsResponse, ExportQuizQuestionsData, ExportQuizQuestionsError, ExportQuizQuestionsResponse, GetCollectionData, GetCollectionError, GetCollectionResponse, GetDevImageData, GetDevImageError, GetDevImageResponse, GetLegalPageData, GetLegalPageError, GetLegalPageResponse, GetLegalPageVersionData, GetLegalPageVersionError, GetLegalPageVersionResponse, GetMeData, GetMeError, GetMeResponse, GetNavigationData, GetNavigationError, GetNavigationResponse, GetPageData, GetPageError, GetPageResponse, GetQuizQuestionData, GetQuizQuestionError, GetQuizQuestionResponse, GetSetupStateData, GetSetupStateError, GetSetupStateResponse, GetSignInMethodsData, GetSignInMethodsError, GetSignInMethodsResponse, GetStatusData, GetStatusError, GetStatusResponse, GetUploadData, GetUploadError, GetUploadResponse, GetVersionData, GetVersionError, GetVersionResponse, ImportQuizQuestionsData, ImportQuizQuestionsError, ImportQuizQuestionsResponse, ListApiKeysData, ListApiKeysError, ListApiKeysResponse, ListAuditEventsData, ListAuditEventsError, ListAuditEventsResponse, ListCollectionsData, ListCollectionsError, ListCollectionsResponse, ListContactMethodsData, ListContactMethodsError, ListContactMethodsResponse, ListLandmarksData, ListLandmarksError, ListLandmarksResponse, ListLegalPagesData, ListLegalPagesError, ListLegalPagesResponse, ListLegalPageVersionsData, ListLegalPageVersionsError, ListLegalPageVersionsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, ListProfileImagesData, ListProfileImagesError, ListProfileImagesResponse, ListQuizQuestionsData, ListQuizQuestionsError, ListQuizQuestionsResponse, ListResumeEntriesData, ListResumeEntriesError, ListResumeEntriesResponse, ListSubpagesData, ListSubpagesError, ListSubpagesResponse, ListTemplatesData, ListTemplatesError, ListTemplatesResponse, ListUploadsData, ListUploadsError, ListUploadsResponse, ListVersionsData, ListVersionsError, ListVersionsResponse, PreviewQuizImportData, PreviewQuizImportError, PreviewQuizImportResponse, PublishLegalPageData, PublishLegalPageError, PublishLegalPageResponse, PublishPageData, PublishPageError, PublishPageResponse, RemoveCollectionPreviousSlugData, RemoveCollectionPreviousSlugError, RemoveCollectionPreviousSlugResponse, RemovePagePreviousSlugData, RemovePagePreviousSlugError, RemovePagePreviousSlugResponse, RestoreLegalPageVersionData, RestoreLegalPageVersionError, RestoreLegalPageVersionResponse, RestoreVersionData, RestoreVersionError, RestoreVersionResponse, RevokeApiKeyData, RevokeApiKeyError, RevokeApiKeyResponse, RunSetupData, RunSetupError, RunSetupResponse, SaveDraftData, SaveDraftError, SaveDraftResponse, SaveLegalPageDraftData, SaveLegalPageDraftError, SaveLegalPageDraftResponse, SearchIconsData, SearchIconsError, SearchIconsResponse, SearchLocationsData, SearchLocationsError, SearchLocationsResponse, SetCollectionListSettingsData, SetCollectionListSettingsError, SetCollectionListSettingsResponse, SetCollectionPropertiesData, SetCollectionPropertiesError, SetCollectionPropertiesResponse, SetContactMethodOrderData, SetContactMethodOrderError, SetContactMethodOrderResponse, SetDevImageData, SetDevImageError, SetDevImageResponse, SetNavigationData, SetNavigationError, SetNavigationResponse, SetSubpageOrderData, SetSubpageOrderError, SetSubpageOrderResponse, UnpublishPageData, UnpublishPageError, UnpublishPageResponse, UpdateCollectionData, UpdateCollectionError, UpdateCollectionResponse, UpdateContactMethodData, UpdateContactMethodError, UpdateContactMethodResponse, UpdateLandmarkData, UpdateLandmarkError, UpdateLandmarkResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateQuizQuestionData, UpdateQuizQuestionError, UpdateQuizQuestionResponse, UpdateResumeEntryData, UpdateResumeEntryError, UpdateResumeEntryResponse, UpdateTemplateData, UpdateTemplateError, UpdateTemplateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -573,6 +573,75 @@ export const searchIconsOptions = (options?: Options<SearchIconsData>) => queryO
     queryKey: searchIconsQueryKey(options)
 });
 
+export const listLandmarksQueryKey = (options?: Options<ListLandmarksData>) => createQueryKey('listLandmarks', options);
+
+/**
+ * Every landmark, newest first; those without a date at the end
+ */
+export const listLandmarksOptions = (options?: Options<ListLandmarksData>) => queryOptions<ListLandmarksResponse, ListLandmarksError, ListLandmarksResponse, ReturnType<typeof listLandmarksQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listLandmarks({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listLandmarksQueryKey(options)
+});
+
+/**
+ * Add a landmark; the website shows it at once
+ */
+export const createLandmarkMutation = (options?: Partial<Options<CreateLandmarkData>>): UseMutationOptions<CreateLandmarkResponse, CreateLandmarkError, Options<CreateLandmarkData>> => {
+    const mutationOptions: UseMutationOptions<CreateLandmarkResponse, CreateLandmarkError, Options<CreateLandmarkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createLandmark({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a landmark; its images go after 7 days
+ */
+export const deleteLandmarkMutation = (options?: Partial<Options<DeleteLandmarkData>>): UseMutationOptions<DeleteLandmarkResponse, DeleteLandmarkError, Options<DeleteLandmarkData>> => {
+    const mutationOptions: UseMutationOptions<DeleteLandmarkResponse, DeleteLandmarkError, Options<DeleteLandmarkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteLandmark({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Replace a landmark; the website shows it at once
+ */
+export const updateLandmarkMutation = (options?: Partial<Options<UpdateLandmarkData>>): UseMutationOptions<UpdateLandmarkResponse, UpdateLandmarkError, Options<UpdateLandmarkData>> => {
+    const mutationOptions: UseMutationOptions<UpdateLandmarkResponse, UpdateLandmarkError, Options<UpdateLandmarkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateLandmark({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const listLegalPagesQueryKey = (options?: Options<ListLegalPagesData>) => createQueryKey('listLegalPages', options);
 
 /**
@@ -712,6 +781,24 @@ export const restoreLegalPageVersionMutation = (options?: Partial<Options<Restor
     };
     return mutationOptions;
 };
+
+export const searchLocationsQueryKey = (options: Options<SearchLocationsData>) => createQueryKey('searchLocations', options);
+
+/**
+ * Places and addresses, best first: up to 8, in the User's language
+ */
+export const searchLocationsOptions = (options: Options<SearchLocationsData>) => queryOptions<SearchLocationsResponse, SearchLocationsError, SearchLocationsResponse, ReturnType<typeof searchLocationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await searchLocations({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: searchLocationsQueryKey(options)
+});
 
 export const getNavigationQueryKey = (options?: Options<GetNavigationData>) => createQueryKey('getNavigation', options);
 
@@ -1110,6 +1197,175 @@ export const deleteProfileImageMutation = (options?: Partial<Options<DeleteProfi
     };
     return mutationOptions;
 };
+
+export const listQuizQuestionsQueryKey = (options?: Options<ListQuizQuestionsData>) => createQueryKey('listQuizQuestions', options);
+
+/**
+ * The questions of the quiz, newest first, one page at a time
+ */
+export const listQuizQuestionsOptions = (options?: Options<ListQuizQuestionsData>) => queryOptions<ListQuizQuestionsResponse, ListQuizQuestionsError, ListQuizQuestionsResponse, ReturnType<typeof listQuizQuestionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listQuizQuestions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listQuizQuestionsQueryKey(options)
+});
+
+export const listQuizQuestionsInfiniteQueryKey = (options?: Options<ListQuizQuestionsData>): QueryKey<Options<ListQuizQuestionsData>> => createQueryKey('listQuizQuestions', options, true);
+
+/**
+ * The questions of the quiz, newest first, one page at a time
+ */
+export const listQuizQuestionsInfiniteOptions = (options?: Options<ListQuizQuestionsData>) => {
+    const opts = infiniteQueryOptions<ListQuizQuestionsResponse, ListQuizQuestionsError, InfiniteData<ListQuizQuestionsResponse>, QueryKey<Options<ListQuizQuestionsData>>, string | Pick<QueryKey<Options<ListQuizQuestionsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListQuizQuestionsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    before: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listQuizQuestions({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listQuizQuestionsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Add a question; the quiz asks it at once
+ */
+export const createQuizQuestionMutation = (options?: Partial<Options<CreateQuizQuestionData>>): UseMutationOptions<CreateQuizQuestionResponse, CreateQuizQuestionError, Options<CreateQuizQuestionData>> => {
+    const mutationOptions: UseMutationOptions<CreateQuizQuestionResponse, CreateQuizQuestionError, Options<CreateQuizQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createQuizQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a question
+ */
+export const deleteQuizQuestionMutation = (options?: Partial<Options<DeleteQuizQuestionData>>): UseMutationOptions<DeleteQuizQuestionResponse, DeleteQuizQuestionError, Options<DeleteQuizQuestionData>> => {
+    const mutationOptions: UseMutationOptions<DeleteQuizQuestionResponse, DeleteQuizQuestionError, Options<DeleteQuizQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteQuizQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getQuizQuestionQueryKey = (options: Options<GetQuizQuestionData>) => createQueryKey('getQuizQuestion', options);
+
+/**
+ * One question
+ */
+export const getQuizQuestionOptions = (options: Options<GetQuizQuestionData>) => queryOptions<GetQuizQuestionResponse, GetQuizQuestionError, GetQuizQuestionResponse, ReturnType<typeof getQuizQuestionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getQuizQuestion({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getQuizQuestionQueryKey(options)
+});
+
+/**
+ * Replace a question; the quiz asks it at once
+ */
+export const updateQuizQuestionMutation = (options?: Partial<Options<UpdateQuizQuestionData>>): UseMutationOptions<UpdateQuizQuestionResponse, UpdateQuizQuestionError, Options<UpdateQuizQuestionData>> => {
+    const mutationOptions: UseMutationOptions<UpdateQuizQuestionResponse, UpdateQuizQuestionError, Options<UpdateQuizQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateQuizQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Check every row of a file; nothing is saved
+ */
+export const previewQuizImportMutation = (options?: Partial<Options<PreviewQuizImportData>>): UseMutationOptions<PreviewQuizImportResponse, PreviewQuizImportError, Options<PreviewQuizImportData>> => {
+    const mutationOptions: UseMutationOptions<PreviewQuizImportResponse, PreviewQuizImportError, Options<PreviewQuizImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await previewQuizImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take over the valid rows of a file, all or none
+ */
+export const importQuizQuestionsMutation = (options?: Partial<Options<ImportQuizQuestionsData>>): UseMutationOptions<ImportQuizQuestionsResponse, ImportQuizQuestionsError, Options<ImportQuizQuestionsData>> => {
+    const mutationOptions: UseMutationOptions<ImportQuizQuestionsResponse, ImportQuizQuestionsError, Options<ImportQuizQuestionsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await importQuizQuestions({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const exportQuizQuestionsQueryKey = (options: Options<ExportQuizQuestionsData>) => createQueryKey('exportQuizQuestions', options);
+
+/**
+ * Every question as a file that an import reads again
+ */
+export const exportQuizQuestionsOptions = (options: Options<ExportQuizQuestionsData>) => queryOptions<ExportQuizQuestionsResponse, ExportQuizQuestionsError, ExportQuizQuestionsResponse, ReturnType<typeof exportQuizQuestionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await exportQuizQuestions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: exportQuizQuestionsQueryKey(options)
+});
 
 export const listResumeEntriesQueryKey = (options?: Options<ListResumeEntriesData>) => createQueryKey('listResumeEntries', options);
 

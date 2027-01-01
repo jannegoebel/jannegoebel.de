@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import fastifyPlugin from "fastify-plugin";
 import { CoreError } from "../errors/core-errors.ts";
+import type { Language } from "../i18n/languages.ts";
 
 /**
  * Who may call a route. Every route in a scope declares one; there are no roles, because the
@@ -17,8 +18,8 @@ declare module "fastify" {
   }
 }
 
-/** The signed-in User behind a request, and the session they use. */
-export type Actor = { userId: string; sessionId: string };
+/** The signed-in User behind a request, their language and the session they use. */
+export type Actor = { userId: string; sessionId: string; language: Language };
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -26,6 +27,9 @@ declare module "fastify" {
     actor: Actor | null;
   }
 }
+
+/** The actor of a `user` route: its access check ran before, so there is one. */
+export const actorOf = (request: FastifyRequest) => request.actor as Actor;
 
 /** Finds out who sent a request; null when nobody is signed in. */
 export type Authenticate = (request: FastifyRequest, reply: FastifyReply) => Promise<Actor | null>;

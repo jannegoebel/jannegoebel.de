@@ -53,10 +53,10 @@ test("the sitemap has home and the visible modules with a view", () => {
   ]);
 });
 
-test("Home leads to the quiz only once it has a view", () => {
-  assert.equal(quizPath("de"), null);
-  assert.equal(quizPath("de", ["home", "quiz"]), "/wer-hat-gefragt");
-  assert.equal(quizPath("en", ["home", "quiz"]), "/en/cause-nobody-asked");
+test("Home leads to the quiz only with a view for it", () => {
+  assert.equal(quizPath("de"), "/wer-hat-gefragt");
+  assert.equal(quizPath("en"), "/en/cause-nobody-asked");
+  assert.equal(quizPath("de", ["home"]), null);
 });
 
 test("the footer has contact, and a legal text once it is published", () => {

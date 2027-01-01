@@ -638,6 +638,36 @@ export const zContactMethodOrderInput = z.object({
     contactMethods: z.array(z.string())
 });
 
+export const zLocationInput = z.object({
+    label: z.string().min(1).max(300),
+    street: z.string().min(1).max(300).nullable(),
+    postcode: z.string().min(1).max(100).nullable(),
+    city: z.string().min(1).max(300).nullable(),
+    countryCode: z.string().regex(/^[A-Z]{2}$/).nullable(),
+    coordinates: z.object({
+        latitude: z.number().gte(-90).lte(90),
+        longitude: z.number().gte(-180).lte(180)
+    }),
+    providerId: z.string().regex(/^osm:[NWR]\d{1,20}$/).nullable()
+});
+
+export const zLandmarkFieldsInput = z.object({
+    name: z.object({
+        de: z.string().min(1).max(120),
+        en: z.string().min(1).max(120)
+    }),
+    location: zLocationInput,
+    date: z.iso.date().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$/).nullable(),
+    tags: z.array(z.string().min(1).max(40)).max(20),
+    images: z.array(z.object({
+        image: z.string().regex(/^[0-9a-f]{24}$/),
+        alt: z.object({
+            de: z.string().min(1).max(200),
+            en: z.string().min(1).max(200)
+        })
+    })).min(1).max(60)
+});
+
 export const zLegalPageDraftInput = z.object({
     revision: z.int().gte(0).lte(9007199254740991),
     content: z.object({
@@ -715,6 +745,9 @@ export const zAuditEventTypeInput = z.enum([
     'resume_entry.deleted',
     'contact_method.deleted',
     'profile_image.deleted',
+    'landmark.deleted',
+    'quiz_question.deleted',
+    'quiz.imported',
     'legal_page.published'
 ]);
 
@@ -759,6 +792,48 @@ export const zNavigationOrderInput = z.object({
 
 export const zPreviewTokenFieldsInput = z.object({
     path: z.string().max(500).regex(/^\/(?!\/)[^\s?#]*$/).optional()
+});
+
+export const zQuizQuestionFieldsInput = z.object({
+    kind: z.enum(['normal', 'obligatory']),
+    correct: z.enum([
+        'a',
+        'b',
+        'c',
+        'd',
+        'all'
+    ]),
+    question: z.object({
+        de: z.string().min(1).max(300),
+        en: z.string().min(1).max(300)
+    }),
+    answers: z.tuple([
+        z.object({
+            de: z.string().min(1).max(150),
+            en: z.string().min(1).max(150)
+        }),
+        z.object({
+            de: z.string().min(1).max(150),
+            en: z.string().min(1).max(150)
+        }),
+        z.object({
+            de: z.string().min(1).max(150),
+            en: z.string().min(1).max(150)
+        }),
+        z.object({
+            de: z.string().min(1).max(150),
+            en: z.string().min(1).max(150)
+        })
+    ])
+});
+
+export const zQuizImportPreviewFieldsInput = z.object({
+    file: z.string().regex(/^$|^(?:[0-9a-zA-Z+\/]{4})*(?:(?:[0-9a-zA-Z+\/]{2}==)|(?:[0-9a-zA-Z+\/]{3}=))?$/)
+});
+
+export const zQuizImportFieldsInput = z.object({
+    file: z.string().regex(/^$|^(?:[0-9a-zA-Z+\/]{4})*(?:(?:[0-9a-zA-Z+\/]{2}==)|(?:[0-9a-zA-Z+\/]{3}=))?$/),
+    mode: z.enum(['add', 'replace'])
 });
 
 export const zSetupCodeCheckInput = z.object({
@@ -1687,6 +1762,53 @@ export const zContactMethod = z.object({
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
 });
 
+export const zImage = z.object({
+    id: z.string(),
+    url: z.string(),
+    width: z.int().gte(-9007199254740991).lte(9007199254740991),
+    height: z.int().gte(-9007199254740991).lte(9007199254740991),
+    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
+    variants: z.array(z.object({
+        width: z.int().gte(-9007199254740991).lte(9007199254740991),
+        height: z.int().gte(-9007199254740991).lte(9007199254740991),
+        url: z.string()
+    })),
+    og: z.string().nullable()
+});
+
+export const zLocation = z.object({
+    label: z.string().min(1).max(300),
+    street: z.string().min(1).max(300).nullable(),
+    postcode: z.string().min(1).max(100).nullable(),
+    city: z.string().min(1).max(300).nullable(),
+    countryCode: z.string().regex(/^[A-Z]{2}$/).nullable(),
+    coordinates: z.object({
+        latitude: z.number().gte(-90).lte(90),
+        longitude: z.number().gte(-180).lte(180)
+    }),
+    providerId: z.string().regex(/^osm:[NWR]\d{1,20}$/).nullable()
+});
+
+export const zLandmark = z.object({
+    id: z.string(),
+    name: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    date: z.string().nullable(),
+    tags: z.array(z.string()),
+    location: zLocation,
+    images: z.array(z.object({
+        image: zImage,
+        alt: z.object({
+            de: z.string(),
+            en: z.string()
+        })
+    })),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
 export const zLegalPageSummary = z.object({
     key: z.enum(['imprint', 'privacy']),
     state: z.enum([
@@ -1743,20 +1865,6 @@ export const zLegalPage = z.object({
     published: zLegalVersion.nullable(),
     missing: z.array(zMissingLegalText),
     updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
-});
-
-export const zImage = z.object({
-    id: z.string(),
-    url: z.string(),
-    width: z.int().gte(-9007199254740991).lte(9007199254740991),
-    height: z.int().gte(-9007199254740991).lte(9007199254740991),
-    color: z.string().regex(/^#[0-9a-f]{6}$/).nullable(),
-    variants: z.array(z.object({
-        width: z.int().gte(-9007199254740991).lte(9007199254740991),
-        height: z.int().gte(-9007199254740991).lte(9007199254740991),
-        url: z.string()
-    })),
-    og: z.string().nullable()
 });
 
 export const zProfileImage = z.object({
@@ -1832,6 +1940,9 @@ export const zAuditEventType = z.enum([
     'resume_entry.deleted',
     'contact_method.deleted',
     'profile_image.deleted',
+    'landmark.deleted',
+    'quiz_question.deleted',
+    'quiz.imported',
     'legal_page.published'
 ]);
 
@@ -1981,6 +2092,85 @@ export const zNavigation = z.object({
 export const zPreviewToken = z.object({
     url: z.string(),
     expiresAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zQuizQuestion = z.object({
+    id: z.string(),
+    kind: z.enum(['normal', 'obligatory']),
+    correct: z.enum([
+        'a',
+        'b',
+        'c',
+        'd',
+        'all'
+    ]),
+    question: z.object({
+        de: z.string(),
+        en: z.string()
+    }),
+    answers: z.array(z.object({
+        de: z.string(),
+        en: z.string()
+    })),
+    createdAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/),
+    updatedAt: z.iso.datetime().regex(/^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$/)
+});
+
+export const zQuizQuestionPage = z.object({
+    questions: z.array(zQuizQuestion),
+    next: z.string().nullable(),
+    found: z.int().gte(-9007199254740991).lte(9007199254740991),
+    total: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+export const zQuizImportPreview = z.object({
+    rows: z.array(z.object({
+        line: z.int().gte(-9007199254740991).lte(9007199254740991),
+        kind: z.string(),
+        correct: z.string(),
+        question: z.object({
+            de: z.string(),
+            en: z.string()
+        }),
+        problems: z.array(z.object({
+            column: z.enum([
+                'kind',
+                'correct',
+                'question_de',
+                'question_en',
+                'a_de',
+                'a_en',
+                'b_de',
+                'b_en',
+                'c_de',
+                'c_en',
+                'd_de',
+                'd_en'
+            ]).nullable(),
+            reason: z.enum([
+                'required',
+                'too_long',
+                'invalid',
+                'mismatch',
+                'extra_cells'
+            ])
+        })),
+        duplicate: z.enum(['file', 'existing']).nullable()
+    })),
+    importable: z.object({
+        add: z.int().gte(-9007199254740991).lte(9007199254740991),
+        replace: z.int().gte(-9007199254740991).lte(9007199254740991)
+    }),
+    existing: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+export const zQuizImport = z.object({
+    imported: z.int().gte(-9007199254740991).lte(9007199254740991),
+    deleted: z.int().gte(-9007199254740991).lte(9007199254740991)
+});
+
+export const zQuizExport = z.object({
+    content: z.string()
 });
 
 export const zSetupState = z.object({
@@ -2352,6 +2542,54 @@ export const zSearchIconsResponse = z.object({
 /**
  * Default Response
  */
+export const zListLandmarksResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLandmark)
+});
+
+export const zCreateLandmarkBody = zLandmarkFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLandmark
+});
+
+export const zDeleteLandmarkPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zUpdateLandmarkBody = zLandmarkFieldsInput;
+
+export const zUpdateLandmarkPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateLandmarkResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zLandmark
+});
+
+/**
+ * Default Response
+ */
 export const zListLegalPagesResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
@@ -2457,6 +2695,19 @@ export const zRestoreLegalPageVersionResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: zLegalPage
+});
+
+export const zSearchLocationsQuery = z.object({
+    search: z.string().min(3).max(100)
+});
+
+/**
+ * Default Response
+ */
+export const zSearchLocationsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.array(zLocation)
 });
 
 /**
@@ -2761,6 +3012,109 @@ export const zDeleteProfileImageResponse = z.object({
     ok: z.literal(true),
     message: z.string().min(1),
     data: z.null()
+});
+
+export const zListQuizQuestionsQuery = z.object({
+    search: z.string().max(100).optional(),
+    kind: z.enum(['normal', 'obligatory']).optional(),
+    before: z.string().regex(/^[0-9a-f]{24}$/).optional(),
+    limit: z.int().gte(1).lte(100).optional().default(50)
+});
+
+/**
+ * Default Response
+ */
+export const zListQuizQuestionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizQuestionPage
+});
+
+export const zCreateQuizQuestionBody = zQuizQuestionFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zCreateQuizQuestionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizQuestion
+});
+
+export const zDeleteQuizQuestionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteQuizQuestionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: z.null()
+});
+
+export const zGetQuizQuestionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zGetQuizQuestionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizQuestion
+});
+
+export const zUpdateQuizQuestionBody = zQuizQuestionFieldsInput;
+
+export const zUpdateQuizQuestionPath = z.object({
+    id: z.string()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdateQuizQuestionResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizQuestion
+});
+
+export const zPreviewQuizImportBody = zQuizImportPreviewFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zPreviewQuizImportResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizImportPreview
+});
+
+export const zImportQuizQuestionsBody = zQuizImportFieldsInput;
+
+/**
+ * Default Response
+ */
+export const zImportQuizQuestionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizImport
+});
+
+export const zExportQuizQuestionsQuery = z.object({
+    format: z.enum(['csv', 'json'])
+});
+
+/**
+ * Default Response
+ */
+export const zExportQuizQuestionsResponse = z.object({
+    ok: z.literal(true),
+    message: z.string().min(1),
+    data: zQuizExport
 });
 
 /**

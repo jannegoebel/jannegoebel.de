@@ -95,6 +95,6 @@ Neue Paketversionen installiert pnpm erst, wenn sie 7 Tage öffentlich sind (`mi
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](./LICENSE). Alle Inhalte (Texte, Bilder, Fotos, Logos, Lebenslauf- und Quizdaten) sind © Janne Göbel, alle Rechte vorbehalten.
+Der Code steht unter der [MIT-Lizenz](./LICENSE). Alle Inhalte (Texte, Bilder, Fotos, Logos, Lebenslauf- und Quizdaten) sind © Janne Göbel, alle Rechte vorbehalten. Ausgenommen ist die Textur der Erde in `apps/web/src/assets/earth`: NASA Earth Observatory.
 
 Sicherheitslücken bitte nicht als Issue melden, siehe [SECURITY.md](./SECURITY.md).

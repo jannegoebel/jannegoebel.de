@@ -27,6 +27,9 @@
   --color-spotify: var(--spotify);
   --color-flag-de-red: var(--flag-de-red);
   --color-flag-de-gold: var(--flag-de-gold);
+  --color-quiz: var(--quiz);
+  --color-quiz-deep: var(--quiz-deep);
+  --color-on-quiz: var(--on-quiz);
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
@@ -36,6 +39,7 @@
   --breakpoint-3xl: 1950px;
   --breakpoint-4xl: 2560px;
   --radius-code: 4px;
+  --radius-quiz: 1.5rem;
 }
 
 @utility type-hero {

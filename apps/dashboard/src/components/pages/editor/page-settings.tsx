@@ -1,5 +1,11 @@
 import { TEXT_LIMITS } from "@jg/content";
-import { type Language, type Localized, PROPERTY_LIMITS, pathOf } from "@jg/content/plain";
+import {
+  cardImageOf,
+  type Language,
+  type Localized,
+  PROPERTY_LIMITS,
+  pathOf,
+} from "@jg/content/plain";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -182,7 +188,9 @@ export function PageSettings({
                 onChange={(value) => onProperty(definition.id, value)}
                 error={errors[`properties.${definition.id}`]}
                 errors={errorsOf(errors, `properties.${definition.id}`)}
-                cardImage={collection.listSettings?.cardImage === definition.id}
+                cardImage={
+                  cardImageOf(collection.listSettings, collection.properties) === definition.id
+                }
               />
             ))}
           </CardContent>

@@ -34,6 +34,8 @@ export function testEnvironment(overrides: Partial<SmtpEnvironment> = {}): SmtpE
     MAIL_SECURE: false,
     MAIL_FROM: "info@example.test",
     S3_FORCE_PATH_STYLE: false,
+    // Nothing listens there, so no test reaches the real one; `fakePhoton` stands in.
+    PHOTON_URL: "http://127.0.0.1:1",
     ...overrides,
   });
 }

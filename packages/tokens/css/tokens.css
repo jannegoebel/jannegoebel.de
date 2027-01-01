@@ -27,6 +27,9 @@
   --spotify: var(--signal-green);
   --flag-de-red: #dd0000;
   --flag-de-gold: #ffce00;
+  --quiz: #2439b0;
+  --quiz-deep: #0a1172;
+  --on-quiz: #ffffff;
 }
 
 .dark, [data-theme="dark"] {
@@ -51,6 +54,7 @@
   --radius-none: 0px;
   --radius-code: 4px;
   --radius-full: 9999px;
+  --radius-quiz: 1.5rem;
   --bp-sm: 640px;
   --bp-md: 768px;
   --bp-lg: 1024px;

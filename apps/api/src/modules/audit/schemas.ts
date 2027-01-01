@@ -32,6 +32,9 @@ export const AUDIT_EVENT_TYPES = [
   "resume_entry.deleted",
   "contact_method.deleted",
   "profile_image.deleted",
+  "landmark.deleted",
+  "quiz_question.deleted",
+  "quiz.imported",
   "legal_page.published",
 ] as const;
 

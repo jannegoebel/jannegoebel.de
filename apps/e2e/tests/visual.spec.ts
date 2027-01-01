@@ -18,6 +18,16 @@ const PAGES = [
     ready: "Hier ist noch nichts.",
   },
   {
+    name: "website-jannegram-empty-de",
+    url: `${WEBSITE_URL}/jannegram`,
+    ready: "Hier ist noch nichts.",
+  },
+  {
+    name: "website-quiz-empty-de",
+    url: `${WEBSITE_URL}/wer-hat-gefragt`,
+    ready: "Hier ist noch nichts.",
+  },
+  {
     name: "website-contact-empty-en",
     url: `${WEBSITE_URL}/en/contact`,
     ready: "Nothing here yet.",
@@ -52,6 +62,23 @@ const PAGES = [
     name: "dashboard-profile-images-de",
     url: `${DASHBOARD_URL}/profile-images`,
     ready: "Noch keine Bilder. Die Kontaktseite zeigt nur die Icons.",
+  },
+  {
+    name: "dashboard-jannegram-de",
+    url: `${DASHBOARD_URL}/jannegram`,
+    ready: "Noch keine Landmarks",
+  },
+  {
+    name: "dashboard-jannegram-new-de",
+    url: `${DASHBOARD_URL}/jannegram/new`,
+    ready: "JPG, PNG, WebP oder AVIF · bis 30 MB",
+  },
+  { name: "dashboard-quiz-de", url: `${DASHBOARD_URL}/quiz`, ready: "Noch keine Fragen" },
+  { name: "dashboard-quiz-new-de", url: `${DASHBOARD_URL}/quiz/new`, ready: "Antworten" },
+  {
+    name: "dashboard-quiz-import-de",
+    url: `${DASHBOARD_URL}/quiz/import`,
+    ready: "CSV oder JSON · bis 8 MB · höchstens 2.000 Fragen",
   },
   {
     name: "dashboard-legal-pages-de",

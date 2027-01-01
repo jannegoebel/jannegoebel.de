@@ -6,9 +6,8 @@ import {
   resumeForm,
   resumeInput,
   resumeProblems,
-  withTags,
-  withTypedTags,
 } from "../src/lib/modules/resume-entry.ts";
+import { withTags, withTypedTags } from "../src/lib/modules/tags.ts";
 
 const ENTRY: ResumeEntry = {
   id: "a",

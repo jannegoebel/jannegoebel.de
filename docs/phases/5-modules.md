@@ -13,7 +13,7 @@ Die Phase ist größer als jede davor. Sie wird deshalb in drei Teilen gebaut, j
 | Teil | Inhalt | Wartet auf |
 | --- | --- | --- |
 | **1 – Inhalte** | Grundlage der Module, Home, Lebenslauf, Kontakt, Profilbilder, Rechtstexte | Designs am 26.12.2026 freigegeben |
-| **2 – Jannegram und Quiz** | Ortssuche, Globus, Quizfragen mit Import, Quizshow | Abnahme des Globus auf dem iPhone |
+| **2 – Jannegram und Quiz** | Ortssuche, Globus, Quizfragen mit Import, Quizshow | Freigabe der Designs aus X2 (Teil 2) und X3 |
 | **3 – Song of the Day** | Connector, Spotify, Playlists, Reminder, Song-Karte | Spotify-App |
 
 ## Entscheidungen dieser Phase
@@ -67,12 +67,12 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Ortssuche | Photon über das API: ab 3 Zeichen, gedrosselt, Antworten mit gehashter Anfrage 24 Stunden in Redis. Fällt Photon aus, lassen sich Name und Koordinaten von Hand eingeben | Der öffentliche Server ist für [gelegentliche Suchen](https://github.com/komoot/photon) gedacht und ohne Garantie |
 | Ort ohne Stadt | In der `Location` sind nur `label` und `coordinates` Pflicht | Berge, Seen und Strände haben keine Stadt. holzhacker verwirft solche Treffer |
 | Globus | **three.js direkt**, ohne `@react-three/fiber` und `drei` | Gemessen am 26.12.2026 (esbuild, minifiziert, gzip, ohne React): 142 kB statt 258 kB, bei einer Kugel und ein paar Markern |
-| Laden | Island mit `client:visible`, Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
-| Bedienung | Ziehen dreht, zwei Finger oder Mausrad mit Strg zoomen; einfaches Scrollen bewegt die Seite. Marker mit Trefferfläche von mindestens 44 px, nahe Marker werden gebündelt | Sonst bleibt man auf dem Telefon am Globus hängen |
-| Landmark öffnen | Karte neben dem Globus ab `md`, Bottom-Sheet darunter; Bilder in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
-| Ohne WebGL und mit Tastatur | Unter dem Globus steht die Liste aller Landmarks als HTML mit Links; sie öffnet dieselbe Karte. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
-| Bewegung | Dreht sich langsam, bis man ihn anfasst; bei `prefers-reduced-motion` gar nicht, und Sprünge zu einem Ort sind sofort | |
-| Quelle der Textur | Herkunft und Lizenz klären, bevor sie ins Repo kommt; vermutlich NASA Blue Marble, dann mit Nennung | Bisher nicht belegt |
+| Laden | Island mit `client:load`, three.js erst danach. Textur als WebP in zwei Größen (2048 und 4096 Pixel) statt 1,9 MB JPEG: Die kleine steht schnell da, die große ersetzt sie. Gezeichnet wird nur, solange sich etwas bewegt, `dpr` höchstens 2, im Hintergrund gar nicht | [app.md](../app.md#module), Akku |
+| Bedienung | Wie in v2 steht der Globus **zur Hälfte auf dem unteren Rand**, die obere Hälfte ist für den geöffneten Ort frei. Die Seite scrollt nicht. Ziehen dreht in jede Richtung, zwei Finger oder das Mausrad zoomen. Getippt wird auf den nächsten Marker im Umkreis von 22 px; Marker, die sich überlagern, werden einer mit Anzahl | S1: Auf einer Seite, die scrollt, kommen sich Drehen und Scrollen auf dem iPhone in die Quere |
+| Landmark öffnen | Popup in der freien oberen Hälfte, auf allen Geräten, mit einem Bild und Pfeilen wie in v2; der Globus dreht den Ort in die Mitte der Kuppel; Bilder groß in der Lightbox aus Phase 3. In der Adresse steht `?place=<id>` | „Zurück“ schließt, und ein Ort lässt sich teilen |
+| Ohne WebGL und mit Tastatur | „Orte“ blendet die Liste aller Landmarks ein, die als HTML mit Links schon in der Seite steht: ab `lg` links neben dem Globus, darunter in der freien Hälfte. Ein Klick zentriert den Ort auf dem Globus und öffnet das Popup. Ohne WebGL oder JavaScript ist die Liste die Seite. Der Canvas selbst ist für Screenreader ausgeblendet | Ein Canvas ist weder lesbar noch durchsuchbar. Eine Liste ersetzt beides |
+| Bewegung | Der Globus dreht sich nicht von selbst, wie in v2. Die Marker pulsieren in CSS über dem Canvas; bei `prefers-reduced-motion` stehen sie still, und Sprünge zu einem Ort sind sofort | Von selbst gedreht wandern die Orte aus der sichtbaren Hälfte. Ein Puls im Canvas würde ihn ständig neu zeichnen |
+| Quelle der Textur | [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), Dezember 2004, ohne Relief. In der untersten Zeile steht klein und gedämpft immer „NASA Earth Observatory“ | Die Datei aus v2 ist Byte für Byte die der NASA. Die NASA bittet um genau diese Nennung; ihre [Regeln](https://www.nasa.gov/nasa-brand-center/images-and-media/) erlauben Websites, solange nichts nach einer Empfehlung der NASA aussieht |
 
 ### Quiz: Spielregeln
 
@@ -85,21 +85,21 @@ Beim Impressum ist zu klären, welche Vorschrift die Überschrift nennt: v2 nenn
 | Sicherheitsstufen | Level 5 und 10. Falsch geantwortet fällt man auf die letzte geschaffte zurück, davor auf Level 0 | Vorher fragt man sich, ob man es riskiert |
 | Aufhören | Jederzeit vor dem Einloggen, mit Rückfrage; das zuletzt geschaffte Level bleibt | Ohne Aufhören hätten Sicherheitsstufen keine Bedeutung |
 | Antworten | Zwei Schritte: auswählen (änderbar), dann **„Einloggen“**. Danach ist sie endgültig | Der Kern jeder Quizshow, und auf dem Telefon kostet ein Fehltipp nicht die Runde |
-| Auflösung | Nach dem Einloggen 2,5 Sekunden Spannung, dann die richtige Antwort; weiter geht es mit „Nächste Frage“ | v2 springt nach 2 Sekunden von selbst weiter, da liest niemand die Auflösung |
+| Auflösung | Nach dem Einloggen 2,5 Sekunden Spannung, dann die richtige Antwort; weiter geht es mit „Weiter“ | v2 springt nach 2 Sekunden von selbst weiter, da liest niemand die Auflösung |
 | Zeitlimit | Keins | Niemand hat gefragt, also hat es auch niemand eilig. Ein Limit wäre zudem eine Hürde bei der Barrierefreiheit |
 | Schwierigkeit | Keine; die 15 Fragen werden zufällig gezogen | Wie v2, und nichts zusätzlich zu pflegen |
 | Arten | `normal` mit **genau einer** richtigen Antwort, `obligatory` mit vier richtigen | v2 erlaubt bei `normal` auch null richtige; so eine Frage verliert man immer |
 | Joker | Vier, jeder einmal pro Runde, mehrere pro Frage erlaubt, nur vor dem Einloggen. Ergebnisse verschwinden mit der Frage | v2 zeigt sie bei der nächsten Frage weiter an |
-| Zu wenige Fragen | Unter 15 Fragen zeigt die Seite einen freundlichen Hinweis statt eines Spiels | |
+| Zu wenige Fragen | Unter 15 Fragen zeigt die Seite „Hier ist noch nichts.“ statt eines Spiels | Der Text, den die Website für leere Seiten schon hat |
 
 Die Joker beziehen sich auf die noch wählbaren Antworten. Die Werte sind Startwerte und stehen an einer Stelle im Code:
 
 | Joker | Wirkung | Liegt richtig |
 | --- | --- | --- |
 | **50:50** | Streicht zwei falsche Antworten; bei `obligatory` zwei beliebige | – |
-| **Publikum** | Balken mit Prozenten; in so vielen Runden liegt die richtige Antwort vorn. In v2 sind die Zahlen reiner Zufall | 75 % |
-| **Telefon** | Jemand nennt eine Antwort und sagt, wie sicher er sich ist | 60 % |
-| **Experte** | Nennt eine Antwort mit Begründung aus festen Sprüchen | 80 % |
+| **Publikum** | Prozente an jeder Antwort; in so vielen Runden liegt die richtige Antwort vorn. In v2 sind die Zahlen reiner Zufall | 75 % |
+| **Telefon** | Der Buchstabe einer Antwort am Knopf des Jokers | 60 % |
+| **Experte** | Wie das Telefon, ohne Spruch wie in v2 | 80 % |
 
 Bei `obligatory` ist jede Antwort richtig: Publikum, Telefon und Experte wählen beliebig, ohne die Art der Frage zu verraten.
 
@@ -115,14 +115,14 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 
 | Thema | Entscheidung | Warum |
 | --- | --- | --- |
-| Spiellogik | Reine Funktionen ohne React in `@jg/content/quiz`, Zufall wird hineingereicht | Jede Regel lässt sich mit festem Zufall testen |
+| Spiellogik | Reine Funktionen ohne React und ohne zod in `@jg/content/quiz`, Zufall wird hineingereicht | Jede Regel lässt sich mit festem Zufall testen |
 | Richtige Antworten | Gehen mit den 15 Fragen in den Browser, wie in v2 | Es gibt weder Preise noch Rangliste. Prüfen auf dem Server bräuchte Sitzungen, Ablauf und Drosselung |
 | Neue Runde | Die Website holt alle Fragen vom Public-API (gecacht, Purge beim Speichern) und zieht daraus eine Runde. „Nochmal“ lädt über `/quiz/round?lang=` ohne Cache und ohne Neuladen; Fragen der letzten Runde kommen möglichst nicht wieder | Kein Aufruf des API pro Runde |
 | Tastatur | Antworten sind eine Radio-Gruppe; dazu `A`–`D` oder `1`–`4` zum Auswählen, Enter auf „Einloggen“ | |
-| Screenreader | Frage, Stufe, Ergebnis eines Jokers und Auflösung werden angesagt, der Fokus folgt der neuen Frage. Richtig und falsch tragen Icon und Text, nicht nur Farbe | |
+| Screenreader | Frage, Stufe, Ergebnis eines Jokers und Auflösung werden angesagt, der Fokus folgt der neuen Frage. Richtig und falsch tragen Haken und Kreuz mit Text für Screenreader, nicht nur Farbe | |
 | `prefers-reduced-motion` | Keine Funken und Einblendungen, die Spannung dauert eine halbe Sekunde | |
 | Ton | Keiner | v2 hat auch keinen |
-| Logo | `quiz-logo.png` (1,6 MB) als WebP in passenden Breiten | |
+| Logo | `quiz-logo.png` (1,6 MB) als WebP in passenden Breiten, dazu eine englische Fassung | Das Wortspiel steht nur im Logo |
 
 ### Quiz: Import und Export
 
@@ -130,7 +130,7 @@ intro ─▶ question ─▶ locked ─▶ revealed ─▶ question …
 | --- | --- | --- |
 | Format | CSV mit `kind;correct;question_de;question_en;a_de;a_en;…;d_de;d_en`; `correct` ist `a`–`d` oder `all`. JSON mit denselben Angaben als Liste von Objekten. | Lässt sich in Excel und Numbers bearbeiten |
 | Lesen | Trennzeichen Komma, Semikolon oder Tab wird erkannt, ebenso UTF-8 mit BOM; geschrieben wird mit Semikolon und BOM | Deutsches Excel öffnet die Datei sonst in einer Spalte oder mit kaputten Umlauten |
-| Prüfung | Ein Parser in `@jg/content/quiz`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 1 MB und 2.000 Fragen | Kein Zwischenstand auf dem Server; passt unter das `bodyLimit` |
+| Prüfung | Ein Parser in `@jg/content`, aufgerufen vom API. Die Vorschau speichert nichts; die Übernahme schickt dieselbe Datei und prüft noch einmal. Höchstens 8 MB und 2.000 Fragen; mehr nimmt auch das Quiz selbst nicht auf | Kein Zwischenstand auf dem Server; jeder Export lässt sich wieder importieren |
 | Fehler | Fehlerhafte Zeilen werden mit Zeilennummer und Grund gezeigt und nie übernommen, die gültigen in einer Transaktion | `ImportPreview` im Design |
 | Duplikat | Gleiche deutsche **oder** englische Frage, ohne Rücksicht auf Groß- und Kleinschreibung, Satzzeichen und mehrfache Leerzeichen; auch innerhalb der Datei | |
 | Modus | *Ergänzen* überspringt Duplikate. *Ersetzen* löscht alle vorhandenen Fragen, fragt nach und nennt ihre Anzahl; mit null gültigen Zeilen geht es nicht | |
@@ -194,7 +194,8 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `effective_date_invalid` | 422 | Stand-Datum vor dem der letzten Version oder nach heute |
 | `location_search_unavailable` | 503 | Photon antwortet nicht |
 | `quiz_question_duplicate` | 409 | Frage gibt es schon |
-| `quiz_import_unreadable`, `quiz_import_empty` | 422 | Datei nicht lesbar; keine gültige Zeile |
+| `quiz_full` | 409 | Mit der neuen Frage oder dem Import wären es mehr als 2.000 |
+| `quiz_import_unreadable`, `quiz_import_empty`, `quiz_import_too_many` | 422 | Datei nicht lesbar; keine Frage zum Übernehmen; mehr als 2.000 Fragen |
 | `song_date_in_future` | 422 | Song für einen späteren Tag |
 | `connector_not_found`, `connector_state_invalid`, `connector_code_invalid`, `connector_credentials_invalid`, `connector_account_not_allowed`, `connector_unavailable` | wie holzhacker | Connector |
 | `spotify_quota_exceeded` | 503 | Kontingent verbraucht; `data.retryAt` |
@@ -208,7 +209,7 @@ Rangliste und gespeicherte Spielstände, Ton im Quiz, KI-Fragen, Karte auf dem S
 | `CONNECTOR_KEYS` | API, Worker | `1:<base64>,…`, 32 Byte pro Schlüssel |
 | `SPOTIFY_ACCOUNTS_URL`, `SPOTIFY_API_URL` | API, Worker (nur Tests und E2E) | Ziel des Ersatz-Servers; in Produktion abgelehnt |
 
-E2E bekommt einen kleinen Ersatz-Server für Spotify und Photon auf Port `4112`. Kein Test spricht mit den echten Diensten.
+E2E bekommt einen kleinen Ersatz-Server für Spotify und Photon auf Port `4114` (`4112` gehört dem Worker der Entwicklung). Kein Test spricht mit den echten Diensten.
 
 ## Slices
 
@@ -235,16 +236,36 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - „Rechtstexte“ trägt in der Sidebar `scale` statt `file-text`, das schon für Unterseiten steht
   - Ein Modul erscheint in Sidebar und Modul-Liste erst, wenn es ein Ziel hat
   - Das Stand-Datum liegt zwischen dem der letzten Version und heute
+- Teil 2 umgesetzt und am 27.12.2026 freigegeben: `PageLandmarks`, `PageLandmark`, `PageLandmarkPhone`, `LocationField`, `ImagesField`, `PageQuizQuestions`, `PageQuizQuestion`, `PageQuizQuestionPhone`, `AnswersField`, `QuizStates`; angepasst sind `PageQuizImport`, `ImportPreview` und `ModuleStates`. Dabei entschieden:
+  - Landmark und Quizfrage haben eine eigene Seite, mit der Leiste und den Regeln der Station
+  - Die Ortssuche ist eine reine Suche, ohne die Karte aus v2, weil das API nur Treffer zu einem Text liefert. Koordinaten von Hand gehen nicht nur, wenn Photon ausfällt, sondern auch ohne Treffer
+  - Landmarks sind nach Datum sortiert, ohne Datum am Ende; Quizfragen nach dem Anlegen, je die neuesten zuerst
+  - Import und Export stehen im Menü der Fragenliste. In der Vorschau steht die Prüfung gleich hinter der Zeilennummer, damit der Grund auf dem iPhone ohne Scrollen zu sehen ist
 
 **X3 – Website, Jannegram und Quiz**
 - Beide fehlen im Design-System ganz. Jannegram: Globus, Karte, Bottom-Sheet, Liste, ohne WebGL, ohne Landmarks
 - Quiz: Intro, Frage, ausgewählt, eingeloggt, richtig, falsch, jeder Joker, Anzeige der 15 Level mit beiden Sicherheitsstufen (auf dem iPhone eingeklappt), Aufhören, alle drei Enden, zu wenige Fragen
 - **Du gibst sie frei, bevor W3 und W4 beginnen**
+- Umgesetzt im [Website-Design-System](https://claude.ai/artifact/GiLoarf6ZyK6rQc3SRc1cX) und am 27.12.2026 freigegeben. Der erste Entwurf wich zu weit von v2 ab und erfand Texte; der zweite geht von den Screens aus v2 aus. Jannegram: `PageJannegram`, `PageJannegramPlace`, `PageJannegramPlaces`, `PageJannegramPhone`, `PageJannegramPhonePlaces`, `GlobeMarker`, `GlobeStates`, `PlacePopup`. Quiz: `PageQuizStart`, `PageQuizStartPhone`, `QuizLogo`, `PageQuizLevel`, `PageQuizQuestion`, `PageQuizPhone`, `PageQuizPhoneLevels`, `PageQuizRight`, `PageQuizWrong`, `PageQuizEnd`, `QuizAnswer`, `QuizJokers`, `QuizNotices`:
+  - **Wie v2:** halber Globus, Popup mit einem Bild und Pfeilen, Glasperlen als Marker, Start mit Schleier und Hover, Level vor jeder Frage, Joker nur als Zeichen, Ende mit Level und einem Knopf
+  - **Neu in Jannegram:** pulsierende Marker mit Anzahl, die Liste „Orte“, das Kreuz am Popup; Quelle und Zoom-Knöpfe klein und gedämpft; auf dem iPhone der Globus statt der Karte
+  - **Neu im Quiz:** Flächen mit der Plastizität der Show und abgerundet (Tokens `quiz`, `quiz-deep`, `on-quiz`, `radius-quiz`); „Einloggen“, „Weiter“ und „Aufhören“ mit Rückfrage; die Liste der Level in Orange, mit 5, 10 und 15 in der Textfarbe und dem aktuellen auf einem Balken; ohne Hover ein Knopf unter dem Logo, der erst das Logo zeigt und dann startet
+  - Das englische Logo heißt „Who asked“; der Name des Quiz bleibt „Cause nobody asked“
 
 **S1 – Spike Globus**
 - three.js direkt unter `/dev/globe`: Textur, Marker, Drehen, Zoomen, Tippen, Bottom-Sheet
 - Fällt durch, wenn eins davon auf deinem iPhone nicht geht: flüssig drehen, einen Marker sicher treffen, an der Seite vorbeiscrollen, nach dem Wechsel der App weiterlaufen
 - Dazu Herkunft und Lizenz der Textur klären. Rückfall: r3f und drei wie in v2; Ergebnis hier festhalten
+- Umgesetzt und am 27.12.2026 auf deinem iPhone ausprobiert: **three.js direkt bleibt, der Rückfall auf r3f ist nicht nötig.** Dein Befund: Weil die Seite scrollt, lässt sich der Globus nur schwer drehen. Die echte Seite scrollt deshalb nicht:
+  - **Für X3 und W3:** Die Bühne füllt die Fläche zwischen Navigation und Footer, der Globus steht seit X3 zur Hälfte darauf. Jeder Finger auf dem Globus dreht ihn, auch nach oben und unten (`touch-action: none` statt `pan-y`), und das Mausrad zoomt ohne Strg. Die Liste der Orte steht dann nicht mehr unter dem Globus
+  - `src/components/globe/` in der Website, gerechnet wird in `src/lib/globe/` ohne three.js. `/dev/globe` zeigt 15 bekannte Orte, Liste, Bottom-Sheet und Messwerte; wie `/dev/image` antwortet es im Build nur mit `DEV_ROUTES`
+  - Globus samt three.js: 140 kB gzip, dazu React mit 66 kB. Texturen als WebP: 117 kB (2048) und 380 kB (4096). Das iPhone lädt zuerst die kleine und erst beim Heranzoomen die große
+  - Ein Finger seitwärts dreht, danach in jede Richtung; nach oben oder unten scrollt er die Seite. Wer den Globus nach Norden kippen will, beginnt also seitwärts oder nimmt zwei Finger
+  - Nimmt iOS den WebGL-Kontext weg und gibt ihn nicht zurück, baut sich der Globus nach einer Sekunde neu auf und steht, wo er stand
+  - Marker sind in der Mitte des Globus nie näher als 44 px beieinander, sonst werden sie einer mit Anzahl. Ein Tipp darauf zoomt, bis er zerfällt
+  - **Für X3:** Näher als 1,6 Erdradien wird die Textur unscharf. Auf dem iPhone bleiben dort Orte mit weniger als etwa 290 km Abstand ein Marker (Berlin, Potsdam, Hamburg). Es braucht deshalb eine Auswahl „mehrere Orte“ im Sheet, die der Prototyp schon andeutet
+  - **Für X3:** Herangezoomt füllt der Globus seine Fläche bis an die Ränder; auf 4K sind die Marker zu klein, weil sie nicht mit der Schrift wachsen; dass Strg und Mausrad zoomen, sieht niemand
+  - E2E `tests/globe.spec.ts` in vier Geräten: drehen, scrollen, zwei Finger, Strg und Mausrad, Marker, Gruppe, Liste, Stillstand ohne Bewegung, verlorener Kontext, ohne WebGL. Einmalig in WebKit gelaufen (ohne die beiden Tests mit Fingern, die nur Chromium nachstellen kann) und im Simulator des iPhone 17 angesehen, auch nach dem Wechsel der App
 
 ### Teil 1 – Inhalte
 
@@ -328,32 +349,106 @@ Jeder Slice ist ein Commit auf `develop`. Du prüfst ihn, bevor er committet wir
   - E2E `tests/user/modules-flow.spec.ts`; das API räumt nur auf. Im Dashboard entstehen zwei Stationen, zwei Kontaktmethoden, ein Profilbild und beide Rechtstexte. Ein Besucher ohne Anmeldung sieht sie auf Deutsch und Englisch; jeder Link in Kopf und Footer führt zu einer Seite, und kein Bild, Skript oder Font kommt von einer fremden Domain
   - Danach auf dem Smartphone: Titel ändern, Kontaktmethode und Profilbild löschen, Datenschutz neu veröffentlichen. Die Website zeigt den neuen Stand, beide Versionen bleiben im Dashboard. Ein ausgeblendeter Lebenslauf fehlt in Navigation und Sitemap und antwortet mit 404
   - Die Seiten der Module im Dashboard auch auf Englisch in vier Geräten und beiden Themes. Dabei angeglichen: Der Lebenslauf heißt auf Englisch überall „Resume“, bisher in der Sidebar „CV“
-  - **Jannegram hat bis W3 (Globus) keine Seite, sein Tab führt auf die 404-Seite.** Bis dahin blendest du ihn unter „Navigation“ aus, wie es der Test tut
+  - Jannegram hatte bis W3 keine Seite, sein Tab führte bis dahin auf die 404-Seite
 
 ### Teil 2 – Jannegram und Quiz
 
 **P1 – Quiz im Paket**
 - Schema, Ziehen einer Runde, Zustände, Joker, Import und Export in `@jg/content/quiz`
 - Tests: jeder Übergang und jeder verbotene; Sicherheitsstufen; Joker mit festem Zufall und ihre Quoten über viele Runden; Joker nach 50:50; weniger als 15 Fragen; CSV aus Excel und Numbers; Export und Import ergeben dasselbe
+- Umgesetzt. Dabei entschieden:
+  - Zwei Eingänge: `@jg/content/quiz` mit Spiel, Konstanten und Export lädt kein zod; Schema und Import kommen für das API aus `@jg/content`
+  - Eine Frage speichert `correct` wie die Datei (`a`–`d` oder `all`); eine richtige Antwort bei `obligatory` oder `all` bei `normal` lässt sich nicht speichern. Höchstens 300 Zeichen für eine Frage, 150 für eine Antwort
+  - Die Antworten einer Runde stehen wie in v2 in zufälliger Reihenfolge, und die Runde nennt die Art der Frage nicht
+  - Was in einem Zustand nicht erlaubt ist, ändert nichts, statt einen Fehler zu werfen: ein zweiter Klick oder ein später Timer
+  - Wie sicher sich die Person am Telefon ist (50 bis 95 %), sagt nichts darüber, ob sie recht hat
+  - Der Import liest auch das einfache CSV von Excel, das nicht UTF-8 ist, Spalten in jeder Reihenfolge und leere Zeilen. Eine Zeile mit mehr Zellen als Spalten ist ein Fehler: Dort fehlen fast immer Anführungszeichen
+  - Bei gleichen Zeilen zählt die erste gültige. Beim Ersetzen zählen nur Duplikate innerhalb der Datei
 
 **A3 – Ortssuche und Landmarks**
 - Tests: Cache, Drosselung, Ausfall, Treffer ohne Stadt, Reihenfolge der Bilder
+- Umgesetzt. Dabei entschieden:
+  - `label` ist nur der Name („Zugspitze“), die Adresse steht in den übrigen Feldern; ohne Namen ist es die Straße mit Hausnummer. Das Land ist ein Code (`DE`), Dashboard und Website zeigen es in ihrer Sprache
+  - Gesucht wird in der Sprache des Nutzers, höchstens 8 Treffer. Eine Suche pro Sekunde geht an Photon, weitere warten bis zu 2 Sekunden; danach und nach 3 Sekunden ohne Antwort `location_search_unavailable`. Dazu höchstens 30 Suchen pro Minute
+  - Auch „nichts gefunden“ bleibt 24 Stunden im Cache, ein Ausfall nie. Der Suchtext steht weder in Redis noch im Log
+  - Lesen sich zwei Treffer gleich, bleibt der bessere. Ohne Stadt bleiben beide, weil es zwei Seen sein können; die Koordinaten nach der Wahl unterscheiden sie
+  - Von Hand und aus der Suche ist dieselbe `Location`; von Hand hat sie keine `providerId`. Das Public-API lässt die `providerId` weg
+  - 1 bis 60 Bilder wie in der Galerie, Alt-Text höchstens 200, Name höchstens 120 Zeichen. Ein Datum in der Zukunft ist erlaubt, wie beim Lebenslauf
 
 **A4 – Quizfragen**
 - Verwaltung, Vorschau, Übernahme, Export
 - Tests: Ergänzen und Ersetzen, Abbruch mitten in der Transaktion lässt alles, wie es war
+- Umgesetzt. Dabei entschieden:
+  - Zwei Fragen, die sich in einer Sprache gleichen, verhindert die Datenbank selbst, auch bei gleichzeitigem Speichern. Der Fehler nennt die Sprache, in der es die Frage schon gibt
+  - Die Liste kommt seitenweise mit zwei Zahlen: gefundene Fragen und alle. Für die Seite einer Frage gibt es dazu `GET /quiz/questions/{id}`
+  - Die Datei geht in Base64 an das API und nicht als Text: So bleibt die Kodierung erhalten, und auch das einfache CSV von Excel ist lesbar. Nur die beiden Import-Routen nehmen dafür mehr als 1 MiB an
+  - Die Vorschau nennt zu jeder Zeile alle Gründe, dazu, wie viele Fragen beim Ergänzen und beim Ersetzen dazukommen und wie viele es schon gibt
+  - Der Import vergleicht mit dem Stand in seiner Transaktion, nicht mit dem der Vorschau. Kommt keine Frage dazu, ändert er nichts und antwortet mit `quiz_import_empty`, auch wenn es alle schon gibt
+  - Zusätzlicher Fehler `quiz_import_too_many` bei mehr als 2.000 Fragen in der Datei; über 8 MB antwortet `payload_too_large`
+  - Auch das Quiz nimmt höchstens 2.000 Fragen auf (`quiz_full` beim Anlegen und Ergänzen), und 8 MB reichen für so viele deutsche und englische Fragen in voller Länge. Sonst ließe sich ein großer Export nicht wieder importieren
+  - Der Export steht in der Reihenfolge des Anlegens. Export und Import mit „Ersetzen“ ergeben dieselbe Datei
+  - Im Audit-Log stehen das Löschen einer Frage und jeder Import, nicht der Modus
 
 **D3 – Jannegram im Dashboard** · Liste, Formular, Ortssuche, mehrere Bilder
+- Umgesetzt. Dabei entschieden:
+  - Galerie und Landmark teilen sich ein Feld für mehrere Bilder (`ImageSet`), Lebenslauf und Landmark das für Tags (`TagsField`)
+  - Ein Treffer füllt den Namen, solange niemand ihn geändert hat: Auch ein zweiter Treffer ersetzt den Namen des ersten. Ein getippter Name bleibt, in beiden Sprachen
+  - Ein Bild ohne vollständigen Alt-Text trägt den Punkt sofort, nicht erst nach „Speichern“
+  - Solange Bilder hochladen, lässt sich nicht speichern, und Verlassen fragt nach, wie beim Logo im Lebenslauf
+  - Koordinaten gehen mit Punkt oder Komma. Die Felder öffnen die normale Tastatur, weil der Ziffernblock des iPhones kein Minus hat
+  - Ein Ort von Hand hat keine Adresse. Ohne `providerId`, aber mit Adresse, zeigt das Formular ihn als gewählten Ort, damit beim Speichern nichts verloren geht
+  - Fällt die Suche aus, versucht das Dashboard es nicht von selbst noch einmal. Der gewählte Ort bleibt, bis Koordinaten eingetippt sind
+  - Der Ersatz-Server (`apps/e2e/src/substitute-server.ts`) kennt vorerst nur Photon; Spotify kommt mit Teil 3 dazu
 
 **D4 – Quiz im Dashboard** · Liste mit Suche und Filter, Formular, Import und Export; ein Hinweis bei weniger als 15 Fragen
+- Umgesetzt. Dabei entschieden:
+  - Suche und Filter stehen in der Adresse, auch in der einer geöffneten Frage. „Zurück zum Quiz“ führt deshalb zur selben Liste; nach dem Anlegen erscheint die Liste ohne Filter, damit die neue Frage oben steht
+  - Ein Wechsel zu „Obligatorisch“ und zurück behält die gewählte richtige Antwort, solange die Frage offen ist
+  - Fehlt eine Antwort und die Wahl der richtigen, stehen beide Hinweise unter den Antworten
+  - Zustand und Zahlen der Vorschau hängen am Modus: Was es schon gibt, ist beim Ersetzen gültig. Doppelte Zeilen in der Datei bleiben Duplikate
+  - Die Vorschau scrollt in ihrer eigenen Box, damit Modus und „Übernehmen“ auch bei 2.000 Zeilen erreichbar bleiben. Einen unbekannten Typ zeigt sie so, wie er in der Datei steht
+  - „Ersetzen“ fragt nur nach, wenn es schon Fragen gibt
+  - Eine Datei über 8 MB lehnt schon das Dashboard ab, ohne sie hochzuladen
+  - Das Auswahlfeld des Audit-Logs ist jetzt ein gemeinsames (`FilterSelect`)
 
 **W3 – Globus**
 - E2E: Landmark über Marker und Liste öffnen, „Zurück“, geteilter Link, ohne WebGL, `prefers-reduced-motion`; das Bundle anderer Seiten wächst nicht
+- Umgesetzt. Dabei entschieden:
+  - Der Ort steht auf jeder Zoomstufe in der Mitte der unteren Hälfte, auch beim Heranzoomen. In v2 wandert er dabei nach oben, wo jetzt das Popup steht
+  - „Zurück“ schließt den Ort, egal wie viele man sich angesehen hat. Das Kreuz an einem geteilten Link bleibt auf der Seite
+  - Der geöffnete Ort steht schon im HTML, eine unbekannte `id` öffnet nichts. Ohne JavaScript führen die Links der Liste zu ihm, seine Bilder stehen dann nebeneinander
+  - Marker werden ab 1,625 rem Abstand einer mit Anzahl, wie in den Designs. Berlin und Potsdam bleiben immer einer; ein Tipp darauf öffnet den neuesten Ort. Die Liste enthält dann nur diese beiden, unter `lg` nach dem Schließen; öffnet man einen anderen Ort, verschwindet sie. „Orte“ zeigt wieder alle
+  - Unter `lg` schließt „Orte“ den geöffneten Ort und zeigt die Liste
+  - „Näher heran“ und „Weiter weg“ sind am Ende des Zooms gedämpft
+  - Wie beim Kontext in S1 bleibt der Globus stehen, wo er stand, auch mit geöffnetem Ort
+  - Schließt man die Lightbox, zeigt das Popup das zuletzt gesehene Bild
+  - Lightbox und Karussell laufen um: Nach dem letzten Bild kommt das erste, auf allen Seiten
+  - Übersicht: Ein aufgeklappter Streifen bleibt offen, wenn der Zeiger zwischen zwei Streifen steht, und noch 1,5 Sekunden, nachdem er die Reihe verlassen hat. Vorher schloss er nach 250 ms, und alles rückte. Welcher offen ist, merkt sich `src/scripts/strips.ts`; ohne JavaScript gilt weiter Hover
+  - Projekte zeigen ihr Logo ohne Einstellung: Ist kein Kartenbild gewählt, gilt die erste Bild-Eigenschaft (`cardImageOf`). „Keins“ steht dort nur noch zur Wahl, wenn die Collection keine Bild-Eigenschaft hat; ein Projekt ohne Logo zeigt auf den Kacheln sein Titelbild
+  - Der Status im Kopf eines Projekts verlinkt wie in v2 die Anwendung, auch wenn die URL nicht „Auf Karten“ steht: Dort sind Links ohnehin nicht zu sehen. Ist eine URL gewählt, gilt diese
+  - Kontakte brechen erst um, wenn die Breite nicht reicht. Der Telefonhörer ist etwas kleiner gezeichnet, bei gleicher Linienstärke, damit er so groß wirkt wie die anderen Zeichen. In der Liste der Landmarks füllen auch hochkante Bilder nur ihr Quadrat
+  - Der Globus mit three.js wiegt 134 kB gzip und lädt nur hier, die Seite selbst 6 kB. Andere Seiten laden weiterhin kein React
+  - `/dev/globe` zeigt jetzt die echte Seite mit 15 bekannten Orten statt des Spikes; die E2E-Tests nutzen sie auf allen Geräten. Auf 4K laufen nur die Tests, die von der Größe abhängen, weil dort ohne Grafikkarte jeder andere Test langsamer würde
+  - Die Seite hat keine Beschreibung für Suchmaschinen, weil es dafür noch keinen Text gibt
 
 **W4 – Quizshow**
 - E2E: gewinnen, verlieren mit und ohne Sicherheitsstufe, aufhören, jeder Joker, ganze Runde nur mit der Tastatur, `noindex`
+- Umgesetzt. Dabei entschieden:
+  - Der Server zieht bei jedem Aufruf der Seite eine neue Runde. „Nochmal versuchen“ und „Neustarten“ schicken die `id`s der letzten Runde an `/quiz/round` mit (`avoid`)
+  - Fällt die Verbindung am Ende einer Runde weg, steht dort „Gerade nicht erreichbar“ mit „Neu laden“; das versucht es noch einmal, ohne die Seite neu zu laden
+  - Die Funken zeichnet ein 2D-Canvas statt three.js: ab Level 10 nach einer richtigen Antwort und am Ende, mit jedem Level dichter. Das ganze Quiz wiegt damit 8 kB gzip
+  - Nach dem Einloggen sind die Antworten `disabled`. Der Fokus geht dabei auf den Knopf darunter, der nach der Auflösung „Weiter“ heißt, sonst verlöre die Tastatur ihren Platz
+  - Das Ergebnis eines Jokers wird mit den Wörtern angesagt, die schon auf der Seite stehen: sein Name und die Buchstaben, beim Publikum mit Prozent
+  - Telefon und Experte antworten an ihrem eigenen Knopf mit dem Buchstaben, an den Antworten steht nur das Publikum. Vorher trug eine Antwort bis zu zwei Prozentzahlen und zwei Zeichen, die niemand auseinanderhielt. Wie sicher sich die Person am Telefon ist, entfällt deshalb
+  - Benutzte Joker und die Antworten, die 50:50 ausschließt, sind nur ausgegraut, nicht durchgestrichen
+  - Die Seite hat keine Beschreibung für Suchmaschinen. Den Text aus v2 gibt es nur auf Deutsch, er nennt eine fremde Marke, und die Seite ist ohnehin `noindex`
 
 **E2 – Ablauf Teil 2** · Import einer CSV bis zur gespielten Runde, Landmark bis zum Globus; danach PR nach `main`
+- Umgesetzt:
+  - E2E `tests/user/jannegram-quiz-flow.spec.ts`; das API räumt nur auf. Besucher und Smartphone teilt er sich mit dem Ablauf aus E1 (`src/visitor.ts`)
+  - Quiz: Eine CSV mit genau 15 Fragen, eine davon obligatorisch, wird im Dashboard importiert. Ein Besucher findet das Quiz über „Janne“ auf Home und gewinnt eine Runde auf Deutsch und eine auf Englisch; jede importierte Frage kommt genau einmal vor. Danach auf dem Smartphone eine Frage ändern, die nächste Runde kennt sie, und löschen: Mit 14 Fragen gibt es kein Spiel mehr
+  - Jannegram: Zwei gesuchte Orte mit Bildern und Alt-Texten werden zu Markern auf dem Globus. Der Besucher öffnet einen über seinen Marker, blättert durch die Bilder und ruft die geteilte Adresse auf Englisch auf. Danach auf dem Smartphone einen umbenennen und den anderen löschen
+  - Bilder, Skripte und Fonts kommen auch hier nur von der eigenen Domain
 
 ### Teil 3 – Song of the Day
 
@@ -425,8 +520,9 @@ Vorschlag für den Anfang: X1, X2 (Teil 1) und S1, weil sie auf dich warten; A1,
 ## Von dir benötigt
 
 - [x] **Vor D1 und W1:** Freigabe der Designs aus X1 und X2 (Teil 1)
-- [ ] **Vor D3 bis D6:** Freigabe der Designs aus X2 für Teil 2 und Teil 3
-- [ ] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
-- [ ] **Vor W3 und W4:** Freigabe der Designs aus X3
+- [x] **Vor D3 und D4:** Freigabe der Designs aus X2 für Teil 2
+- [ ] **Vor D5 und D6:** Freigabe der Designs aus X2 für Teil 3
+- [x] **Vor X3:** S1 einmal auf deinem iPhone ausprobieren
+- [x] **Vor W3 und W4:** Freigabe der Designs aus X3
 - **Zurückgestellt bis zum Release (Phase 6, am 27.12.2026 entschieden):** sämtliche Inhalte, auch Impressum und Datenschutzerklärung. Die Entwürfe der Rechtstexte liegen außerhalb des Repos
 - [ ] **Vor E3:** Spotify-App mit der Redirect-URI `http://127.0.0.1:5110/settings/connectors/spotify`. Spotify erlaubt pro Entwickler nur **eine** Client-ID und verlangt ein Premium-Konto: Prüfe, ob v2 oder holzhacker sie schon belegt. Die App von v2 kann v2.1 mitbenutzen, wenn du die neue Adresse dort ergänzt. Die Bedingungen von Spotify nimmst du selbst an

@@ -4,9 +4,11 @@ import { documentationPlugin } from "../http/documentation.ts";
 import { API_KEY_HEADER } from "../modules/api-keys/plugin.ts";
 import { devPublicRoutes } from "../modules/dev/routes.public.ts";
 import { contactPublicRoutes } from "../modules/contact/routes.public.ts";
+import { landmarksPublicRoutes } from "../modules/landmarks/routes.public.ts";
 import { legalPagesPublicRoutes } from "../modules/legal-pages/routes.public.ts";
 import { navigationPublicRoutes } from "../modules/navigation/routes.public.ts";
 import { profileImagesPublicRoutes } from "../modules/profile-images/routes.public.ts";
+import { quizPublicRoutes } from "../modules/quiz/routes.public.ts";
 import { resumePublicRoutes } from "../modules/resume/routes.public.ts";
 import { systemPublicRoutes } from "../modules/system/routes.public.ts";
 import { websitePublicRoutes } from "../modules/website/routes.public.ts";
@@ -38,9 +40,11 @@ export const publicScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = async 
     async (v1) => {
       if (devRoutes) await v1.register(devPublicRoutes);
       await v1.register(contactPublicRoutes);
+      await v1.register(landmarksPublicRoutes);
       await v1.register(legalPagesPublicRoutes);
       await v1.register(navigationPublicRoutes);
       await v1.register(profileImagesPublicRoutes);
+      await v1.register(quizPublicRoutes);
       await v1.register(resumePublicRoutes);
       await v1.register(systemPublicRoutes);
       await v1.register(websitePublicRoutes);

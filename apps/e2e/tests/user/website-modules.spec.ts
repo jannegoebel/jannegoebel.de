@@ -311,7 +311,15 @@ test("contact: a profile image above the contact methods, which are sameAs", asy
   }).toPass({ timeout: 20_000 });
   // Without a profile image the icons stand alone.
   await expect(main.getByRole("img")).toHaveCount(0);
-  await onEveryDevice(page, "website-contact-no-image", "Kontakt");
+  await onEveryDevice(page, "website-contact-no-image", "Kontakt", {
+    // The icons wrap only where they have to: these five fit into one row everywhere.
+    settled: async () => {
+      const tops = await links.evaluateAll((all) =>
+        all.map((link) => link.getBoundingClientRect().top),
+      );
+      expect(new Set(tops).size).toBe(1);
+    },
+  });
 
   const photos = [
     await uploadPhoto(page.request, "profile-image"),

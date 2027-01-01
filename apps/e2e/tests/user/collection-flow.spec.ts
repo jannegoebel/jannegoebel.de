@@ -147,7 +147,7 @@ test("from the collection to the website, through the surfaces only", async ({ p
     // A changed draft: in draft mode only, the website stays as it is.
     const editor = `${DASHBOARD_URL}/collections/${collectionId}`;
     await page.goto(editor);
-    await page.getByRole("link", { name: "Personal v2" }).click();
+    await page.getByRole("link", { name: "Personal v2", exact: true }).click();
     const text = await openBlock(page, "Markdown, Block 1");
     await language(page, "Inhalt", "DE").click();
     await textbox(text, "Inhalt").fill("Jetzt auch mit Entwürfen.");

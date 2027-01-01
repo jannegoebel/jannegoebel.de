@@ -12,6 +12,7 @@
     "./registry": "./src/registry.ts",
     "./page": "./src/page/resolve.ts",
     "./render": "./src/render.tsx",
+    "./date": "./src/date.ts",
     "./carousel": "./src/gallery/carousel.ts",
     "./blocks.css": "./src/blocks.css"
   },

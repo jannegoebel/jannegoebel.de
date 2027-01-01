@@ -19,3 +19,36 @@
     @slot;
   }
 }
+
+/* A strip of the overview that is open, and the box around it: the script says which one it is, so
+   it stays open between two strips. Without JavaScript hover and focus do, after a moment. */
+@custom-variant strip-open {
+  &[data-open] {
+    @slot;
+  }
+  @media (scripting: none) {
+    &:is(:hover, :focus-visible) {
+      @slot;
+    }
+  }
+}
+@custom-variant with-strip-open {
+  &:has([data-open]) {
+    @slot;
+  }
+  @media (scripting: none) {
+    &:has(a:is(:hover, :focus-visible)) {
+      @slot;
+    }
+  }
+}
+
+/* Jannegram with its globe: on a screen, with JavaScript, and until WebGL turns out to be missing
+   (`data-stage`). Everywhere else it is the list it is in the HTML. */
+@custom-variant globe {
+  @media screen and (scripting: enabled) {
+    &:where([data-stage], [data-stage] *) {
+      @slot;
+    }
+  }
+}

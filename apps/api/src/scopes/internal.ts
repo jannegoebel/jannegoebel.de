@@ -8,11 +8,14 @@ import { auditInternalRoutes } from "../modules/audit/routes.internal.ts";
 import { collectionsInternalRoutes } from "../modules/collections/routes.internal.ts";
 import { contactInternalRoutes } from "../modules/contact/routes.internal.ts";
 import { iconsInternalRoutes } from "../modules/icons/routes.internal.ts";
+import { landmarksInternalRoutes } from "../modules/landmarks/routes.internal.ts";
 import { legalPagesInternalRoutes } from "../modules/legal-pages/routes.internal.ts";
+import { locationsInternalRoutes } from "../modules/locations/routes.internal.ts";
 import { navigationInternalRoutes } from "../modules/navigation/routes.internal.ts";
 import { pagesInternalRoutes } from "../modules/pages/routes.internal.ts";
 import { previewInternalRoutes } from "../modules/preview/routes.internal.ts";
 import { profileImagesInternalRoutes } from "../modules/profile-images/routes.internal.ts";
+import { quizInternalRoutes } from "../modules/quiz/routes.internal.ts";
 import { resumeInternalRoutes } from "../modules/resume/routes.internal.ts";
 import { setupInternalRoutes } from "../modules/setup/routes.internal.ts";
 import { systemInternalRoutes } from "../modules/system/routes.internal.ts";
@@ -39,7 +42,9 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
       { name: "Contact", description: "The links of the contact page and their order" },
       { name: "Dev", description: "What the /dev pages show; not in production" },
       { name: "Icons", description: "Icons from Simple Icons and Lucide, to choose from" },
+      { name: "Landmarks", description: "The places of Jannegram with their images" },
       { name: "Legal pages", description: "Imprint and privacy policy with all their versions" },
+      { name: "Locations", description: "Search for places and addresses" },
       { name: "Navigation", description: "Order and visibility of module tabs and collections" },
       { name: "Pages", description: "Drafts, publishing and versions of the collections' pages" },
       { name: "Preview", description: "Links that show the website with its drafts" },
@@ -47,6 +52,7 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
         name: "Profile images",
         description: "Pictures the contact page and the sidebar pick one of",
       },
+      { name: "Quiz", description: "The questions of the quiz, with import and export" },
       { name: "Resume", description: "Education, profession and hobbies on the timelines" },
       { name: "Setup", description: "The first setup of a fresh installation" },
       { name: "System", description: "Version, commit and service status" },
@@ -65,11 +71,14 @@ export const internalScope: FastifyPluginAsyncZod<{ devRoutes: boolean }> = asyn
       await v1.register(collectionsInternalRoutes);
       await v1.register(contactInternalRoutes);
       await v1.register(iconsInternalRoutes);
+      await v1.register(landmarksInternalRoutes);
       await v1.register(legalPagesInternalRoutes);
+      await v1.register(locationsInternalRoutes);
       await v1.register(navigationInternalRoutes);
       await v1.register(pagesInternalRoutes);
       await v1.register(previewInternalRoutes);
       await v1.register(profileImagesInternalRoutes);
+      await v1.register(quizInternalRoutes);
       await v1.register(resumeInternalRoutes);
       await v1.register(setupInternalRoutes);
       await v1.register(systemInternalRoutes);

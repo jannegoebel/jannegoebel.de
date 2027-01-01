@@ -5,7 +5,7 @@ import { EllipsisVertical, ExternalLink, EyeOff, PencilLine, Trash2 } from "luci
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button } from "@/components/_shadcn/ui/button.tsx";
+import { Button, buttonVariants } from "@/components/_shadcn/ui/button.tsx";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -213,51 +213,64 @@ function SubpageRow({
       {cell(<PageStateBadge state={row.state} />)}
       {cell(row.publishedAt ? date(row.publishedAt) : "–", "text-muted-foreground")}
       <td className="py-1 pr-1">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="size-control-touch md:size-control-sm"
-                aria-label={t("pages.actionsFor", { title: item.name })}
-              />
-            }
-          >
-            <EllipsisVertical aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={() =>
-                void navigate({
-                  to: "/collections/$id/pages/$pageId",
-                  params: { id: collection.id, pageId: row.id },
-                })
-              }
-            >
-              <PencilLine aria-hidden />
-              {t("pages.open")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                openOnWebsite(path, { live: row.state === "published" && collection.visible })
-              }
-            >
-              <ExternalLink aria-hidden />
-              {t("pages.viewOnWebsite")}
-            </DropdownMenuItem>
-            {row.state !== "draft" && (
-              <DropdownMenuItem onClick={onUnpublish}>
-                <EyeOff aria-hidden />
-                {t("pages.unpublish")}
-              </DropdownMenuItem>
+        <div className="flex">
+          <Link
+            to="/collections/$id/pages/$pageId"
+            params={{ id: collection.id, pageId: row.id }}
+            aria-label={t("pages.editPage", { title: item.name })}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon-xs" }),
+              "size-control-touch md:size-control-sm",
             )}
-            <DropdownMenuItem variant="destructive" onClick={onDelete}>
-              <Trash2 aria-hidden />
-              {t("pages.delete")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          >
+            <PencilLine aria-hidden />
+          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="size-control-touch md:size-control-sm"
+                  aria-label={t("pages.actionsFor", { title: item.name })}
+                />
+              }
+            >
+              <EllipsisVertical aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() =>
+                  void navigate({
+                    to: "/collections/$id/pages/$pageId",
+                    params: { id: collection.id, pageId: row.id },
+                  })
+                }
+              >
+                <PencilLine aria-hidden />
+                {t("pages.open")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  openOnWebsite(path, { live: row.state === "published" && collection.visible })
+                }
+              >
+                <ExternalLink aria-hidden />
+                {t("pages.viewOnWebsite")}
+              </DropdownMenuItem>
+              {row.state !== "draft" && (
+                <DropdownMenuItem onClick={onUnpublish}>
+                  <EyeOff aria-hidden />
+                  {t("pages.unpublish")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                <Trash2 aria-hidden />
+                {t("pages.delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </td>
     </tr>
   );

@@ -45,6 +45,9 @@ const SECRET_PATH_SEGMENT = /(\/reset-password\/)[^/?#]+/;
 const OAUTH_CALLBACK = /\/auth\/callback\/[^/]+$/;
 const OAUTH_SECRETS = new Set(["code", "state"]);
 
+/** What someone looks for can be a home address. */
+const LOCATION_SEARCH = /\/locations$/;
+
 /** Replaces sensitive query parameter values and secret path segments, e.g. tokens in mail links. */
 export function redactUrl(url: string): string {
   url = url.replace(SECRET_PATH_SEGMENT, `$1${REDACTED}`);
@@ -53,6 +56,7 @@ export function redactUrl(url: string): string {
 
   const path = url.slice(0, queryStart).replace(/\/$/, "");
   const oauthCallback = OAUTH_CALLBACK.test(path);
+  const locationSearch = LOCATION_SEARCH.test(path);
   const query = url
     .slice(queryStart + 1)
     .split("&")
@@ -61,7 +65,10 @@ export function redactUrl(url: string): string {
       if (separator === -1) return pair;
       const rawKey = pair.slice(0, separator);
       const key = decodeKey(rawKey);
-      const isPrivate = isSensitiveKey(key) || (oauthCallback && OAUTH_SECRETS.has(key));
+      const isPrivate =
+        isSensitiveKey(key) ||
+        (oauthCallback && OAUTH_SECRETS.has(key)) ||
+        (locationSearch && key === "search");
       return isPrivate ? `${rawKey}=${REDACTED}` : pair;
     })
     .join("&");

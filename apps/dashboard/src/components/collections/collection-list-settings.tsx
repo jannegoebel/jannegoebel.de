@@ -1,4 +1,4 @@
-import { MAX_CARD_PROPERTIES } from "@jg/content/plain";
+import { cardImageOf, MAX_CARD_PROPERTIES } from "@jg/content/plain";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -159,7 +159,8 @@ export function CollectionListSettings({ collection }: { collection: Collection 
         <PropertySelect
           id="list-card-image"
           label={t("listSettings.cardImage")}
-          value={settings.cardImage}
+          value={cardImageOf(settings, properties)}
+          required
           options={images}
           onChange={(cardImage) => setSettings({ ...settings, cardImage })}
           description={
@@ -232,12 +233,13 @@ export function CollectionListSettings({ collection }: { collection: Collection 
   );
 }
 
-/** One property of fitting type, or none; disabled while there is none to choose. */
+/** One property of fitting type, or none unless `required`; disabled with none to choose. */
 function PropertySelect({
   id,
   label,
   value,
   options,
+  required = false,
   onChange,
   description,
 }: {
@@ -245,13 +247,14 @@ function PropertySelect({
   label: string;
   value: string | null;
   options: PropertyDefinition[];
+  required?: boolean;
   onChange: (next: string | null) => void;
   description: string;
 }) {
   const { t } = useTranslation();
   const localized = useLocalized();
   const items = {
-    [NONE]: t("listSettings.none"),
+    ...((!required || options.length === 0) && { [NONE]: t("listSettings.none") }),
     ...Object.fromEntries(options.map((property) => [property.id, localized(property.name)])),
   };
   return (

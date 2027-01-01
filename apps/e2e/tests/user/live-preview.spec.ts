@@ -316,14 +316,6 @@ async function expectImage(carousel: Locator, number: number, count: number) {
       return [image.left - box.left, image.right - box.right].map(Math.round);
     }, number - 1);
   await expect.poll(off).toEqual([0, 0]);
-  await expect(carousel.getByRole("button", { name: "Vorheriges Bild" })).toHaveAttribute(
-    "aria-disabled",
-    String(number === 1),
-  );
-  await expect(carousel.getByRole("button", { name: "Nächstes Bild" })).toHaveAttribute(
-    "aria-disabled",
-    String(number === count),
-  );
 }
 
 test("a carousel shows one image at a time and turns, in the preview and on the website", async ({
@@ -346,8 +338,10 @@ test("a carousel shows one image at a time and turns, in the preview and on the 
       await expectImage(carousel, 2, 3);
       await next.click();
       await expectImage(carousel, 3, 3);
-      // The end is the end. Playwright waits for `aria-disabled` otherwise.
-      await next.click({ force: true });
+      // After the last image comes the first, and the other way round.
+      await next.click();
+      await expectImage(carousel, 1, 3);
+      await carousel.getByRole("button", { name: "Vorheriges Bild" }).click();
       await expectImage(carousel, 3, 3);
       await carousel.getByRole("button", { name: "Vorheriges Bild" }).click();
       await expectImage(carousel, 2, 3);
@@ -364,7 +358,7 @@ test("a carousel shows one image at a time and turns, in the preview and on the 
       await expectImage(carousel, 1, 3);
     }
 
-    // Turning opens no form, a click on the image does. Fewer images: counter and buttons follow.
+    // Turning opens no form, a click on the image does. Fewer images: the counter follows.
     const carousel = preview(page).locator("[data-carousel]");
     const row = rowOf(page, "Galerie, Block 10");
     await expect(row).toHaveAttribute("aria-expanded", "false");

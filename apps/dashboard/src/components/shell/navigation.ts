@@ -1,5 +1,6 @@
 import {
   CircleUserRound,
+  Earth,
   FileText,
   House,
   KeyRound,
@@ -9,6 +10,7 @@ import {
   PanelLeft,
   Scale,
   ScrollText,
+  Tag,
   User,
 } from "lucide-react";
 
@@ -23,6 +25,8 @@ export type NavigationEntry = {
     | "cv"
     | "contact"
     | "profileImages"
+    | "jannegram"
+    | "quiz"
     | "legal"
     | "navigation"
     | "apiKeys"
@@ -40,6 +44,8 @@ export type NavigationEntry = {
     | "/resume"
     | "/contact"
     | "/profile-images"
+    | "/jannegram"
+    | "/quiz"
     | "/legal-pages";
   /** Further pages the entry stands for, with what lies below them, e.g. `/collections`. */
   also?: string[];
@@ -61,6 +67,8 @@ export const SIDEBAR: NavigationGroup[] = [
       { label: "cv", icon: ListOrdered, to: "/resume" },
       { label: "contact", icon: User, to: "/contact" },
       { label: "profileImages", icon: CircleUserRound, to: "/profile-images" },
+      { label: "jannegram", icon: Earth, to: "/jannegram" },
+      { label: "quiz", icon: Tag, to: "/quiz" },
       { label: "legal", icon: Scale, to: "/legal-pages" },
     ],
   },
@@ -84,7 +92,7 @@ export const BOTTOM_BAR: NavigationEntry[] = [
     label: "modules",
     icon: ListOrdered,
     to: "/modules",
-    also: ["/resume", "/contact", "/profile-images", "/legal-pages"],
+    also: ["/resume", "/contact", "/profile-images", "/jannegram", "/quiz", "/legal-pages"],
   },
   { label: "settings", icon: PanelLeft, to: "/settings", also: ["/navigation", "/api-keys"] },
   // Below md the audit log is reached from the account page.

@@ -1,0 +1,102 @@
+/* The quiz: what Tailwind has no words for (design system: QuizAnswer, PageQuizStart). */
+@layer components {
+  /* The depth of the show: a gradient below a sheen, a silver edge. The same in both themes. */
+  .quiz-show {
+    --deep: var(--quiz-deep);
+    --mid: var(--quiz);
+    --sheen: rgb(255 255 255 / 0.12);
+    --edge-a: #dfe4ff;
+    --edge-b: #8d99e6;
+    --edge-c: #4a56b0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-quiz);
+    background:
+      linear-gradient(to bottom, transparent, var(--sheen) 20%, transparent 46%) padding-box,
+      linear-gradient(to bottom, var(--deep), var(--mid) 46%, var(--mid) 56%, var(--deep))
+        padding-box,
+      linear-gradient(to bottom, var(--edge-a), var(--edge-b) 45%, var(--edge-c)) border-box;
+    box-shadow:
+      0 0 0 1px var(--quiz-deep),
+      inset 0 0 0 1px rgb(0 0 0 / 0.35),
+      0 2px 5px rgb(0 0 0 / 0.35);
+    color: var(--on-quiz);
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.75);
+  }
+  .quiz-show[data-tone="orange"] {
+    --deep: #ee6a1c;
+    --mid: #ffb84d;
+    --sheen: rgb(255 255 255 / 0.16);
+    --edge-a: #fff3e0;
+    --edge-b: #ffc48a;
+    --edge-c: #b8480a;
+    color: #000000;
+    text-shadow: none;
+  }
+  .quiz-show[data-tone="green"] {
+    --deep: #12b368;
+    --mid: #5cecb0;
+    --sheen: rgb(255 255 255 / 0.16);
+    --edge-a: #eafff5;
+    --edge-b: #a5e8c8;
+    --edge-c: #0b7a46;
+    color: #000000;
+    text-shadow: none;
+  }
+  .quiz-show[data-tone="red"] {
+    --deep: #8f0d12;
+    --mid: #d42a2e;
+    --edge-a: #ffe3e3;
+    --edge-b: #f0a0a0;
+    --edge-c: #7a0a0e;
+  }
+  .quiz-show[data-tone="grey"] {
+    --deep: #4b4b4b;
+    --mid: #6b6b6b;
+    --sheen: transparent;
+    --edge-a: #a1a1a1;
+    --edge-b: #a1a1a1;
+    --edge-c: #a1a1a1;
+  }
+  @media (hover: hover) {
+    .quiz-show[data-lights]:not([data-tone]):hover {
+      --mid: #3f5ae0;
+      --deep: #17219a;
+    }
+  }
+  .quiz-show[data-lights]:active {
+    box-shadow:
+      0 0 0 1px var(--quiz-deep),
+      inset 0 2px 5px rgb(0 0 0 / 0.6);
+  }
+
+  /* The current level in the list, as the show marks it. */
+  .quiz-bar {
+    background: linear-gradient(to bottom, #ffb64f, #fa9b1d 50%, #f08a10);
+    color: #000000;
+  }
+
+  /* The text over the logo, readable on any of its colours. */
+  .quiz-outline {
+    text-shadow:
+      -1px 0 0 var(--background),
+      1px 0 0 var(--background),
+      0 -1px 0 var(--background),
+      0 1px 0 var(--background),
+      -1px -1px 0 var(--background),
+      1px -1px 0 var(--background),
+      -1px 1px 0 var(--background),
+      1px 1px 0 var(--background);
+  }
+}
+
+@keyframes quiz-pulse {
+  to {
+    filter: brightness(1.18);
+  }
+}
+@keyframes quiz-fade {
+  from {
+    opacity: 0;
+  }
+}

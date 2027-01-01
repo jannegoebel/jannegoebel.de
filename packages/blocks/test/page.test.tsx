@@ -94,6 +94,24 @@ test("SEO fields win over title, teaser and cover; what is missing is null", () 
     [bare.teaser, bare.cover, bare.logo, bare.properties, bare.blocks, bare.seo.image],
     [null, null, null, [], [], null],
   );
+  const unset = context({ listSettings: { cardProperties: [], cardImage: null } });
+  assert.deepEqual(resolvePageContent(subpage(), unset).logo, IMAGES[LOGO], "the first image");
+});
+
+test("the collection's first URL comes with a status in the head, unless one is chosen", () => {
+  const ids = (cardProperties: string[], values: Record<string, unknown>) =>
+    resolvePageContent(
+      subpage({ properties: { ...VALUES, link: "https://example.com", ...values } }),
+      context({
+        properties: [...DEFINITIONS, { id: "code", name: t("Code"), type: "url" }],
+        listSettings: { cardProperties, cardImage: null },
+      }),
+    ).properties.map(({ id }) => id);
+  assert.deepEqual(ids(["status"], { code: "https://example.org" }), ["status", "link"]);
+  assert.deepEqual(ids(["status"], { link: undefined }), ["status"]);
+  assert.deepEqual(ids(["status", "code"], {}), ["status"], "the chosen one is empty");
+  assert.deepEqual(ids(["status"], { status: undefined }), [], "no status to link");
+  assert.deepEqual(ids(["role"], {}), ["role"]);
 });
 
 test("a singleton has a title and blocks, and no properties to show", () => {

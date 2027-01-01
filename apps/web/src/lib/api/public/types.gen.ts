@@ -33,20 +33,6 @@ export type PublicContact = {
     }>;
 };
 
-export type PublicLegalPage = {
-    /**
-     * The day the text is as of, shown above it
-     */
-    effectiveDate: string;
-    /**
-     * Safe HTML; headings start at `<h2>`, the title is the module's label
-     */
-    html: {
-        de: string;
-        en: string;
-    };
-};
-
 export type PublicImage = {
     /**
      * The largest variant
@@ -73,6 +59,67 @@ export type PublicImage = {
      * A 1200 × 630 JPEG for link previews; null for uploads not yet reprocessed
      */
     og: string | null;
+};
+
+export type PublicLocation = {
+    /**
+     * The name alone, or the street with its number: `Zugspitze`
+     */
+    label: string;
+    /**
+     * With house number
+     */
+    street: string | null;
+    postcode: string | null;
+    city: string | null;
+    /**
+     * ISO 3166-1 alpha-2, `DE`
+     */
+    countryCode: string | null;
+    coordinates: {
+        latitude: number;
+        longitude: number;
+    };
+};
+
+export type PublicLandmarks = {
+    /**
+     * Newest first; those without a date at the end
+     */
+    landmarks: Array<{
+        id: string;
+        name: {
+            de: string;
+            en: string;
+        };
+        /**
+         * The day of the visit, `2026-09-14`
+         */
+        date: string | null;
+        tags: Array<string>;
+        location: PublicLocation;
+        images: Array<{
+            image: PublicImage;
+            alt: {
+                de: string;
+                en: string;
+            };
+        }>;
+    }>;
+};
+
+export type PublicLegalPage = {
+    /**
+     * The day the text is as of, shown above it
+     */
+    effectiveDate: string;
+    /**
+     * Safe HTML; headings start at `<h2>`, the title is the module's label
+     */
+    html: {
+        de: string;
+        en: string;
+    };
 };
 
 export type PublicProfileImages = {
@@ -154,6 +201,27 @@ export type PublicNavigation = {
      * The legal texts that are published, in the footer's order
      */
     legalPages: Array<'imprint' | 'privacy'>;
+};
+
+export type PublicQuizQuestions = {
+    questions: Array<{
+        id: string;
+        /**
+         * The right answer; `all` for an `obligatory` question
+         */
+        correct: 'a' | 'b' | 'c' | 'd' | 'all';
+        question: {
+            de: string;
+            en: string;
+        };
+        /**
+         * Four, A to D
+         */
+        answers: Array<{
+            de: string;
+            en: string;
+        }>;
+    }>;
 };
 
 export type PublicStatus = {
@@ -666,6 +734,67 @@ export type GetContactResponses = {
 
 export type GetContactResponse = GetContactResponses[keyof GetContactResponses];
 
+export type GetLandmarksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/landmarks';
+};
+
+export type GetLandmarksErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetLandmarksError = GetLandmarksErrors[keyof GetLandmarksErrors];
+
+export type GetLandmarksResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicLandmarks;
+    };
+};
+
+export type GetLandmarksResponse = GetLandmarksResponses[keyof GetLandmarksResponses];
+
 export type GetLegalPageData = {
     body?: never;
     path: {
@@ -859,6 +988,67 @@ export type GetProfileImagesResponses = {
 };
 
 export type GetProfileImagesResponse = GetProfileImagesResponses[keyof GetProfileImagesResponses];
+
+export type GetQuizQuestionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/public/v1/quiz/questions';
+};
+
+export type GetQuizQuestionsErrors = {
+    /**
+     * Default Response
+     */
+    400: {
+        ok: false;
+        message: 'validation_failed' | 'bad_request';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    401: {
+        ok: false;
+        message: 'api_key_invalid';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    429: {
+        ok: false;
+        message: 'rate_limited';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+    /**
+     * Default Response
+     */
+    500: {
+        ok: false;
+        message: 'internal_server_error';
+        data: null;
+        issues?: Array<ErrorIssue>;
+    };
+};
+
+export type GetQuizQuestionsError = GetQuizQuestionsErrors[keyof GetQuizQuestionsErrors];
+
+export type GetQuizQuestionsResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        ok: true;
+        message: string;
+        data: PublicQuizQuestions;
+    };
+};
+
+export type GetQuizQuestionsResponse = GetQuizQuestionsResponses[keyof GetQuizQuestionsResponses];
 
 export type GetResumeData = {
     body?: never;

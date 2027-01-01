@@ -1,0 +1,32 @@
+---
+// Development and e2e only, therefore not translated: Jannegram with sample places, so that its
+// globe needs neither the API nor a landmark.
+import { DEV_ROUTES } from "astro:env/server";
+import Lightbox from "../components/collections/Lightbox.astro";
+import { Jannegram } from "../components/globe/Jannegram.tsx";
+import { textsFor } from "../i18n/texts.ts";
+import Layout from "../layouts/Layout.astro";
+import NotFound from "../views/NotFound.astro";
+import { SAMPLE_PLACES } from "./globe-places.ts";
+
+const enabled = import.meta.env.DEV || DEV_ROUTES === true;
+if (!enabled) Astro.response.status = 404;
+const texts = textsFor("de");
+const asked = Astro.url.searchParams.get("place");
+---
+
+{enabled ? (
+  <Layout title="Globe" noindex>
+    <h1 class="sr-only">Globe</h1>
+    <Jannegram
+      client:load
+      places={SAMPLE_PLACES}
+      opened={SAMPLE_PLACES.find(({ id }) => id === asked)?.id ?? null}
+      path="/dev/globe"
+      t={{ ...texts.jannegram, ...texts.lightbox, image: texts.lightbox.label }}
+    />
+    <Lightbox locale="de" />
+  </Layout>
+) : (
+  <NotFound />
+)}

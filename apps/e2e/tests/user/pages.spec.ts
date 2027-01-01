@@ -48,8 +48,11 @@ test("pages: edit, publish, discard and unpublish; a second tab is a conflict", 
     });
     const editor = `${DASHBOARD_URL}/collections/${collection.id}/pages/${subpage.id}`;
 
-    // From the list into the editor, by the title or the menu.
+    // From the list into the editor, by the title, the pencil or the menu.
     await page.goto(`${DASHBOARD_URL}/collections/${collection.id}`);
+    await page.getByRole("link", { name: "Personal v2 bearbeiten" }).click();
+    await expect(page).toHaveURL(editor);
+    await page.goBack();
     await page.getByRole("button", { name: "Aktionen für Personal v2" }).click();
     await page.getByRole("menuitem", { name: "Öffnen" }).click();
     await expect(page).toHaveURL(editor);

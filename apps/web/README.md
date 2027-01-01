@@ -62,7 +62,30 @@ Beim Drucken fallen auf jeder Seite Navigation und Footer weg, und der Inhalt is
 
 - **404:** Je Sprache eine Seite im Layout (`src/pages/404.astro`, `src/pages/en/404.astro`), mit Status 404.
 - **`/health`:** Antwortet mit 200, solange der Server läuft. Die Route fragt das API bewusst nicht ab: Dessen Ausfall soll die Website nicht neu starten.
+- **`/dev/globe`:** Jannegram mit bekannten Orten statt der Landmarks, siehe unten. Wie `/dev/image` in jedem Build, antwortet aber ohne `DEV_ROUTES=true` mit 404.
 - **`/dev/status` und `/dev/tokens`:** Nur im Dev-Server. Eine Integration in `astro.config.ts` trägt die Routen dort ein; im Build gibt es sie nicht, ihre Adressen sind echte 404. `status` ruft das API vom Server aus auf, `tokens` zeigt alle Werte aus der `tokens.json` des Design-Systems.
+
+## Globus
+
+`src/components/globe/Jannegram.tsx` ist die Island mit Liste, Popup und Adresse. `Globe.tsx` lädt danach `scene.ts`, das mit three.js zeichnet; `gestures.ts` übersetzt Finger, Maus und Trackpad, `markers.ts` legt die Marker als HTML über den Canvas. Was sich ohne Browser rechnen lässt (Kamera, Schwung, Gruppen), steht in `src/lib/globe/` und ist dort getestet. Gezeichnet wird nur, solange sich etwas bewegt und der Globus zu sehen ist. Ohne WebGL oder JavaScript ist die Liste die Seite (Variante `globe` in `src/styles/global.css`).
+
+Die Textur in `src/assets/earth/` ist [Blue Marble: Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) vom Dezember 2004 (`world.200412.3x5400x2700.jpg`), mit sharp auf 2048 und 4096 Pixel verkleinert und als WebP mit Qualität 75 gespeichert. Wer sie zeigt, nennt „NASA Earth Observatory“.
+
+Auf einem echten iPhone im selben WLAN, neben einem laufenden `pnpm dev` (Astro erlaubt nur einen Dev-Server, deshalb der Build):
+
+```sh
+cd apps/web && pnpm build
+HOST=0.0.0.0 PORT=4320 DEV_ROUTES=true node --env-file=environments/.env.development server.ts
+# auf dem iPhone: http://<IP des Macs>:4320/dev/globe, die IP zeigt: ipconfig getifaddr en0
+```
+
+## Quiz
+
+`src/components/quiz/Quiz.tsx` ist die Island. Die Regeln stehen in `@jg/content/quiz`, die Zeiten der Show und die Ansagen für Screenreader in `src/lib/quiz.ts`. `src/views/Quiz.astro` zieht die erste Runde auf dem Server, jede weitere holt `/quiz/round?lang=&avoid=` ohne Cache; die Fragen selbst kommen beide Male aus dem Cache des API-Clients. Mit weniger als 15 Fragen gibt es kein Spiel, sondern den Text für leere Seiten.
+
+Die Funken aus v2 rechnet `src/lib/quiz-rain.ts`, `Sparks.tsx` zeichnet sie auf einen 2D-Canvas. Mit `prefers-reduced-motion` fehlen sie.
+
+Das Logo liegt je Sprache in drei Breiten in `src/assets/quiz/`, weil das Wortspiel im Bild steht.
 
 ## TypeScript
 

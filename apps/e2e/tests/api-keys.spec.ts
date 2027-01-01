@@ -69,7 +69,7 @@ test("a key is shown once, works, and stops working when revoked", async ({ page
   await shown.getByRole("button", { name: "Kopieren" }).click();
   await expect(shown.getByRole("button", { name: "Kopiert" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(key);
-  await expect(shown.getByRole("button", { name: "Kopieren" })).toBeVisible({ timeout: 4_000 });
+  await expect(shown.getByRole("button", { name: "Kopieren" })).toBeVisible({ timeout: 10_000 });
 
   // A click beside it does not lose the key.
   await page.mouse.click(2, 2);

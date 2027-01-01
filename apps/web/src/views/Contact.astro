@@ -52,8 +52,8 @@ const jsonLd = contactJsonLd({
             className="size-40 rounded-full border-2 border-foreground object-cover md:size-60"
           />
         )}
-        <ul class="flex max-w-[27rem] flex-wrap justify-center gap-4">
-          {contact.methods.map(({ label, url, icon }) => {
+        <ul class="flex flex-wrap justify-center gap-4">
+          {contact.methods.map(({ type, label, url, icon }) => {
             const profile = isProfile(url);
             const name = label[language];
             return (
@@ -65,7 +65,7 @@ const jsonLd = contactJsonLd({
                   class="block size-14 hover:text-accent md:size-20"
                   {...(profile && { target: "_blank", rel: "me noopener noreferrer" })}
                 >
-                  <ContactIcon icon={icon} />
+                  <ContactIcon icon={icon} phone={type === "phone"} />
                 </a>
               </li>
             );

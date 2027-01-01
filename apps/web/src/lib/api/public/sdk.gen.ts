@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.ts';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.ts';
-import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
+import type { GetContactData, GetContactErrors, GetContactResponses, GetDevImageData, GetDevImageErrors, GetDevImageResponses, GetLandmarksData, GetLandmarksErrors, GetLandmarksResponses, GetLegalPageData, GetLegalPageErrors, GetLegalPageResponses, GetNavigationData, GetNavigationErrors, GetNavigationResponses, GetProfileImagesData, GetProfileImagesErrors, GetProfileImagesResponses, GetQuizQuestionsData, GetQuizQuestionsErrors, GetQuizQuestionsResponses, GetResumeData, GetResumeErrors, GetResumeResponses, GetSitemapData, GetSitemapErrors, GetSitemapResponses, GetStatusData, GetStatusErrors, GetStatusResponses, ResolvePathData, ResolvePathErrors, ResolvePathResponses } from './types.gen.ts';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -37,6 +37,15 @@ export const getContact = <ThrowOnError extends boolean = false>(options?: Optio
 });
 
 /**
+ * The places of Jannegram in both languages, newest first
+ */
+export const getLandmarks = <ThrowOnError extends boolean = false>(options?: Options<GetLandmarksData, ThrowOnError>): RequestResult<GetLandmarksResponses, GetLandmarksErrors, ThrowOnError> => (options?.client ?? client).get<GetLandmarksResponses, GetLandmarksErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/landmarks',
+    ...options
+});
+
+/**
  * The last version of a legal text as HTML, with the day it is as of
  */
 export const getLegalPage = <ThrowOnError extends boolean = false>(options: Options<GetLegalPageData, ThrowOnError>): RequestResult<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError> => (options.client ?? client).get<GetLegalPageResponses, GetLegalPageErrors, ThrowOnError>({
@@ -60,6 +69,15 @@ export const getNavigation = <ThrowOnError extends boolean = false>(options?: Op
 export const getProfileImages = <ThrowOnError extends boolean = false>(options?: Options<GetProfileImagesData, ThrowOnError>): RequestResult<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError> => (options?.client ?? client).get<GetProfileImagesResponses, GetProfileImagesErrors, ThrowOnError>({
     security: [{ name: 'x-api-key', type: 'apiKey' }],
     url: '/public/v1/profile-images',
+    ...options
+});
+
+/**
+ * Every question of the quiz in both languages, with its right answer
+ */
+export const getQuizQuestions = <ThrowOnError extends boolean = false>(options?: Options<GetQuizQuestionsData, ThrowOnError>): RequestResult<GetQuizQuestionsResponses, GetQuizQuestionsErrors, ThrowOnError> => (options?.client ?? client).get<GetQuizQuestionsResponses, GetQuizQuestionsErrors, ThrowOnError>({
+    security: [{ name: 'x-api-key', type: 'apiKey' }],
+    url: '/public/v1/quiz/questions',
     ...options
 });
 

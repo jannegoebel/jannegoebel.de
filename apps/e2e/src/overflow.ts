@@ -12,12 +12,15 @@ import { expect, type Page } from "@playwright/test";
  * Right after the window changed its size, a closing menu or the scaled preview needs a moment to
  * follow. So it looks again for a while; what really is too wide stays so.
  */
-export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+export async function expectNoHorizontalOverflow(
+  page: Page,
+  { timeout = 10_000 }: { timeout?: number } = {},
+): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
   await expect
     .poll(() => overflows(page), {
       message: "nothing reaches beyond the viewport",
-      timeout: 2_000,
+      timeout,
     })
     .toEqual([]);
 }

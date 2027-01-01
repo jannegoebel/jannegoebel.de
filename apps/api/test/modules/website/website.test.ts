@@ -197,6 +197,15 @@ t.test("an overview, a subpage and a singleton resolve in both languages", async
   t.notOk("id" in overview.subpages[0].image, "images have no upload id");
   t.not(overview.subpages[0].cover, null, "a strip has the cover beside the logo");
   t.not(overview.subpages[0].cover.url, overview.subpages[0].logo.url);
+  await data("PUT", `/collections/${projects.id}/list-settings`, {
+    listSettings: {
+      sort: { by: "date", direction: "desc" },
+      cardProperties: ["status", "hours"],
+      cardImage: null,
+      filter: null,
+    },
+  });
+  t.same((await resolve("/en/projects")).subpages, overview.subpages, "the first image property");
 
   const german = await resolve("/projekte/personal-v2/");
   t.match(german, {

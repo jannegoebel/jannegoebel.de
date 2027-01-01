@@ -47,7 +47,7 @@ test("module slugs and reserved paths conflict, per language", () => {
   assert.deepEqual(slugConflict("resume", "en"), { kind: "module", module: "resume" });
   assert.deepEqual(slugConflict("impressum", "de"), { kind: "module", module: "imprint" });
   assert.deepEqual(slugConflict("cause-nobody-asked", "en"), { kind: "module", module: "quiz" });
-  for (const slug of ["en", "dev", "health", "preview"]) {
+  for (const slug of ["en", "dev", "health", "preview", "purge", "api", "quiz"]) {
     assert.deepEqual(slugConflict(slug, "de"), { kind: "reserved" }, slug);
   }
   assert.equal(slugConflict("projekte", "de"), null);

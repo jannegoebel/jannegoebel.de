@@ -21,10 +21,18 @@ export async function internalApi(
 /** Deletes everything a module lists, so the tests after it find it empty. */
 export async function emptyModule(
   page: Page,
-  path: "/resume" | "/contact-methods" | "/profile-images",
+  path: "/resume" | "/contact-methods" | "/profile-images" | "/landmarks",
 ): Promise<void> {
   await page.context().setOffline(false);
   for (const { id } of await internalApi(page, "get", path)) {
     await internalApi(page, "delete", `${path}/${id}`);
   }
+}
+
+/** The same for the quiz, which lists its questions one page at a time. */
+export async function emptyQuiz(page: Page): Promise<void> {
+  await page.context().setOffline(false);
+  const { questions, next } = await internalApi(page, "get", "/quiz/questions?limit=100");
+  for (const { id } of questions) await internalApi(page, "delete", `/quiz/questions/${id}`);
+  if (next) await emptyQuiz(page);
 }

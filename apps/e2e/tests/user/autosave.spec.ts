@@ -53,7 +53,7 @@ async function withEditor(page: Page, run: (editor: Editor) => Promise<void>) {
     const list = `${DASHBOARD_URL}/collections/${collection.id}`;
     // Through the list: its code is loaded then, also for leaving without network.
     await page.goto(list);
-    await page.getByRole("link", { name: "Personal v2" }).click();
+    await page.getByRole("link", { name: "Personal v2", exact: true }).click();
     await expect(block(page, "Überschrift, Block 1")).toBeVisible();
     await run({
       pageId: subpage.id,
