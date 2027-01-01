@@ -23,7 +23,8 @@ const PROBLEMS = {
 for (const [name, { html, message }] of Object.entries(PROBLEMS)) {
   test(`finds ${name}`, async ({ page }) => {
     await page.setContent(html);
-    await expect(expectNoHorizontalOverflow(page)).rejects.toThrow(message);
+    // Nothing moves here, so there is nothing to wait for: the full time would be lost each time.
+    await expect(expectNoHorizontalOverflow(page, { timeout: 2_000 })).rejects.toThrow(message);
   });
 }
 
