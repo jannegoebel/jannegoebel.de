@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@jg/config": "workspace:*",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "catalog:",
     "mongodb": "^7.10.1",
     "oxfmt": "catalog:",
