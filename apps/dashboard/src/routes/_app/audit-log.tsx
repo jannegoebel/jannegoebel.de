@@ -9,7 +9,9 @@ import { isAuditEventType, isAuditOutcome } from "@/components/audit-log/event-t
 import { FormError } from "@/components/form/form-error.tsx";
 import { Page } from "@/components/page.tsx";
 import { errorCode } from "@/lib/api/api-error.ts";
+import { selectPages } from "@/lib/api/client.ts";
 import { listAuditEventsInfiniteOptions } from "@/lib/api/internal/@tanstack/react-query.gen.ts";
+import type { ListAuditEventsResponse } from "@/lib/api/internal/types.gen.ts";
 import { useTranslateError } from "@/lib/i18n/translate-error.ts";
 
 export const Route = createFileRoute("/_app/audit-log")({
@@ -34,8 +36,9 @@ function AuditLogPage() {
     // The first page has no `before`; the next ones start after the last event shown.
     initialPageParam: { query: {} },
     getNextPageParam: (last) => last.data.next ?? undefined,
+    select: selectPages<ListAuditEventsResponse>,
   });
-  const events = pages.data?.pages.flatMap((page) => page.data.events) ?? [];
+  const events = pages.data?.flatMap((page) => page.events) ?? [];
 
   return (
     <Page title={t("auditLog.title")} width="wide">

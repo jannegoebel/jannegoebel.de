@@ -1,3 +1,4 @@
+import type { InfiniteData } from "@tanstack/react-query";
 import { ApiError } from "./api-error.ts";
 import { client } from "./internal/client.gen.ts";
 
@@ -13,4 +14,14 @@ export function configureApiClient(apiUrl: string): void {
  */
 export function selectData<Result extends { data: unknown }>(result: Result): Result["data"] {
   return result.data;
+}
+
+/**
+ * The same for `useInfiniteQuery`, one entry per page. Name the response, because the generated
+ * options lose its type: `select: selectPages<ListAuditEventsResponse>`.
+ */
+export function selectPages<Result extends { data: unknown }>({
+  pages,
+}: InfiniteData<Result>): Result["data"][] {
+  return pages.map((page) => page.data);
 }
